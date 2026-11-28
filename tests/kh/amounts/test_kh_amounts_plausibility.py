@@ -58,6 +58,16 @@ def test_unused_ingredients(german: DataMatcher):
     assert of_kind(warnings(recipe), "ingredient_unused") == ["Zimt"]
 
 
+def test_unused_ingredients_match_compound_words(german: DataMatcher):
+    # the steps name a part of the ingredient's compound word, or the other way round (seen in a real recipe)
+    recipe = build_recipe(
+        german,
+        ["600 g Lachsfilets TK", "1 Pckg. Rahmspinat", "Knoblauchsalz", "2 Tomaten"],
+        ["Den Lachs würfeln.", "Den Spinat auftauen.", "Mit Knoblauch- und Zwiebelsalz würzen."],
+    )
+    assert of_kind(warnings(recipe), "ingredient_unused") == ["Tomaten"]
+
+
 def test_converted_units(german: DataMatcher):
     recipe = build_recipe(german, ["250 g Mehl"], ["Das Mehl sieben."])
     assert warnings(recipe, source="2 cups flour") == [("units_converted", "cups")]

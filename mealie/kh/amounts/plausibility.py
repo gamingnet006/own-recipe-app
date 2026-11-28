@@ -35,6 +35,9 @@ IMPERIAL_WORDS = re.compile(
     re.IGNORECASE,
 )
 LETTERS = re.compile(r"[^\W\d_]{2,}")  # words of two letters or more, without numbers
+# Shortest word that counts as part of a compound ("Lachs" in "Lachsfilets"); shorter ones ("Ei") would match
+# inside too many other words
+MIN_COMPOUND_PART = 4
 FILLERS = {
     stem(word)
     for word in (
@@ -105,14 +108,21 @@ def unusual_temperatures(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
     return found
 
 
+def _part_of(part: str, word: str) -> bool:
+    """True if PART is WORD or begins or ends it as a compound part ("lachs" in "lachsfilets", "spinat" in
+    "rahmspinat"); parts shorter than MIN_COMPOUND_PART only count whole."""
+    return part == word or (len(part) >= MIN_COMPOUND_PART and (word.startswith(part) or word.endswith(part)))
+
+
 def unused_ingredients(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
-    """Lines whose name no step uses, compared by stem; filler words such as "etwas" name nothing."""
+    """Lines whose name no step uses, compared by stem and compound parts either way ("Lachs" in the step,
+    "Lachsfilets TK" in the list); filler words such as "etwas" name nothing."""
     used = {stem(word) for step in recipe.recipe_instructions or [] for word in LETTERS.findall(step.text)}
     found = []
     for ingredient in recipe.recipe_ingredient:
         name = ingredient.food.name if ingredient.food else ingredient.note or ""
         names = {stem(word) for word in LETTERS.findall(name)} - FILLERS
-        if names and not names & used:
+        if names and not any(_part_of(a, b) or _part_of(b, a) for a in names for b in used):
             found.append(DraftWarning(kind="ingredient_unused", name=name))
     return found
 

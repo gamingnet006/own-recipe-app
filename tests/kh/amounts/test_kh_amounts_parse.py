@@ -50,6 +50,12 @@ CASES = [  # line, quantity, upper, unit name, food name, note, fixed
     ("salt to taste", None, None, None, None, "salt to taste", True),
     ("etwa 2 EL Zucker", 2, None, "Esslöffel", "Zucker", "", False),
     ("circa 2-3 EL Zucker", 2, 3, "Esslöffel", "Zucker", "", False),
+    # spellings from an older family recipe (Lachs-Lasagne): ß, a point after the unit, "Pckg."
+    ("3 Eßl Mehl", 3, None, "Esslöffel", "Mehl", "", False),
+    ("1 Teel. Salz", 1, None, "Teelöffel", "Salz", "", False),
+    ("200 g. Käse gerieben", 200, None, "Gramm", None, "Käse gerieben", False),
+    ("1 Pckg. Rahmspinat", 1, None, "Packung", None, "Rahmspinat", False),
+    ("1 Prise(n) Salz", 1, None, "Prise", "Salz", "", True),
 ]
 
 

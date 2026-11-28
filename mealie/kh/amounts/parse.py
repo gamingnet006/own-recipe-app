@@ -113,12 +113,31 @@ def amount_of(match: re.Match[str]) -> tuple[float, float | None]:
     return number(match.group("value")), number(upper) if upper else None
 
 
+# Older spellings of units (family recipes, old cookbooks) read as the unit they mean; looked up when the group's
+# own names and aliases do not match, so existing installs need no new aliases in the database
+OLD_SPELLINGS = {
+    IngredientUnitModel.normalize(old): IngredientUnitModel.normalize(unit)
+    for old, unit in (
+        ("Eßl", "Esslöffel"),
+        ("Eßl.", "Esslöffel"),
+        ("Essl", "Esslöffel"),
+        ("Essl.", "Esslöffel"),
+        ("Teel", "Teelöffel"),
+        ("Teel.", "Teelöffel"),
+        ("Pckg", "Packung"),
+        ("Pckg.", "Packung"),
+    )
+}
+
+
 def unit_at(text: str, units: dict[str, IngredientUnitOut]) -> tuple[IngredientUnitOut, int] | None:
-    """The unit at the start of TEXT and where it ends: the next two words if they name one, else the next word."""
+    """The unit at the start of TEXT and where it ends: the next two words if they name one, else the next word
+    (also in an old spelling such as "Eßl")."""
     words = list(WORD.finditer(text))[:2]
     for count in (2, 1):
         if len(words) >= count:
-            unit = units.get(IngredientUnitModel.normalize(" ".join(w.group() for w in words[:count])))
+            key = IngredientUnitModel.normalize(" ".join(w.group() for w in words[:count]))
+            unit = units.get(key) or units.get(OLD_SPELLINGS.get(key, ""))
             if unit:
                 return unit, words[count - 1].end()
     return None
