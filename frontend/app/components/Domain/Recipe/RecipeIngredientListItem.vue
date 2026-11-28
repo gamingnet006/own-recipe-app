@@ -1,36 +1,41 @@
 <template>
-  <div class="text-subtitle-1 dense-markdown ingredient-item">
-    <SafeMarkdown
-      v-if="parsedIng.quantity"
-      class="d-inline"
-      :source="parsedIng.quantity"
-    />
-    <template v-if="parsedIng.unit">
-      {{ parsedIng.unit }}
-    </template>
-    <template v-if="parsedIng.note && !parsedIng.name">
-      <SafeMarkdown class="text-bold d-inline" :source="parsedIng.note" />
-      <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
-    </template>
-    <template v-else-if="parsedIng.recipeLink">
-      <SafeMarkdown class="text-bold d-inline" :source="parsedIng.recipeLink" />
-      <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
-      <SafeMarkdown v-if="parsedIng.note" class="note" :source="parsedIng.note" />
-    </template>
-    <template v-else>
+  <div class="text-subtitle-1 dense-markdown ingredient-item" :class="{ 'kh-columns': columns }">
+    <!-- KH: amount and unit in a cell of their own, so the recipe page can set them in two columns -->
+    <span class="kh-amount">
       <SafeMarkdown
-        v-if="parsedIng.name"
-        class="text-bold d-inline"
-        :source="parsedIng.name"
+        v-if="parsedIng.quantity"
+        class="d-inline"
+        :source="parsedIng.quantity"
       />
-      <!-- sits before the note, which takes a full block row beneath -->
-      <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
-      <SafeMarkdown
-        v-if="parsedIng.note"
-        class="note"
-        :source="parsedIng.note"
-      />
-    </template>
+      <template v-if="parsedIng.unit">
+        {{ parsedIng.unit }}
+      </template>
+    </span>
+    <span class="kh-what">
+      <template v-if="parsedIng.note && !parsedIng.name">
+        <SafeMarkdown class="text-bold d-inline" :source="parsedIng.note" />
+        <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
+      </template>
+      <template v-else-if="parsedIng.recipeLink">
+        <SafeMarkdown class="text-bold d-inline" :source="parsedIng.recipeLink" />
+        <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
+        <SafeMarkdown v-if="parsedIng.note" class="note" :source="parsedIng.note" />
+      </template>
+      <template v-else>
+        <SafeMarkdown
+          v-if="parsedIng.name"
+          class="text-bold d-inline"
+          :source="parsedIng.name"
+        />
+        <!-- sits before the note, which takes a full block row beneath -->
+        <RecipeIngredientSubstitutions v-if="showSubstitutions" :ingredient="ingredient" :scale="scale" />
+        <SafeMarkdown
+          v-if="parsedIng.note"
+          class="note"
+          :source="parsedIng.note"
+        />
+      </template>
+    </span>
   </div>
 </template>
 
@@ -45,10 +50,12 @@ interface Props {
   // off by default: the shopping list and the add-to-list dialog reuse this row, and a menu
   // button is noise in both. the recipe renderer opts in
   showSubstitutions?: boolean;
+  columns?: boolean; // KH: amount and unit left, food and note right
 }
 const props = withDefaults(defineProps<Props>(), {
   scale: 1,
   showSubstitutions: false,
+  columns: false,
 });
 const route = useRoute();
 const auth = useMealieAuth();
@@ -120,6 +127,33 @@ const parsedIng = computed(() => {
       position: absolute;
       inset: -0.75rem;
     }
+  }
+}
+
+// KH: the two cells flow inline like before, unless the recipe page asks for columns
+.ingredient-item .kh-amount,
+.ingredient-item .kh-what {
+  display: contents;
+}
+
+// KH: one grid column width for every line, so the amounts line up on the right (Chefkoch style)
+.ingredient-item.kh-columns {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+
+  .kh-amount,
+  .kh-what {
+    display: block;
+  }
+
+  .kh-amount {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .text-bold::before {
+    content: none;
   }
 }
 

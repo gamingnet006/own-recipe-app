@@ -9,7 +9,7 @@ from pydantic import UUID4
 from sqlalchemy.orm import Session
 
 from mealie.kh.amounts.models import KhIngredientExtra, KhStepAmount
-from mealie.kh.amounts.parse import ensure_extra_units, parse_ingredient
+from mealie.kh.amounts.parse import ensure_extra_units, parse_ingredient, section_title
 from mealie.kh.amounts.schemas import AmountsOut, DraftAmounts, DraftStepAmount, IngredientExtraOut, StepAmountOut
 from mealie.kh.amounts.steps import link_quantities, link_steps, recheck_link, yield_from_steps
 from mealie.kh.i18n.locale import DEFAULT_LOCALE, installation_locale
@@ -35,6 +35,29 @@ def text_only(ingredient: RecipeIngredient) -> bool:
     return not ingredient.quantity and not ingredient.unit and not ingredient.food and bool(ingredient.note)
 
 
+def heading_of(ingredient: RecipeIngredient) -> str | None:
+    """The section heading a text-only line without a title is ("Für den Boden:"), else None."""
+    return section_title(ingredient.note or "") if text_only(ingredient) and not ingredient.title else None
+
+
+def merge_section_titles(ingredients: list[RecipeIngredient]) -> list[RecipeIngredient]:
+    """Turns heading lines into the title of the next line; a heading before a titled line, another heading or the
+    end of the list stays a line."""
+    result: list[RecipeIngredient] = []
+    index = 0
+    while index < len(ingredients):
+        ingredient = ingredients[index]
+        following = ingredients[index + 1] if index + 1 < len(ingredients) else None
+        heading = heading_of(ingredient)
+        if heading and following and not following.title and not heading_of(following):
+            result.append(following.model_copy(update={"title": heading}))
+            index += 2
+        else:
+            result.append(ingredient)
+            index += 1
+    return result
+
+
 def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale: str | None = None) -> ReadAmounts:
     """Reads the recipe's text-only lines in place, with the group's units and foods, and links the steps' amounts
     to the lines; adds the extra units of the group's language once first. LOCALE says how numbers are written
@@ -43,6 +66,7 @@ def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale
     ensure_extra_units(repos)
     locale = locale or installation_locale(repos.session) or DEFAULT_LOCALE
     yield_from_steps(recipe)
+    recipe.recipe_ingredient = merge_section_titles(recipe.recipe_ingredient)
     matcher = DataMatcher(repos)
     extras: list[IngredientExtraOut] = []
     unparsed: list[str] = []

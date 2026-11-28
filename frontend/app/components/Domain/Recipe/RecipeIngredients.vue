@@ -19,7 +19,7 @@
       >
         <h3
           v-if="showTitleEditor[index]"
-          class="mt-4 mb-0"
+          class="mt-4 mb-0 kh-ingredient-title"
         >
           <!-- KH: "für 6 Portionen" in the title follows the chosen servings (v1.3) -->
           {{ scaleTitle(ingredient.title ?? "", scale, $i18n.locale) }}
@@ -47,6 +47,7 @@
               :ingredient="ingredient"
               :scale="scale"
               show-substitutions
+              columns
             />
           </v-list-item-title>
         </v-list-item>
@@ -156,6 +157,12 @@ function setChecked(index: number, value: boolean) {
 
 .ingredient-list-item {
   align-items: flex-start;
+}
+
+/* KH: a section heading ("Für den Boden") stands out from the lines under it */
+.kh-ingredient-title {
+  font-weight: 700;
+  font-size: 1.05rem;
 }
 
 /* KH: the ingredients the current cook step uses (D74) */

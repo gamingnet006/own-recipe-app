@@ -13,6 +13,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Gewürze ohne Menge („Pfeffer“, „Salz, Pfeffer“) gelten nicht mehr als „Menge nicht erkannt“.
 - Einheiten nach Wunsch: Jede Person wählt unter Einstellungen, ob Einheiten kurz (EL, g), ausgeschrieben (Esslöffel, Gramm) oder wie hinterlegt stehen (Migration kh0017).
 - Rezeptfoto antippen oder anklicken zeigt es groß; Pfeile, Pfeiltasten oder Wischen blättern durch alle Fotos, „×“ oder Esc schließt.
+- Zutaten in zwei Spalten wie bei Chefkoch: links Menge und Einheit, rechts Zutat und Hinweis. Zeilen wie „Für den Boden:“ oder „Teig:“ werden beim Einlesen zur Überschrift der nächsten Zutat und stehen fett zwischen den Gruppen.
 
 - Review hints: "ingredient not used" also matches compound words either way ("Lachs" in a step, "Lachsfilets TK" in
   the list; "Spinat" and "Rahmspinat"), parts of 4 letters or more.
@@ -24,6 +25,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
   closes it (Mealie's lightbox, now also on Kochheft's recipe page).
 - Unit style per person: Settings → Units chooses short (EL, g), spelled out (Esslöffel, Gramm) or as stored per unit
   (new column `units` on `kh_user_navigation`, migration kh0017).
+- Ingredients in two columns like Chefkoch (amount and unit on the right-aligned left, food and note on the right),
+  `RecipeIngredientListItem` has a `columns` prop. Heading lines ("Für den Boden:", "For the base:", "Teig:") become
+  the `title` of the next line when the amounts are read (`merge_section_titles`) and show bold between the groups.
 - Security: Dependabot alerts fixed through pnpm `overrides` in `frontend/pnpm-workspace.yaml` (tinypool 2.2.0,
   glob 14.0.6, minimatch 11.0.5, uuid 11.1.1; all transitive build and test tooling). Secret scanning's three AWS
   findings are Mealie's scraped test pages and are closed as "used in tests".

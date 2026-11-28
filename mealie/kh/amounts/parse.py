@@ -172,6 +172,21 @@ def food_and_note(rest: str, foods: dict[str, IngredientFoodOut]) -> tuple[Ingre
 OF_AFTER_UNIT = re.compile(r"^\s*of\s+", re.IGNORECASE)
 
 
+# A section heading among the ingredient lines ("Für den Boden:", "For the base", "Teig:"): short, no digits, and either
+# ending with a colon or opening with "Für den/die/das" / "For the"
+SECTION_START = re.compile(r"^(für\s+(den|die|das)|for\s+the)\s", re.IGNORECASE)
+SECTION_MAX_WORDS = 5
+
+
+def section_title(line: str) -> str | None:
+    """The heading a line like "Für den Boden:" or "Filling:" is, without its colon; None for an ingredient line."""
+    text = line.strip()
+    body = text.removesuffix(":").strip()
+    if not body or ":" in body or any(c.isdigit() for c in body) or len(body.split()) > SECTION_MAX_WORDS:
+        return None
+    return body if text.endswith(":") or SECTION_START.match(body) else None
+
+
 def parse_ingredient(
     line: str, units: dict[str, IngredientUnitOut], foods: dict[str, IngredientFoodOut], locale: str = DEFAULT_LOCALE
 ) -> ParsedLine:
