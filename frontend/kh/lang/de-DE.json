@@ -1,8 +1,4 @@
 {
-  "recipe": {
-    "previous-image": "Vorheriges Bild",
-    "next-image": "Nächstes Bild"
-  },
   "kh": {
     "drafts": {
       "add-recipe": "Rezept hinzufügen",
@@ -1379,6 +1375,10 @@
       "left": "Für {n} weitere Rezepte ohne Schlagworte gibt es keinen Vorschlag.",
       "apply": "{n} Rezepte übernehmen",
       "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+    },
+    "photo": {
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild"
     }
   }
 }

@@ -52,7 +52,7 @@ describe("photo viewer", () => {
   });
 
   test("the German labels of the buttons", () => {
-    expect(de.recipe["previous-image"]).toBe("Vorheriges Bild");
-    expect(de.recipe["next-image"]).toBe("Nächstes Bild");
+    expect(de.kh.photo.previous).toBe("Vorheriges Bild");
+    expect(de.kh.photo.next).toBe("Nächstes Bild");
   });
 });

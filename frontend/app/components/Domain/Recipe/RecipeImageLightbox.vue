@@ -1,3 +1,4 @@
+<!-- KH: the arrow labels come from Kochheft's texts (German "Vorheriges Bild", Mealie has English only) -->
 <template>
   <v-dialog
     v-model="model"
@@ -32,7 +33,7 @@
         icon
         variant="text"
         class="lightbox-nav lightbox-prev"
-        :aria-label="$t('recipe.previous-image')"
+        :aria-label="$t('kh.photo.previous')"
         @click.stop="goPrev"
       >
         <v-icon>{{ $globals.icons.chevronLeft }}</v-icon>
@@ -42,7 +43,7 @@
         icon
         variant="text"
         class="lightbox-nav lightbox-next"
-        :aria-label="$t('recipe.next-image')"
+        :aria-label="$t('kh.photo.next')"
         @click.stop="goNext"
       >
         <v-icon>{{ $globals.icons.chevronRight }}</v-icon>

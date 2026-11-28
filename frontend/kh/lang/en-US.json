@@ -1,8 +1,4 @@
 {
-  "recipe": {
-    "previous-image": "Previous photo",
-    "next-image": "Next photo"
-  },
   "kh": {
     "drafts": {
       "add-recipe": "Add recipe",
@@ -1379,6 +1375,10 @@
       "left": "There is no suggestion for {n} more recipes without tags.",
       "apply": "Apply to {n} recipes",
       "failed": "Could not do that. Please try again."
+    },
+    "photo": {
+      "previous": "Previous photo",
+      "next": "Next photo"
     }
   }
 }
