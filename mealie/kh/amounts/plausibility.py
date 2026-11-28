@@ -38,7 +38,8 @@ LETTERS = re.compile(r"[^\W\d_]{2,}")  # words of two letters or more, without n
 # Shortest word that counts as part of a compound ("Lachs" in "Lachsfilets"); shorter ones ("Ei") would match
 # inside too many other words
 MIN_COMPOUND_PART = 4
-# Most words of a line without amount that still only names a seasoning ("Salz, Pfeffer"); "eine Handvoll Nüsse" has three
+# Most words of a line without amount that still only names a seasoning ("Salz, Pfeffer");
+# "eine Handvoll Nüsse" has three
 BARE_NAME_WORDS = 2
 FILLERS = {
     stem(word)
