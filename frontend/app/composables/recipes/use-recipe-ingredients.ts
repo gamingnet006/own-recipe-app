@@ -3,7 +3,7 @@ import { useLocales } from "../use-locales";
 import { useGlobalI18n } from "../use-global-i18n";
 import { formatAmount } from "~~/kh/app/lib/amounts"; // KH: one amount display for every view (D39)
 import { khExtra } from "~~/kh/app/lib/amounts-store";
-import { khUnitName } from "~~/kh/app/lib/unit-style";
+import { khUnitName } from "~~/kh/app/lib/unit-style"; // KH: unit style per person
 import type { IngredientFoodCreate, IngredientUnitCreate, IngredientFoodOut, IngredientFoodSummary, IngredientUnitOut, RecipeDraft, RecipeIngredient } from "~/lib/api/types/recipe";
 
 const { frac } = useFraction();

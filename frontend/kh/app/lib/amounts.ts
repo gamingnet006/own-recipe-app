@@ -2,6 +2,8 @@
 // instead of decimals, grams rounded by size and shown in kg from 1000, halves of pieces, 3 TL as 1 EL, ranges at
 // both ends, and amounts that never scale. Plain text with fraction characters, no HTML. Testable without Vue.
 
+import { khUnitStyle } from "./unit-style";
+
 export interface KhUnit {
   name?: string | null;
   pluralName?: string | null;
@@ -91,7 +93,8 @@ function singleText(value: number, unit: KhUnit | null | undefined, locale: stri
   const spoon = SPOONS.find(spoon => unitIs(unit, spoon.from));
   const spoons = value / 3;
   if (spoon && spoons >= 1 && Math.abs(spoons - Math.round(spoons)) < 0.01) {
-    const name = unit?.useAbbreviation ? spoon.abbreviation : spoons > 1 ? spoon.plural : spoon.name;
+    const short = khUnitStyle.value ? khUnitStyle.value === "short" : unit?.useAbbreviation; // the person's style first
+    const name = short ? spoon.abbreviation : spoons > 1 ? spoon.plural : spoon.name;
     return { quantity: fractionText(spoons, locale), unit: name };
   }
   return { quantity: endText(value, unit, locale, exact), unit: null };

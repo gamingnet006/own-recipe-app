@@ -15,6 +15,7 @@ import {
   type KhAmount,
 } from "../lib/amounts";
 import { khAmounts } from "../lib/amounts-store";
+import { khUnitStyle } from "../lib/unit-style";
 import { useKhAmounts } from "../composables/use-kh-amounts";
 
 const getMock = vi.hoisted(() => vi.fn());
@@ -73,6 +74,14 @@ test("3 TL are 1 EL when it divides", () => {
   expect(fmt({ quantity: 3, unit: tl })).toMatchObject({ quantity: "1", unit: "EL" });
   expect(fmt({ quantity: 6, unit: tl })).toMatchObject({ quantity: "2", unit: "EL" });
   expect(fmt({ quantity: 4, unit: tl })).toMatchObject({ quantity: "4", unit: null });
+});
+
+test("the converted spoon follows the person's unit style", () => {
+  khUnitStyle.value = "long";
+  expect(fmt({ quantity: 6, unit: tl })).toMatchObject({ quantity: "2", unit: "Esslöffel" });
+  khUnitStyle.value = "short";
+  expect(fmt({ quantity: 3, unit: { name: "Teelöffel", abbreviation: "TL" } })).toMatchObject({ unit: "EL" });
+  khUnitStyle.value = null;
 });
 
 test("ranges scale at both ends", () => {
