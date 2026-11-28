@@ -38,6 +38,8 @@ LETTERS = re.compile(r"[^\W\d_]{2,}")  # words of two letters or more, without n
 # Shortest word that counts as part of a compound ("Lachs" in "Lachsfilets"); shorter ones ("Ei") would match
 # inside too many other words
 MIN_COMPOUND_PART = 4
+# Most words of a line without amount that still only names a seasoning ("Salz, Pfeffer"); "eine Handvoll Nüsse" has three
+BARE_NAME_WORDS = 2
 FILLERS = {
     stem(word)
     for word in (
@@ -114,6 +116,12 @@ def _part_of(part: str, word: str) -> bool:
     return part == word or (len(part) >= MIN_COMPOUND_PART and (word.startswith(part) or word.endswith(part)))
 
 
+def bare_name(line: str) -> bool:
+    """True for a line that only names something, "Pfeffer" or "Salz, Pfeffer": without an amount it means "to
+    taste", so it is no line Kochheft failed to read. Up to BARE_NAME_WORDS words and no digit."""
+    return not any(c.isdigit() for c in line) and len(LETTERS.findall(line)) <= BARE_NAME_WORDS
+
+
 def unused_ingredients(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
     """Lines whose name no step uses, compared by stem and compound parts either way ("Lachs" in the step,
     "Lachsfilets TK" in the list); filler words such as "etwas" name nothing."""
@@ -138,7 +146,7 @@ def plausibility_warnings(
     recipe: RecipeDraft | RecipeOut, read: ReadAmounts, source_text: str | None
 ) -> list[DraftWarning]:
     """Every hint for the review on what looks wrong; SOURCE_TEXT is a text draft's own text, else None."""
-    unparsed = [DraftWarning(kind="amount_unparsed", name=line) for line in read.unparsed]
+    unparsed = [DraftWarning(kind="amount_unparsed", name=line) for line in read.unparsed if not bare_name(line)]
     return (
         unparsed
         + unusual_amounts(recipe)

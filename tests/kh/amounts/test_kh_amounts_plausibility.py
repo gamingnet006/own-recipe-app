@@ -68,6 +68,13 @@ def test_unused_ingredients_match_compound_words(german: DataMatcher):
     assert of_kind(warnings(recipe), "ingredient_unused") == ["Tomaten"]
 
 
+def test_a_bare_seasoning_without_amount_is_no_hint(german: DataMatcher):
+    # "Pfeffer" or "Salz, Pfeffer" without an amount means "to taste", not a line Kochheft failed to read
+    recipe = build_recipe(german, ["250 g Mehl"], ["Das Mehl sieben."])
+    lines = ("Pfeffer", "Knoblauchsalz", "Salz, Pfeffer", "eine Handvoll Nüsse")
+    assert of_kind(warnings(recipe, unparsed=lines), "amount_unparsed") == ["eine Handvoll Nüsse"]
+
+
 def test_converted_units(german: DataMatcher):
     recipe = build_recipe(german, ["250 g Mehl"], ["Das Mehl sieben."])
     assert warnings(recipe, source="2 cups flour") == [("units_converted", "cups")]
