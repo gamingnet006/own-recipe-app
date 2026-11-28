@@ -12,6 +12,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Alte Schreibweisen wie „Eßl“, „Teel.“ und „Pckg.“ werden als Einheit erkannt.
 - Gewürze ohne Menge („Pfeffer“, „Salz, Pfeffer“) gelten nicht mehr als „Menge nicht erkannt“.
 - Einheiten nach Wunsch: Jede Person wählt unter Einstellungen, ob Einheiten kurz (EL, g), ausgeschrieben (Esslöffel, Gramm) oder wie hinterlegt stehen (Migration kh0017).
+- Rezeptfoto antippen oder anklicken zeigt es groß; Pfeile, Pfeiltasten oder Wischen blättern durch alle Fotos, „×“ oder Esc schließt.
 
 - Review hints: "ingredient not used" also matches compound words either way ("Lachs" in a step, "Lachsfilets TK" in
   the list; "Spinat" and "Rahmspinat"), parts of 4 letters or more.
@@ -19,6 +20,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
   aliases in the database.
 - Review hints: a line without amount of at most two words and no digit ("Pfeffer", "Salz, Pfeffer") means "to
   taste" and no longer counts as an unread amount.
+- Tapping or clicking the recipe photo opens it large; arrows, arrow keys or swiping go through all photos, × or Esc
+  closes it (Mealie's lightbox, now also on Kochheft's recipe page).
 - Unit style per person: Settings → Units chooses short (EL, g), spelled out (Esslöffel, Gramm) or as stored per unit
   (new column `units` on `kh_user_navigation`, migration kh0017).
 - Security: Dependabot alerts fixed through pnpm `overrides` in `frontend/pnpm-workspace.yaml` (tinypool 2.2.0,

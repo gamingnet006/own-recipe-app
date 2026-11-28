@@ -1,4 +1,8 @@
 {
+  "recipe": {
+    "previous-image": "Vorheriges Bild",
+    "next-image": "Nächstes Bild"
+  },
   "kh": {
     "drafts": {
       "add-recipe": "Rezept hinzufügen",

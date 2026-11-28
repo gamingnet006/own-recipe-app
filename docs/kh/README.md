@@ -688,7 +688,7 @@ On an iPad in landscape and on a computer, the same destinations are in the side
 
 ### View and cook a recipe
 
-At the top is the photo with **Back**, the heart for favorites and the **⋯** menu: Edit, Mark as cooked, View original (for recipes from the web), Add to plan, Print and Delete. Below come the title, where the recipe came from, the times and the **Amount**. − and + scale the amounts in ingredients and steps (see "Amounts and scaling"). Under the ingredients, **Add to shopping list** puts them on a list; **Start cooking** at the bottom opens cook mode. Categories and tags show only while editing.
+At the top is the photo with **Back**, the heart for favorites and the **⋯** menu: Edit, Mark as cooked, View original (for recipes from the web), Add to plan, Print and Delete. Below come the title, where the recipe came from, the times and the **Amount**. − and + scale the amounts in ingredients and steps (see "Amounts and scaling"). Under the ingredients, **Add to shopping list** puts them on a list; **Start cooking** at the bottom opens cook mode. Categories and tags show only while editing. Tap the photo to see it large; arrows, the arrow keys or swiping go through all photos, **×** or Esc closes it.
 
 ### Add a recipe
 

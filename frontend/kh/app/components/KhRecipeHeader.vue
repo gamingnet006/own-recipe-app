@@ -2,6 +2,9 @@
 title with its origin, the times as tiles and the amount with − and +. -->
 <template>
   <div class="d-print-none">
+    <!-- the large photos: the main one, then the extra photos of the recipe; Mealie's lightbox has the arrows, the
+         keys, swiping and the counter -->
+    <RecipeImageLightbox v-if="viewerOpen" v-model="viewerOpen" :items="viewerItems" />
     <div class="kh-photo" :class="{ 'kh-photo--empty': !showImage }">
       <v-img
         v-if="showImage"
@@ -9,7 +12,9 @@ title with its origin, the times as tiles and the amount with − and +. -->
         :alt="recipe.name"
         cover
         height="100%"
+        class="kh-photo__zoom"
         @error="imageFailed = true"
+        @click="viewerOpen = true"
       />
       <v-icon v-else :icon="$globals.icons.silverwareForkKnife" size="32" class="opacity-60" />
       <div class="kh-photo__bar">
@@ -163,10 +168,12 @@ import { recipeTimes, scaleBase, scaleLabel, scalesAmounts, sourceLink, stepScal
 import { timeHint } from "../lib/amounts";
 import KhOriginBadge from "./KhOriginBadge.vue";
 import KhScaleSheet from "./KhScaleSheet.vue";
+import RecipeImageLightbox from "~/components/Domain/Recipe/RecipeImageLightbox.vue";
 import RecipeContextMenuContent from "~/components/Domain/Recipe/RecipeContextMenu/RecipeContextMenuContent.vue";
 import RecipeFavoriteBadge from "~/components/Domain/Recipe/RecipeFavoriteBadge.vue";
 import RecipeLastMade from "~/components/Domain/Recipe/RecipeLastMade.vue";
 import { useStaticRoutes } from "~/composables/api";
+import { useRecipeLightboxItems } from "~/composables/recipe-page/use-recipe-lightbox-items";
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useScaledAmount } from "~/composables/recipes/use-scaled-amount";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
@@ -182,7 +189,7 @@ const i18n = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { isOwnGroup } = useLoggedInState();
-const { recipeSmallImage } = useStaticRoutes(); // the small photo is the one the offline cache keeps
+const { recipeImage, recipeSmallImage } = useStaticRoutes(); // the small photo is the one the offline cache keeps
 const { imageKey } = usePageState(props.recipe.slug);
 
 // The menu holds Mealie's dialogs, so once opened it stays mounted, as in Mealie's RecipeContextMenu
@@ -196,6 +203,13 @@ const khOn = useKhOn();
 
 const imageFailed = ref(false);
 const imageUrl = computed(() => recipeSmallImage(props.recipe.id, props.recipe.image, imageKey.value));
+const viewerOpen = ref(false);
+const { buildItems } = useRecipeLightboxItems();
+const viewerItems = computed(() => buildItems(props.recipe.id, {
+  heroUrl: recipeImage(props.recipe.id, props.recipe.image, imageKey.value),
+  heroAlt: props.recipe.name,
+  assets: props.recipe.assets,
+}));
 const showImage = computed(() => !!props.recipe.image && !imageFailed.value);
 watch(imageUrl, () => {
   imageFailed.value = false;
@@ -236,6 +250,9 @@ function print() {
 </script>
 
 <style scoped>
+.kh-photo__zoom {
+  cursor: zoom-in;
+}
 .kh-photo {
   position: relative;
   height: 240px;
