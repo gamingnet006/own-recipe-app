@@ -4,3 +4,9 @@ allowBuilds:
   json-editor-vue: true
   unrs-resolver: true
   vue-demi: true
+# KH: security fixes for transitive packages (Dependabot alerts, 2026-11-28); drop an entry once upstream ships the fix
+overrides:
+  'tinypool@<2.1.2': ^2.1.2
+  'glob@>=9 <14.0.2': ^14.0.2
+  'minimatch@>=7 <11.0.1': ^11.0.1
+  'uuid@<11.1.1': ^11.1.1

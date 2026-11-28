@@ -6,6 +6,13 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+**Kurz gesagt:**
+- Sicherheitsupdates für Werkzeuge, mit denen das Frontend gebaut und getestet wird.
+
+- Security: Dependabot alerts fixed through pnpm `overrides` in `frontend/pnpm-workspace.yaml` (tinypool 2.2.0,
+  glob 14.0.6, minimatch 11.0.5, uuid 11.1.1; all transitive build and test tooling). Secret scanning's three AWS
+  findings are Mealie's scraped test pages and are closed as "used in tests".
+
 ## [v1.6] - 2026-11-25
 
 **Kurz gesagt:**
