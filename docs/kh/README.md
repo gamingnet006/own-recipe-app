@@ -163,6 +163,7 @@ Am Handy und am iPad hochkant steht unten eine Leiste:
 - **Eingang:** neue Rezepte hinzufügen und die Entwürfe prüfen; die Zahl zeigt, wie viele warten.
 - **Einkaufsliste:** die Kachel-Seite (siehe „Einkaufsliste mit Kacheln“ unten).
 - **Mehr** in fünf Gruppen: **Planen** (Essensplan, Sammlungen, „Was kann ich kochen?“), **Stöbern** (Favoriten, Kategorien, Schlagworte, Utensilien, Zeitstrahl, Doppelte, Nährwerte, „Ich vertrage nicht“), **Einstellungen** (ein eigener Block mit einer Zeile zur Einstellungsseite, siehe „Eine Einstellungsseite“), **Hilfe** (Einführung, Kochheft einrichten, Neuigkeiten, Über Kochheft) und **Konto** (Abmelden, Konto löschen). In der Einfachen Ansicht steht **Einstellungen** gleich sichtbar unter **Mehr**. Auf jeder Unterseite führt oben links ein Pfeil zurück (zu **Mehr**, wenn die Seite direkt geöffnet wurde), denn die installierte App hat keine Zurück-Taste. In der Seitenleiste ab 840 Pixeln öffnet **Anpassen** die Auswahl, was dort steht.
+  - **Sammlungen** öffnet eine Liste; Antippen zeigt die Rezepte der Sammlung, mit ⋮ oben bearbeitest oder löschst du sie; „Sammlungen verwalten“ (⋮ in der Liste) ist die Seite zum Sortieren.
 
 Am iPad quer und am Computer stehen dieselben Ziele im Seitenmenü links.
 
@@ -687,6 +688,7 @@ On a phone and an upright iPad there is a bar at the bottom:
 - **Intake:** add new recipes and review the drafts; the number shows how many wait.
 - **Shopping list:** the tile page (see "Shopping list with tiles" below).
 - **More** in five groups: **Plan** (meal plan, collections, "What can I cook?"), **Browse** (favorites, categories, tags, tools, timeline, duplicates, nutrition, "I do not tolerate"), **Settings** (a block of its own with one row to the settings page, see "One settings page"), **Help** (introduction, set up Cookbook, news, about Cookbook) and **Account** (log out, delete account). In the simple view, **Settings** shows directly under **More**. Every sub-page has a back arrow at the top left (to **More** when opened directly), because the installed app has no back button; in the side menu from 840 pixels, **Customize** opens the choice of what it shows.
+  - **Collections** opens a list; tapping one shows its recipes, and ⋮ at the top edits or deletes it; "Manage collections" (⋮ in the list) is the page for reordering.
 
 On an iPad in landscape and on a computer, the same destinations are in the side menu on the left.
 

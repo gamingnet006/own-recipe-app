@@ -148,7 +148,7 @@ describe("destinations", () => {
       ["intake", "/g/familie/drafts"],
       ["shopping", "/einkauf"],
       ["mealplan", "/household/mealplan/planner/view"],
-      ["cookbooks", "/g/familie/cookbooks"],
+      ["cookbooks", "/g/familie/sammlungen"],
       ["finder", "/g/familie/recipes/finder"],
     ]);
     expect(moreSections("familie", "u1", { ...DEFAULT_ADDONS, shopping: false }, ["shopping"]).plan.map(target => target.key))

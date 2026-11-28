@@ -235,6 +235,10 @@ function handleUnmount() {
   deleteCreateTarget();
 }
 onMounted(() => {
+  // KH: "New collection" on the collections list opens the create dialog straight away
+  if (useRoute().query.new) {
+    createCookbook();
+  }
   window.addEventListener("beforeunload", handleUnmount);
 });
 onBeforeUnmount(() => {

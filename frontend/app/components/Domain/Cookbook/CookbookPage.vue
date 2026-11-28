@@ -22,6 +22,24 @@
       </v-card-text>
     </BaseDialog>
 
+    <!-- KH: delete from the collection's page -->
+    <BaseDialog
+      v-model="dialogStates.delete"
+      bottom-sheet
+      :title="$t('general.delete-with-name', { name: $t('kh.collections.one') })"
+      :icon="$globals.icons.alertCircle"
+      color="error"
+      can-confirm
+      @confirm="deleteCookbook"
+    >
+      <v-card-text>
+        <p>{{ $t("general.confirm-delete-generic-with-name", { name: $t("kh.collections.one") }) }}</p>
+        <p v-if="book" class="mt-4 ml-4">
+          {{ book.name }}
+        </p>
+      </v-card-text>
+    </BaseDialog>
+
     <v-container
       v-if="book"
       class="my-0"
@@ -38,12 +56,13 @@
             </v-icon>
             {{ book.name }}
           </v-toolbar-title>
-          <BaseButtonGroup
+          <!-- KH: one ⋮ menu (PDF, edit, delete) instead of the button row -->
+          <BaseMenu
             v-if="headerButtons.length"
-            class="d-flex flex-shrink-0"
-            :buttons="headerButtons"
-            @edit="handleEditCookbook"
-            @download-pdf="downloadPdf"
+            class="flex-shrink-0"
+            :activator="{ icon: $globals.icons.dotsVertical, text: '', event: 'menu' }"
+            :children="headerButtons"
+            @menu="onMenu"
           />
           <!-- KH: the family cookbook's editor (D43) -->
           <v-btn
@@ -81,6 +100,7 @@ import { useCookbook } from "~/composables/use-group-cookbooks";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
 import type { CookBookOut } from "~/lib/api/types/cookbook";
 import CookbookEditor from "~/components/Domain/Cookbook/CookbookEditor.vue";
+import { collectionMenu } from "~~/kh/app/lib/collections"; // KH
 import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on switches (D46)
 import type { ButtonOption } from "~/components/global/BaseMenu.vue";
 import { useDownloader } from "~/composables/api/use-downloader";
@@ -109,7 +129,7 @@ const isOwnHousehold = computed(() => {
 
   return auth.user.value.householdId === book.value.householdId;
 });
-const canEdit = computed(() => isOwnGroup.value && isOwnHousehold.value);
+const canEdit = computed(() => isOwnGroup.value && isOwnHousehold.value && !!auth.user.value?.canOrganize); // KH: organizers only
 
 const api = useUserApi();
 const download = useDownloader();
@@ -127,8 +147,19 @@ const headerButtons = computed<ButtonOption[]>(() => [
         loading: downloadingPdf.value,
       }]
     : []),
-  ...(canEdit.value ? [{ icon: $globals.icons.edit, text: i18n.t("general.edit"), event: "edit" }] : []),
+  // KH: edit and delete only for people who organize (collectionMenu)
+  ...collectionMenu("page", canEdit.value).map(entry => ({
+    icon: $globals.icons[entry.icon as keyof typeof $globals.icons],
+    text: i18n.t(entry.text),
+    event: entry.event,
+  })),
 ]);
+
+function onMenu(event: string) {
+  if (event === "download-pdf") downloadPdf();
+  else if (event === "edit") handleEditCookbook();
+  else if (event === "delete") dialogStates.delete = true;
+}
 
 async function downloadPdf() {
   if (!book.value || downloadingPdf.value) {
@@ -148,12 +179,23 @@ async function downloadPdf() {
 
 const dialogStates = reactive({
   edit: false,
+  delete: false,
 });
 
 const editTarget = ref<CookBookOut | null>(null);
 function handleEditCookbook() {
   dialogStates.edit = true;
   editTarget.value = book.value;
+}
+
+/** KH: deletes this collection and goes back to the list. */
+async function deleteCookbook() {
+  if (!book.value) {
+    return;
+  }
+  await actions.deleteOne(book.value.id);
+  dialogStates.delete = false;
+  router.push(`/g/${route.params.groupSlug}/sammlungen`);
 }
 
 async function editCookbook() {

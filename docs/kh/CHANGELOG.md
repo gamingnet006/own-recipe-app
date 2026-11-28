@@ -14,6 +14,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Einheiten nach Wunsch: Jede Person wählt unter Einstellungen, ob Einheiten kurz (EL, g), ausgeschrieben (Esslöffel, Gramm) oder wie hinterlegt stehen (Migration kh0017).
 - Rezeptfoto antippen oder anklicken zeigt es groß; Pfeile, Pfeiltasten oder Wischen blättern durch alle Fotos, „×“ oder Esc schließt.
 - Zutaten in zwei Spalten wie bei Chefkoch: links Menge und Einheit, rechts Zutat und Hinweis. Zeilen wie „Für den Boden:“ oder „Teig:“ werden beim Einlesen zur Überschrift der nächsten Zutat und stehen fett zwischen den Gruppen.
+- Sammlungen: „Mehr → Sammlungen“ zeigt jetzt eine Liste deiner Sammlungen (zum Beispiel „Auflauf“); Antippen öffnet die Rezepte der Sammlung. Dort bearbeitest oder löschst du sie über das Menü ⋮. Die alte Verwaltungsseite (zum Sortieren) ist im ⋮-Menü der Liste unter „Sammlungen verwalten“.
 
 - Review hints: "ingredient not used" also matches compound words either way ("Lachs" in a step, "Lachsfilets TK" in
   the list; "Spinat" and "Rahmspinat"), parts of 4 letters or more.
@@ -31,6 +32,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Security: Dependabot alerts fixed through pnpm `overrides` in `frontend/pnpm-workspace.yaml` (tinypool 2.2.0,
   glob 14.0.6, minimatch 11.0.5, uuid 11.1.1; all transitive build and test tooling). Secret scanning's three AWS
   findings are Mealie's scraped test pages and are closed as "used in tests".
+- Collections: More → Collections opens a list of the collections (page `/g/<group>/sammlungen`); tapping one opens its recipes. The collection page has a ⋮ menu with Edit and Delete (people who organize). Mealie's management page (`/cookbooks`, for reordering) moved to "Manage collections" in the list's ⋮ menu; `/cookbooks?new=1` opens the create dialog.
 
 ## [v1.6] - 2026-11-25
 
