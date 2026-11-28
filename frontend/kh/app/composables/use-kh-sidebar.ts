@@ -4,6 +4,7 @@
 import type { Composer } from "vue-i18n";
 import { KhNavigationApi } from "../lib/api/navigation";
 import { asKhAccent, type KhAccent } from "../lib/accent-colours";
+import { asKhUnitStyle, khUnitStyle, type KhUnitStyle } from "../lib/unit-style";
 import { asKhLocale, type KhLocale } from "../lib/locale";
 import { useRequests } from "~/composables/api/api-client";
 import { useGlobalI18n } from "~/composables/use-global-i18n";
@@ -26,6 +27,7 @@ export function resetKhSidebar(): void {
   khSidebar.simple = false;
   khSidebar.locale = null;
   khSidebar.accent = null;
+  khUnitStyle.value = null;
   khSidebar.userId = null;
   failedLoad = null;
 }
@@ -43,6 +45,7 @@ export async function loadKhSidebarFor(userId: string, i18n?: Composer): Promise
     khSidebar.simple = data.simple;
     khSidebar.locale = asKhLocale(data.locale);
     khSidebar.accent = asKhAccent(data.accent);
+    khUnitStyle.value = asKhUnitStyle(data.units);
     khSidebar.userId = userId;
   }
   else {
@@ -110,6 +113,21 @@ export function saveKhAccent(accent: KhAccent | null): Promise<void> {
     if (!data) {
       alert.error(useGlobalI18n().t("events.something-went-wrong"));
       khSidebar.accent = previous;
+    }
+  });
+  return saves;
+}
+
+/** Keeps how the person wants units shown on their account (null: as stored per unit); shown at once, a failure is
+ * reported and the old choice comes back. */
+export function saveKhUnitStyle(units: KhUnitStyle | null): Promise<void> {
+  const previous = khUnitStyle.value;
+  khUnitStyle.value = units;
+  saves = saves.then(async () => {
+    const { data } = await new KhNavigationApi(useRequests()).put(khSidebar.hidden, undefined, undefined, undefined, units ?? "default");
+    if (!data) {
+      alert.error(useGlobalI18n().t("events.something-went-wrong"));
+      khUnitStyle.value = previous;
     }
   });
   return saves;

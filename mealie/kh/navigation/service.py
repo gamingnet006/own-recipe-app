@@ -22,6 +22,7 @@ def load_navigation(session: Session, user_id: UUID4) -> NavigationSettings:
         simple=bool(row and row.simple),
         locale=known_locale(row.locale if row else None),
         accent=known_accent(row.accent if row else None),
+        units=row.units if row and row.units in ("short", "long") else None,  # type: ignore[arg-type]
     )
 
 
@@ -32,6 +33,7 @@ def save_navigation(
     simple: bool | None = None,
     locale: str | None = None,
     accent: str | None = None,
+    units: str | None = None,
 ) -> None:
     """Stores the given parts for the user (None keeps the stored part). Commits."""
     row = _row(session, user_id)
@@ -46,6 +48,8 @@ def save_navigation(
         row.locale = locale
     if accent is not None:
         row.accent = None if accent == FOLLOW_INSTALLATION else accent
+    if units is not None:
+        row.units = None if units == "default" else units
     session.commit()
 
 

@@ -29,6 +29,7 @@ look), "Auf diesem Gerät" (setup, oven, nutrition, timer), "Familie & Verwaltun
               </template>
             </v-list-item>
             <KhAccentRow />
+            <KhUnitsRow />
             <v-list-item :title="$t('kh.simple.title')" :subtitle="$t('kh.simple.text')">
               <template #append>
                 <v-switch

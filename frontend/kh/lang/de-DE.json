@@ -161,6 +161,13 @@
       "setup": "Welche Farbe soll Kochheft haben?",
       "setup-hint": "Sie gilt für alle, die keine eigene Farbe wählen, und für die Anmeldeseite. Das App-Symbol auf dem Home-Bildschirm bekommt sie beim Hinzufügen."
     },
+    "units": {
+      "title": "Einheiten",
+      "short": "Kurz (EL, g)",
+      "long": "Ausgeschrieben (Esslöffel, Gramm)",
+      "default": "Wie hinterlegt",
+      "hint": "So werden Einheiten in Rezepten angezeigt. „Wie hinterlegt“ folgt der Einstellung der jeweiligen Einheit."
+    },
     "nav": {
       "customize": "Anpassen",
       "intake": "Eingang",

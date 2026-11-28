@@ -38,6 +38,8 @@ Kochheft spricht Deutsch und Englisch (auf Englisch heißt die App „Cookbook�
 
 Farbe: Zehn Farben (Salbei, Waldgrün, Petrol, Blau, Indigo, Lila, Beere, Tomatenrot, Terrakotta, Senf), jede hell und dunkel auf Lesbarkeit geprüft. Der erste Einrichtungsschritt legt die Farbe der Installation fest (Anmeldeseite und alle ohne eigene Wahl); jede Person wählt ihre eigene unter **Einstellungen → Farbe** oder bleibt bei „Wie die Installation“. Das Logo in der Kopfzeile und auf den Anmeldeseiten hat diese Farbe. Das App-Symbol auf dem Home-Bildschirm behält die Farbe der Installation (iOS merkt es sich beim Hinzufügen); die Farbe der Browserleiste folgt ihr.
 
+Einheiten: Unter **Einstellungen → Einheiten** wählt jede Person, wie Einheiten in Rezepten stehen: „Kurz“ (EL, g, TL), „Ausgeschrieben“ (Esslöffel, Gramm, Teelöffel) oder „Wie hinterlegt“ (die Einstellung der jeweiligen Einheit). Die Wahl gilt auf allen Geräten dieser Person.
+
 ### Voraussetzungen
 
 - **Ein Rechner, der dauernd läuft:**
@@ -557,6 +559,8 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 In English the app is called **Cookbook** (in German: Kochheft). It speaks German or English: the first setup starts with the choice of the language for the installation, and each person can change theirs under **More → Settings → Language**; the choice is kept on their account and follows them to every device. Mealie's cookbooks are called **Collections** here.
 
 Colour: ten colours (Sage, Forest green, Teal, Blue, Indigo, Purple, Berry, Tomato red, Terracotta, Mustard), each checked for readability in light and dark. The first setup step sets the installation's colour (sign-in page and everybody without their own choice); each person picks their own under **Settings → Colour** or stays with "Like the installation". The logo in the header and on the sign-in pages is drawn in that colour. The app icon on the home screen keeps the installation's colour (iOS remembers it when the app is added); the browser bar colour follows it.
+
+Units: under **Settings → Units** each person chooses how units show in recipes: "Short" (tbsp, g), "Spelled out" (tablespoon, gram) or "As saved" (each unit's own setting). The choice applies on all that person's devices.
 
 ### Requirements
 

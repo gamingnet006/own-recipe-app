@@ -3,6 +3,7 @@ import { useLocales } from "../use-locales";
 import { useGlobalI18n } from "../use-global-i18n";
 import { formatAmount } from "~~/kh/app/lib/amounts"; // KH: one amount display for every view (D39)
 import { khExtra } from "~~/kh/app/lib/amounts-store";
+import { khUnitName } from "~~/kh/app/lib/unit-style";
 import type { IngredientFoodCreate, IngredientUnitCreate, IngredientFoodOut, IngredientFoodSummary, IngredientUnitOut, RecipeDraft, RecipeIngredient } from "~/lib/api/types/recipe";
 
 const { frac } = useFraction();
@@ -21,6 +22,11 @@ export function useFoodName(food: IngredientFoodCreate | IngredientFoodOut | Ing
 function useUnitName(unit: IngredientUnitCreate | IngredientUnitOut | undefined, usePlural: boolean) {
   if (!unit) {
     return "";
+  }
+
+  const personal = khUnitName(unit, usePlural); // KH: the person's own unit style (short, long) beats the stored one
+  if (personal !== null) {
+    return personal;
   }
 
   let returnVal = "";

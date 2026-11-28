@@ -145,6 +145,7 @@ import {
   mdiUndo,
   mdiWeatherNight,
   mdiPalette, // KH: the colour row of the settings (wave 2)
+  mdiRuler, // KH: the unit style row of the settings
   mdiWeatherSunny,
   mdiWebhook,
   mdiWindowClose,
@@ -283,6 +284,7 @@ export const icons = {
   upload: mdiCloudUpload,
   weatherNight: mdiWeatherNight,
   palette: mdiPalette, // KH: wave 2
+  ruler: mdiRuler, // KH: unit style row
   weatherSunny: mdiWeatherSunny,
   webhook: mdiWebhook,
   windowClose: mdiWindowClose,

@@ -3,6 +3,7 @@
 import { BaseAPI } from "~/lib/api/base/base-clients";
 import type { KhAccent } from "../accent-colours";
 import type { KhLocale } from "../locale";
+import type { KhUnitStyle } from "../unit-style";
 
 export interface KhNavigationSettings {
   /** Keys of the side-menu entries the person hid. */
@@ -13,6 +14,8 @@ export interface KhNavigationSettings {
   locale: KhLocale | null;
   /** The own accent colour; null: the installation's. */
   accent: KhAccent | null;
+  /** How units show in recipes; null: as stored per unit. */
+  units: KhUnitStyle | null;
 }
 
 export class KhNavigationApi extends BaseAPI {
@@ -22,11 +25,11 @@ export class KhNavigationApi extends BaseAPI {
   }
 
   /** Stores the own hidden entries; without SIMPLE, LOCALE or ACCENT the stored parts stay ("installation" gives the
-   * own colour up). */
-  async put(hidden: string[], simple?: boolean, locale?: KhLocale, accent?: KhAccent | "installation") {
-    return await this.requests.put<KhNavigationSettings, { hidden: string[]; simple?: boolean; locale?: KhLocale; accent?: KhAccent | "installation" }>(
+   * own colour up, "default" the unit style). */
+  async put(hidden: string[], simple?: boolean, locale?: KhLocale, accent?: KhAccent | "installation", units?: KhUnitStyle | "default") {
+    return await this.requests.put<KhNavigationSettings, { hidden: string[]; simple?: boolean; locale?: KhLocale; accent?: KhAccent | "installation"; units?: KhUnitStyle | "default" }>(
       "/api/kh/navigation",
-      { hidden, simple, locale, accent },
+      { hidden, simple, locale, accent, units },
     );
   }
 

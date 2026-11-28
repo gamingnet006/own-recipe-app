@@ -161,6 +161,13 @@
       "setup": "Which colour should @:{'kh.app.name'} have?",
       "setup-hint": "It applies to everyone who does not choose their own colour, and to the sign-in page. The app icon on the home screen gets it when it is added."
     },
+    "units": {
+      "title": "Units",
+      "short": "Short (tbsp, g)",
+      "long": "Spelled out (tablespoon, gram)",
+      "default": "As saved",
+      "hint": "How units show in recipes. “As saved” follows each unit’s own setting."
+    },
     "nav": {
       "customize": "Customize",
       "intake": "Intake",

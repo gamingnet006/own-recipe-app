@@ -41,6 +41,7 @@ def test_default_hides_nothing(api_client: TestClient, unique_user: TestUser):
         "simple": False,
         "locale": None,
         "accent": None,
+        "units": None,
     }
 
 
@@ -51,9 +52,16 @@ def test_round_trip_without_duplicates_in_the_menus_order(api_client: TestClient
         "simple": False,
         "locale": None,
         "accent": None,
+        "units": None,
     }
     assert hidden_of(api_client, unique_user) == ["finder", "timeline"]
-    assert put(api_client, unique_user, []).json() == {"hidden": [], "simple": False, "locale": None, "accent": None}
+    assert put(api_client, unique_user, []).json() == {
+        "hidden": [],
+        "simple": False,
+        "locale": None,
+        "accent": None,
+        "units": None,
+    }
 
 
 @pytest.mark.parametrize("key", ["recipes", "more", "nonsense", ""])
@@ -74,9 +82,16 @@ def test_simple_view_is_stored_and_kept_by_a_hidden_only_request(api_client: Tes
         "simple": True,
         "locale": None,
         "accent": None,
+        "units": None,
     }
     # an older client sends no "simple": the stored switch stays
-    assert put(api_client, unique_user, []).json() == {"hidden": [], "simple": True, "locale": None, "accent": None}
+    assert put(api_client, unique_user, []).json() == {
+        "hidden": [],
+        "simple": True,
+        "locale": None,
+        "accent": None,
+        "units": None,
+    }
     assert api_client.get(NAVIGATION, headers=unique_user.token).json()["simple"] is True
 
 
@@ -123,3 +138,18 @@ def test_deleting_a_user_removes_the_row(api_client: TestClient, admin_token, un
     assert api_client.delete(api_routes.admin_users_item_id(user_id), headers=admin_token).status_code in (200, 404)
     session.expire_all()
     assert session.execute(sa.select(KhUserNavigation).where(KhUserNavigation.user_id == user_id)).first() is None
+
+
+def test_unit_style_round_trip_and_default_clears_it(api_client: TestClient, unique_user: TestUser):
+    assert put(api_client, unique_user, [], units="short").json()["units"] == "short"
+    # a request without units keeps it, as for the other parts
+    assert put(api_client, unique_user, []).json()["units"] == "short"
+    assert put(api_client, unique_user, [], units="long").json()["units"] == "long"
+    assert put(api_client, unique_user, [], units="default").json()["units"] is None
+    assert put(api_client, unique_user, [], units="nonsense").status_code == 422
+
+
+def test_unit_style_is_personal(api_client: TestClient, unique_user: TestUser, household_member: TestUser):
+    put(api_client, unique_user, [], units="long")
+    assert api_client.get(NAVIGATION, headers=household_member.token).json()["units"] is None
+    put(api_client, unique_user, [], units="default")
