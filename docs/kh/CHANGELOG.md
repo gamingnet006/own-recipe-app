@@ -6,6 +6,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+## [v1.8] - 2026-11-29
+
 **Kurz gesagt:**
 - Neu: **Fehler melden**. Unter Mehr → Hilfe oder direkt an einer roten Fehlermeldung schreibst du, was nicht klappt, gern mit Bildschirmfoto. Die Admins bekommen eine Mitteilung und finden alles unter Einstellungen → Gemeldete Fehler.
 - Auch **Tipps und Ideen** lassen sich so schicken.
