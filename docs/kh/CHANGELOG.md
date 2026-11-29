@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.9] - 2026-11-29
 
 **Kurz gesagt:**
 - **Kochbuch gestalten:** Im Kochbuch unter ⋮ → PDF wählst du Format (A4, A5, Quadrat, eigene Maße, hoch oder quer) und wie die Rezepte stehen: Foto links und Rezept rechts, Foto oben oder nur Text – für das ganze Buch und pro Rezept.
