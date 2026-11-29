@@ -10,6 +10,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Kochbuch gestalten:** Im Kochbuch unter ⋮ → PDF wählst du Format (A4, A5, Quadrat, eigene Maße, hoch oder quer) und wie die Rezepte stehen: Foto links und Rezept rechts, Foto oben oder nur Text – für das ganze Buch und pro Rezept.
 - **Kapitel:** eigene Kapitel mit Bild, Rezepte verschieben und mit einer Suche nach dem Titel neue Rezepte dazuholen.
 - **Deckblatt und Rückseite** mit eigenen Bildern, dazu ein Vorwort. Die Vorschau zeigt Doppelseiten und passt auf Handy, iPad und Mac.
+- **PDF für alle:** „Als PDF herunterladen“ macht das Buch auf eurem Server genau in der gewählten Größe – auch am iPad und in Safari.
+- **Groß ansehen:** Eine Doppelseite in der Vorschau antippen und blättern.
+- **Alle ohne Hinweise übernehmen:** Im Eingang speichert ein Knopf alle fertigen Entwürfe ohne Hinweis auf einmal, praktisch nach einem großen Notizen-Import.
 
 - Book designer (D99, spec `docs/kh/specs/2026-11-29-kochbuch-editor-design.md`): the print settings gain `format`
   (a4/a5/square/custom with `widthMm`/`heightMm` 80–420), `landscape`, `layout` (spread/top/text, default `top` as
@@ -19,6 +22,18 @@ Notable changes per release. Every release is a git tag with the app image in GH
   under `<data>/kh/books/<id>/`, removed with the cookbook). "+ Add recipe" gives a recipe the cookbook's category
   (one-category cookbooks). The preview shows spreads; the print uses the same pages with `@page size` of the format.
   "Neu in Kochheft" 1.9.
+- Server PDF (D100): `POST /api/kh/print/pdf` takes the book's HTML document (preview pages, `kh-print.css`, `@page`
+  rule; at most 5 MB) and returns the PDF made by WeasyPrint 70. Its fetcher reads only recipe photos and the own
+  pictures of cookbooks the user may see, straight from the data folder; nothing else is fetched. One PDF at a time.
+  The image gains Pango, HarfBuzz-subset, Roboto and DejaVu (about 15 MB). The print CSS has a `display: block`
+  fallback for spreads, fixed picture shares on cover and back and the back text placed at the foot, so browser print
+  and server PDF match. "Print directly" stays.
+- Spread zoom: tapping a spread in the preview shows it large in a full-screen dialog with paging (buttons, arrow keys).
+- Security (upstream check, no new Mealie release after 3.31.0): authlib 1.9.5 → 1.9.9 (JOSE and OAuth advisories of
+  14.–17.11.), pypdf 7.1.0 → 7.1.1 (memory use of crafted PDFs, advisories of 18.11.). pypdf 7.2.0 (advisories of
+  26.11.) follows once it is past the five-day cooling window of `exclude-newer`.
+- Intake: "Save all without hints" approves every ready draft without warnings one after the other, with the AI's and
+  the Notes folder's categories, without force (new possible doubles stay).
 
 ## [v1.8.1] - 2026-11-29
 

@@ -33,7 +33,7 @@ dependencies = [
     "isodate==0.7.2",
     "text-unidecode==1.3",
     "rapidfuzz==3.14.6",
-    "authlib==1.9.5",
+    "authlib==1.9.9",  # KH: security update (advisories of 14.–17.11.2026), ahead of Mealie
     "html2text==2025.4.15",
     "paho-mqtt==2.2.0",
     "pydantic-settings==2.16.2",
@@ -47,7 +47,8 @@ dependencies = [
     "httpx-curl-cffi==0.1.5",
     "fpdf2==2.9.0",
     "pywebpush==2.5.0",  # KH: web push for "Mitteilungen" (D75), MPL-2.0
-    "pypdf==7.1.0",
+    "pypdf==7.1.1",  # KH: reads shared PDFs (D84), BSD-3-Clause; 7.1.1 for the advisories of 18.11.2026
+    "weasyprint==70.0",  # KH: the cookbook PDF on the server (D100), BSD-3-Clause
 ]
 
 [project.scripts]

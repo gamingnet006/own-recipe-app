@@ -2,7 +2,14 @@
 the same pages one after the other at that size. What the preview shows is what the print dialog prints. -->
 <template>
   <div v-if="chapters.some(chapter => chapter.entries.length)" class="kh-print" :class="{ 'kh-preview': preview }" :style="pageVars">
-    <div v-for="(spread, s) in spreads" :key="s" class="kh-spread">
+    <div
+      v-for="(spread, s) in spreads"
+      :key="s"
+      class="kh-spread"
+      v-bind="zoomable ? { 'role': 'button', 'tabindex': 0, 'aria-label': $t('kh.book.zoom-open', { n: s + 1 }) } : {}"
+      @click="zoomable && onOpen!(s)"
+      @keydown.enter="zoomable && onOpen!(s)"
+    >
       <template v-for="side in SIDES" :key="side">
         <div v-if="!spread[side]" class="kh-sheet kh-none" aria-hidden="true" />
         <section v-else class="kh-sheet" :class="[`kh-${side}`, `kh-page-${spread[side]!.kind}`, { 'kh-first': s === firstSpread && side === firstSide }]">
@@ -87,7 +94,7 @@ the same pages one after the other at that size. What the preview shows is what 
 import KhPrintRecipe from "./KhPrintRecipe.vue";
 import { bookImageUrl, type KhBookImageName, type KhBookSettings } from "../lib/api/books";
 import type { BookEntry } from "../lib/book";
-import { pageSize, type BookChapterView, type BookPage, type BookSpread } from "../lib/book-pages";
+import { pageRule, pageSize, type BookChapterView, type BookPage, type BookSpread } from "../lib/book-pages";
 import type { Oven } from "../lib/oven";
 import { useStaticRoutes } from "~/composables/api";
 import type { RecipeOut } from "~/lib/api/types/recipe";
@@ -96,7 +103,6 @@ const SIDES = ["left", "right"] as const;
 const A4_WIDTH = 210; // the type was set for A4; other formats scale it, within limits
 const SCALE_MIN = 0.8;
 const SCALE_MAX = 1.15;
-const PAGE_MARGIN_MM = 12;
 
 const props = defineProps<{
   settings: KhBookSettings;
@@ -114,9 +120,12 @@ const props = defineProps<{
   oven: Oven | null;
   /** On screen as spreads instead of the printout. */
   preview: boolean;
+  /** A tapped spread (its index) to show large; declared as a prop so the spreads are buttons only with a listener. */
+  onOpen?: (spread: number) => void;
 }>();
 
 const { recipeImage } = useStaticRoutes();
+const zoomable = computed(() => props.preview && !!props.onOpen);
 
 const size = computed(() => pageSize(props.settings));
 const pageVars = computed(() => ({
@@ -129,8 +138,7 @@ const pageVars = computed(() => ({
 let pageStyle: HTMLStyleElement | null = null;
 watchEffect(() => {
   pageStyle ??= document.head.appendChild(document.createElement("style"));
-  const page = `size: ${size.value.width}mm ${size.value.height}mm; margin: ${PAGE_MARGIN_MM}mm;`;
-  pageStyle.textContent = `@page { ${page} }`;
+  pageStyle.textContent = pageRule(props.settings);
 });
 onBeforeUnmount(() => pageStyle?.remove());
 

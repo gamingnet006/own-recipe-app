@@ -93,6 +93,11 @@ export class KhBooksApi extends BaseAPI {
     return await this.requests.get<Record<string, KhRecipeFlags>>(`${base}/recipes/flags?slugs=${slugs.map(encodeURIComponent).join(",")}`);
   }
 
+  /** The book's PDF (D100), laid out on the server from HTML, the document of bookDocument. */
+  async pdf(html: string) {
+    return await this.requests.post<Blob, { html: string }>(`${base}/print/pdf`, { html }, { responseType: "blob" });
+  }
+
   /** Stores an own picture of the book (D99). */
   async putImage(cookbookId: string, name: KhBookImageName, file: File) {
     const form = new FormData();

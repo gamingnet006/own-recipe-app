@@ -37,6 +37,19 @@ function render(settings = book(), list = entries, oven: "fan" | null = null, pr
 }
 
 describe("KhPrintBook", () => {
+  test("in the preview a spread opens large on a tap, only where someone listens", async () => {
+    const opened: number[] = [];
+    const settings = book();
+    const chapters = [{ id: "", name: "", image: false, entries }];
+    const props = { settings, spreads: bookSpreads(settings, chapters), chapters, cookbookId: null, imageVersion: 0, coverRecipe: null, numbered: true, oven: null };
+    const zoomable = mount(KhPrintBook, { props: { ...props, preview: true, onOpen: (n: number) => opened.push(n) }, global: { stubs: { SafeMarkdown: markdown } } });
+    await zoomable.findAll(".kh-spread")[1]!.trigger("click");
+    expect(opened).toEqual([1]);
+    expect(zoomable.find(".kh-spread").attributes("role")).toBe("button");
+    expect(render(settings, entries, null, true).find(".kh-spread").attributes("role")).toBeUndefined();
+    expect(render().find(".kh-spread").attributes("role")).toBeUndefined();
+  });
+
   test("title page, numbered table of contents and a numbered sheet per recipe", () => {
     const wrapper = render();
     expect(wrapper.find(".kh-page-cover").text()).toContain("Kuchen");

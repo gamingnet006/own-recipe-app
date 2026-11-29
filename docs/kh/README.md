@@ -185,6 +185,7 @@ Danach wartet das Rezept als Entwurf unten im **Eingang** und ist nach ein paar 
 
 - Unter dem Ergebnis trägst du bei Bedarf **Portionen**, **Portionsangabe** und **Ergibt Text** ein, zum Beispiel 1 und „Springform Ø 26 cm“. Sie werden beim Übernehmen mitgespeichert.
 - **Übernehmen** speichert das Rezept, **Übernehmen und bearbeiten** öffnet es gleich zum Ändern.
+- **Alle ohne Hinweise übernehmen** (oben im Eingang, ab zwei fertigen Entwürfen) speichert alle Entwürfe ohne Hinweis so, wie sie erkannt wurden, mit den Kategorien der KI und des Notizen-Ordners. Entwürfe mit Hinweisen und mögliche Doppelte bleiben zum Prüfen stehen.
 - **Verwerfen** löscht den Entwurf samt Original.
 - Gibt es das Rezept vielleicht schon (gleicher Link, ähnlicher Titel oder dieselben Zutaten), steht oben ein Hinweis mit Link. Gelöscht wird nie etwas von selbst.
 - Ging die Erkennung schief, steht der Grund dabei, mit **Neu versuchen**.
@@ -272,7 +273,9 @@ Kochheft legt beim ersten Mal 24 Start-Schlagworte an (Frühstück, Suppe, veget
 3. **Aufbau der Rezepte:** **Foto links, Rezept rechts**, **Foto oben** oder **Nur Text**; jedes Rezept kann einen eigenen Aufbau bekommen. Ein Foto kommt nur ins Buch, wenn es beim Rezept eingeschaltet und als **Foto ist von uns** markiert ist, sonst steht das Rezept als Text.
 4. **Deckblatt:** Titel, Untertitel, ein Rezeptfoto oder ein eigenes hochgeladenes Bild, dazu ein **Vorwort**. **Rückseite:** eigenes Bild und Text.
 5. **Kapitel und Rezepte:** Am Anfang ist jede Kategorie ein Kapitel. Kapitel lassen sich umbenennen, neu anlegen, mit einem eigenen Bild für die Kapitelseite versehen und (leer) entfernen; jedes Rezept wechselt mit **Kapitel** in ein anderes. **+ Rezept hinzufügen** sucht nach dem Titel in allen Rezepten; das Rezept bekommt die Kategorie des Kochbuchs und steht danach auch im Kochbuch (bei Kochbüchern mit genau einer Kategorie). Mit der Reihenfolge **A–Z, ohne Kapitel** ist das Buch eine Liste wie früher.
-6. **Drucken / Als PDF sichern** drücken. Am Mac wählst du im Druckdialog **Als PDF sichern**. Eigene Seitengrößen druckt **Chrome oder Edge** genau so; Safari und das iPad drucken auf das eingestellte Papier. Am iPhone: **Teilen** → **Drucken**, dann das Teilen-Symbol und **In Dateien sichern**.
+6. **Als PDF herunterladen**: Kochheft setzt das PDF auf dem eigenen Server, genau in der gewählten Seitengröße, auf jedem Gerät, auch am iPad und in Safari. Es verlässt das Haus nicht. Das PDF kannst du drucken oder einem Druckdienst geben. **Direkt drucken** öffnet den Druckdialog; eigene Seitengrößen druckt dort nur **Chrome oder Edge** genau so.
+
+- **Doppelseite groß ansehen:** Tippe in der Vorschau auf eine Doppelseite; mit den Pfeilen (oder den Pfeiltasten) blätterst du. Am Handy und am iPad hochkant steht jede Seite in voller Breite, zur zweiten wischst du seitlich.
 
 - Alles wird pro Kochbuch gespeichert und gilt auf allen Geräten; eigene Bilder liegen unter `<Daten>/kh/books/` und sind im Backup. Nur der eigene Haushalt kann das Buch ändern; andere können es drucken.
 - Lange Rezepte laufen im Druck auf die nächste Seite weiter; in der Vorschau ist so eine Seite länger.
@@ -732,6 +735,7 @@ The recipe then waits as a draft at the bottom of the **Intake** and is recogniz
 
 - Below the result you can set **Servings**, **Yield** and **Yield Text** if needed, for example 1 and "springform pan Ø 26 cm". They are saved with the recipe.
 - **Save** stores the recipe, **Save and edit** opens it right away for changes.
+- **Save all without hints** (at the top of the intake, from two finished drafts) saves every draft without a hint as it was recognized, with the categories of the AI and the Notes folder. Drafts with hints and possible doubles stay for a check.
 - **Discard** deletes the draft with its original.
 - If the recipe may exist already (same link, similar title or the same ingredients), a hint with a link is shown on top. Nothing is ever deleted by itself.
 - If the recognition went wrong, the reason is shown, with **Try again**.
@@ -820,7 +824,9 @@ On first start Cookbook creates 24 starter tags (Breakfast, Soup, Vegetarian, Qu
 3. **Recipe layout:** **Photo left, recipe right**, **Photo on top** or **Text only**; each recipe can get its own. A photo only goes into the book when it is switched on for the recipe and marked **photo is ours**, otherwise the recipe is text.
 4. **Cover:** title, subtitle, a recipe photo or an own uploaded picture, plus a **foreword**. **Back cover:** own picture and text.
 5. **Chapters and recipes:** at first each category is a chapter. Chapters can be renamed, added, given an own picture for the chapter page and (when empty) removed; each recipe moves to another with **Chapter**. **+ Add recipe** searches the titles of all recipes; the recipe gets the cookbook's category and is then in the cookbook too (for cookbooks of exactly one category). With the order **A–Z, without chapters** the book is a list as before.
-6. Press **Print / save as PDF**. On a Mac choose **Save as PDF** in the print dialog. **Chrome or Edge** print own page sizes exactly; Safari and the iPad print on the paper they are set to. On an iPhone: **Share** → **Print**, then the share symbol and **Save to Files**.
+6. **Download as PDF**: Cookbook sets the PDF on your own server, at exactly the chosen page size, on every device, iPad and Safari included. It does not leave the house. Print the PDF or hand it to a print service. **Print directly** opens the print dialog; there only **Chrome or Edge** print own page sizes exactly.
+
+- **See a spread large:** tap a spread in the preview; the arrows (or the arrow keys) turn the pages. On a phone and an upright iPad each page fills the width; swipe sideways for the other.
 
 - Everything is saved per cookbook and applies on all devices; own pictures lie under `<data>/kh/books/` and are in the backup. Only the own household can change the book; others can print it.
 - Long recipes run on to the next page in print; in the preview such a page is longer.

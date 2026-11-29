@@ -13,6 +13,7 @@ BOOK_TEXT_MAX = 120  # longest title or subtitle
 BookText = Annotated[str, StringConstraints(max_length=BOOK_TEXT_MAX)]
 PAGE_MM_MIN, PAGE_MM_MAX = 80, 420  # an own page size: from a postcard to A3
 CHAPTERS_MAX = 50
+PDF_HTML_MAX = 5_000_000  # the pages of a book sent for its PDF; a book of a few hundred recipes stays well below
 Layout = Literal["spread", "top", "text"]  # photo left and recipe right, photo above the recipe, text only
 
 
@@ -71,3 +72,9 @@ class RecipeFlags(MealieModel):
     """A recipe's marks of ours."""
 
     own_photo: bool = False
+
+
+class BookPdf(MealieModel):
+    """What the editor sends for the PDF (D100): the whole HTML document of the book's pages with its print CSS."""
+
+    html: str = Field(max_length=PDF_HTML_MAX)

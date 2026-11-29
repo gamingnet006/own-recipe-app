@@ -21,13 +21,17 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         block
         size="large"
         class="mb-1"
+        :loading="pdfBusy"
         :disabled="state.empty || !state.entries.length"
-        @click="print"
+        @click="downloadPdf"
       >
-        {{ $t("kh.book.print") }}
+        {{ $t("kh.book.pdf") }}
       </v-btn>
-      <p class="text-caption text-medium-emphasis mb-4">
-        {{ $t("kh.book.print-hint") }}
+      <v-btn variant="text" block class="mb-1" :disabled="state.empty || !state.entries.length" @click="print">
+        {{ $t("kh.book.print-direct") }}
+      </v-btn>
+      <p class="text-caption text-medium-emphasis mb-4" aria-live="polite">
+        {{ $t(pdfBusy ? "kh.book.pdf-busy" : "kh.book.print-hint") }}
       </p>
 
       <section class="kh-section">
@@ -187,23 +191,40 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
       <v-alert v-if="state.empty" type="info" variant="tonal" class="d-print-none">
         {{ $t("kh.book.empty") }}
       </v-alert>
-      <KhPrintBook
-        v-else
-        :settings="settings"
-        :spreads="spreads"
-        :chapters="chapters"
-        :cookbook-id="cookbookId ?? null"
-        :image-version="imageVersion"
-        :cover-recipe="coverRecipe"
-        :numbered="mode === 'book' && state.entries.length > 1"
-        :oven="settings.oven && khOn.oven ? oven : null"
-        preview
-      />
+      <template v-else>
+        <p class="text-caption text-medium-emphasis mb-2 d-print-none">
+          {{ $t("kh.book.zoom-hint") }}
+        </p>
+        <KhPrintBook ref="previewBook" v-bind="book" :spreads="spreads" preview @open="zoomed = $event" />
+      </template>
     </div>
+
+    <!-- one spread large, with paging; never printed (the print is the book in the preview column) -->
+    <v-dialog :model-value="zoomed !== null" fullscreen class="d-print-none" @update:model-value="zoomed = null">
+      <v-card v-if="zoomed !== null">
+        <v-toolbar density="compact" color="surface">
+          <v-btn :icon="$globals.icons.chevronLeft" :disabled="zoomed === 0" :aria-label="$t('kh.book.zoom-prev')" @click="page(-1)" />
+          <v-toolbar-title class="text-body-1">
+            {{ $t("kh.book.zoom-title", { n: zoomed + 1, total: spreads.length }) }}
+          </v-toolbar-title>
+          <v-btn
+            :icon="$globals.icons.chevronRight"
+            :disabled="zoomed === spreads.length - 1"
+            :aria-label="$t('kh.book.zoom-next')"
+            @click="page(1)"
+          />
+          <v-btn :icon="$globals.icons.close" :aria-label="$t('general.close')" @click="zoomed = null" />
+        </v-toolbar>
+        <div class="kh-zoom">
+          <KhPrintBook v-bind="book" :spreads="[spreads[zoomed]!]" preview />
+        </div>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { onKeyStroke } from "@vueuse/core";
 import { computed } from "vue";
 import KhBookChapters from "./KhBookChapters.vue";
 import KhBookImageField from "./KhBookImageField.vue";
@@ -211,10 +232,14 @@ import KhBookRecipeRow from "./KhBookRecipeRow.vue";
 import KhPrintBook from "./KhPrintBook.vue";
 import { useBookSaving } from "../composables/use-kh-book";
 import type { KhBookSettings, KhRecipeFlags } from "../lib/api/books";
+import { KhBooksApi } from "../lib/api/books";
 import { editorState } from "../lib/book";
+import { bookDocument, pdfFileName, saveFile } from "../lib/book-pdf";
 import { bookSpreads, chapterViews } from "../lib/book-pages";
 import { useKhOn } from "../composables/use-kh-addons";
 import { useKhOven } from "../lib/oven";
+import { useRequests } from "~/composables/api/api-client";
+import { alert } from "~/composables/use-toast";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 
 // as the server takes them
@@ -239,6 +264,7 @@ const flags = defineModel<Record<string, KhRecipeFlags>>("flags", { required: tr
 const emit = defineEmits<{ "add-recipe": [{ slug: string; chapterId: string }] }>();
 
 const i18n = useI18n();
+const { $globals } = useNuxtApp();
 const oven = useKhOven();
 const khOn = useKhOn();
 const imageVersion = ref(Date.now()); // a picture shown fresh after each upload
@@ -256,6 +282,25 @@ const state = computed(() => editorState(props.recipes, settings.value, flags.va
 const pageSettings = computed(() => (props.mode === "book" ? settings.value : { ...settings.value, order: "alpha" as const, titlePage: false, toc: false }));
 const chapters = computed(() => chapterViews(props.recipes, state.value.entries, pageSettings.value, i18n.t("kh.book.chapter-other")));
 const spreads = computed(() => bookSpreads(pageSettings.value, chapters.value));
+// what the preview and the large view share
+const book = computed(() => ({
+  settings: settings.value,
+  chapters: chapters.value,
+  cookbookId: props.cookbookId ?? null,
+  imageVersion: imageVersion.value,
+  coverRecipe: coverRecipe.value,
+  numbered: props.mode === "book" && state.value.entries.length > 1,
+  oven: settings.value.oven && khOn.oven ? oven.value : null,
+}));
+
+// the spread shown large (its index), null while none is
+const zoomed = ref<number | null>(null);
+function page(step: number) {
+  if (zoomed.value === null) return;
+  zoomed.value = Math.min(spreads.value.length - 1, Math.max(0, zoomed.value + step));
+}
+onKeyStroke("ArrowLeft", () => page(-1));
+onKeyStroke("ArrowRight", () => page(1));
 
 // the cover picture: an own one, or the photo of a recipe marked "photo is ours"
 const ownPhotos = computed(() => props.recipes.filter(recipe => recipe.image && flags.value[recipe.slug ?? ""]?.ownPhoto));
@@ -268,6 +313,20 @@ const coverRecipe = computed(() => ownPhotos.value.find(recipe => recipe.slug ==
 
 function print() {
   window.print();
+}
+
+// the PDF from the server (D100): the preview's pages at the real size, the same on every device
+const previewBook = ref<{ $el: Node } | null>(null);
+const pdfBusy = ref(false);
+const books = new KhBooksApi(useRequests());
+async function downloadPdf() {
+  const root = previewBook.value?.$el;
+  if (!(root instanceof Element)) return;
+  pdfBusy.value = true;
+  const { data, error } = await books.pdf(bookDocument(root, settings.value, i18n.locale.value));
+  pdfBusy.value = false;
+  if (error || !data) alert.error(i18n.t("kh.book.pdf-failed"));
+  else saveFile(data, pdfFileName(settings.value.title, i18n.t("kh.book.pdf-name")));
 }
 </script>
 

@@ -16,6 +16,36 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
       <h2 class="text-h6 mb-2">
         {{ $t("kh.drafts.drafts") }}
       </h2>
+      <!-- many drafts at once (a whole Notes import): the ones without any hint are saved in one go -->
+      <v-btn
+        v-if="ready.length > 1"
+        color="success"
+        variant="tonal"
+        block
+        class="mb-2"
+        :prepend-icon="$globals.icons.check"
+        @click="bulk.open = true"
+      >
+        {{ $t("kh.drafts.bulk-button", { n: ready.length }) }}
+      </v-btn>
+      <BaseDialog
+        v-model="bulk.open"
+        keep-open
+        :title="$t('kh.drafts.bulk-title')"
+        :icon="$globals.icons.check"
+        can-submit
+        :loading="bulk.busy"
+        :submit-text="$t('kh.drafts.bulk-submit')"
+        @submit="approveAll"
+      >
+        <v-card-text>
+          <p>{{ $t("kh.drafts.bulk-text", { n: ready.length }) }}</p>
+          <v-progress-linear v-if="bulk.busy" :model-value="(bulk.done / Math.max(bulk.total, 1)) * 100" color="success" class="mt-3" />
+          <p v-if="bulk.busy" class="text-caption mt-1">
+            {{ $t("kh.drafts.bulk-progress", { done: bulk.done, n: bulk.total }) }}
+          </p>
+        </v-card-text>
+      </BaseDialog>
       <v-list lines="three" class="mb-4">
         <v-list-item v-for="draft in drafts" :key="draft.id" :to="`/g/${groupSlug}/drafts/${draft.id}`">
           <template #prepend>
@@ -78,6 +108,8 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
 <script setup lang="ts">
 import type { KhDraft } from "~~/kh/app/lib/api/drafts";
 import {
+  bulkApprovable,
+  bulkChanges,
   draftTitle,
   errorText,
   resumeWhen,
@@ -91,6 +123,7 @@ import {
 import { SETUP_PATH } from "~~/kh/app/lib/device-setup";
 import { hasSharedImport, readSharedImport } from "~~/kh/app/lib/shared-import";
 import { useStaticRoutes } from "~/composables/api";
+import { useCategoryStore } from "~/composables/store/use-category-store";
 import { alert } from "~/composables/use-toast";
 
 definePageMeta({
@@ -148,6 +181,31 @@ function byline(draft: KhDraft): string {
 async function onSubmitted() {
   // the shared link or text is handed in: a reload, or iOS reopening the home-screen app, must not fill it in again
   if (hasSharedImport(route.query)) await router.replace({ query: {} });
+  await Promise.all([reload(), refreshCount()]);
+}
+
+// "Alle ohne Hinweise übernehmen": the ready drafts without any hint, saved one after the other
+const ready = computed(() => bulkApprovable(drafts.value));
+const bulk = reactive({ open: false, busy: false, done: 0, total: 0 });
+const { store: categories, actions: categoryActions } = useCategoryStore();
+
+async function approveAll() {
+  const list = [...ready.value];
+  Object.assign(bulk, { busy: true, done: 0, total: list.length });
+  const canCreate = !!useMealieAuth().user.value?.canOrganize;
+  await categoryActions.refresh();
+  let failed = 0;
+  for (const draft of list) {
+    const refs = categories.value.map(({ id, name, slug }) => ({ id, name, slug }));
+    const { error } = await api.approve(draft.id, false, bulkChanges(draft, refs, canCreate));
+    if (error) failed++;
+    bulk.done++;
+    if (draft.folder) await categoryActions.refresh(); // a folder category made just now is found by the next draft
+  }
+  Object.assign(bulk, { busy: false, open: false });
+  const saved = list.length - failed;
+  if (failed) alert.warning(i18n.t("kh.drafts.bulk-some-failed", { saved, failed }));
+  else alert.success(i18n.t("kh.drafts.bulk-done", { n: saved }));
   await Promise.all([reload(), refreshCount()]);
 }
 

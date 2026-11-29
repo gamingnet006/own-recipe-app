@@ -157,6 +157,16 @@ RUN apt-get update \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
+# KH: text layout and type for the server-side PDF of a cookbook (D100, WeasyPrint)
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+    fonts-dejavu-core \
+    fonts-roboto-unhinted \
+    libharfbuzz-subset0 \
+    libpango-1.0-0 \
+    libpangoft2-1.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
 # KH: the voice model, served by the SPA module next to the app (P7.5); the Workbox precache only takes js, css, html
 # and images, so it is fetched on first use only.
 COPY --from=voice-model /out/ $VENV_PATH/lib/python3.14/site-packages/mealie/frontend/kh-models/

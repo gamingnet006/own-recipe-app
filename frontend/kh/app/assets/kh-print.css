@@ -5,6 +5,7 @@
    a page break, and so an empty page, where the print enters and leaves the book */
 
 .kh-print {
+  font-family: Roboto, "DejaVu Sans", sans-serif; /* the app's type; the server's PDF has both (D100) */
   --mm: 1mm;
   --pw: 210;
   --ph: 297;
@@ -16,6 +17,7 @@
 /* The base size sits on the sheets, not on .kh-print: in the preview a spread is the size container, and an element
    cannot measure itself, so a size on it would follow the window instead of the sheet */
 .kh-print .kh-sheet {
+  --pad: 0mm; /* the sheet's own margin: none in print, where the page has one */
   font-size: calc(var(--mm) * 3.6 * var(--scale));
   line-height: 1.4;
   position: relative;
@@ -62,15 +64,16 @@
   margin: 0 0 calc(var(--mm) * 1.5);
 }
 
-/* Cover: picture on top, title below; without a picture the title in the middle */
+/* Cover: picture on top, title below; without a picture the title in the middle. The pictures of cover and back have
+   a fixed share of the page, as the server's PDF (WeasyPrint) does not shrink a picture in a flex column */
 .kh-page-cover {
   display: flex;
   flex-direction: column;
 }
 .kh-cover-image {
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
+  height: 65%;
+  flex: none;
   object-fit: cover;
   margin-bottom: calc(var(--mm) * 6);
 }
@@ -121,19 +124,19 @@
   margin-top: calc(var(--mm) * 3);
 }
 
-.kh-page-back {
-  display: flex;
-  flex-direction: column;
-}
 .kh-back-image {
+  display: block;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
+  height: 65%;
   object-fit: cover;
   margin-bottom: calc(var(--mm) * 6);
 }
+/* at the foot of the page; placed, because the server's PDF has no auto margins in a flex column */
 .kh-back-text {
-  margin-top: auto;
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
 }
 
 .kh-nr {
@@ -192,7 +195,25 @@
   aspect-ratio: var(--pw) / var(--ph);
   background: #fff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-  padding: calc(var(--mm) * 12);
+  --pad: calc(var(--mm) * 12);
+  padding: var(--pad);
+}
+.kh-preview .kh-spread[role="button"] {
+  cursor: zoom-in;
+}
+/* The large view: the whole spread as big as the screen holds it; upright on a phone or iPad two screens wide, a page
+   each, to scroll across */
+.kh-zoom {
+  overflow: auto;
+  padding: 16px;
+}
+.kh-zoom .kh-preview .kh-spread {
+  width: min(100%, calc((100vh - 96px) * 2 * var(--pw) / var(--ph)));
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .kh-zoom .kh-preview .kh-spread {
+    width: min(200%, calc((100vh - 96px) * 2 * var(--pw) / var(--ph)));
+  }
 }
 .kh-preview .kh-none {
   visibility: hidden;
@@ -227,6 +248,7 @@
   /* The pages one after the other at the real size inside the page margins (one millimetre less, so rounding never
      spills a page over); pictures and title pages fill one page, a recipe may run on */
   .kh-preview .kh-spread {
+    display: block; /* the server's PDF (WeasyPrint) has no "contents" and keeps this; browsers take the next line */
     display: contents;
   }
   .kh-print .kh-sheet {
@@ -234,6 +256,7 @@
     width: auto;
     aspect-ratio: auto;
     box-shadow: none;
+    --pad: 0mm;
     padding: 0;
     min-height: calc(var(--ph) * 1mm - 25mm);
     break-before: page;

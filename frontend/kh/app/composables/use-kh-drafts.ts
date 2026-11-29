@@ -3,6 +3,7 @@
 import { useRequests } from "~/composables/api/api-client";
 import {
   KhDraftsApi,
+  type KhCategoryRef,
   type KhDraft,
   type KhDraftWarning,
   type KhFileImport,
@@ -12,6 +13,7 @@ import {
 } from "../lib/api/drafts";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 import type { KhDraftAmounts } from "../lib/api/amounts";
+import { withFolderCategory } from "../lib/draft-edit";
 import { existingRefs, recognizedTags } from "../lib/draft-tags";
 import en from "../../lang/en-US.json";
 
@@ -172,6 +174,20 @@ export function recipeChanges(recipe: RecipeOut | null): KhRecipeChanges {
     tags: recognizedTags(recipe),
     recipeCategory: existingRefs(recipe?.recipeCategory),
   };
+}
+
+/** The drafts "Alle ohne Hinweise übernehmen" saves: ready for review and without any hint (no possible double, nothing
+ * that looks wrong), so there is nothing a person would have to decide. */
+export function bulkApprovable(list: KhDraft[]): KhDraft[] {
+  return list.filter(draft => draft.status === "ready" && !draft.warnings.length);
+}
+
+/** What a draft is saved with when nobody opened it: what the review starts with (the recognized values and the
+ * categories the AI chose) plus the category of its Notes folder, as the review would add it. */
+export function bulkChanges(draft: KhDraft, categories: KhCategoryRef[], canCreate: boolean): KhRecipeChanges {
+  const changes = recipeChanges(draft.recipe);
+  if (!draft.folder) return changes;
+  return { ...changes, recipeCategory: withFolderCategory(changes.recipeCategory ?? [], categories, draft.folder, canCreate) };
 }
 
 /** Where approving leads: the saved recipe, in Mealie's edit mode for "Save and edit". */

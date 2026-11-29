@@ -141,7 +141,14 @@
       "try-now": "Try now",
       "when-today": "today from {time}",
       "when-tomorrow": "tomorrow from {time}",
-      "when-date": "on {date} from {time}"
+      "when-date": "on {date} from {time}",
+      "bulk-button": "Save all without hints ({n})",
+      "bulk-title": "Save all without hints",
+      "bulk-submit": "Save",
+      "bulk-text": "{n} drafts without hints are saved as recipes as they were recognized, with the categories of the AI and the Notes folder. Drafts with hints stay in the inbox for a check.",
+      "bulk-progress": "{done} of {n} saved …",
+      "bulk-done": "{n} recipes saved.",
+      "bulk-some-failed": "{saved} recipes saved, {failed} not – they stay in the inbox."
     },
     "theme": {
       "title": "Appearance",
@@ -408,7 +415,6 @@
       "own-photo": "The photo is ours",
       "own-photo-hint": "Only for photos you took yourselves",
       "servings": "Servings",
-      "print": "Print / Save as PDF",
       "empty": "This cookbook finds no recipes. Adjust the filter in the cookbook.",
       "forbidden": "Only the own household can change this cookbook",
       "save-failed": "Saving did not work.",
@@ -417,7 +423,7 @@
       "reload": "Reload",
       "retry": "Try again",
       "flag-forbidden": "You may not change this recipe",
-      "print-hint": "Chrome or Edge on a Mac or PC print own page sizes exactly; Safari and the iPad print on the paper they are set to.",
+      "print-hint": "The PDF has exactly the chosen page size on every device, iPad included. Printing directly works the same in Chrome or Edge; Safari and the iPad print on their set paper instead.",
       "format": "Format",
       "format-a4": "A4",
       "format-a5": "A5",
@@ -464,7 +470,17 @@
       "image-change": "Other picture",
       "image-remove": "Remove picture",
       "image-failed": "The picture could not be saved. Take a photo (JPEG, PNG, HEIC) up to 20 MB.",
-      "photo-servings": "Photo and servings"
+      "photo-servings": "Photo and servings",
+      "zoom-hint": "Tap a spread to see it large.",
+      "zoom-open": "See spread {n} large",
+      "zoom-title": "Spread {n} of {total}",
+      "zoom-prev": "Previous spread",
+      "zoom-next": "Next spread",
+      "pdf": "Download as PDF",
+      "pdf-busy": "Making the PDF …",
+      "pdf-failed": "The PDF could not be made. Please try again.",
+      "print-direct": "Print directly",
+      "pdf-name": "Cookbook"
     },
     "duplicates": {
       "description": "Recipes that may be the same. Keep both or delete one.",
@@ -1306,6 +1322,18 @@
         "waiting": {
           "title": "Waiting instead of failing",
           "text": "When the AI quota is used up, new recipes wait in the inbox and go on by themselves once there is quota again."
+        },
+        "pdf": {
+          "title": "A PDF for every device",
+          "text": "“Download as PDF” makes the cookbook on your server at exactly the chosen size, iPad and Safari included. Print it or hand it to a print service."
+        },
+        "zoom": {
+          "title": "See a spread large",
+          "text": "Tap a spread in the cookbook preview to see it large, and turn the pages with the arrows."
+        },
+        "bulk": {
+          "title": "Save them all at once",
+          "text": "In the intake, “Save all without hints” saves every finished draft without a hint at once, handy after a big import."
         }
       }
     },

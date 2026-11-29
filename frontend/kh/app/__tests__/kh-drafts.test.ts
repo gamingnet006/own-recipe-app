@@ -7,6 +7,8 @@ import type { KhDraft, KhDraftWarning, KhFileImport, KhOrigin } from "../lib/api
 import type { RecipeOut } from "~/lib/api/types/recipe";
 import {
   approveTarget,
+  bulkApprovable,
+  bulkChanges,
   draftTitle,
   errorText,
   fileSummary,
@@ -172,6 +174,26 @@ describe("useKhDraftCount", () => {
     await useKhDraftCount().refresh();
     expect(useKhDraftCount().count.value).toBe(2);
     expect(waitingCount([])).toBe(0);
+  });
+
+  test("all at once takes the ready drafts without any hint, nothing else", () => {
+    const list = [
+      { id: "a", status: "ready", warnings: [] },
+      { id: "b", status: "ready", warnings: [{ kind: "amount_unparsed", name: "x" }] },
+      { id: "c", status: "working", warnings: [] },
+      { id: "d", status: "waiting", warnings: [] },
+      { id: "e", status: "ready", warnings: [] },
+    ] as KhDraft[];
+    expect(bulkApprovable(list).map(draft => draft.id)).toEqual(["a", "e"]);
+  });
+
+  test("a draft saved without opening it keeps what was recognized and gets its folder's category", () => {
+    const kuchen = { id: "c1", name: "Kuchen", slug: "kuchen" };
+    const recipe = { recipeServings: 4, recipeCategory: [{ id: "c2", name: "Party", slug: "party" }], tags: [] } as unknown as RecipeOut;
+    const draft = { id: "a", status: "ready", warnings: [], folder: "kuchen", recipe } as unknown as KhDraft;
+    expect(bulkChanges(draft, [kuchen], true).recipeCategory).toEqual([{ id: "c2", name: "Party", slug: "party" }, kuchen]);
+    expect(bulkChanges({ ...draft, folder: null }, [kuchen], true).recipeCategory).toEqual([{ id: "c2", name: "Party", slug: "party" }]);
+    expect(bulkChanges(draft, [kuchen], true).recipeServings).toBe(4);
   });
 
   test("a draft waiting for AI quota is not counted either: there is nothing to review yet (D98)", () => {

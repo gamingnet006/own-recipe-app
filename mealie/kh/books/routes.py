@@ -2,10 +2,11 @@
 recipe."""
 
 from fastapi import File, HTTPException, Query, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import UUID4
 
-from mealie.kh.books.schemas import BookSettings, RecipeFlags
+from mealie.core.root_logger import get_logger
+from mealie.kh.books.schemas import BookPdf, BookSettings, RecipeFlags
 from mealie.kh.books.service import (
     image_path,
     load_settings,
@@ -25,6 +26,7 @@ from mealie.schema.response import ErrorResponse
 from mealie.services.recipe.recipe_service import RecipeService
 
 router = UserAPIRouter()
+logger = get_logger()
 
 
 @controller(router)
@@ -52,6 +54,29 @@ class KhBooksController(BaseUserController):
         """The cookbook's stored print settings, or the defaults."""
         self._cookbook(cookbook_id)
         return load_settings(self.session, self.group_id, cookbook_id)
+
+    def _cookbook_visible(self, cookbook_id: UUID4) -> bool:
+        """Whether the user may see the cookbook (and so its own pictures in a PDF)."""
+        try:
+            self._cookbook(cookbook_id)
+        except HTTPException:
+            return False
+        return True
+
+    @router.post("/print/pdf", response_class=Response, responses={200: {"content": {"application/pdf": {}}}})
+    def print_pdf(self, data: BookPdf, request: Request) -> Response:
+        """The book or recipe card as a PDF at its page size (D100), laid out here from the pages the editor shows."""
+        from mealie.kh.books.pdf import render_pdf  # noqa: PLC0415 - WeasyPrint is loaded only once a PDF is made
+
+        try:
+            pdf = render_pdf(data.html, self._cookbook_visible)
+        except Exception as error:
+            logger.exception("PDF rendering failed")
+            raise HTTPException(
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+                say("pdf_failed", request_locale(self.session, self.user.id, request)),
+            ) from error
+        return Response(pdf, media_type="application/pdf")
 
     def _own_cookbook(self, cookbook_id: UUID4, request: Request) -> CookBookOut:
         """The cookbook if it belongs to the user's household; 403 for one of another household of the group."""

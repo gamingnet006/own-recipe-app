@@ -26,6 +26,10 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "de-DE": "Nur der eigene Haushalt kann diese Sammlung ändern",
         "en-US": "Only your own household can change this collection",
     },
+    "pdf_failed": {
+        "de-DE": "Das PDF ließ sich nicht erstellen. Bitte versuche es noch einmal.",
+        "en-US": "The PDF could not be made. Please try again.",
+    },
     "recipe_not_yours": {"de-DE": "Dieses Rezept darfst du nicht ändern", "en-US": "You may not change this recipe"},
     "heir_same_household": {
         "de-DE": "Der Erbe muss im selben Haushalt wohnen.",

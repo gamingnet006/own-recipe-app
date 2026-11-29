@@ -80,6 +80,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install libsasl2-dev libldap2-dev libssl-dev
+          # KH: Pango for the server-side PDF (D100, WeasyPrint)
+          sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
           if [ "${{ matrix.Database }}" = "postgres" ]; then
             uv sync --group dev --extra pgsql
           else

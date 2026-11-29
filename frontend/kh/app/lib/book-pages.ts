@@ -8,12 +8,19 @@ import type { RecipeOut } from "~/lib/api/types/recipe";
 /** Width and height in millimetres of the named formats, upright. */
 export const FORMATS = { a4: [210, 297], a5: [148, 210], square: [210, 210] } as const;
 const ID_MAX = 40;
+const PAGE_MARGIN_MM = 12;
 
 /** The page in millimetres: the format, its own size for "custom", turned across when LANDSCAPE. */
 export function pageSize(settings: KhBookSettings): { width: number; height: number } {
   let [width, height] = settings.format === "custom" ? [settings.widthMm, settings.heightMm] : FORMATS[settings.format];
   if (settings.landscape !== (width > height) && width !== height) [width, height] = [height, width];
   return { width, height };
+}
+
+/** The @page rule of the book: its page size and margin, for the print dialog and the server's PDF. */
+export function pageRule(settings: KhBookSettings): string {
+  const { width, height } = pageSize(settings);
+  return `@page { size: ${width}mm ${height}mm; margin: ${PAGE_MARGIN_MM}mm; }`;
 }
 
 /** A new chapter's id from its NAME, as the server takes it (a-z, 0-9, -) and not among TAKEN. */
