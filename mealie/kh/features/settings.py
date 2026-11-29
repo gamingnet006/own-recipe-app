@@ -59,6 +59,9 @@ class KhSettings(BaseSettings):
     draft_max_image_mb: int = 20
     draft_max_text: int = 20000
     draft_stale_minutes: int = 15
+    # Recognitions that run at the same time: many shares in a row must not overload a small server or burn the AI
+    # quota; the others wait as working drafts
+    draft_max_parallel: int = Field(2, ge=1)
     # File import (D62): drafts one ZIP may create, and the size of an uploaded file and of a ZIP's unpacked content
     import_max_drafts: int = Field(100, ge=1)
     import_max_unzipped_mb: int = Field(50, ge=1)

@@ -348,7 +348,7 @@ Danach im Teilen-Menü „In Kochheft importieren“ wählen; der Entwurf ersche
 2. **Wenn** die Kurzbefehleingabe eine URL ist: Aktion **URL** mit `https://<eure-adresse>/r/create/url?recipe_import_url=` und dahinter die **URL-codierte** Eingabe (Aktion **URL-codieren**), dann **URLs öffnen**.
 3. **Sonst:** die Eingabe **URL-codieren** und **URLs öffnen** mit `https://<eure-adresse>/r/create/url?recipe_import_text=` und dahinter dem codierten Text.
 
-Sehr lange Texte (mehr als ein paar tausend Zeichen) fügst du besser mit dem Kurzbefehl mit Schlüssel (oben) hinzu oder fügst sie im **Eingang** ein; Kochheft kürzt sie auf die Höchstlänge eines Entwurfs.
+Sehr lange Texte (mehr als ein paar tausend Zeichen) fügst du besser mit dem Kurzbefehl mit Schlüssel (oben) hinzu oder fügst sie im **Eingang** ein; Kochheft kürzt sie auf die Höchstlänge eines Entwurfs. Teilst du Text und Fotos zusammen (zum Beispiel eine Notiz mit ihren Fotos), wird daraus ein Entwurf mit beidem. Wie viele Entwürfe gleichzeitig gelesen werden, stellt `KH_DRAFT_MAX_PARALLEL` ein (Standard 2); die übrigen warten im Eingang, bis ein Platz frei ist.
 
 ### Ordner aus Notizen importieren
 
@@ -885,7 +885,7 @@ Then pick "Import to Cookbook" in the share menu; the draft shows in the **Intak
 2. **If** the shortcut input is a URL: a **URL** action with `https://<your-address>/r/create/url?recipe_import_url=` followed by the **URL-encoded** input (action **URL Encode**), then **Open URLs**.
 3. **Otherwise:** **URL Encode** the input and **Open URLs** with `https://<your-address>/r/create/url?recipe_import_text=` followed by the encoded text.
 
-Very long texts (more than a few thousand characters) are better added with the shortcut with a key (above) or pasted in the **Intake**; Cookbook cuts them at the longest length a draft takes.
+Very long texts (more than a few thousand characters) are better added with the shortcut with a key (above) or pasted in the **Intake**; Cookbook cuts them at the longest length a draft takes. If you share text and photos together (for example a note with its photos), they become one draft with both. `KH_DRAFT_MAX_PARALLEL` (default 2) sets how many drafts are read at the same time; the others wait in the inbox until a slot is free.
 
 ### Import a Notes folder
 

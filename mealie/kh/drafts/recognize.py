@@ -1,7 +1,10 @@
 """KH: recognizing a draft in the background (phase 2): Mealie's web page reader for links, Mealie's AI for
 text, images and links without recipe data. Runs after the response, with its own database session."""
 
-from collections.abc import Awaitable, Callable
+import asyncio
+import weakref
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from typing import Any
 
 import sqlalchemy as sa
@@ -174,9 +177,48 @@ async def transcribe_recording(draft: DraftOut, session: Session) -> DraftOut:
     return draft.model_copy(update={"source_text": text})
 
 
+# One semaphore per event loop (a semaphore must not be shared between loops), rebuilt when the limit changes.
+_slots: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, tuple[int, asyncio.Semaphore]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def queue_beat_seconds() -> float:
+    """How often a queued draft refreshes its update time: a third of the stale limit, so waiting never counts as
+    an interruption."""
+    return get_kh_settings().draft_stale_minutes * 20.0
+
+
+@asynccontextmanager
+async def recognition_slot(draft_id: UUID4) -> AsyncIterator[None]:
+    """Waits for one of KH_DRAFT_MAX_PARALLEL recognition slots and frees it afterwards, whatever happens. While it
+    waits, the draft stays working and its update time is refreshed, so the stale check leaves it alone."""
+    loop, limit = asyncio.get_running_loop(), get_kh_settings().draft_max_parallel
+    if loop not in _slots or _slots[loop][0] != limit:
+        _slots[loop] = (limit, asyncio.Semaphore(limit))
+    semaphore = _slots[loop][1]
+    while True:
+        try:
+            await asyncio.wait_for(semaphore.acquire(), timeout=queue_beat_seconds())
+            break
+        except TimeoutError:
+            with session_context() as session:
+                set_fields(session, draft_id, update_at=get_utc_now())
+    try:
+        yield
+    finally:
+        semaphore.release()
+
+
 async def recognize(draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator) -> None:
-    """Runs after the response: recognizes a working draft and stores the result as ready, with hints on
-    possible duplicates, or the reason as failed."""
+    """Runs after the response: recognizes a working draft (when a slot is free) and stores the result as ready,
+    with hints on possible duplicates, or the reason as failed."""
+    async with recognition_slot(draft_id):
+        await _recognize(draft_id, user=user, household=household, translator=translator)
+
+
+async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator) -> None:
+    """The recognition itself, run inside a slot."""
     with session_context() as session:
         repos = get_repositories(session, group_id=user.group_id, household_id=user.household_id)
         draft = drafts_repo(session, user.group_id, user.household_id).get_one(draft_id)
