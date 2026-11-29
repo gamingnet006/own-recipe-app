@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from mealie.core.config import get_app_dirs
 from mealie.kh.drafts.files import WEBP_QUALITY, prepare_original
 from mealie.kh.features.settings import get_kh_settings
-from mealie.kh.notices.service import notify
+from mealie.kh.notices.service import NoticeKind, notify
 from mealie.kh.reports.models import KhBugReport
 from mealie.kh.system.checks import kh_version
 from mealie.schema.user.user import PrivateUser
@@ -19,7 +19,7 @@ MAX_TEXT = 2000
 MAX_PAGE = 300  # longer addresses and device names are cut, not refused: they are only hints
 MAX_DEVICE = 300
 MAX_LISTED = 200
-KINDS = {"bug": "bug_report", "idea": "idea_report"}  # a report's kind and its bell entry
+KINDS: dict[str, NoticeKind] = {"bug": "bug_report", "idea": "idea_report"}  # a report's kind and its bell entry
 
 
 def photo_path(report_id: UUID4 | str) -> Path:
