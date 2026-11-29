@@ -9,14 +9,15 @@ alles beisammen, um ihn zu beheben (selbst oder mit Claude).
 
 - **Ziel:** melden ohne Vorwissen; der Admin bekommt Text, Seite, Version, Gerät, Zeit, Person und optional ein Foto.
 - **Nicht-Ziel:** automatisches Mitschneiden von Fehlern, Rückfragen im Chat, Meldungen an die Mealie-Entwickler.
-- **Darf nicht:** Meldungen nach außen tragen (das Repo ist öffentlich, also keine GitHub-Issues; kein Mailserver).
+- **Darf nicht:** Meldungen von selbst nach außen tragen (das Repo ist öffentlich; kein Mailserver). Weiterleiten nur auf Wunsch, siehe Nachtrag.
 
 ## Wege
 
 | Weg | Für | Gegen |
 |---|---|---|
 | **In Kochheft** (gewählt) | nutzt Glocke (D39), Push (D75), Bildprüfung der Entwürfe; bleibt im Haus | eine Tabelle mehr |
-| GitHub-Issues | Entwickler-Werkzeug | öffentliches Repo, Familiendaten würden öffentlich |
+| GitHub-Issues direkt | Entwickler-Werkzeug | öffentliches Repo, Familiendaten würden öffentlich; ein Schlüssel in der App wäre auslesbar |
+| Weiterleiten per ausgefülltem Issue-Link (zusätzlich gewählt) | erreicht die Entwickler auch von fremden Installationen, kein Schlüssel | braucht ein GitHub-Konto; nur nach Warnhinweis, Vorschau und Häkchen |
 | E-Mail | vertraut | braucht Mailserver und Zugangsdaten |
 
 ## So läuft es
@@ -33,6 +34,14 @@ alles beisammen, um ihn zu beheben (selbst oder mit Claude).
   jedem Backup. Eine gelöschte Person lässt ihre Meldungen stehen (Name bleibt als Text).
 - **API:** `POST /api/kh/reports` (jedes Konto, Formular `text`, `page`, `file`), Admin unter `/api/kh/admin/reports`:
   Liste, `PATCH {id}` (erledigt), `DELETE {id}`, `GET {id}/photo`.
+
+## Nachtrag: Tipps und „An die Entwickler“
+
+- Art `bug` oder `idea` (Formular, Liste, Glocke `bug_report`/`idea_report`, Push „Neuer Tipp“).
+- „An die Entwickler“: Admins aus der Liste, alle unter Mehr → Über Kochheft. Ein Dialog zeigt Text, Version und Gerät
+  zum Ändern, warnt, dass es öffentlich wird, und öffnet nach dem Häkchen die GitHub-Vorlage `kh-fehler` bzw. `kh-idee`
+  von `KH_SOURCE_URL`, ausgefüllt über die Feld-IDs. Kein Name, keine Seite, kein Foto.
+- Offene Issues sieht Claude über einen globalen SessionStart-Hook (`~/.claude/hooks/github-issues.sh`, nur Titel).
 
 ## Dem Bauenden überlassen
 

@@ -1,4 +1,4 @@
-<!-- KH: "Fehler melden" (D97): anyone tells the admins what went wrong, with an optional photo or screenshot. Page,
+<!-- KH: "Fehler melden" (D97): anyone tells the admins what went wrong, or a tip, with an optional photo. Page,
 version and device go along; a red hint's "Report" button fills in its message and the page it came from. -->
 <template>
   <v-container class="narrow-container">
@@ -12,13 +12,21 @@ version and device go along; a red hint's "Report" button fills in its message a
       {{ $t("kh.report.thanks") }}
     </v-alert>
     <v-form v-else @submit.prevent="send">
+      <v-btn-toggle v-model="kind" mandatory color="primary" density="comfortable" class="mb-3">
+        <v-btn value="bug">
+          {{ $t("kh.report.kind-bug") }}
+        </v-btn>
+        <v-btn value="idea">
+          {{ $t("kh.report.kind-idea") }}
+        </v-btn>
+      </v-btn-toggle>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        {{ $t("kh.report.hint") }}
+        {{ $t(kind === "idea" ? "kh.report.hint-idea" : "kh.report.hint") }}
       </p>
       <v-textarea
         id="kh-report-text"
         v-model="text"
-        :label="$t('kh.report.what')"
+        :label="$t(kind === 'idea' ? 'kh.report.what-idea' : 'kh.report.what')"
         :counter="MAX_TEXT"
         :maxlength="MAX_TEXT"
         auto-grow
@@ -48,7 +56,7 @@ version and device go along; a red hint's "Report" button fills in its message a
 <script setup lang="ts">
 import { useRequests } from "~/composables/api/api-client";
 import { alert } from "~/composables/use-toast";
-import { KhReportsApi } from "../../../lib/api/reports";
+import { KhReportsApi, type KhReportKind } from "../../../lib/api/reports";
 import { reportPrefill } from "../../../lib/reports";
 
 definePageMeta({
@@ -61,6 +69,7 @@ const { $globals } = useNuxtApp();
 useSeoMeta({ title: i18n.t("kh.report.title") });
 
 const prefill = reportPrefill(useRoute().query, (key, values) => i18n.t(key, values ?? {}));
+const kind = ref<KhReportKind>("bug");
 const text = ref(prefill.text);
 const photo = ref<File | File[] | null>(null);
 const busy = ref(false);
@@ -71,6 +80,7 @@ async function send() {
   if (!text.value.trim() || busy.value) return;
   busy.value = true;
   const form = new FormData();
+  form.append("kind", kind.value);
   form.append("text", text.value);
   form.append("page", prefill.page || document.referrer.replace(location.origin, ""));
   const file = Array.isArray(photo.value) ? photo.value[0] : photo.value;

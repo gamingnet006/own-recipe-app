@@ -59,7 +59,25 @@ def test_a_report_reaches_the_admins_list(api_client: TestClient, unique_user: T
     assert mine["page"] == "/g/home/r/kuchen"
     assert mine["device"] == "TestPhone/1.0"
     assert mine["reporter"] == unique_user.full_name
-    assert (mine["done"], mine["hasPhoto"], bool(mine["version"])) == (False, False, True)
+    assert (mine["kind"], mine["done"], mine["hasPhoto"], bool(mine["version"])) == ("bug", False, False, True)
+
+
+def test_an_idea_is_a_report_of_its_own_kind(
+    api_client: TestClient, unique_user: TestUser, unique_admin: TestUser, pushes: list
+):
+    subscribe(api_client, unique_admin, "https://fcm.googleapis.com/fcm/send/admin")
+    created = report(api_client, unique_user, text="Ein Knopf zum Drucken wäre schön", kind="idea")
+    mine = next(item for item in listed(api_client, unique_admin) if item["id"] == created["id"])
+    assert mine["kind"] == "idea"
+    assert pushes[0][1]["title"] in ("Neuer Tipp", "New idea")  # in the admin's language
+    session = unique_user.repos.session
+    kinds = session.execute(sa.select(KhNotice.kind).where(KhNotice.group_id == unique_user.group_id)).scalars().all()
+    assert "idea_report" in kinds
+
+
+def test_an_unknown_kind_is_refused(api_client: TestClient, unique_user: TestUser):
+    response = api_client.post(REPORTS, data={"text": "x", "kind": "spam"}, headers=unique_user.token)
+    assert response.status_code == 422
 
 
 def test_the_bell_and_a_push_tell_the_admins(

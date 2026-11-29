@@ -30,6 +30,7 @@ def upgrade():
         sa.Column("update_at", NaiveDateTime(), nullable=True),
         sa.Column("group_id", GUID(), nullable=False),
         sa.Column("user_id", GUID(), nullable=True),
+        sa.Column("kind", sa.String(), nullable=False),
         sa.Column("reporter", sa.String(), nullable=False),
         sa.Column("text", sa.String(), nullable=False),
         sa.Column("page", sa.String(), nullable=True),

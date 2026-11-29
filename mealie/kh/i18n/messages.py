@@ -211,6 +211,7 @@ MESSAGES: dict[str, dict[Locale, str]] = {
     "push_draft_title": {"de-DE": "Eingang", "en-US": "Inbox"},
     "push_draft": {"de-DE": "Zum Prüfen bereit: {name}", "en-US": "Ready to review: {name}"},
     "push_report_title": {"de-DE": "Fehler gemeldet", "en-US": "Problem reported"},
+    "push_idea_title": {"de-DE": "Neuer Tipp", "en-US": "New idea"},
     "push_report": {"de-DE": "{name}: {text}", "en-US": "{name}: {text}"},
     "push_evening_title": {"de-DE": "Morgen: {dishes}", "en-US": "Tomorrow: {dishes}"},
     "push_thaw": {"de-DE": "Denk ans Auftauen: {foods}", "en-US": "Remember to thaw: {foods}"},

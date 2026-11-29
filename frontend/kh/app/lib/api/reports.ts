@@ -5,9 +5,13 @@ import { BaseAPI } from "~/lib/api/base/base-clients";
 const reports = "/api/kh/reports";
 const adminReports = "/api/kh/admin/reports";
 
+/** A problem ("bug") or a tip ("idea"). */
+export type KhReportKind = "bug" | "idea";
+
 /** One report as the admins' list shows it. */
 export interface KhReport {
   id: string;
+  kind: KhReportKind;
   reporter: string;
   text: string;
   page: string | null;
@@ -19,7 +23,7 @@ export interface KhReport {
 }
 
 export class KhReportsApi extends BaseAPI {
-  /** Reports a problem (form fields text, page and an optional file). */
+  /** Reports a problem or an idea (form fields kind, text, page and an optional file). */
   async create(form: FormData) {
     return await this.requests.post<{ id: string }, FormData>(reports, form);
   }

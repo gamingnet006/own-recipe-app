@@ -28,6 +28,10 @@ read, and the third-party components from THIRD_PARTY_NOTICES.md. -->
           <v-btn class="mt-3 ml-2" @click="newsOpen = true">
             {{ $t("kh.about.news") }}
           </v-btn>
+          <!-- D97: a problem or a tip straight to the developers, as a public GitHub issue -->
+          <v-btn class="mt-3 ml-2" @click="devOpen = true">
+            {{ $t("kh.report.dev.about-button") }}
+          </v-btn>
         </v-card-text>
       </v-card>
 
@@ -62,6 +66,7 @@ read, and the third-party components from THIRD_PARTY_NOTICES.md. -->
     </template>
     <v-progress-linear v-else indeterminate />
     <KhNews v-model="newsOpen" :news="allNews" />
+    <KhDevReportDialog v-model="devOpen" :start="devStart" />
   </v-container>
 </template>
 
@@ -76,13 +81,15 @@ definePageMeta({
 });
 
 // The rows of "What leaves the house?", short forms of the README table "What goes where"
-const LEAVES = ["link", "ai", "push", "tunnel", "updates"];
+const LEAVES = ["link", "ai", "push", "tunnel", "updates", "github"];
 
 const i18n = useI18n();
 const auth = useMealieAuth();
 const { $khFeatures } = useNuxtApp();
 const readmeUrl = `${$khFeatures.sourceUrl}/blob/main/docs/kh/README.md#${i18n.t("kh.about.readme-anchor")}`;
 const newsOpen = ref(false);
+const devOpen = ref(false);
+const devStart = computed(() => ({ kind: "bug" as const, text: "", version: about.value?.version ?? "", device: navigator.userAgent }));
 const allNews = computed(() => forAddons(WHATS_NEW, khAddons.enabled, !!auth.user.value?.admin));
 useSeoMeta({ title: i18n.t("kh.about.title") });
 

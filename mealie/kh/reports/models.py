@@ -1,4 +1,5 @@
-"""KH: the table of problem reports (D97): what someone in the group reported, from which page, version and device."""
+"""KH: the table of problem reports and ideas (D97): what someone in the group reported, from which page, version and
+device."""
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column
@@ -17,6 +18,7 @@ class KhBugReport(SqlAlchemyBase, BaseMixins):
     # CASCADE and SET NULL: Mealie deletes groups and users through the ORM, which does not know this table
     group_id: Mapped[GUID] = mapped_column(GUID, sa.ForeignKey("groups.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[GUID | None] = mapped_column(GUID, sa.ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    kind: Mapped[str] = mapped_column(sa.String, default="bug")  # "bug" or "idea"
     reporter: Mapped[str] = mapped_column(sa.String)
     text: Mapped[str] = mapped_column(sa.String)
     page: Mapped[str | None] = mapped_column(sa.String)

@@ -261,7 +261,8 @@
       "ai_ready": "{provider} ist wieder bereit.",
       "ai_none": "Keine KI erreichbar.",
       "next": " Ich nehme jetzt {next}.",
-      "bug_report": "{provider} hat einen Fehler gemeldet."
+      "bug_report": "{provider} hat einen Fehler gemeldet.",
+      "idea_report": "{provider} hat einen Tipp geschickt."
     },
     "amounts": {
       "egg-tip": "Ein Ei verquirlen und die Hälfte nehmen.",
@@ -545,7 +546,8 @@
         "ai": "KI-Import: Text oder Foto gehen an den KI-Anbieter, den du eingetragen hast.",
         "push": "Mitteilungen: verschlüsselt über den Push-Dienst von Apple, Google oder Mozilla.",
         "tunnel": "Zugang von unterwegs: über Cloudflare, wenn du ihn eingeschaltet hast.",
-        "updates": "Updates: GitHub und Docker Hub. Backups bleiben in deinem Ordner oder auf deinem USB-Stick."
+        "updates": "Updates: GitHub und Docker Hub. Backups bleiben in deinem Ordner oder auf deinem USB-Stick.",
+        "github": "GitHub: nur wenn du „An die Entwickler“ wählst. Dann öffnet sich GitHub mit dem Text, den du vorher gesehen hast; abgeschickt wird er erst dort mit deinem eigenen Konto und ist dann öffentlich."
       },
       "leaves-details": "Alle Einzelheiten im README",
       "readme-anchor": "was-geht-wohin"
@@ -1222,8 +1224,8 @@
       },
       "v1-8": {
         "report": {
-          "title": "Fehler melden",
-          "text": "Klappt etwas nicht? Unter Mehr → Hilfe → „Fehler melden“ schreibst du kurz, was passiert ist, gern mit Bildschirmfoto. Bei roten Fehlermeldungen geht es direkt über „Melden“."
+          "title": "Fehler melden, Tipps geben",
+          "text": "Klappt etwas nicht, oder hast du eine Idee? Unter Mehr → Hilfe → „Fehler melden“ schreibst du kurz, was los ist, gern mit Bildschirmfoto. Die Admins bekommen es sofort."
         },
         "button": {
           "title": "Direkt aus der Fehlermeldung",
@@ -1232,6 +1234,10 @@
         "list": {
           "title": "Gemeldete Fehler",
           "text": "Admins bekommen jede Meldung als Mitteilung und finden alle unter Einstellungen → Gemeldete Fehler, zum Abhaken oder als Text zum Weitergeben."
+        },
+        "github": {
+          "title": "An die Entwickler",
+          "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
         }
       }
     },
@@ -1443,7 +1449,22 @@
       "copied": "Kopiert.",
       "copy-failed": "Kopieren hat nicht geklappt.",
       "done": "Erledigt",
-      "reopen": "Wieder offen"
+      "reopen": "Wieder offen",
+      "kind-bug": "Fehler",
+      "kind-idea": "Tipp oder Idee",
+      "hint-idea": "Was würde Kochheft für dich besser machen? Die Admins bekommen deinen Tipp sofort.",
+      "what-idea": "Dein Tipp",
+      "dev": {
+        "title": "An die Entwickler",
+        "button": "An die Entwickler",
+        "about-button": "Fehler oder Tipp an die Entwickler",
+        "open": "Auf GitHub öffnen",
+        "public": "Das wird öffentlich auf GitHub sichtbar, für alle im Internet. Schreib nichts Persönliches hinein, keine Namen und keine Rezepte, die du nicht teilen willst. Nur der Text, die Version und das Gerät unten gehen mit; du kannst alles vorher ändern.",
+        "account": "Zum Absenden brauchst du ein kostenloses GitHub-Konto. Kochheft öffnet nur die Seite, abgeschickt wird erst dort.",
+        "confirm": "Mir ist klar, dass das öffentlich wird.",
+        "version": "Version",
+        "device": "Gerät und Browser"
+      }
     }
   }
 }

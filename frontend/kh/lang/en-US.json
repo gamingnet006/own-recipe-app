@@ -261,7 +261,8 @@
       "ai_ready": "{provider} is ready again.",
       "ai_none": "No AI reachable.",
       "next": " Now using {next}.",
-      "bug_report": "{provider} reported a problem."
+      "bug_report": "{provider} reported a problem.",
+      "idea_report": "{provider} sent a tip."
     },
     "amounts": {
       "egg-tip": "Whisk one egg and use half.",
@@ -545,7 +546,8 @@
         "ai": "AI import: the text or photo goes to the AI provider you entered.",
         "push": "Notifications: encrypted, via the push service of Apple, Google or Mozilla.",
         "tunnel": "Access from outside: through Cloudflare, if you switched it on.",
-        "updates": "Updates: GitHub and Docker Hub. Backups stay in your own folder or on your USB stick."
+        "updates": "Updates: GitHub and Docker Hub. Backups stay in your own folder or on your USB stick.",
+        "github": "GitHub: only when you choose “To the developers”. GitHub then opens with the text you saw before; it is only sent there, with your own account, and is then public."
       },
       "leaves-details": "All details in the README",
       "readme-anchor": "what-goes-where"
@@ -1222,8 +1224,8 @@
       },
       "v1-8": {
         "report": {
-          "title": "Report a problem",
-          "text": "Something not working? Under More → Help → “Report a problem” you write briefly what happened, a screenshot is welcome. Red error messages have a “Report” button."
+          "title": "Report problems, share tips",
+          "text": "Something not working, or an idea? Under More → Help → “Report a problem” you write briefly what is up, a screenshot is welcome. The admins get it right away."
         },
         "button": {
           "title": "Straight from the error message",
@@ -1232,6 +1234,10 @@
         "list": {
           "title": "Reported problems",
           "text": "Admins get every report as a notification and find them all under Settings → Reported problems, to tick off or to pass on as text."
+        },
+        "github": {
+          "title": "To the developers",
+          "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
         }
       }
     },
@@ -1443,7 +1449,22 @@
       "copied": "Copied.",
       "copy-failed": "Copying did not work.",
       "done": "Done",
-      "reopen": "Open again"
+      "reopen": "Open again",
+      "kind-bug": "Problem",
+      "kind-idea": "Tip or idea",
+      "hint-idea": "What would make @:{'kh.app.name'} better for you? The admins get your tip right away.",
+      "what-idea": "Your tip",
+      "dev": {
+        "title": "To the developers",
+        "button": "To the developers",
+        "about-button": "Problem or tip to the developers",
+        "open": "Open on GitHub",
+        "public": "This becomes public on GitHub, for everyone on the internet. Do not write anything personal, no names and no recipes you do not want to share. Only the text, the version and the device below go along; you can change everything before.",
+        "account": "To send it you need a free GitHub account. @:{'kh.app.name'} only opens the page; it is sent there.",
+        "confirm": "I understand that this becomes public.",
+        "version": "Version",
+        "device": "Device and browser"
+      }
     }
   }
 }

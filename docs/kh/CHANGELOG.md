@@ -8,6 +8,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 **Kurz gesagt:**
 - Neu: **Fehler melden**. Unter Mehr → Hilfe oder direkt an einer roten Fehlermeldung schreibst du, was nicht klappt, gern mit Bildschirmfoto. Die Admins bekommen eine Mitteilung und finden alles unter Einstellungen → Gemeldete Fehler.
+- Auch **Tipps und Ideen** lassen sich so schicken.
+- **An die Entwickler:** Ein Fehler oder Tipp kann öffentlich auf GitHub landen. Kochheft zeigt vorher genau, was gesendet wird, warnt, dass es öffentlich wird, und schickt selbst nichts – du sendest es auf GitHub mit deinem eigenen Konto ab.
 
 - Problem reports (D97): `POST /api/kh/reports` (form `text` up to 2000 characters, `page`, optional `file` checked like
   draft photos) for every account; page, release (`kh_version`), User-Agent and the reporter's name go along. The
@@ -15,6 +17,11 @@ Notable changes per release. Every release is a git tag with the app image in GH
   `/api/kh/admin/reports` (photo at `/{id}/photo`). New table `kh_bug_reports` (migration kh0019), photos in
   `<data>/kh/reports/`. More → Help → "Report a problem", Settings → "Reported problems" for admins, and a "Report"
   button on red error messages. "Neu in Kochheft" 1.8.
+- Reports have a kind, `bug` or `idea` (form field `kind`, bell kinds `bug_report`/`idea_report`, push title "Neuer
+  Tipp"/"New idea"). "To the developers" (admins' list, and More → About for everyone) opens GitHub's new-issue page
+  of `KH_SOURCE_URL` with the `kh-fehler`/`kh-idee` issue form prefilled (`what`/`idea`, `version`, `device`) after a
+  public-visibility warning and a tick; nothing is sent by Kochheft. The issue forms got the warning, and their
+  "steps" and "problem" fields are optional now.
 
 ## [v1.7] - 2026-11-29
 

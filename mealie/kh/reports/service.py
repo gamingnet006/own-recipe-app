@@ -19,6 +19,7 @@ MAX_TEXT = 2000
 MAX_PAGE = 300  # longer addresses and device names are cut, not refused: they are only hints
 MAX_DEVICE = 300
 MAX_LISTED = 200
+KINDS = {"bug": "bug_report", "idea": "idea_report"}  # a report's kind and its bell entry
 
 
 def photo_path(report_id: UUID4 | str) -> Path:
@@ -27,10 +28,13 @@ def photo_path(report_id: UUID4 | str) -> Path:
 
 
 def create_report(
-    session: Session, user: PrivateUser, text: str, page: str | None, device: str, photo: bytes | None
+    session: Session, user: PrivateUser, kind: str, text: str, page: str | None, device: str, photo: bytes | None
 ) -> KhBugReport:
-    """Stores the report and its photo and writes the bell entry. Raises ValueError("text") for an empty or too long
-    text and ValueError("too_large"/"not_an_image") for the photo, before anything is stored."""
+    """Stores the report (KIND "bug" or "idea") and its photo and writes the bell entry. Raises ValueError("kind"),
+    ValueError("text") for an empty or too long text and ValueError("too_large"/"not_an_image") for the photo, before
+    anything is stored."""
+    if kind not in KINDS:
+        raise ValueError("kind")
     text = text.strip()
     if not text or len(text) > MAX_TEXT:
         raise ValueError("text")
@@ -40,6 +44,7 @@ def create_report(
         session=session,
         group_id=user.group_id,
         user_id=user.id,
+        kind=kind,
         reporter=reporter,
         text=text,
         page=(page or "").strip()[:MAX_PAGE] or None,
@@ -53,7 +58,7 @@ def create_report(
         path = photo_path(report.id)
         path.parent.mkdir(parents=True, exist_ok=True)
         image.save(path, format="WEBP", quality=WEBP_QUALITY)
-    notify(session, user.group_id, "bug_report", provider=reporter)  # commits the report too
+    notify(session, user.group_id, KINDS[kind], provider=reporter)  # commits the report too
     return report
 
 

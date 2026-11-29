@@ -165,12 +165,13 @@ def _send_draft(session: Session, household_id: UUID4, name: str) -> None:
     _push(session, "intake", household_id, None, text_for, "/g/{slug}/drafts")
 
 
-def notify_report(reporter_id: UUID4, group_id: UUID4, name: str, text: str) -> None:
-    """Someone reported a problem (D97): the group's admins hear of it, always, except the one who reported it."""
-    sender.dispatch(_send_report, reporter_id, group_id, name, text)
+def notify_report(reporter_id: UUID4, group_id: UUID4, kind: str, name: str, text: str) -> None:
+    """Someone reported a problem or an idea (KIND "bug" or "idea", D97): the group's admins hear of it, always,
+    except the one who reported it."""
+    sender.dispatch(_send_report, reporter_id, group_id, kind, name, text)
 
 
-def _send_report(session: Session, reporter_id: UUID4, group_id: UUID4, name: str, text: str) -> None:
+def _send_report(session: Session, reporter_id: UUID4, group_id: UUID4, kind: str, name: str, text: str) -> None:
     admins = session.execute(
         sa.select(User.id).where(User.group_id == group_id, User.admin.is_(True), User.id != reporter_id)
     ).scalars()
@@ -180,7 +181,8 @@ def _send_report(session: Session, reporter_id: UUID4, group_id: UUID4, name: st
     short = text if len(text) <= REPORT_PREVIEW else text[:REPORT_PREVIEW].rstrip() + " …"
 
     def text_for(locale: Locale) -> tuple[str, str]:
-        return say("push_report_title", locale), say("push_report", locale, name=name, text=short)
+        title = "push_idea_title" if kind == "idea" else "push_report_title"
+        return say(title, locale), say("push_report", locale, name=name, text=short)
 
     slug = session.get(Group, group_id).slug  # type: ignore[union-attr]
     sender.send_localized(session, users, text_for, f"/g/{slug}/fehler")

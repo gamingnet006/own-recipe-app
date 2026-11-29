@@ -1,7 +1,7 @@
-// KH: problem reports (D97): a report as text to copy (into a chat with whoever fixes it) and the form filled in
-// from the "Report" button of a red hint.
+// KH: problem reports and ideas (D97): a report as text to copy (into a chat with whoever fixes it), the form filled
+// in from the "Report" button of a red hint, and the public GitHub issue a report can be passed on as.
 import type { LocationQuery } from "vue-router";
-import type { KhReport } from "./api/reports";
+import type { KhReport, KhReportKind } from "./api/reports";
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
@@ -37,4 +37,32 @@ export function reportLink(groupSlug: string | undefined, message: string, from:
   if (!groupSlug || from.endsWith("/fehler-melden")) return null;
   const query = new URLSearchParams({ msg: message, from });
   return `/g/${groupSlug}/fehler-melden?${query.toString()}`;
+}
+
+const TITLE_LENGTH = 70; // characters of the text that become the issue's title
+// the issue forms in .github/ISSUE_TEMPLATE and the ids of their fields
+const ISSUE_FORMS: Record<KhReportKind, { template: string; prefix: string; field: string }> = {
+  bug: { template: "kh-fehler.yml", prefix: "[Fehler] ", field: "what" },
+  idea: { template: "kh-idee.yml", prefix: "[Idee] ", field: "idea" },
+};
+
+/** The page that opens a new GitHub issue at SOURCE_URL, filled in with exactly these fields; null when the source
+ * is not on GitHub. The person sends it there with their own account, nothing goes out before. */
+export function githubIssueUrl(
+  sourceUrl: string,
+  issue: { kind: KhReportKind; text: string; version: string; device: string },
+): string | null {
+  const repo = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/.exec(sourceUrl.trim())?.[0];
+  if (!repo) return null;
+  const form = ISSUE_FORMS[issue.kind];
+  const firstLine = issue.text.trim().split("\n")[0] ?? "";
+  const title = firstLine.length > TITLE_LENGTH ? `${firstLine.slice(0, TITLE_LENGTH - 1).trimEnd()}…` : firstLine;
+  const query = new URLSearchParams({
+    template: form.template,
+    title: form.prefix + title,
+    [form.field]: issue.text.trim(),
+    version: issue.version,
+    device: issue.device,
+  });
+  return `${repo}/issues/new?${query.toString()}`;
 }

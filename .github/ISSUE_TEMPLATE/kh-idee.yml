@@ -6,14 +6,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Idee vorschlagen** / *Suggest an idea*. Kochheft bleibt kostenlos und privat; Ideen, die das ändern, passen nicht. / Kochheft stays free and private; ideas that change this do not fit.
+        **Idee vorschlagen** / *Suggest an idea*. **Öffentlich:** Alles hier ist für jeden im Internet sichtbar. Keine Namen, keine privaten Rezepte, keine Passwörter oder Schlüssel. / **Public:** everything here is visible to anyone on the internet. No names, no private recipes, no passwords or keys. Kochheft bleibt kostenlos und privat; Ideen, die das ändern, passen nicht. / Kochheft stays free and private; ideas that change this do not fit.
   - type: textarea
     id: problem
     attributes:
       label: Was möchtest du erreichen? / What do you want to achieve?
       description: Beschreib die Situation in der Küche, nicht die Lösung. / Describe the situation in the kitchen, not the solution.
     validations:
-      required: true
+      required: false  # Kochheft's "To the developers" fills in only the idea
   - type: textarea
     id: idea
     attributes:

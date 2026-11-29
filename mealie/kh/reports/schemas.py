@@ -13,6 +13,7 @@ class ReportOut(MealieModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID4
+    kind: str
     reporter: str
     text: str
     page: str | None = None

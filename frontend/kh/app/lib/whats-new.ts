@@ -26,6 +26,7 @@ export const WHATS_NEW: KhNewsVersion[] = [
     cards: [
       { icon: "alertCircle", key: "report" },
       { icon: "alertOutline", key: "button" },
+      { icon: "openInNew", key: "github" },
       { icon: "check", key: "list", admin: true },
     ],
   },

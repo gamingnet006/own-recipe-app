@@ -1,5 +1,5 @@
-<!-- KH: "Gemeldete Fehler" (D97): the admins' list of their group's problem reports, newest first, to tick off,
-delete or copy as text for whoever fixes them. -->
+<!-- KH: "Gemeldete Fehler" (D97): the admins' list of their group's problem reports and tips, newest first, to tick
+off, delete, copy as text for whoever fixes them, or pass on to the developers on GitHub. -->
 <template>
   <v-container class="narrow-container">
     <BasePageTitle divider>
@@ -22,6 +22,9 @@ delete or copy as text for whoever fixes them. -->
     />
     <v-card v-for="report in shown" :key="report.id" class="mb-3" :class="{ 'kh-report-done': report.done }" variant="outlined">
       <v-card-item>
+        <v-chip size="small" :color="report.kind === 'idea' ? 'primary' : 'error'" variant="tonal" class="mb-1">
+          {{ $t(report.kind === "idea" ? "kh.report.kind-idea" : "kh.report.kind-bug") }}
+        </v-chip>
         <v-card-title class="text-body-1 font-weight-bold">
           {{ $t("kh.report.by", { name: report.reporter, when: when(new Date(report.createdAt)) }) }}
         </v-card-title>
@@ -44,11 +47,15 @@ delete or copy as text for whoever fixes them. -->
         <v-btn :prepend-icon="$globals.icons.check" @click="mark(report)">
           {{ $t(report.done ? "kh.report.reopen" : "kh.report.done") }}
         </v-btn>
+        <v-btn v-if="canForward" :prepend-icon="$globals.icons.openInNew" @click="forward(report)">
+          {{ $t("kh.report.dev.button") }}
+        </v-btn>
         <v-btn color="error" :prepend-icon="$globals.icons.delete" @click="remove(report)">
           {{ $t("general.delete") }}
         </v-btn>
       </v-card-actions>
     </v-card>
+    <KhDevReportDialog v-model="devOpen" :start="devStart" />
   </v-container>
 </template>
 
@@ -56,14 +63,14 @@ delete or copy as text for whoever fixes them. -->
 import { useRequests } from "~/composables/api/api-client";
 import { alert } from "~/composables/use-toast";
 import { KhReportsApi, reportPhotoUrl, type KhReport } from "../../../lib/api/reports";
-import { reportAsText } from "../../../lib/reports";
+import { githubIssueUrl, reportAsText } from "../../../lib/reports";
 
 definePageMeta({
   middleware: ["auth", "group-only", "admin-only"],
 });
 
 const i18n = useI18n();
-const { $globals } = useNuxtApp();
+const { $globals, $khFeatures } = useNuxtApp();
 useSeoMeta({ title: i18n.t("kh.report.list-title") });
 
 const api = new KhReportsApi(useRequests());
@@ -79,6 +86,16 @@ onMounted(async () => {
   reports.value = data ?? [];
   loaded.value = true;
 });
+
+// passing on to the developers needs a source on GitHub (KH_SOURCE_URL)
+const canForward = !!githubIssueUrl($khFeatures.sourceUrl, { kind: "bug", text: "", version: "", device: "" });
+const devOpen = ref(false);
+const devStart = ref({ kind: "bug" as KhReport["kind"], text: "", version: "", device: "" });
+
+function forward(report: KhReport) {
+  devStart.value = { kind: report.kind, text: report.text, version: report.version, device: report.device };
+  devOpen.value = true;
+}
 
 async function copy(report: KhReport) {
   const text = reportAsText(report, (key, values) => i18n.t(key, values ?? {}), when);

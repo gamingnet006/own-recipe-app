@@ -28,20 +28,21 @@ class KhReportsController(BaseUserController):
         self,
         request: Request,
         text: Annotated[str, Form()],
+        kind: Annotated[str, Form()] = "bug",
         page: Annotated[str | None, Form()] = None,
         file: Annotated[UploadFile | None, File()] = None,
     ) -> ReportCreated:
-        """Stores what went wrong, tells the group's admins and returns the new report's id. 422 with code "text",
-        "too_large" or "not_an_image" stores nothing."""
+        """Stores what went wrong (KIND "bug") or an idea ("idea"), tells the group's admins and returns the new
+        report's id. 422 with code "kind", "text", "too_large" or "not_an_image" stores nothing."""
         limit = get_kh_settings().draft_max_image_mb * 1024 * 1024
         photo = await file.read(limit + 1) if file else None  # one byte more is enough to tell "too large"
         try:
             created = create_report(
-                self.session, self.user, text, page, request.headers.get("user-agent", ""), photo or None
+                self.session, self.user, kind, text, page, request.headers.get("user-agent", ""), photo or None
             )
         except ValueError as error:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": str(error)}) from error
-        notify_report(self.user.id, self.group_id, created.reporter, created.text)  # D75
+        notify_report(self.user.id, self.group_id, created.kind, created.reporter, created.text)  # D75
         return ReportCreated(id=created.id)
 
 
