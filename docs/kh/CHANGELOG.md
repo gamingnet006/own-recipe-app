@@ -6,6 +6,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+## [v1.8.1] - 2026-11-29
+
 **Kurz gesagt:**
 - Ist das KI-Kontingent aufgebraucht, schlagen Entwürfe nicht mehr fehl: Sie warten („Wartet auf KI – Kochheft macht morgen ab 9:00 von selbst weiter“) und laufen dann von allein weiter. Ein großer Import kann so einfach über mehrere Tage gehen.
 
