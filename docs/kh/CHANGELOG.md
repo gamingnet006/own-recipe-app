@@ -21,6 +21,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Bei „Ausgeschrieben“ stehen auch kg und l ausgeschrieben („Kilogramm“, „Liter“).
 - Auch Fotos in den Schritten öffnen sich groß.
 - Teilst du Text und Fotos zusammen, wird daraus ein Entwurf mit beidem; mehrere Freigaben hintereinander werden höchstens zwei auf einmal gelesen (`KH_DRAFT_MAX_PARALLEL`), die übrigen warten.
+- „Sammlungen“ heißen jetzt **Kochbücher**, so wie in Mealie. Ein Kochbuch zeigt alle Rezepte einer Kategorie; ein Rezept kann in mehreren stehen.
 - Beim Prüfen stehen jetzt auch die Kategorien, die die KI aus deinen vorhandenen gewählt hat; die Kategorie des Notizen-Ordners kommt dazu, statt sie zu ersetzen.
 
 - Review hints: "ingredient not used" also matches compound words either way ("Lachs" in a step, "Lachsfilets TK" in
@@ -49,6 +50,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Share shortcut: text and photos of one share become one draft (the photos are the recipe photos, the first one the
   main photo); `KH_DRAFT_MAX_PARALLEL` (default 2) limits how many drafts are recognized at the same time, the others wait
   as working drafts and are not taken for interrupted.
+- "Collections" are called cookbooks again (German "Kochbücher"), as in Mealie; the address `/sammlungen` stays.
 - Review: the categories start as the ones the recognition chose from the group's existing categories (Mealie's
   organizer step; before, they were saved but not shown), and a Notes folder's category is added to them once instead
   of replacing them.

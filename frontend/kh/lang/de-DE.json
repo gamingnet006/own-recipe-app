@@ -103,10 +103,10 @@
         "title": "Wohin kommt das Rezept?",
         "hint": "Du kannst das leer lassen.",
         "categories": "Kategorien",
-        "cookbook": "Sammlung",
+        "cookbook": "Kochbuch",
         "none": "Keins",
         "new-category": "+ Neue Kategorie",
-        "new-cookbook": "+ Neue Sammlung",
+        "new-cookbook": "+ Neues Kochbuch",
         "name": "Name",
         "create": "Anlegen",
         "create-failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
@@ -384,7 +384,7 @@
       "print-as-book": "Als Buch drucken",
       "page-title": "Familienkochbuch",
       "card-title": "Rezeptkarte",
-      "not-found": "Diese Sammlung gibt es nicht.",
+      "not-found": "Dieses Kochbuch gibt es nicht.",
       "recipe-not-found": "Dieses Rezept gibt es nicht.",
       "title": "Titel",
       "subtitle": "Untertitel",
@@ -401,10 +401,10 @@
       "own-photo-hint": "Nur für Fotos, die ihr selbst gemacht habt",
       "servings": "Portionen",
       "print": "Drucken / Als PDF sichern",
-      "empty": "Diese Sammlung findet keine Rezepte. Passe den Filter in der Sammlung an.",
-      "forbidden": "Nur der eigene Haushalt kann diese Sammlung ändern",
+      "empty": "Dieses Kochbuch findet keine Rezepte. Passe den Filter im Kochbuch an.",
+      "forbidden": "Nur der eigene Haushalt kann dieses Kochbuch ändern",
       "save-failed": "Speichern hat nicht geklappt.",
-      "load-failed": "Die Sammlung konnte nicht geladen werden.",
+      "load-failed": "Das Kochbuch konnte nicht geladen werden.",
       "recipes-failed": "{n} Rezepte konnten nicht geladen werden, das Buch ist unvollständig.",
       "reload": "Neu laden",
       "retry": "Erneut versuchen",
@@ -845,7 +845,7 @@
         },
         "share": {
           "title": "Teilen",
-          "text": "Rezepte teilst du „Als Text“, eine ganze Sammlung als Dateien."
+          "text": "Rezepte teilst du „Als Text“, ein ganzes Kochbuch als Dateien."
         },
         "phone": {
           "title": "Kochheft einrichten",
@@ -912,7 +912,7 @@
       "copied": "Rezept kopiert",
       "copy-failed": "Kopieren hat nicht geklappt.",
       "book-button": "Als Textdateien exportieren",
-      "book-title": "Sammlung als Textdateien",
+      "book-title": "Kochbuch als Textdateien",
       "as-recipe": "Portionen wie im Rezept",
       "for-all": "Für alle Rezepte gleich",
       "servings-all": "Portionen",
@@ -1130,7 +1130,7 @@
         },
         "share": {
           "title": "Rezepte teilen und einlesen",
-          "text": "Teile ein Rezept „Als Text“ oder exportiere eine Sammlung als Dateien. Rezeptdateien oder ein ZIP wirfst du in den Eingang; du prüfst, bevor etwas in der Sammlung landet."
+          "text": "Teile ein Rezept „Als Text“ oder exportiere ein Kochbuch als Dateien. Rezeptdateien oder ein ZIP wirfst du in den Eingang; du prüfst, bevor etwas bei euren Rezepten landet."
         },
         "week": {
           "title": "Die Woche planen",
@@ -1211,8 +1211,8 @@
           "text": "Unter Einstellungen wählst du, ob Einheiten kurz (EL, g) oder ausgeschrieben (Esslöffel, Gramm) stehen."
         },
         "collections": {
-          "title": "Sammlungen öffnen",
-          "text": "Unter Sammlungen tippst du eine an und siehst ihre Rezepte. Bearbeiten und Löschen stecken oben im Menü ⋮."
+          "title": "Kochbücher öffnen",
+          "text": "Sammlungen heißen jetzt Kochbücher. Tippst du eines an, siehst du seine Rezepte; Bearbeiten und Löschen stecken oben im Menü ⋮."
         },
         "hints": {
           "title": "Weniger Fehlalarme",
@@ -1337,7 +1337,7 @@
         "device": "Dieses Gerät einrichten",
         "notifications": "Mitteilungen",
         "intro": "Damit kommst du gut mit Kochheft los",
-        "import-url": "Gib die Adresse einer Rezeptseite an. Kochheft liest das Rezept dort ein und legt es in eure Sammlung."
+        "import-url": "Gib die Adresse einer Rezeptseite an. Kochheft liest das Rezept dort ein und legt es zu euren Rezepten."
       },
       "welcome": "Willkommen bei Kochheft! Lass uns loslegen",
       "previous": "Hast du schon ein Backup von Kochheft oder Mealie?",
@@ -1348,19 +1348,19 @@
       "name": "Kochheft"
     },
     "collections": {
-      "manage": "Sammlungen verwalten",
-      "new": "Neue Sammlung",
-      "empty": "Noch keine Sammlungen",
-      "title": "Sammlungen",
-      "create": "Sammlung erstellen",
-      "one": "Sammlung",
-      "description": "Sammlungen sind ein weiterer Weg, Rezepte zu ordnen: Du legst Filter fest, und alle passenden Rezepte erscheinen in der Sammlung. Jede Sammlung bekommt einen Eintrag in der Seitenleiste.",
-      "hide-other": "Sammlungen anderer Haushalte ausblenden",
-      "hide-other-description": "Wenn aktiviert, erscheinen nur Sammlungen deines Haushalts in der Seitenleiste",
-      "public": "Öffentliche Sammlung",
-      "public-description": "Öffentliche Sammlungen können mit Personen ohne Konto geteilt werden und erscheinen auf deiner Gruppenseite.",
-      "name": "Name der Sammlung",
-      "household-name": "{0} Sammlung {1}",
+      "manage": "Kochbücher verwalten",
+      "new": "Neues Kochbuch",
+      "empty": "Noch keine Kochbücher",
+      "title": "Kochbücher",
+      "create": "Kochbuch erstellen",
+      "one": "Kochbuch",
+      "description": "Kochbücher sind ein weiterer Weg, Rezepte zu ordnen: Du legst Filter fest, und alle passenden Rezepte erscheinen im Kochbuch. Ein Rezept kann in mehreren Kochbüchern stehen. Jedes Kochbuch bekommt einen Eintrag in der Seitenleiste.",
+      "hide-other": "Kochbücher anderer Haushalte ausblenden",
+      "hide-other-description": "Wenn aktiviert, erscheinen nur Kochbücher deines Haushalts in der Seitenleiste",
+      "public": "Öffentliches Kochbuch",
+      "public-description": "Öffentliche Kochbücher können mit Personen ohne Konto geteilt werden und erscheinen auf deiner Gruppenseite.",
+      "name": "Name des Kochbuchs",
+      "household-name": "{0} Kochbuch {1}",
       "download-pdf": "PDF herunterladen",
       "preparing-pdf": "PDF wird erstellt …"
     },
@@ -1378,7 +1378,7 @@
     "kind": {
       "title": "Kontoart",
       "family": "Familie",
-      "family-hint": "Alltag: Rezepte, Einkauf, Plan, Sammlungen, Kategorien und Schlagworte",
+      "family-hint": "Alltag: Rezepte, Einkauf, Plan, Kochbücher, Kategorien und Schlagworte",
       "manager": "Verwaltung",
       "manager-hint": "wie Familie, dazu einladen und den Haushalt verwalten",
       "admin": "Admin",

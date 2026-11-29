@@ -34,7 +34,7 @@ Gemessen am 9.11.2026 mit `v1.0` · measured on 9 Nov 2026 with `v1.0`:
 
 ## Installieren
 
-Kochheft spricht Deutsch und Englisch (auf Englisch heißt die App „Cookbook“). Der erste Einrichtungsschritt ist die Sprache der Installation; jede Person ändert ihre unter **Mehr → Einstellungen → Sprache**, sie wird im Konto gespeichert und gilt auf allen Geräten. Mealies „Kochbücher“ heißen hier **Sammlungen**.
+Kochheft spricht Deutsch und Englisch (auf Englisch heißt die App „Cookbook“). Der erste Einrichtungsschritt ist die Sprache der Installation; jede Person ändert ihre unter **Mehr → Einstellungen → Sprache**, sie wird im Konto gespeichert und gilt auf allen Geräten. Mealies Kochbücher heißen auch hier **Kochbücher** (bis v1.6 „Sammlungen“).
 
 Farbe: Zehn Farben (Salbei, Waldgrün, Petrol, Blau, Indigo, Lila, Beere, Tomatenrot, Terrakotta, Senf), jede hell und dunkel auf Lesbarkeit geprüft. Der erste Einrichtungsschritt legt die Farbe der Installation fest (Anmeldeseite und alle ohne eigene Wahl); jede Person wählt ihre eigene unter **Einstellungen → Farbe** oder bleibt bei „Wie die Installation“. Das Logo in der Kopfzeile und auf den Anmeldeseiten hat diese Farbe. Das App-Symbol auf dem Home-Bildschirm behält die Farbe der Installation (iOS merkt es sich beim Hinzufügen); die Farbe der Browserleiste folgt ihr.
 
@@ -162,8 +162,8 @@ Am Handy und am iPad hochkant steht unten eine Leiste:
 - **Rezepte:** suchen und stöbern. Warten Entwürfe auf Prüfung, steht darüber ein Hinweis.
 - **Eingang:** neue Rezepte hinzufügen und die Entwürfe prüfen; die Zahl zeigt, wie viele warten.
 - **Einkaufsliste:** die Kachel-Seite (siehe „Einkaufsliste mit Kacheln“ unten).
-- **Mehr** in fünf Gruppen: **Planen** (Essensplan, Sammlungen, „Was kann ich kochen?“), **Stöbern** (Favoriten, Kategorien, Schlagworte, Utensilien, Zeitstrahl, Doppelte, Nährwerte, „Ich vertrage nicht“), **Einstellungen** (ein eigener Block mit einer Zeile zur Einstellungsseite, siehe „Eine Einstellungsseite“), **Hilfe** (Einführung, Kochheft einrichten, Neuigkeiten, Über Kochheft) und **Konto** (Abmelden, Konto löschen). In der Einfachen Ansicht steht **Einstellungen** gleich sichtbar unter **Mehr**. Auf jeder Unterseite führt oben links ein Pfeil zurück (zu **Mehr**, wenn die Seite direkt geöffnet wurde), denn die installierte App hat keine Zurück-Taste. In der Seitenleiste ab 840 Pixeln öffnet **Anpassen** die Auswahl, was dort steht.
-  - **Sammlungen** öffnet eine Liste; Antippen zeigt die Rezepte der Sammlung, mit ⋮ oben bearbeitest oder löschst du sie; „Sammlungen verwalten“ (⋮ in der Liste) ist die Seite zum Sortieren.
+- **Mehr** in fünf Gruppen: **Planen** (Essensplan, Kochbücher, „Was kann ich kochen?“), **Stöbern** (Favoriten, Kategorien, Schlagworte, Utensilien, Zeitstrahl, Doppelte, Nährwerte, „Ich vertrage nicht“), **Einstellungen** (ein eigener Block mit einer Zeile zur Einstellungsseite, siehe „Eine Einstellungsseite“), **Hilfe** (Einführung, Kochheft einrichten, Neuigkeiten, Über Kochheft) und **Konto** (Abmelden, Konto löschen). In der Einfachen Ansicht steht **Einstellungen** gleich sichtbar unter **Mehr**. Auf jeder Unterseite führt oben links ein Pfeil zurück (zu **Mehr**, wenn die Seite direkt geöffnet wurde), denn die installierte App hat keine Zurück-Taste. In der Seitenleiste ab 840 Pixeln öffnet **Anpassen** die Auswahl, was dort steht.
+  - **Kochbücher** (bis v1.6 „Sammlungen“) öffnet eine Liste; Antippen zeigt die Rezepte des Kochbuchs, mit ⋮ oben bearbeitest oder löschst du es oder machst ein PDF daraus; „Kochbücher verwalten“ (⋮ in der Liste) ist die Seite zum Sortieren. Ein Kochbuch zeigt alle Rezepte seiner Kategorie; ein Rezept mit mehreren Kategorien steht in mehreren Kochbüchern, ohne doppelt zu existieren.
 
 Am iPad quer und am Computer stehen dieselben Ziele im Seitenmenü links.
 
@@ -418,13 +418,13 @@ Alles, was du einstellen kannst, steht auf **einer** Seite: **Mehr → Einstellu
 - **Familie & Verwaltung** (für Admins; wer einladen darf, sieht „Familie einladen“): Personen und Kontoarten, Haushalt verwalten (wer ihn verwalten darf), Familie einladen, Zusatzfunktionen, Haushalte freigeben, Systemprüfung, Einrichtungs-Assistent.
 - **Erweitert:** Daten verwalten (wer ordnen darf); die Mealie-Einstellungen (Mitglieder, Gruppe, API-Schlüssel) für Admins und Konten mit „Verwalten“ oder „Erweitert“; für Admins außerdem die Administration.
 
-**Kontoarten:** Beim Anlegen und Bearbeiten einer Person (Mealies Benutzerverwaltung und der Schritt „Familie“ im Einrichtungs-Assistenten) wählst du eine Art statt vieler Häkchen: **Familie** (Alltag inklusive Sammlungen, Kategorien und Schlagworte; keine Verwaltung), **Verwaltung** (zusätzlich einladen und den Haushalt verwalten) oder **Admin** (alles). Unter **Einzeln einstellen** bleiben die einzelnen Häkchen; ein Konto mit anderer Mischung zeigt **Eigene Auswahl**. Eingeladene Personen (Einladungslink) sind automatisch **Familie**; eine andere Art stellst du danach in der Benutzerverwaltung ein.
+**Kontoarten:** Beim Anlegen und Bearbeiten einer Person (Mealies Benutzerverwaltung und der Schritt „Familie“ im Einrichtungs-Assistenten) wählst du eine Art statt vieler Häkchen: **Familie** (Alltag inklusive Kochbücher, Kategorien und Schlagworte; keine Verwaltung), **Verwaltung** (zusätzlich einladen und den Haushalt verwalten) oder **Admin** (alles). Unter **Einzeln einstellen** bleiben die einzelnen Häkchen; ein Konto mit anderer Mischung zeigt **Eigene Auswahl**. Eingeladene Personen (Einladungslink) sind automatisch **Familie**; eine andere Art stellst du danach in der Benutzerverwaltung ein.
 
 **Verträgst du etwas nicht?** Jede Person wird beim ersten Besuch der Startseite einmal gefragt (nur mit der Zusatzfunktion Allergene). Mit **Speichern** oder **Überspringen** ist die Frage erledigt; die Auswahl lässt sich jederzeit unter **Einstellungen → Ich vertrage nicht** ändern. Im Einrichtungs-Assistenten kannst du es auch gleich für jede neue Person eintragen.
 
 ### Einfache Ansicht (D79)
 
-Für Menschen, die mit Apps nicht zu Hause sind: Unter **Mehr → Einstellungen → Einfache Ansicht** wird die Schrift größer und es gibt weniger Knöpfe. Die Leiste unten zeigt nur Rezepte, Einkaufsliste, Woche und Mehr (der Eingang steckt unter Mehr), die Startseite zeigt Suche, die Reihen „Oft gekocht“ und „Lange nicht gekocht“ und die Rezepte, aber keine Filter. **Mehr** zeigt zuerst Planen, Hilfe und Konto; Sammlung und Einstellungen stehen hinter „Mehr anzeigen“. Die Wahl gilt pro Person auf allen Geräten. Admins stellen sie für jemand anderen unter **Admin → Benutzer → (Person)** ein.
+Für Menschen, die mit Apps nicht zu Hause sind: Unter **Mehr → Einstellungen → Einfache Ansicht** wird die Schrift größer und es gibt weniger Knöpfe. Die Leiste unten zeigt nur Rezepte, Einkaufsliste, Woche und Mehr (der Eingang steckt unter Mehr), die Startseite zeigt Suche, die Reihen „Oft gekocht“ und „Lange nicht gekocht“ und die Rezepte, aber keine Filter. **Mehr** zeigt zuerst Planen, Hilfe und Konto; Kochbücher und Einstellungen stehen hinter „Mehr anzeigen“. Die Wahl gilt pro Person auf allen Geräten. Admins stellen sie für jemand anderen unter **Admin → Benutzer → (Person)** ein.
 
 ### Saison (D80)
 
@@ -570,7 +570,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 
 ## Install (English)
 
-In English the app is called **Cookbook** (in German: Kochheft). It speaks German or English: the first setup starts with the choice of the language for the installation, and each person can change theirs under **More → Settings → Language**; the choice is kept on their account and follows them to every device. Mealie's cookbooks are called **Collections** here.
+In English the app is called **Cookbook** (in German: Kochheft). It speaks German or English: the first setup starts with the choice of the language for the installation, and each person can change theirs under **More → Settings → Language**; the choice is kept on their account and follows them to every device. Mealie's cookbooks are called **Cookbooks** here too ("Collections" up to v1.6).
 
 Colour: ten colours (Sage, Forest green, Teal, Blue, Indigo, Purple, Berry, Tomato red, Terracotta, Mustard), each checked for readability in light and dark. The first setup step sets the installation's colour (sign-in page and everybody without their own choice); each person picks their own under **Settings → Colour** or stays with "Like the installation". The logo in the header and on the sign-in pages is drawn in that colour. The app icon on the home screen keeps the installation's colour (iOS remembers it when the app is added); the browser bar colour follows it.
 
@@ -698,8 +698,8 @@ On a phone and an upright iPad there is a bar at the bottom:
 - **Recipes:** search and browse. When drafts wait for a review, a hint shows above.
 - **Intake:** add new recipes and review the drafts; the number shows how many wait.
 - **Shopping list:** the tile page (see "Shopping list with tiles" below).
-- **More** in five groups: **Plan** (meal plan, collections, "What can I cook?"), **Browse** (favorites, categories, tags, tools, timeline, duplicates, nutrition, "I do not tolerate"), **Settings** (a block of its own with one row to the settings page, see "One settings page"), **Help** (introduction, set up Cookbook, news, about Cookbook) and **Account** (log out, delete account). In the simple view, **Settings** shows directly under **More**. Every sub-page has a back arrow at the top left (to **More** when opened directly), because the installed app has no back button; in the side menu from 840 pixels, **Customize** opens the choice of what it shows.
-  - **Collections** opens a list; tapping one shows its recipes, and ⋮ at the top edits or deletes it; "Manage collections" (⋮ in the list) is the page for reordering.
+- **More** in five groups: **Plan** (meal plan, cookbooks, "What can I cook?"), **Browse** (favorites, categories, tags, tools, timeline, duplicates, nutrition, "I do not tolerate"), **Settings** (a block of its own with one row to the settings page, see "One settings page"), **Help** (introduction, set up Cookbook, news, about Cookbook) and **Account** (log out, delete account). In the simple view, **Settings** shows directly under **More**. Every sub-page has a back arrow at the top left (to **More** when opened directly), because the installed app has no back button; in the side menu from 840 pixels, **Customize** opens the choice of what it shows.
+  - **Cookbooks** ("Collections" up to v1.6) opens a list; tapping one shows its recipes, and ⋮ at the top edits, deletes or makes a PDF of it; "Manage cookbooks" (⋮ in the list) is the page for reordering. A cookbook shows all recipes of its category; a recipe with several categories is in several cookbooks without being copied.
 
 On an iPad in landscape and on a computer, the same destinations are in the side menu on the left.
 
@@ -947,13 +947,13 @@ Everything you can set lives on **one** page: **More → Settings** (also via yo
 - **Family & administration** (for admins; whoever may invite also sees "Invite family"): people and account types, manage household (whoever may manage it), invite family, add-ons, share households, system check, setup assistant.
 - **Advanced:** manage data (for those who organize); the Mealie settings (members, group, API tokens) for admins and accounts that manage the group or have "advanced"; for admins also the administration.
 
-**Account types:** when you create or edit a person (Mealie's user management and the "Family" step of the setup assistant) you choose one type instead of many ticks: **Family** (everyday use including collections, categories and tags; no administration), **Administration** (plus inviting and managing the household) or **Admin** (everything). The single ticks stay under **Set individually**; an account with another mix shows **Custom selection**. People who join through an invite link are **Family** automatically; set another type afterwards in the user management.
+**Account types:** when you create or edit a person (Mealie's user management and the "Family" step of the setup assistant) you choose one type instead of many ticks: **Family** (everyday use including cookbooks, categories and tags; no administration), **Administration** (plus inviting and managing the household) or **Admin** (everything). The single ticks stay under **Set individually**; an account with another mix shows **Custom selection**. People who join through an invite link are **Family** automatically; set another type afterwards in the user management.
 
 **Is there anything you cannot eat?** Each person is asked once when they first open the start page (only with the add-on Allergens). **Save** or **Skip** ends the question; the choice can be changed any time under **Settings → I do not tolerate**. In the setup assistant you can also enter it right away for each new person.
 
 ### Simple view (D79)
 
-For people who are not at home with apps: under **More → Settings → Simple view** the text gets larger and there are fewer buttons. The bar at the bottom shows only Recipes, Shopping list, Week and More (the inbox sits under More), the start page shows the search, the "Often cooked" and "Not cooked for a while" rows and the recipes, but no filters. **More** shows Plan, Help and Account first; Collection and Settings are behind "Show more". The choice is per person on all devices. Admins set it for someone else under **Admin → Users → (person)**.
+For people who are not at home with apps: under **More → Settings → Simple view** the text gets larger and there are fewer buttons. The bar at the bottom shows only Recipes, Shopping list, Week and More (the inbox sits under More), the start page shows the search, the "Often cooked" and "Not cooked for a while" rows and the recipes, but no filters. **More** shows Plan, Help and Account first; Cookbooks and Settings are behind "Show more". The choice is per person on all devices. Admins set it for someone else under **Admin → Users → (person)**.
 
 ### Season (D80)
 

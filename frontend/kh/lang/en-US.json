@@ -103,10 +103,10 @@
         "title": "Where does the recipe go?",
         "hint": "You can leave this empty.",
         "categories": "Categories",
-        "cookbook": "Collection",
+        "cookbook": "Cookbook",
         "none": "None",
         "new-category": "+ New category",
-        "new-cookbook": "+ New collection",
+        "new-cookbook": "+ New cookbook",
         "name": "Name",
         "create": "Create",
         "create-failed": "Could not create it. Please try again."
@@ -384,7 +384,7 @@
       "print-as-book": "Print as book",
       "page-title": "Family cookbook",
       "card-title": "Recipe card",
-      "not-found": "This collection does not exist.",
+      "not-found": "This cookbook does not exist.",
       "recipe-not-found": "This recipe does not exist.",
       "title": "Title",
       "subtitle": "Subtitle",
@@ -401,10 +401,10 @@
       "own-photo-hint": "Only for photos you took yourselves",
       "servings": "Servings",
       "print": "Print / Save as PDF",
-      "empty": "This collection finds no recipes. Adjust the filter in the collection.",
-      "forbidden": "Only the own household can change this collection",
+      "empty": "This cookbook finds no recipes. Adjust the filter in the cookbook.",
+      "forbidden": "Only the own household can change this cookbook",
       "save-failed": "Saving did not work.",
-      "load-failed": "The collection could not be loaded.",
+      "load-failed": "The cookbook could not be loaded.",
       "recipes-failed": "{n} recipes could not be loaded, so the book is incomplete.",
       "reload": "Reload",
       "retry": "Try again",
@@ -845,7 +845,7 @@
         },
         "share": {
           "title": "Sharing",
-          "text": "Share a recipe “as text”, or a whole collection as files."
+          "text": "Share a recipe “as text”, or a whole cookbook as files."
         },
         "phone": {
           "title": "Set up @:{'kh.app.name'}",
@@ -912,7 +912,7 @@
       "copied": "Recipe copied",
       "copy-failed": "Copying did not work.",
       "book-button": "Export as text files",
-      "book-title": "Collection as text files",
+      "book-title": "Cookbook as text files",
       "as-recipe": "Servings as in the recipe",
       "for-all": "Same for all recipes",
       "servings-all": "Servings",
@@ -1130,7 +1130,7 @@
         },
         "share": {
           "title": "Share and import recipes",
-          "text": "Share a recipe “as text” or export a collection as files. Drop recipe files or a ZIP into the inbox; you check before anything reaches the collection."
+          "text": "Share a recipe “as text” or export a cookbook as files. Drop recipe files or a ZIP into the inbox; you check before anything reaches your recipes."
         },
         "week": {
           "title": "Plan the week",
@@ -1211,8 +1211,8 @@
           "text": "Under Settings you choose whether units show short (tbsp, g) or spelled out (tablespoon, gram)."
         },
         "collections": {
-          "title": "Open collections",
-          "text": "Under Collections, tap one to see its recipes. Edit and Delete sit in the ⋮ menu at the top."
+          "title": "Open cookbooks",
+          "text": "Collections are now called cookbooks. Tap one to see its recipes; Edit and Delete sit in the ⋮ menu at the top."
         },
         "hints": {
           "title": "Fewer false alarms",
@@ -1337,7 +1337,7 @@
         "device": "Set up this device",
         "notifications": "Notifications",
         "intro": "These help you get going with @:{'kh.app.name'}",
-        "import-url": "Enter the address of a recipe page. @:{'kh.app.name'} reads the recipe there and adds it to your collection."
+        "import-url": "Enter the address of a recipe page. @:{'kh.app.name'} reads the recipe there and adds it to your recipes."
       },
       "welcome": "Welcome to @:{'kh.app.name'}! Let’s get started",
       "previous": "Do you already have a backup of @:{'kh.app.name'} or Mealie?",
@@ -1348,19 +1348,19 @@
       "name": "Cookbook"
     },
     "collections": {
-      "manage": "Manage collections",
-      "new": "New collection",
-      "empty": "No collections yet",
-      "title": "Collections",
-      "create": "Create a collection",
-      "one": "Collection",
-      "description": "Collections are another way to organize recipes: you set filters, and all matching recipes appear in the collection. Each collection gets an entry in the side menu.",
-      "hide-other": "Hide collections from other households",
-      "hide-other-description": "When enabled, only collections from your household appear in the side menu",
-      "public": "Public collection",
-      "public-description": "Public collections can be shared with people without an account and are shown on your group page.",
-      "name": "Collection name",
-      "household-name": "{0} Collection {1}",
+      "manage": "Manage cookbooks",
+      "new": "New cookbook",
+      "empty": "No cookbooks yet",
+      "title": "Cookbooks",
+      "create": "Create a cookbook",
+      "one": "Cookbook",
+      "description": "Cookbooks are another way to organize recipes: you set filters, and all matching recipes appear in the cookbook. A recipe can be in several cookbooks. Each cookbook gets an entry in the side menu.",
+      "hide-other": "Hide cookbooks from other households",
+      "hide-other-description": "When enabled, only cookbooks from your household appear in the side menu",
+      "public": "Public cookbook",
+      "public-description": "Public cookbooks can be shared with people without an account and are shown on your group page.",
+      "name": "Cookbook name",
+      "household-name": "{0} Cookbook {1}",
       "download-pdf": "Download PDF",
       "preparing-pdf": "Preparing PDF…"
     },
@@ -1378,7 +1378,7 @@
     "kind": {
       "title": "Account type",
       "family": "Family",
-      "family-hint": "Everyday use: recipes, shopping, plan, collections, categories and tags",
+      "family-hint": "Everyday use: recipes, shopping, plan, cookbooks, categories and tags",
       "manager": "Administration",
       "manager-hint": "like Family, plus inviting and managing the household",
       "admin": "Admin",
