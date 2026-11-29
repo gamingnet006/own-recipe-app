@@ -354,7 +354,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] v1.7: Zutaten in zwei Spalten mit Abschnitten, Fotos groß, Einheiten kurz oder lang, Kochbücher (D96), weniger falsche Hinweise, Notizen-Import mit Ordnern und Fotos.
 - [x] v1.8: Fehler und Tipps melden, „An die Entwickler“ über GitHub (D97).
 
-### v1.9 (geplant, Stand 29.11.2026)
+### v1.9 (veröffentlicht 29.11.2026; Videolinks kommen in v1.10)
 
 - [x] **Kochbuch-Editor** (D99) nach dem Mock-up v2.3 (https://claude.ai/artifact/3NqTbqSxHuYTWqtpWaYDJi, vom Nutzer übernommen): Format A4/A5/Quadrat/eigene Maße, hoch oder quer; Aufbau als Standard und pro Rezept (Foto links und Rezept rechts, Foto oben, nur Text); eigene Kapitel mit Kapitelseite und eigenem Bild; „+ Rezept hinzufügen“ mit Suche nach dem Titel (das Rezept steht danach auch im Kochbuch); Deckblatt mit Rezeptfoto oder eigenem Bild, Vorwort; Rückseite mit eigenem Bild und Text. Passend für Handy, iPad hoch und quer und Mac. Offen: wofür das Buch vor allem ist (zu Hause drucken, Fotobuch-Dienst, Tablet), davon hängt ab, ob das PDF über den Druckdialog oder millimetergenau erzeugt wird. Baut auf D43 auf.
 - [ ] **Videolinks** (YouTube, Instagram, Facebook, TikTok): die beste erlaubte Lösung suchen, wenn der Nutzer fragt, was als Nächstes kommt. Stand: Nur YouTube hat eine kostenlose offizielle Schnittstelle (Titel und Beschreibung); Gemini kann öffentliche YouTube-Videos per Link ansehen (prüfen, ob über Kochhefts Anschluss); Instagram, TikTok und Facebook lassen fremde Beiträge offiziell nicht lesen. Kein Video-Downloader (D5).
