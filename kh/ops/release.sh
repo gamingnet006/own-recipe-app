@@ -83,7 +83,8 @@ wait_for_ci() {
   run_id=""
   waited=0
   while [ -z "$run_id" ]; do
-    run_id=$(gh run list --workflow "$RELEASE_WORKFLOW" --branch "$VERSION" --json databaseId \
+    # --commit: a tag set again after a stopped release has an older run of the same name
+    run_id=$(gh run list --workflow "$RELEASE_WORKFLOW" --branch "$VERSION" --commit "$HEAD_SHA" --json databaseId \
       --jq '.[0].databaseId // empty' 2>/dev/null || true)
     [ -n "$run_id" ] && break
     [ "$waited" -lt "$CI_START_TIMEOUT" ] || fail "die CI hat den Release-Lauf nicht gestartet"

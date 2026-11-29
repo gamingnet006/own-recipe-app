@@ -49,6 +49,12 @@ both=$(printf '%s\n' '"manifests": [' '{"platform": {"architecture": "amd64", "o
 check "both platforms are found" "$(PATH="$tmp/bin:$PATH" FAKE_INSPECT="$both" yes_no has_both_platforms x)" "yes"
 check "one platform is not enough" "$(PATH="$tmp/bin:$PATH" FAKE_INSPECT='"architecture": "amd64"' yes_no has_both_platforms x)" "no"
 
+# --- release run: only the run of this commit counts (an older run of a tag set again was cancelled) ---
+printf '%s\n' '#!/bin/sh' 'case "$1 $2" in' '"run list") case " $* " in *" --commit abc "*) echo 22 ;; *) echo 11 ;; esac ;;' \
+  '"run watch") [ "$3" = 22 ] ;;' 'esac' > "$tmp/bin/gh"
+chmod +x "$tmp/bin/gh"
+check "the release run of this commit is watched" "$(PATH="$tmp/bin:$PATH" VERSION=v0.1 HEAD_SHA=abc yes_no wait_for_ci)" "yes"
+
 # --- CHANGELOG entry ---
 changelog="$tmp/CHANGELOG.md"
 printf '%s\n' '# Changelog' '' '## [v0.0-rc.10] - 2026-11-02' 'Mentions [v0.0-rc.2] in the text.' '' '## [v0.0-rc.1] - 2026-10-30' > "$changelog"
