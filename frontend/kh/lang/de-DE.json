@@ -1196,6 +1196,28 @@
           "title": "Kontoarten",
           "text": "Beim Anlegen einer Person wählst du nur noch Familie, Verwaltung oder Admin. Eingeladene bekommen „Familie“."
         }
+      },
+      "v1-7": {
+        "columns": {
+          "title": "Zutaten übersichtlich",
+          "text": "Links steht die Menge, rechts die Zutat. Rezepte mit Abschnitten wie „Für den Boden“ zeigen sie als Überschriften."
+        },
+        "photo": {
+          "title": "Fotos groß ansehen",
+          "text": "Tippe oder klicke auf das Rezeptfoto: Es öffnet sich groß. Mit den Pfeilen blätterst du durch alle Fotos, mit × schließt du."
+        },
+        "units": {
+          "title": "EL oder Esslöffel",
+          "text": "Unter Einstellungen wählst du, ob Einheiten kurz (EL, g) oder ausgeschrieben (Esslöffel, Gramm) stehen."
+        },
+        "collections": {
+          "title": "Sammlungen öffnen",
+          "text": "Unter Sammlungen tippst du eine an und siehst ihre Rezepte. Bearbeiten und Löschen stecken oben im Menü ⋮."
+        },
+        "hints": {
+          "title": "Weniger Fehlalarme",
+          "text": "Beim Prüfen neuer Rezepte gibt es weniger falsche Hinweise, und alte Schreibweisen wie „Eßl“ werden erkannt."
+        }
       }
     },
     "notifications": {

@@ -1196,6 +1196,28 @@
           "title": "Account types",
           "text": "When you add a person you only choose Family, Management or Admin. Invited people get “Family”."
         }
+      },
+      "v1-7": {
+        "columns": {
+          "title": "Clearer ingredients",
+          "text": "The amount on the left, the ingredient on the right. Recipes with parts like \"For the base\" show them as headings."
+        },
+        "photo": {
+          "title": "See photos large",
+          "text": "Tap or click the recipe photo to open it large. Arrows go through all photos, × closes."
+        },
+        "units": {
+          "title": "tbsp or tablespoon",
+          "text": "Under Settings you choose whether units show short (tbsp, g) or spelled out (tablespoon, gram)."
+        },
+        "collections": {
+          "title": "Open collections",
+          "text": "Under Collections, tap one to see its recipes. Edit and Delete sit in the ⋮ menu at the top."
+        },
+        "hints": {
+          "title": "Fewer false alarms",
+          "text": "Checking a new recipe shows fewer wrong hints, and old spellings like \"Eßl\" are understood."
+        }
       }
     },
     "notifications": {
