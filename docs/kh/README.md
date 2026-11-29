@@ -127,20 +127,19 @@ Im Gratis-Angebot darf Google eingereichte Texte, Fotos und Screenshots nutzen (
    - **Warten statt Fehler (D98):** Sind alle Anbieter aufgebraucht oder nicht erreichbar, schlägt ein Entwurf nicht fehl, sondern wartet: Im Eingang steht „Wartet auf KI“ und z. B. „Kochheft macht morgen ab 9:00 von selbst weiter“ – die Zeit, zu der der erste Anbieter wieder frei ist, sonst nach `KH_DRAFT_RETRY_MINUTES` (30). Alle fünf Minuten startet Kochheft die fälligen Entwürfe wieder, nacheinander; ist das Kontingent noch leer, warten sie weiter. „Jetzt versuchen“ startet einen sofort. So kann ein großer Import (etwa alle Notizen) einfach über mehrere Tage laufen.
    - Fotos gehen zuerst an Anbieter, deren Test „liest Bilder“ ergab, dann an ungetestete. Standard- und Bildanbieter stellt Kochheft dafür selbst auf den ersten passenden der Liste.
    - **Glocke:** Wer KI-Anbieter verwalten darf, sieht oben neben der Suche eine Glocke mit der Zahl neuer Meldungen, etwa „Gemini: Kontingent aufgebraucht bis 9:00. Ich nehme jetzt Groq.“ Meldungen bleiben 30 Tage. Die übrige Familie sieht nur im Eingang einen Hinweis, wenn gar kein Anbieter frei oder noch keiner eingerichtet ist.
-   - **Kostenlose Schlüssel:** Unter der Liste steht ein Infofeld mit diesen Stellen (Stand 4.11.2026). Kostenlose Stufen ändern sich oft; ob ein Modell passt, zeigt **Test Connection**. Jeder weitere Anbieter sieht die Rezepte, die er liest (siehe „Was geht wohin“).
+   - **Kostenlose Schlüssel:** Unter der Liste steht ein Infofeld mit diesen Stellen (Stand 29.11.2026). Kostenlose Stufen ändern sich oft; ob ein Modell passt, zeigt **Test Connection**. Jeder weitere Anbieter sieht die Rezepte, die er liest (siehe „Was geht wohin“).
 
 | Anbieter, Schlüssel holen | Basis-URL | Gut zu wissen |
 |---|---|---|
 | [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | liest Fotos; im Gratis-Angebot darf Google die Daten zur Verbesserung nutzen |
-| [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | sehr schnell; die feste Antwortform können nur neuere Modelle |
-| [Mistral](https://console.mistral.ai/api-keys) | `https://api.mistral.ai/v1` | kostenloser „Free mode“; die Datenschutz-Einstellungen in der Konsole ansehen |
-| [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | nur Modelle, deren Name auf „:free“ endet; 50 Anfragen am Tag |
-| [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | ohne Zahlungsmittel 20 Anfragen am Tag je Modell |
-| [Cloudflare Workers AI](https://dash.cloudflare.com/profile/api-tokens) | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` | API-Token mit „Workers AI“; statt `<ACCOUNT_ID>` kommt die Konto-ID in die Adresse; 10.000 „Neurons“ am Tag |
+| [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | sehr schnell; die feste Antwortform können nur neuere Modelle, Fotos nur das Vorschau-Modell qwen3.8-27b |
+| [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | nur Modelle, deren Name auf „:free“ endet; 50 Anfragen am Tag, 20 pro Minute |
+| [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | ohne Zahlungsmittel nur gpt-oss-120b und Gemma 4, je 20 Anfragen am Tag |
+| [Cloudflare Workers AI](https://dash.cloudflare.com/profile/api-tokens) | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` | API-Token mit „Workers AI“; statt `<ACCOUNT_ID>` kommt die Konto-ID in die Adresse; 10.000 „Neurons“ am Tag; die feste Antwortform nur bei einigen Textmodellen |
 | [Z.ai (GLM)](https://z.ai/manage-apikey/apikey-list) | `https://api.z.ai/api/paas/v4/` | die Flash-Modelle sind kostenlos, GLM-4.6V-Flash liest auch Fotos; Firma in Singapur, die Daten werden dort verarbeitet |
 | [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway&title=Go+to+AI+Gateway) | `https://ai-gateway.vercel.sh/v1` | monatliches Gratis-Guthaben für ausgewählte Modelle; wer Guthaben kauft, bekommt es nicht mehr |
 | [Cohere](https://dashboard.cohere.com/api-keys) | `https://api.cohere.ai/compatibility/v1` | Test-Schlüssel mit 1.000 Anfragen im Monat und 20 pro Minute, zum Ausprobieren gedacht |
-| [NVIDIA](https://build.nvidia.com) | `https://integrate.api.nvidia.com/v1` | einmalig 1.000 Credits zum Ausprobieren, bis 40 Anfragen pro Minute |
+| [NVIDIA](https://build.nvidia.com) | `https://integrate.api.nvidia.com/v1` | mit dem kostenlosen NVIDIA-Entwicklerkonto zum Ausprobieren; die Grenzen stehen je Modell auf der Seite |
 
 ### So findest du dich zurecht
 
@@ -663,20 +662,19 @@ On the free tier Google may use the texts, photos and screenshots handed in (see
    - **Waiting instead of failing (D98):** when every provider is used up or unreachable, a draft does not fail but waits: the inbox shows "Waiting for AI" and e.g. "Cookbook goes on by itself tomorrow from 9:00" – the time the first provider is free again, otherwise after `KH_DRAFT_RETRY_MINUTES` (30). Every five minutes Cookbook starts the due drafts again, one after the other; if the quota is still empty they keep waiting. "Try now" starts one at once. So a large import (all notes, say) can simply run over several days.
    - Photos go first to providers whose test read an image, then to untested ones. For this Cookbook sets the default and image provider to the first fitting one of the list.
    - **Bell:** whoever may manage AI providers sees a bell next to the search with the number of new messages, such as "Gemini: quota used up until 9:00. Now using Groq." Messages are kept 30 days. The rest of the family only sees a hint in the intake when no provider is free at all or none is set up yet.
-   - **Free keys:** under the list an info box names these places (as of 2026-11-04). Free tiers change often; **Test Connection** shows whether a model fits. Every further provider sees the recipes it reads (see "What goes where").
+   - **Free keys:** under the list an info box names these places (as of 2026-11-29). Free tiers change often; **Test Connection** shows whether a model fits. Every further provider sees the recipes it reads (see "What goes where").
 
 | Provider, get a key | Base URL | Good to know |
 |---|---|---|
 | [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | reads photos; on the free tier Google may use the data to improve its products |
-| [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | very fast; only newer models give the fixed answer form |
-| [Mistral](https://console.mistral.ai/api-keys) | `https://api.mistral.ai/v1` | free "Free mode"; look at the privacy settings in the console |
-| [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | only models whose name ends in ":free"; 50 requests a day |
-| [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | without a payment method 20 requests a day per model |
-| [Cloudflare Workers AI](https://dash.cloudflare.com/profile/api-tokens) | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` | API token with "Workers AI"; the account ID replaces `<ACCOUNT_ID>` in the address; 10,000 "neurons" a day |
+| [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | very fast; only newer models give the fixed answer form, photos only the preview model qwen3.8-27b |
+| [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | only models whose name ends in ":free"; 50 requests a day, 20 a minute |
+| [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | without a payment method only gpt-oss-120b and Gemma 4, 20 requests a day each |
+| [Cloudflare Workers AI](https://dash.cloudflare.com/profile/api-tokens) | `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` | API token with "Workers AI"; the account ID replaces `<ACCOUNT_ID>` in the address; 10,000 "neurons" a day; the fixed answer form only with some text models |
 | [Z.ai (GLM)](https://z.ai/manage-apikey/apikey-list) | `https://api.z.ai/api/paas/v4/` | the Flash models are free, GLM-4.6V-Flash also reads photos; a company in Singapore, the data is processed there |
 | [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway&title=Go+to+AI+Gateway) | `https://ai-gateway.vercel.sh/v1` | monthly free credit for selected models; buying credits ends it |
 | [Cohere](https://dashboard.cohere.com/api-keys) | `https://api.cohere.ai/compatibility/v1` | trial key with 1,000 requests a month and 20 a minute, meant for trying it out |
-| [NVIDIA](https://build.nvidia.com) | `https://integrate.api.nvidia.com/v1` | 1,000 one-time credits to try it out, up to 40 requests a minute |
+| [NVIDIA](https://build.nvidia.com) | `https://integrate.api.nvidia.com/v1` | with the free NVIDIA developer account, to try it out; the limits are shown per model on the page |
 
 ### Finding your way
 

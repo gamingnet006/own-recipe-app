@@ -91,14 +91,14 @@ test("the intake hint tells AI not set up from AI down", () => {
 });
 
 test("ten free places with https addresses and a date", () => {
-  expect(FREE_AI_KEYS).toHaveLength(10);
+  expect(FREE_AI_KEYS).toHaveLength(9);
   for (const place of FREE_AI_KEYS) {
     expect(place.keyUrl).toMatch(/^https:\/\//);
     expect(place.baseUrl).toMatch(/^https:\/\//);
     expect(place.note.de).not.toBe("");
     expect(place.note.en).not.toBe("");
   }
-  expect(new Set(FREE_AI_KEYS.map(place => place.name)).size).toBe(10);
+  expect(new Set(FREE_AI_KEYS.map(place => place.name)).size).toBe(9);
   expect(FREE_AI_KEYS_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 

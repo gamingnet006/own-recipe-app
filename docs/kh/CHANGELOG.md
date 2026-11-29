@@ -12,6 +12,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Deckblatt und Rückseite** mit eigenen Bildern, dazu ein Vorwort. Die Vorschau zeigt Doppelseiten und passt auf Handy, iPad und Mac.
 - **PDF für alle:** „Als PDF herunterladen“ macht das Buch auf eurem Server genau in der gewählten Größe – auch am iPad und in Safari.
 - **Groß ansehen:** Eine Doppelseite in der Vorschau antippen und blättern.
+- **KI-Schlüssel-Liste geprüft (Stand 29.11.):** Mistral fällt raus (die Schnittstelle gibt es dort nicht mehr kostenlos), die Hinweise zu Groq, OpenRouter, SambaNova, Cloudflare und NVIDIA sind aktualisiert.
 - **Alle ohne Hinweise übernehmen:** Im Eingang speichert ein Knopf alle fertigen Entwürfe ohne Hinweis auf einmal, praktisch nach einem großen Notizen-Import.
 
 - Book designer (D99, spec `docs/kh/specs/2026-11-29-kochbuch-editor-design.md`): the print settings gain `format`
@@ -32,6 +33,11 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Security (upstream check, no new Mealie release after 3.31.0): authlib 1.9.5 → 1.9.9 (JOSE and OAuth advisories of
   14.–17.11.), pypdf 7.1.0 → 7.2.0 (memory use of crafted PDFs, advisories of 18. and 26.11.; taken ahead of the five-day
   `exclude-newer` cooling window with an exception for pypdf only, to be removed from 02.12.).
+- Free AI keys checked on 2026-11-29 on the providers' own pages: Mistral removed (its free mode has no API access any
+  more), notes updated for Groq (photos only the preview model), OpenRouter (20 a minute), SambaNova (two free models),
+  Cloudflare (fixed answer form only some text models) and NVIDIA (no credits any more). Checked and not added:
+  Cerebras (needs a card), GitHub Models (retired), Hugging Face (credits must be bought), OVHcloud (free only without
+  a key, which Mealie requires), Alibaba (90 days, no free vision).
 - Intake: "Save all without hints" approves every ready draft without warnings one after the other, with the AI's and
   the Notes folder's categories, without force (new possible doubles stay).
 

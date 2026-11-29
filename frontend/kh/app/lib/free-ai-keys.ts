@@ -2,7 +2,7 @@
 // date below; free tiers change often, so the date shows with the list.
 
 /** The day the list was checked. */
-export const FREE_AI_KEYS_DATE = "2026-11-04";
+export const FREE_AI_KEYS_DATE = "2026-11-29";
 
 export interface FreeAiKey {
   name: string;
@@ -41,17 +41,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://console.groq.com/keys",
     baseUrl: "https://api.groq.com/openai/v1",
     note: {
-      de: "Sehr schnell; die feste Antwortform können nur neuere Modelle.",
-      en: "Very fast; only newer models give the fixed answer form.",
-    },
-  },
-  {
-    name: "Mistral",
-    keyUrl: "https://console.mistral.ai/api-keys",
-    baseUrl: "https://api.mistral.ai/v1",
-    note: {
-      de: "Kostenloser „Free mode“; die Datenschutz-Einstellungen in der Konsole ansehen.",
-      en: "Free \"Free mode\"; look at the privacy settings in the console.",
+      de: "Sehr schnell; die feste Antwortform können nur neuere Modelle, Fotos nur das Vorschau-Modell qwen3.8-27b.",
+      en: "Very fast; only newer models give the fixed answer form, photos only the preview model qwen3.8-27b.",
     },
   },
   {
@@ -59,8 +50,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://openrouter.ai/settings/keys",
     baseUrl: "https://openrouter.ai/api/v1",
     note: {
-      de: "Nur Modelle, deren Name auf „:free“ endet; 50 Anfragen am Tag.",
-      en: "Only models whose name ends in \":free\"; 50 requests a day.",
+      de: "Nur Modelle, deren Name auf „:free“ endet; 50 Anfragen am Tag, 20 pro Minute.",
+      en: "Only models whose name ends in \":free\"; 50 requests a day, 20 a minute.",
     },
   },
   {
@@ -68,8 +59,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://cloud.sambanova.ai",
     baseUrl: "https://api.sambanova.ai/v1",
     note: {
-      de: "Ohne Zahlungsmittel 20 Anfragen am Tag je Modell.",
-      en: "Without a payment method 20 requests a day per model.",
+      de: "Ohne Zahlungsmittel nur gpt-oss-120b und Gemma 4, je 20 Anfragen am Tag.",
+      en: "Without a payment method only gpt-oss-120b and Gemma 4, 20 requests a day each.",
     },
   },
   {
@@ -77,8 +68,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://dash.cloudflare.com/profile/api-tokens",
     baseUrl: "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1",
     note: {
-      de: "API-Token mit „Workers AI“; statt <ACCOUNT_ID> kommt die Konto-ID in die Adresse; 10.000 „Neurons“ am Tag.",
-      en: "API token with \"Workers AI\"; the account ID replaces <ACCOUNT_ID> in the address; 10,000 \"neurons\" a day.",
+      de: "API-Token mit „Workers AI“; statt <ACCOUNT_ID> kommt die Konto-ID in die Adresse; 10.000 „Neurons“ am Tag; die feste Antwortform nur bei einigen Textmodellen.",
+      en: "API token with \"Workers AI\"; the account ID replaces <ACCOUNT_ID> in the address; 10,000 \"neurons\" a day; the fixed answer form only with some text models.",
     },
   },
   {
@@ -114,8 +105,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://build.nvidia.com",
     baseUrl: "https://integrate.api.nvidia.com/v1",
     note: {
-      de: "Einmalig 1.000 Credits zum Ausprobieren, bis 40 Anfragen pro Minute.",
-      en: "1,000 one-time credits to try it out, up to 40 requests a minute.",
+      de: "Mit dem kostenlosen NVIDIA-Entwicklerkonto zum Ausprobieren; die Grenzen stehen je Modell auf der Seite.",
+      en: "With the free NVIDIA developer account, to try it out; the limits are shown per model on the page.",
     },
     trial: true,
   },
