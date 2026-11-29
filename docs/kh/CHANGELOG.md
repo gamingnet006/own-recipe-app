@@ -6,6 +6,15 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+**Kurz gesagt:**
+- Ist das KI-Kontingent aufgebraucht, schlagen Entwürfe nicht mehr fehl: Sie warten („Wartet auf KI – Kochheft macht morgen ab 9:00 von selbst weiter“) und laufen dann von allein weiter. Ein großer Import kann so einfach über mehrere Tage gehen.
+
+- Drafts wait for AI quota (D98): a used-up quota or no reachable provider (`quota_exceeded`, `ai_unavailable`) sets
+  the new status `waiting` with `retryAt` (the earliest end of a provider's pause, else `KH_DRAFT_RETRY_MINUTES`,
+  default 30) instead of `failed`. A scheduler job (every 5 minutes) claims due drafts and recognizes them one after
+  the other per person; retry ("Try now") and discard work for waiting drafts. New column `retry_at` on `kh_drafts`
+  (migration kh0020, also in the backup's datetime list). The inbox badge leaves waiting drafts out.
+
 ## [v1.8] - 2026-11-29
 
 **Kurz gesagt:**

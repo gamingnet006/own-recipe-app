@@ -9,7 +9,7 @@ import type { KhDraftEdit } from "../draft-edit";
 
 const drafts = "/api/kh/drafts";
 
-export type KhDraftStatus = "working" | "ready" | "failed" | "approved";
+export type KhDraftStatus = "working" | "waiting" | "ready" | "failed" | "approved";
 export type KhDraftSource = "link" | "text" | "image";
 
 export interface KhDraftWarning {
@@ -36,6 +36,7 @@ export interface KhDraft {
   userId: string | null;
   userName: string;
   status: KhDraftStatus;
+  retryAt?: string | null; // a waiting draft goes on by itself from then (D98)
   sourceType: KhDraftSource;
   sourceNote: string | null; // the file name of a recording (P7.3)
   folder: string | null; // the Notes folder a shared note came from: the review offers it as the category

@@ -17,6 +17,7 @@ import {
   pollingNeeded,
   recipeChanges,
   requestError,
+  resumeWhen,
   reviewLayout,
   setYieldNumber,
   useKhDraftCount,
@@ -171,6 +172,19 @@ describe("useKhDraftCount", () => {
     await useKhDraftCount().refresh();
     expect(useKhDraftCount().count.value).toBe(2);
     expect(waitingCount([])).toBe(0);
+  });
+
+  test("a draft waiting for AI quota is not counted either: there is nothing to review yet (D98)", () => {
+    expect(waitingCount([{ status: "waiting" }, { status: "ready" }] as KhDraft[])).toBe(1);
+  });
+
+  test("a waiting draft says when it goes on: today, tomorrow or on a date (D98)", () => {
+    const t = (key: string, values?: Record<string, string>) => [key, ...Object.values(values ?? {})].join(" ");
+    const now = new Date(2026, 10, 29, 12, 0);
+    const at = (day: number, hour: number) => new Date(2026, 10, day, hour, 30).toISOString();
+    expect(resumeWhen(at(29, 14), now, "de-DE", t)).toBe("kh.drafts.when-today 14:30");
+    expect(resumeWhen(at(30, 9), now, "de-DE", t)).toBe("kh.drafts.when-tomorrow 09:30");
+    expect(resumeWhen(at(2 + 30, 9), now, "de-DE", t)).toBe("kh.drafts.when-date 2.12. 09:30");
   });
 
   test("is shared by the menu and the pages", async () => {

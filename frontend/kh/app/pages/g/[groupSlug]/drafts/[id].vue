@@ -17,6 +17,15 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       </BasePageTitle>
 
       <KhDraftWarnings v-if="draft.status === 'ready' && draft.warnings.length" :warnings="draft.warnings" class="mb-4" />
+      <!-- D98: all AI quota used up: the draft goes on by itself -->
+      <v-alert v-if="draft.status === 'waiting' && draft.retryAt" type="info" variant="tonal" class="mb-4">
+        {{ $t("kh.drafts.waiting-text", { when: resumeWhen(draft.retryAt, new Date(), i18n.locale.value, i18n.t) }) }}
+        <template #append>
+          <v-btn variant="text" @click="retry">
+            {{ $t("kh.drafts.try-now") }}
+          </v-btn>
+        </template>
+      </v-alert>
       <v-alert v-if="draft.status === 'failed'" type="error" variant="tonal" class="mb-4">
         {{ errorText(draft.error ?? "unknown", i18n.t, canManage) }}
         <template #append>
@@ -93,7 +102,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
           {{ $t("kh.drafts.approve-and-edit") }}
         </v-btn>
       </div>
-      <div v-if="draft.status === 'ready' || draft.status === 'failed'" class="d-flex mt-2">
+      <div v-if="draft.status === 'ready' || draft.status === 'failed' || draft.status === 'waiting'" class="d-flex mt-2">
         <v-spacer />
         <v-btn color="error" variant="text" :prepend-icon="$globals.icons.delete" @click="discarding = true">
           {{ $t("kh.drafts.discard") }}
@@ -142,6 +151,7 @@ import {
   approveTarget,
   draftTitle,
   errorText,
+  resumeWhen,
   draftAmounts,
   NO_AI_ERROR,
   pollingNeeded,

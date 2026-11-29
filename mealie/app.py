@@ -23,6 +23,7 @@ from mealie.core.root_logger import get_logger
 from mealie.core.settings import branding
 from mealie.core.settings.static import APP_VERSION
 from mealie.kh.drafts.files import sweep_orphans  # KH: daily cleanup of draft files (phase 2)
+from mealie.kh.drafts.waiting import resume_waiting  # KH: drafts waiting for AI quota go on (D98)
 from mealie.kh.notifications.tasks import run_notifications  # KH: push messages that wait or are due (D75)
 from mealie.kh.speakable import kh_http_exception_handler  # KH: top-level `message` on shortcut errors (D88)
 from mealie.kh.tags.starter import run_seeding  # KH: the 24 starter tags, once per group (wave 2)
@@ -153,6 +154,7 @@ async def start_scheduler():
         tasks.post_group_webhooks,
         run_seeding,  # KH: starter tags for groups that have none seeded yet (wave 2)
         run_notifications,  # KH: (every 5 min) bundled and evening push messages, news once (D75)
+        resume_waiting,  # KH: (every 5 min) drafts whose AI quota pause has ended are recognized (D98)
     )
 
     SchedulerRegistry.register_hourly(

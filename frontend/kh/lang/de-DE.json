@@ -26,7 +26,8 @@
         "working": "Wird erkannt …",
         "ready": "Bereit zur Prüfung",
         "failed": "Fehlgeschlagen",
-        "approved": "Als Rezept gespeichert"
+        "approved": "Als Rezept gespeichert",
+        "waiting": "Wartet auf KI"
       },
       "retry": "Neu versuchen",
       "original": "Original",
@@ -135,7 +136,12 @@
         "hint": "Vorgeschlagen aus den Schlagworten, die es schon gibt. Du kannst sie entfernen oder andere hinzufügen.",
         "add": "Schlagwort hinzufügen",
         "new": "+ Neues Schlagwort"
-      }
+      },
+      "waiting-text": "Das KI-Kontingent ist gerade aufgebraucht. Kochheft macht {when} von selbst weiter.",
+      "try-now": "Jetzt versuchen",
+      "when-today": "heute ab {time}",
+      "when-tomorrow": "morgen ab {time}",
+      "when-date": "am {date} ab {time}"
     },
     "theme": {
       "title": "Darstellung",

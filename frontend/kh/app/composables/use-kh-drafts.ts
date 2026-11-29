@@ -51,9 +51,23 @@ export function useKhDraftCount() {
   return { count, refresh };
 }
 
-/** The drafts the badge counts: the ones that wait for a review. A failed draft needs no review (D76), so it stays out. */
+/** The drafts the badge counts: the ones that wait for a review. A failed draft needs no review (D76), and one that
+ * waits for AI quota has nothing to review yet (D98), so both stay out. */
 export function waitingCount(list: KhDraft[]): number {
-  return list.filter(draft => draft.status !== "failed").length;
+  return list.filter(draft => draft.status !== "failed" && draft.status !== "waiting").length;
+}
+
+const DAY_MS = 86_400_000;
+
+/** When a draft that waits for AI quota goes on (D98), in words: today, tomorrow or on a date, with the time. */
+export function resumeWhen(retryAt: string, now: Date, locale: string, t: (key: string, values?: Record<string, string>) => string): string {
+  const at = new Date(retryAt);
+  const time = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const midnight = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((midnight(at) - midnight(now)) / DAY_MS);
+  if (days <= 0) return t("kh.drafts.when-today", { time });
+  if (days === 1) return t("kh.drafts.when-tomorrow", { time });
+  return t("kh.drafts.when-date", { date: at.toLocaleDateString(locale, { day: "numeric", month: "numeric" }), time });
 }
 
 /** Runs LOAD now and again every few seconds while it answers true; stops for good when the page is left. */

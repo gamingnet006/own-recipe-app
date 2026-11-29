@@ -59,6 +59,9 @@ class KhSettings(BaseSettings):
     draft_max_image_mb: int = 20
     draft_max_text: int = 20000
     draft_stale_minutes: int = 15
+    draft_retry_minutes: int = Field(
+        30, ge=1
+    )  # D98: how soon a waiting draft tries again when no provider names a time
     # Recognitions that run at the same time: many shares in a row must not overload a small server or burn the AI
     # quota; the others wait as working drafts
     draft_max_parallel: int = Field(2, ge=1)

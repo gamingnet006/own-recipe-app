@@ -275,15 +275,16 @@ class DraftService:
         return draft
 
     def retry(self, draft_id: UUID4) -> DraftOut:
-        """Sets a failed draft back to working; the route starts the recognition again. The switch is one
+        """Sets a failed or waiting draft back to working; the route starts the recognition again. The switch is one
         conditional UPDATE, so of two retries at once exactly one wins and starts the recognition."""
         draft = self.get(draft_id)
-        if draft.status != DraftStatus.failed:
+        again = (DraftStatus.failed, DraftStatus.waiting)
+        if draft.status not in again:
             raise conflict("not_failed")
         claim = self.session.execute(
             sa.update(KhDraft)
-            .where(KhDraft.id == draft_id, KhDraft.status == DraftStatus.failed)
-            .values(status=DraftStatus.working, error=None, recipe=None, ai_model=None, warnings=[])
+            .where(KhDraft.id == draft_id, KhDraft.status.in_(again))
+            .values(status=DraftStatus.working, error=None, retry_at=None, recipe=None, ai_model=None, warnings=[])
         )
         self.session.commit()
         if claim.rowcount == 0:  # type: ignore[attr-defined]

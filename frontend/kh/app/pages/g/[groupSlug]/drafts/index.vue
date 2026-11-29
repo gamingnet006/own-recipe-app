@@ -33,13 +33,17 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
           <div v-if="draft.status === 'failed'" class="text-error text-body-2 text-wrap">
             {{ errorText(draft.error ?? "unknown", i18n.t, canManage) }}
           </div>
+          <!-- D98: all AI quota used up: the draft goes on by itself, so this is no error -->
+          <div v-else-if="draft.status === 'waiting' && draft.retryAt" class="text-body-2 text-medium-emphasis text-wrap">
+            {{ $t("kh.drafts.waiting-text", { when: resumeWhen(draft.retryAt, new Date(), i18n.locale.value, i18n.t) }) }}
+          </div>
           <template #append>
             <!-- without an AI provider trying again cannot help: typing the recipe by hand can (D76) -->
             <v-btn v-if="draft.error === NO_AI_ERROR" variant="text" :to="typeYourselfPath" @click.stop>
               {{ $t("kh.drafts.type-yourself-short") }}
             </v-btn>
-            <v-btn v-if="draft.status === 'failed'" variant="text" @click.stop.prevent="retry(draft)">
-              {{ $t("kh.drafts.retry") }}
+            <v-btn v-if="draft.status === 'failed' || draft.status === 'waiting'" variant="text" @click.stop.prevent="retry(draft)">
+              {{ $t(draft.status === "waiting" ? "kh.drafts.try-now" : "kh.drafts.retry") }}
             </v-btn>
             <v-chip v-else size="small" :color="draft.status === 'ready' ? 'success' : 'info'">
               {{ $t(`kh.drafts.status.${draft.status}`) }}
@@ -76,6 +80,7 @@ import type { KhDraft } from "~~/kh/app/lib/api/drafts";
 import {
   draftTitle,
   errorText,
+  resumeWhen,
   NO_AI_ERROR,
   pollingNeeded,
   requestError,

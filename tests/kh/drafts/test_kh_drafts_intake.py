@@ -12,7 +12,6 @@ from PIL import Image
 from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.orm import Session
 
-from mealie.core.exceptions import RateLimitError
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.drafts import recognize
 from mealie.kh.drafts.files import draft_dir, prepare_original
@@ -146,7 +145,6 @@ def test_too_large_image_creates_no_draft(
 @pytest.mark.parametrize(
     ("error", "code"),
     [
-        (RateLimitError(), "quota_exceeded"),
         (OpenAINotEnabledException(), "ai_not_configured"),
         (AIProviderNotEnabledError(), "ai_not_configured"),
         (NoRecipeDataError(), "no_recipe_data"),

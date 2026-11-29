@@ -26,7 +26,8 @@
         "working": "Being recognized …",
         "ready": "Ready for review",
         "failed": "Failed",
-        "approved": "Saved as a recipe"
+        "approved": "Saved as a recipe",
+        "waiting": "Waiting for AI"
       },
       "retry": "Try again",
       "original": "Original",
@@ -135,7 +136,12 @@
         "hint": "Suggested from the tags that already exist. You can remove them or add others.",
         "add": "Add tag",
         "new": "+ New tag"
-      }
+      },
+      "waiting-text": "The AI quota is used up right now. @:{'kh.app.name'} goes on by itself {when}.",
+      "try-now": "Try now",
+      "when-today": "today from {time}",
+      "when-tomorrow": "tomorrow from {time}",
+      "when-date": "on {date} from {time}"
     },
     "theme": {
       "title": "Appearance",

@@ -28,6 +28,7 @@ from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStatus
 from mealie.kh.drafts.text_format import parse_kochheft_text
 from mealie.kh.drafts.video import is_video_link
+from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.notifications.events import notify_draft_ready
@@ -245,6 +246,10 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
                 logger.exception(f"KH: recognizing draft {draft_id} failed")
             else:
                 logger.info(f"KH: recognizing draft {draft_id} failed: {code}")
+            if code in WAIT_CODES:  # D98: no quota left anywhere, so it goes on by itself once a provider is free
+                retry_at = resume_time(session, draft.group_id, get_utc_now())
+                finish(session, draft_id, status=DraftStatus.waiting, error=code, retry_at=retry_at, recipe=None)
+                return
             finish(session, draft_id, status=DraftStatus.failed, error=code, recipe=None, ai_model=None)
             return
         # the providers of the priority list that answered, in order (D39), else the one Mealie's settings name
@@ -256,6 +261,7 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
             draft_id,
             status=DraftStatus.ready,
             error=None,
+            retry_at=None,
             recipe=recognized,
             ai_model=ai_model,
             warnings=[warning.model_dump(mode="json", by_alias=True) for warning in warnings],

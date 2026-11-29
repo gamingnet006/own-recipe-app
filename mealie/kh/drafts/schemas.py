@@ -15,9 +15,10 @@ MAX_LINE = 2000  # longest ingredient line or step the review accepts
 
 
 class DraftStatus(StrEnum):
-    """Where a draft stands: being recognized, waiting for review, failed, or saved as a recipe."""
+    """Where a draft stands: being recognized, waiting for AI quota, ready for review, failed, or saved as a recipe."""
 
     working = "working"
+    waiting = "waiting"  # every AI provider was used up or unreachable: recognized again on its own at retry_at (D98)
     ready = "ready"
     failed = "failed"
     approved = "approved"
@@ -89,6 +90,7 @@ class DraftOut(MealieModel):
     recipe: dict[str, Any] | None = None
     warnings: list[DraftWarning] = []
     error: DraftError | None = None
+    retry_at: datetime | None = None  # a waiting draft is recognized again from then on (D98)
     ai_model: str | None = None
     recipe_id: UUID4 | None = None
     approved_by: UUID4 | None = None
