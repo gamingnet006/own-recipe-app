@@ -76,7 +76,12 @@ recognized (one below the other on a phone, side by side from iPad width), then 
         </v-col>
       </v-row>
 
-      <KhDraftWhere v-if="draft.status === 'ready' && changes" v-model="categories" class="mt-6" />
+      <KhDraftWhere
+        v-if="draft.status === 'ready' && changes"
+        v-model="categories"
+        :folder="draft.folder"
+        class="mt-6"
+      />
       <KhDraftTags v-if="draft.status === 'ready' && changes" v-model="tags" class="mt-6" />
 
       <!-- D76: the buttons to accept stay at the bottom of the screen above the bar, so a long recipe needs no scrolling -->

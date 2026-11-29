@@ -4,6 +4,7 @@ import type { KhTagRef } from "./tags";
 import { BaseAPI } from "~/lib/api/base/base-clients";
 import { OWN_ERRORS } from "./own-errors";
 import type { RecipeOut } from "~/lib/api/types/recipe";
+import { forApproval } from "../draft-edit";
 import type { KhDraftEdit } from "../draft-edit";
 
 const drafts = "/api/kh/drafts";
@@ -37,6 +38,7 @@ export interface KhDraft {
   status: KhDraftStatus;
   sourceType: KhDraftSource;
   sourceNote: string | null; // the file name of a recording (P7.3)
+  folder: string | null; // the Notes folder a shared note came from: the review offers it as the category
   sourceUrl: string | null;
   sourceUrlNormalized: string | null;
   sourceText: string | null;
@@ -46,6 +48,7 @@ export interface KhDraft {
   error: string | null;
   aiModel: string | null;
   recipeId: string | null;
+  folder: string | null;
   approvedBy: string | null;
   approvedAt: string | null;
   createdAt: string;
@@ -138,7 +141,7 @@ export class KhDraftsApi extends BaseAPI {
   async approve(id: string, force = false, changes?: KhRecipeChanges) {
     return await this.requests.post<{ slug: string }, { force: boolean } & Partial<KhRecipeChanges>>(
       `${drafts}/${id}/approve`,
-      { force, ...changes },
+      { force, ...(changes && forApproval(changes)) },
       OWN_ERRORS,
     );
   }

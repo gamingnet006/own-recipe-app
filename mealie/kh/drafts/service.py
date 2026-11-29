@@ -56,6 +56,7 @@ from mealie.services.parser_services._base import DataMatcher
 from mealie.services.recipe.recipe_service import RecipeService
 
 MAX_NOTE = 200  # longest file name kept as a draft's note
+MAX_FOLDER = 100  # longest Notes folder name kept on a shared draft
 
 
 def bad_request(code: str) -> HTTPException:
@@ -191,9 +192,20 @@ class DraftService:
             created.append(self._keep_originals(draft, photos))
         return FileImportOut(created=created, skipped=content.skipped)
 
-    def create_shared(self, decision: ShareDecision, uploads: list[UploadFile]) -> FileImportOut:
+    def create_shared(self, decision: ShareDecision, uploads: list[UploadFile], folder: str | None) -> FileImportOut:
         """New drafts from a share the way classify_share decided (D84); same checks as the other intakes. Photos
-        beyond the draft limit are named as skipped."""
+        beyond the draft limit are named as skipped. FOLDER (trimmed, cut to MAX_FOLDER) is kept on every draft."""
+        result = self._create_shared(decision, uploads)
+        folder = (folder or "").strip()[:MAX_FOLDER] or None
+        if folder and result.created:
+            ids = [draft.id for draft in result.created]
+            self.session.execute(sa.update(KhDraft).where(KhDraft.id.in_(ids)).values(folder=folder))
+            self.session.commit()
+            result.created = [draft.model_copy(update={"folder": folder}) for draft in result.created]
+        return result
+
+    def _create_shared(self, decision: ShareDecision, uploads: list[UploadFile]) -> FileImportOut:
+        """The drafts of a share, without its folder."""
         match decision.kind:
             case ShareKind.photo:
                 photos = [uploads[n] for n in decision.images]

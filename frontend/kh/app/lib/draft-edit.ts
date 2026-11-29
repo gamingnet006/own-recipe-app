@@ -1,6 +1,7 @@
 // KH: pure helpers of the draft review (D55): the body of an edit made in the preview, the step links after such an
 // edit, and which cookbooks stand for exactly one category. Free of Vue, so they are testable without it.
 import type { KhStepAmount } from "./api/amounts";
+import type { KhCategoryRef, KhRecipeChanges } from "./api/drafts";
 
 export type KhEditTarget = { kind: "name" } | { kind: "ingredient" | "step"; index: number };
 export type KhDraftEdit = { name: string } | { ingredient: { index: number; text: string } } | { step: { index: number; text: string } };
@@ -54,4 +55,21 @@ export function oneCategoryCookbooks<T extends CookbookLike>(cookbooks: T[]): { 
 export function findByName<T extends { name: string }>(items: T[], name: string): T | undefined {
   const wanted = name.trim().toLowerCase();
   return items.find(item => item.name.trim().toLowerCase() === wanted);
+}
+
+// the id of a category that only has a name yet: the server makes it when the recipe is saved
+const PENDING = "new:";
+
+/** The category a Notes folder stands for: the one of that name (any case), else a proposed new one. */
+export function folderCategory(categories: KhCategoryRef[], folder: string, canCreate: boolean): KhCategoryRef | null {
+  const found = findByName(categories, folder);
+  if (found) return { id: found.id, name: found.name, slug: found.slug };
+  return canCreate ? { id: PENDING + folder, name: folder, slug: "" } : null;
+}
+
+/** The changes as the server takes them: a proposed category goes without id and slug. */
+export function forApproval(changes: KhRecipeChanges): Partial<KhRecipeChanges> {
+  const recipeCategory = changes.recipeCategory?.map(({ id, name, slug }) =>
+    id.startsWith(PENDING) ? { name } : { id, name, slug });
+  return { ...changes, recipeCategory } as Partial<KhRecipeChanges>;
 }

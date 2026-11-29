@@ -166,3 +166,12 @@ def test_ingredient_numbers_are_read_in_the_persons_language(
     assert in_english.json()["recipe"]["recipeIngredient"][2]["quantity"] == 1000
     in_german = api_client.patch(url, json=body, headers={**unique_user.token, "Accept-Language": "de-DE"})
     assert in_german.json()["recipe"]["recipeIngredient"][2]["quantity"] == 1
+
+
+def test_approve_makes_a_category_that_only_has_a_name(api_client: TestClient, unique_user: TestUser, ready):
+    """A category the Notes folder proposed comes without id and slug; saving the recipe makes it, once."""
+    slug = approve(api_client, unique_user, ready, recipeCategory=[{"name": "Folder D-notes"}]).json()["slug"]
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    assert [c["name"] for c in recipe["recipeCategory"]] == ["Folder D-notes"]
+    names = [c["name"] for c in api_client.get("/api/organizers/categories", headers=unique_user.token).json()["items"]]
+    assert names.count("Folder D-notes") == 1

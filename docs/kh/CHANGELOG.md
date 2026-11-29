@@ -15,6 +15,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Rezeptfoto antippen oder anklicken zeigt es groß; Pfeile, Pfeiltasten oder Wischen blättern durch alle Fotos, „×“ oder Esc schließt.
 - Zutaten in zwei Spalten wie bei Chefkoch: links Menge und Einheit, rechts Zutat und Hinweis. Zeilen wie „Für den Boden:“ oder „Teig:“ werden beim Einlesen zur Überschrift der nächsten Zutat und stehen fett zwischen den Gruppen.
 - Sammlungen: „Mehr → Sammlungen“ zeigt jetzt eine Liste deiner Sammlungen (zum Beispiel „Auflauf“); Antippen öffnet die Rezepte der Sammlung. Dort bearbeitest oder löschst du sie über das Menü ⋮. Die alte Verwaltungsseite (zum Sortieren) ist im ⋮-Menü der Liste unter „Sammlungen verwalten“.
+- Ordner aus Notizen importieren: Ein neuer Kurzbefehl (Anleitung in der README) schickt jede Notiz eines Ordners als eigenen Entwurf; beim Prüfen ist die Kategorie mit dem Namen des Ordners vorgewählt (oder neu vorgeschlagen).
 
 - Review hints: "ingredient not used" also matches compound words either way ("Lachs" in a step, "Lachsfilets TK" in
   the list; "Spinat" and "Rahmspinat"), parts of 4 letters or more.
@@ -33,6 +34,10 @@ Notable changes per release. Every release is a git tag with the app image in GH
   glob 14.0.6, minimatch 11.0.5, uuid 11.1.1; all transitive build and test tooling). Secret scanning's three AWS
   findings are Mealie's scraped test pages and are closed as "used in tests".
 - Collections: More → Collections opens a list of the collections (page `/g/<group>/sammlungen`); tapping one opens its recipes. The collection page has a ⋮ menu with Edit and Delete (people who organize). Mealie's management page (`/cookbooks`, for reordering) moved to "Manage collections" in the list's ⋮ menu; `/cookbooks?new=1` opens the create dialog.
+- Notes folder import: `POST /api/kh/drafts/share` takes an optional form field `folder` (trimmed, at most 100
+  characters) stored on the draft (new column `folder` on `kh_drafts`, migration kh0018). The review preselects the
+  category of that name (any case) or proposes a new one, made when the recipe is approved (the approve body accepts a
+  category with a name only). A shortcut for a whole folder is described in the README.
 
 ## [v1.6] - 2026-11-25
 

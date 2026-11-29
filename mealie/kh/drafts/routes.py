@@ -109,17 +109,19 @@ class KhDraftsController(_DraftsBase):
         file: list[UploadFile] = File(default_factory=list),
         text: Annotated[str | None, Form()] = None,
         url: Annotated[str | None, Form()] = None,
+        folder: Annotated[str | None, Form()] = None,
         *,
         request: Request,
     ) -> ShareOut:
         """New draft(s) from whatever the iOS share shortcut sent (D84): photos (all of them, with the text that came
         along, e.g. a note), a PDF, text file or ZIP, a text or one or more links; Kochheft decides what it is
-        (classify_share). Shortcuts sends every item of a list as its own `file` field."""
+        (classify_share). Shortcuts sends every item of a list as its own `file` field. FOLDER is the Notes folder the
+        note came from; the review offers it as the category."""
         locale = request_locale(self.session, self.user.id, request)
         decision = classify_share([self._shared_file(upload) for upload in file], text, url)
         if decision is None:
             raise self._share_refused("nothing_usable", say("share_nothing_usable", locale))
-        result = self.service.create_shared(decision, file)
+        result = self.service.create_shared(decision, file, folder)
         if not result.created:  # all skipped: the shortcut must not say "in the inbox"
             reason = result.skipped[0].reason if result.skipped else ""
             raise self._share_refused(

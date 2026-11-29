@@ -350,6 +350,17 @@ Danach im Teilen-Menü „In Kochheft importieren“ wählen; der Entwurf ersche
 
 Sehr lange Texte (mehr als ein paar tausend Zeichen) fügst du besser mit dem Kurzbefehl mit Schlüssel (oben) hinzu oder fügst sie im **Eingang** ein; Kochheft kürzt sie auf die Höchstlänge eines Entwurfs.
 
+### Ordner aus Notizen importieren
+
+Ein Kurzbefehl schickt alle Notizen eines Ordners der Apple-Notizen-App nacheinander an Kochheft: jede Notiz wird ein Entwurf im **Eingang**. Die KI liest jede Notiz einmal (eine KI-Anfrage je Notiz); Fotos in Notizen werden nicht mitgeschickt. Beim Prüfen ist die Kategorie schon vorgewählt: die Kategorie mit dem Namen des Ordners, sonst wird sie neu vorgeschlagen und erst beim Übernehmen angelegt. Du kannst sie ändern oder entfernen. Du brauchst denselben Schlüssel wie beim [Teilen-Kurzbefehl](#teilen-per-kurzbefehl-iphone-und-ipad).
+
+1. Neuer Kurzbefehl in der App **Kurzbefehle**, Name „Notizen nach Kochheft“.
+2. Aktion **Text** mit der Adresse, `https://<eure-adresse>` (Name „Adresse“), und Aktion **Text** mit dem Wort `SCHLÜSSEL` (Name „Schlüssel“); unter **ⓘ → Importfragen** wie beim Teilen-Kurzbefehl Fragen einrichten.
+3. **Nach Eingabe fragen** (Typ Text) mit der Frage „Welcher Notizen-Ordner?“ (Name „Ordner“); der Name muss genau stimmen.
+4. **Notizen suchen** mit dem Filter „Ordner ist **Ordner**“.
+5. **Wiederholen mit jedem Objekt**; darin **Inhalte von URL abrufen** mit **Adresse**`/api/kh/drafts/share`, Methode **POST**, Header `Authorization` mit `Bearer ` und dahinter **Schlüssel**, Anfragetext **Formular** mit den Feldern `text` (Text) = Wiederholungsobjekt (als Text) und `folder` (Text) = **Ordner**.
+6. Nach der Schleife **Mitteilung anzeigen** mit „Wiederholungsergebnisse zählen“ („Notizen gesendet“).
+
 ### „Hey Siri, Auf die Einkaufsliste“
 
 Mit einem Kurzbefehl sagst du Siri, was auf die Einkaufsliste soll, zum Beispiel „Milch und 2 Butter“ (D64). Du brauchst denselben Schlüssel wie beim [Teilen-Kurzbefehl](#teilen-per-kurzbefehl-iphone-und-ipad) (Profil → API-Tokens).
@@ -875,6 +886,17 @@ Then pick "Import to Cookbook" in the share menu; the draft shows in the **Intak
 3. **Otherwise:** **URL Encode** the input and **Open URLs** with `https://<your-address>/r/create/url?recipe_import_text=` followed by the encoded text.
 
 Very long texts (more than a few thousand characters) are better added with the shortcut with a key (above) or pasted in the **Intake**; Cookbook cuts them at the longest length a draft takes.
+
+### Import a Notes folder
+
+A shortcut sends all notes of a folder in the Apple Notes app to Cookbook one after the other: each note becomes a draft in the **Intake**. The AI reads each note once (one AI request per note); photos in notes are not sent. In the review the category is preselected: the category named like the folder, otherwise it is proposed as a new one and only created when you approve. You can change or remove it. You need the same key as for the [share shortcut](#share-shortcut-iphone-and-ipad).
+
+1. A new shortcut in the **Shortcuts** app, named "Notes to Cookbook".
+2. A **Text** action with the address, `https://<your-address>` (name it "Address"), and a **Text** action with the word `KEY` (name it "Key"); set up import questions under **ⓘ → Import Questions** as for the share shortcut.
+3. **Ask for Input** (type Text) with the question "Which Notes folder?" (name it "Folder"); the name must match exactly.
+4. **Find Notes** with the filter "Folder is **Folder**".
+5. **Repeat with Each**; inside it **Get Contents of URL** with **Address**`/api/kh/drafts/share`, method **POST**, header `Authorization` with `Bearer ` followed by **Key**, request body **Form** with the fields `text` (Text) = Repeat Item (as text) and `folder` (Text) = **Folder**.
+6. After the loop **Show Notification** with "Count" of the repeat results ("notes sent").
 
 ### "Hey Siri, Add to the shopping list"
 

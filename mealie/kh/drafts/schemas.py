@@ -84,6 +84,7 @@ class DraftOut(MealieModel):
     source_url_normalized: str | None = None
     source_text: str | None = None
     source_note: str | None = None
+    folder: str | None = None
     original_files: list[str] = []
     recipe: dict[str, Any] | None = None
     warnings: list[DraftWarning] = []
@@ -132,9 +133,9 @@ class OriginOut(MealieModel):
 class CategoryRef(MealieModel):
     """A category chosen in the review, as the recipe holds it."""
 
-    id: UUID4
+    id: UUID4 | None = None  # none: a category the folder proposed, made when the recipe is saved
     name: str
-    slug: str
+    slug: str | None = None
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_NAME)]

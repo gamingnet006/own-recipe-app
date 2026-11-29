@@ -57,10 +57,13 @@ import { alert } from "~/composables/use-toast";
 import type { CookBookCreate } from "~/lib/api/types/cookbook";
 import type { CategoryOut } from "~/lib/api/types/recipe";
 import type { KhCategoryRef } from "../lib/api/drafts";
-import { cookbookFilter, findByName, oneCategoryCookbooks } from "../lib/draft-edit";
+import { cookbookFilter, findByName, folderCategory, oneCategoryCookbooks } from "../lib/draft-edit";
 
 const NEW = "__new__"; // the list's last entry, which asks for a name instead of picking something
 const NONE = "";
+
+// FOLDER: the Notes folder the draft came from; its category is chosen to begin with
+const props = defineProps<{ folder?: string | null }>();
 
 // the categories the recipe goes to; empty: nothing changes
 const chosen = defineModel<KhCategoryRef[]>({ required: true });
@@ -77,6 +80,7 @@ const canOrganize = computed(() => !!useMealieAuth().user.value?.canOrganize);
 
 const categoryItems = computed(() => [
   ...categories.value,
+  ...chosen.value.filter(own => !categories.value.some(category => category.id === own.id)), // a proposed new one
   ...(canOrganize.value ? [{ id: NEW, name: i18n.t("kh.drafts.where.new-category") }] : []),
 ]);
 const books = computed(() => oneCategoryCookbooks(cookbooks.value));
@@ -90,8 +94,17 @@ const categoryIds = computed({
   get: () => chosen.value.map(category => category.id),
   set: (ids: string[]) => {
     if (ids.includes(NEW)) return ask("category");
-    chosen.value = ids.flatMap(id => categories.value.filter(category => category.id === id).map(toRef));
+    const known = [...chosen.value, ...categories.value.map(toRef)];
+    chosen.value = ids.flatMap(id => known.filter(category => category.id === id).slice(0, 1));
   },
+});
+
+// the store is read fresh, so a category of the folder's name that exists is found, not proposed again
+onMounted(async () => {
+  if (!props.folder || chosen.value.length) return;
+  await categoryActions.refresh();
+  const category = folderCategory(categories.value.map(toRef), props.folder, canOrganize.value);
+  if (category && !chosen.value.length) chosen.value = [category];
 });
 
 function toRef(category: CategoryOut): KhCategoryRef {

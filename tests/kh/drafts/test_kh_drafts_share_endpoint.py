@@ -245,3 +245,16 @@ def test_share_confirmation_and_skip_reasons_in_both_languages():
     assert skip_reason("pdf_encrypted", "de-DE") == "PDF mit Passwort"
     assert skip_reason("pdf_encrypted", "en-US") == "PDF with a password"
     assert skip_reason("something_new", "en-US") == "Cookbook cannot do anything with it"
+
+
+def test_share_keeps_the_notes_folder_trimmed_and_cut(api_client: TestClient, unique_user: TestUser, fake_ai):
+    """The folder of a note is stored on its draft; blank means none."""
+    fake_ai("recipe.json")
+    kept = only_draft(api_client, unique_user, post_share(api_client, unique_user, text=NOTE, folder="  Kuchen  "))
+    assert kept["folder"] == "Kuchen"
+    cut = only_draft(api_client, unique_user, post_share(api_client, unique_user, text=NOTE, folder="K" * 150))
+    assert cut["folder"] == "K" * 100
+    blank = only_draft(api_client, unique_user, post_share(api_client, unique_user, text=NOTE, folder="   "))
+    assert blank["folder"] is None
+    plain = only_draft(api_client, unique_user, post_share(api_client, unique_user, text=NOTE))
+    assert plain["folder"] is None
