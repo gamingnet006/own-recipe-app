@@ -17,6 +17,7 @@
         v-for="(ingredient, index) in value"
         :key="'ingredient' + index"
       >
+        <!-- KH: section headings bold ("Für den Boden"), class kh-ingredient-title -->
         <h3
           v-if="showTitleEditor[index]"
           class="mt-4 mb-0 kh-ingredient-title"
@@ -43,6 +44,7 @@
             />
           </template>
           <v-list-item-title>
+            <!-- KH: amount and food in two columns -->
             <RecipeIngredientListItem
               :ingredient="ingredient"
               :scale="scale"

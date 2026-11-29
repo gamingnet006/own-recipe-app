@@ -2,7 +2,8 @@
 // retried at once, a save is taken over at once and keeps quick changes in order, a failed save brings the old list back,
 // and the route guard loads with the app's i18n and forgets everything when nobody is signed in.
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { khSidebar, loadKhSidebarFor, resetKhSidebar, saveKhLocale, saveKhSidebar, saveKhSimple } from "../composables/use-kh-sidebar";
+import { khSidebar, loadKhSidebarFor, resetKhSidebar, saveKhLocale, saveKhSidebar, saveKhSimple, saveKhUnitStyle } from "../composables/use-kh-sidebar";
+import { khUnitStyle } from "../lib/unit-style";
 
 const get = vi.hoisted(() => vi.fn());
 const put = vi.hoisted(() => vi.fn());
@@ -178,5 +179,26 @@ describe("language", () => {
     await saveKhLocale("en-US");
     expect(error).toHaveBeenCalled();
     expect(khSidebar.locale).toBe("de-DE");
+  });
+});
+
+describe("saveKhUnitStyle", () => {
+  test("shows the choice at once and sends it, \"default\" for as stored", async () => {
+    put.mockResolvedValue({ data: {} });
+    const saving = saveKhUnitStyle("short");
+    expect(khUnitStyle.value).toBe("short");
+    await saving;
+    expect(put.mock.calls[0][4]).toBe("short");
+    await saveKhUnitStyle(null);
+    expect(put.mock.calls[1][4]).toBe("default");
+  });
+
+  test("a failed save brings the old choice back and tells the person", async () => {
+    khUnitStyle.value = "long";
+    put.mockResolvedValue({ data: null });
+    await saveKhUnitStyle("short");
+    expect(khUnitStyle.value).toBe("long");
+    expect(error).toHaveBeenCalled();
+    khUnitStyle.value = null;
   });
 });
