@@ -260,7 +260,8 @@
       "ai_unreachable": "{provider}: nicht erreichbar.",
       "ai_ready": "{provider} ist wieder bereit.",
       "ai_none": "Keine KI erreichbar.",
-      "next": " Ich nehme jetzt {next}."
+      "next": " Ich nehme jetzt {next}.",
+      "bug_report": "{provider} hat einen Fehler gemeldet."
     },
     "amounts": {
       "egg-tip": "Ein Ei verquirlen und die Hälfte nehmen.",
@@ -1218,6 +1219,20 @@
           "title": "Weniger Fehlalarme",
           "text": "Beim Prüfen neuer Rezepte gibt es weniger falsche Hinweise, und alte Schreibweisen wie „Eßl“ werden erkannt."
         }
+      },
+      "v1-8": {
+        "report": {
+          "title": "Fehler melden",
+          "text": "Klappt etwas nicht? Unter Mehr → Hilfe → „Fehler melden“ schreibst du kurz, was passiert ist, gern mit Bildschirmfoto. Bei roten Fehlermeldungen geht es direkt über „Melden“."
+        },
+        "button": {
+          "title": "Direkt aus der Fehlermeldung",
+          "text": "Erscheint oben eine rote Fehlermeldung, tippst du auf „Melden“. Die Meldung und die Seite stehen dann schon im Formular."
+        },
+        "list": {
+          "title": "Gemeldete Fehler",
+          "text": "Admins bekommen jede Meldung als Mitteilung und finden alle unter Einstellungen → Gemeldete Fehler, zum Abhaken oder als Text zum Weitergeben."
+        }
       }
     },
     "notifications": {
@@ -1406,6 +1421,29 @@
     "photo": {
       "previous": "Vorheriges Bild",
       "next": "Nächstes Bild"
+    },
+    "report": {
+      "title": "Fehler melden",
+      "list-title": "Gemeldete Fehler",
+      "button": "Melden",
+      "hint": "Beschreib kurz, was passiert ist und was du gerade machen wolltest. Die Admins bekommen deine Meldung sofort.",
+      "what": "Was ist passiert?",
+      "photo": "Foto oder Bildschirmfoto (optional)",
+      "goes-along": "Mitgeschickt werden die Seite, die Kochheft-Version, dein Gerät und dein Name.",
+      "send": "Senden",
+      "thanks": "Danke, deine Meldung ist angekommen.",
+      "failed": "Die Meldung konnte nicht gesendet werden. Versuch es gleich noch einmal.",
+      "from-hint": "Fehlermeldung: „{message}“",
+      "none": "Keine gemeldeten Fehler.",
+      "show-done": "Erledigte zeigen",
+      "by": "{name}, {when}",
+      "page": "Seite: {page}",
+      "details": "Version: {version} · Gerät: {device}",
+      "copy": "Als Text kopieren",
+      "copied": "Kopiert.",
+      "copy-failed": "Kopieren hat nicht geklappt.",
+      "done": "Erledigt",
+      "reopen": "Wieder offen"
     }
   }
 }

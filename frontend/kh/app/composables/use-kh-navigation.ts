@@ -11,7 +11,7 @@ const SHOPPING_PAGE = "/einkauf";
 const CLASSIC_SHOPPING = "/shopping-lists";
 
 export type KhNavKey = "recipes" | "intake" | "shopping" | "more" | "mealplan" | "cookbooks" | "finder" | "favorites"
-  | "organizers" | "categories" | "tags" | "tools" | "timeline" | "duplicates" | "nutrition" | "tolerance" | "profile" | "data" | "admin" | "about" | "settings" | "system" | "addons" | "wizard" | "switch" | "households" | "profileEdit" | "notifications" | "setup" | "people" | "invite" | "household" | "tagSuggest";
+  | "organizers" | "categories" | "tags" | "tools" | "timeline" | "duplicates" | "nutrition" | "tolerance" | "profile" | "data" | "admin" | "about" | "settings" | "system" | "addons" | "wizard" | "switch" | "households" | "profileEdit" | "notifications" | "setup" | "people" | "invite" | "household" | "tagSuggest" | "report" | "reports";
 
 /** The side-menu entries a person may hide (D58), in the menu's order; the server holds the same keys
  * (mealie/kh/navigation/schemas.py). Recipes and More always stay. */
@@ -77,6 +77,8 @@ function allTargets(groupSlug: string, userId: string): Targets {
     switch: target("switch", `${group}/more`, "swapHorizontal", "kh.accounts.switch"),
     households: target("households", `${group}/haushalte`, "household", "kh.nav.households"),
     tagSuggest: target("tagSuggest", `${group}/schlagworte`, "tags", "kh.tag-suggest.title"), // KH: for people who organize
+    report: target("report", `${group}/fehler-melden`, "alertCircle", "kh.report.title"), // D97: for everyone
+    reports: target("reports", `${group}/fehler`, "alertCircle", "kh.report.list-title"), // D97: for admins
   };
 }
 
@@ -138,7 +140,7 @@ export function sidebarChoices(groupSlug: string, on: KhAddonFlags = khAddons.en
 }
 
 /** What the More page lists (D76): planning, the user's collection, the one row to the settings page and the help
- * pages (the tour, set-up and news rows are dialogs and pages of their own, only About is a destination). An intake or
+ * pages (the tour, set-up and news rows are dialogs and pages of their own, only Report and About are destinations). An intake or
  * shopping list missing from the side menu (hidden, D58, or left out by the simple view, D79) is listed under planning,
  * so it stays reachable on a wide screen. */
 export function moreSections(
@@ -165,7 +167,7 @@ export function moreSections(
       ...(on.allergens ? [all.tolerance] : []),
     ],
     settings: [all.settings],
-    help: [all.about],
+    help: [all.report, all.about],
   };
 }
 
@@ -200,7 +202,7 @@ export function settingsSections(
       ...(admin || user.canManageHousehold ? [all.household] : []),
       ...(admin || user.canInvite ? [all.invite] : []),
       ...(admin || user.canOrganize ? [all.tagSuggest] : []),
-      ...(admin ? [all.addons, all.households, all.system, all.wizard] : []),
+      ...(admin ? [all.reports, all.addons, all.households, all.system, all.wizard] : []),
     ],
     advanced: [
       ...(user.canOrganize ? [all.data] : []),

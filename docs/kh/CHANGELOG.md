@@ -6,6 +6,16 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+**Kurz gesagt:**
+- Neu: **Fehler melden**. Unter Mehr → Hilfe oder direkt an einer roten Fehlermeldung schreibst du, was nicht klappt, gern mit Bildschirmfoto. Die Admins bekommen eine Mitteilung und finden alles unter Einstellungen → Gemeldete Fehler.
+
+- Problem reports (D97): `POST /api/kh/reports` (form `text` up to 2000 characters, `page`, optional `file` checked like
+  draft photos) for every account; page, release (`kh_version`), User-Agent and the reporter's name go along. The
+  group's admins get a push (D75) and a bell entry (kind `bug_report`) and list, tick off and delete reports under
+  `/api/kh/admin/reports` (photo at `/{id}/photo`). New table `kh_bug_reports` (migration kh0019), photos in
+  `<data>/kh/reports/`. More → Help → "Report a problem", Settings → "Reported problems" for admins, and a "Report"
+  button on red error messages. "Neu in Kochheft" 1.8.
+
 ## [v1.7] - 2026-11-29
 
 **Kurz gesagt:**

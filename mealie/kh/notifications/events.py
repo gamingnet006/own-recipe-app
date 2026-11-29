@@ -1,13 +1,16 @@
 """KH: the events that send a push message (D75): a plan entry, a wish, items on a shopping list, a draft ready for
-review. Each `notify_*` is cheap and called from a request; the work runs in the background (see sender.dispatch).
-A message goes to the people of the household who switched that event on, never to the one who caused it."""
+review, a problem report for the admins (D97). Each `notify_*` is cheap and called from a request; the work runs in
+the background (see sender.dispatch). A message goes to the people of the household who switched that event on, never
+to the one who caused it; a problem report always goes to the group's admins."""
 
 from collections.abc import Callable
 from datetime import date
 
+import sqlalchemy as sa
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
+from mealie.db.models.group.group import Group
 from mealie.db.models.household.shopping_list import ShoppingList
 from mealie.db.models.users.users import User
 from mealie.kh.i18n.locale import Locale
@@ -24,6 +27,7 @@ WEEKDAYS: dict[Locale, tuple[str, ...]] = {
 PLAN_WINDOW_SECONDS = 2 * 60  # entries planned in a row (a suggested week) go out as one message
 SHOPPING_WINDOW_SECONDS = 15 * 60  # at most one message per list in this time
 SHOWN_ITEMS = 5
+REPORT_PREVIEW = 100  # characters of a problem report the push shows
 
 plan_bundles = Bundler(PLAN_WINDOW_SECONDS)
 shopping_bundles = Bundler(SHOPPING_WINDOW_SECONDS)
@@ -159,3 +163,24 @@ def _send_draft(session: Session, household_id: UUID4, name: str) -> None:
         return say("push_draft_title", locale), say("push_draft", locale, name=name)
 
     _push(session, "intake", household_id, None, text_for, "/g/{slug}/drafts")
+
+
+def notify_report(reporter_id: UUID4, group_id: UUID4, name: str, text: str) -> None:
+    """Someone reported a problem (D97): the group's admins hear of it, always, except the one who reported it."""
+    sender.dispatch(_send_report, reporter_id, group_id, name, text)
+
+
+def _send_report(session: Session, reporter_id: UUID4, group_id: UUID4, name: str, text: str) -> None:
+    admins = session.execute(
+        sa.select(User.id).where(User.group_id == group_id, User.admin.is_(True), User.id != reporter_id)
+    ).scalars()
+    users = list(admins)
+    if not users:
+        return
+    short = text if len(text) <= REPORT_PREVIEW else text[:REPORT_PREVIEW].rstrip() + " …"
+
+    def text_for(locale: Locale) -> tuple[str, str]:
+        return say("push_report_title", locale), say("push_report", locale, name=name, text=short)
+
+    slug = session.get(Group, group_id).slug  # type: ignore[union-attr]
+    sender.send_localized(session, users, text_for, f"/g/{slug}/fehler")

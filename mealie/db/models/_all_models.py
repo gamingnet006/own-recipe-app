@@ -19,4 +19,5 @@ from mealie.kh.notices.models import KhNotice, KhNoticeRead  # noqa: F401
 from mealie.kh.notifications.models import KhNotificationSettings, KhPushSubscription  # noqa: F401
 from mealie.kh.nutrition.models import KhFoodNutrition  # noqa: F401
 from mealie.kh.onboarding.models import KhAccountSettings, KhAccountToken, KhUserOnboarding  # noqa: F401
+from mealie.kh.reports.models import KhBugReport  # noqa: F401
 from mealie.kh.wishes.models import KhRecipeWish  # noqa: F401

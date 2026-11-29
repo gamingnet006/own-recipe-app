@@ -17,6 +17,17 @@
       {{ toastAlert.text }}
 
       <template #actions>
+        <!-- KH: a red hint can be reported to the admins (D97) -->
+        <v-btn
+          v-if="khReportTo"
+          variant="text"
+          @click="() => {
+            toastAlert.open = false;
+            router.push(khReportTo!);
+          }"
+        >
+          {{ $t('kh.report.button') }}
+        </v-btn>
         <v-btn
           variant="text"
           @click="() => {
@@ -55,6 +66,15 @@
 <script setup lang="ts">
 import { useNuxtApp } from "#app";
 import { toastAlert, toastLoading } from "~/composables/use-toast";
+import { reportLink } from "~~/kh/app/lib/reports"; // KH: D97
+
+// KH: where a red hint's "Report" button leads (D97)
+const router = useRouter();
+const route = useRoute();
+const auth = useMealieAuth();
+const khReportTo = computed(() =>
+  toastAlert.color === "error" ? reportLink(auth.user.value?.groupSlug, toastAlert.text, route.path) : null,
+);
 
 const { $globals } = useNuxtApp();
 const icon = computed(() => {

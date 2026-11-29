@@ -59,10 +59,10 @@ describe("destinations", () => {
       .toEqual(["categories", "tags", "tools"]);
   });
 
-  test("More has one row to the settings and About under help (D76)", () => {
+  test("More has one row to the settings, and Report and About under help (D76, D97)", () => {
     const { settings, help } = moreSections("familie", "u1");
     expect(settings.map(target => [target.key, target.to])).toEqual([["settings", "/g/familie/einstellungen"]]);
-    expect(help.map(target => [target.key, target.to])).toEqual([["about", "/g/familie/ueber"]]);
+    expect(help.map(target => [target.key, target.to])).toEqual([["report", "/g/familie/fehler-melden"], ["about", "/g/familie/ueber"]]);
   });
 
   test("More holds what the bar does not have", () => {
@@ -81,7 +81,7 @@ describe("destinations", () => {
     expect(keys({ canOrganize: true, admin: true, linked: true })).toEqual({
       me: ["profileEdit", "tolerance", "notifications", "switch"],
       device: ["setup"],
-      family: ["people", "household", "invite", "tagSuggest", "addons", "households", "system", "wizard"],
+      family: ["people", "household", "invite", "tagSuggest", "reports", "addons", "households", "system", "wizard"],
       advanced: ["data", "profile", "admin"],
     });
     expect(keys({}, { ...DEFAULT_ADDONS, allergens: false }).me).not.toContain("tolerance");
@@ -95,7 +95,7 @@ describe("destinations", () => {
     };
     expect(rows("family")).toEqual([["tagSuggest"], ["data"]]);
     expect(rows("manager")).toEqual([["household", "invite", "tagSuggest"], ["data"]]);
-    expect(rows("admin")).toEqual([["people", "household", "invite", "tagSuggest", "addons", "households", "system", "wizard"], ["data", "profile", "admin"]]);
+    expect(rows("admin")).toEqual([["people", "household", "invite", "tagSuggest", "reports", "addons", "households", "system", "wizard"], ["data", "profile", "admin"]]);
     // an account with its own selection: group management or "advanced" (API tokens) needs the hub
     expect(settingsSections({ canManage: true }, "familie").advanced.map(target => target.key)).toEqual(["profile"]);
     expect(settingsSections({ advanced: true }, "familie").advanced.map(target => target.key)).toEqual(["profile"]);

@@ -20,6 +20,7 @@ from mealie.kh.notices import routes as notices
 from mealie.kh.notifications import routes as notifications
 from mealie.kh.nutrition import routes as nutrition
 from mealie.kh.onboarding import routes as onboarding
+from mealie.kh.reports import routes as reports
 from mealie.kh.season import routes as season
 from mealie.kh.shopping import routes as shopping
 from mealie.kh.system import routes as system
@@ -56,6 +57,8 @@ router.include_router(allergens.router, tags=["KH: Allergens"], dependencies=[De
 router.include_router(shopping.router, tags=["KH: Shopping"], dependencies=[Depends(require_addon("shopping"))])
 router.include_router(season.router, tags=["KH: Season"], dependencies=[Depends(require_addon("season"))])
 router.include_router(system.router, tags=["KH: System"])
+router.include_router(reports.router, tags=["KH: Reports"])
+router.include_router(reports.admin_router, tags=["KH: Reports"])
 router.include_router(tags.router, tags=["KH: Tags"])
 router.include_router(wishes.router, tags=["KH: Wishes"], dependencies=[Depends(require_addon("planner"))])
 router.include_router(

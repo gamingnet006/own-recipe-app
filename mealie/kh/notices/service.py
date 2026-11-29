@@ -11,7 +11,8 @@ from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.notices.models import KhNotice, KhNoticeRead
 
-NoticeKind = Literal["ai_quota", "ai_key", "ai_model", "ai_unreachable", "ai_ready", "ai_none"]
+NoticeKind = Literal["ai_quota", "ai_key", "ai_model", "ai_unreachable", "ai_ready", "ai_none", "bug_report"]
+# for "bug_report" (D97), provider holds the reporter's name
 
 
 def notify(

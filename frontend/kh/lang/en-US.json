@@ -260,7 +260,8 @@
       "ai_unreachable": "{provider}: not reachable.",
       "ai_ready": "{provider} is ready again.",
       "ai_none": "No AI reachable.",
-      "next": " Now using {next}."
+      "next": " Now using {next}.",
+      "bug_report": "{provider} reported a problem."
     },
     "amounts": {
       "egg-tip": "Whisk one egg and use half.",
@@ -1218,6 +1219,20 @@
           "title": "Fewer false alarms",
           "text": "Checking a new recipe shows fewer wrong hints, and old spellings like \"Eßl\" are understood."
         }
+      },
+      "v1-8": {
+        "report": {
+          "title": "Report a problem",
+          "text": "Something not working? Under More → Help → “Report a problem” you write briefly what happened, a screenshot is welcome. Red error messages have a “Report” button."
+        },
+        "button": {
+          "title": "Straight from the error message",
+          "text": "When a red error message shows at the top, tap “Report”. The message and the page are then already in the form."
+        },
+        "list": {
+          "title": "Reported problems",
+          "text": "Admins get every report as a notification and find them all under Settings → Reported problems, to tick off or to pass on as text."
+        }
       }
     },
     "notifications": {
@@ -1406,6 +1421,29 @@
     "photo": {
       "previous": "Previous photo",
       "next": "Next photo"
+    },
+    "report": {
+      "title": "Report a problem",
+      "list-title": "Reported problems",
+      "button": "Report",
+      "hint": "Describe briefly what happened and what you were about to do. The admins get your report right away.",
+      "what": "What happened?",
+      "photo": "Photo or screenshot (optional)",
+      "goes-along": "The page, the @:{'kh.app.name'} version, your device and your name go along.",
+      "send": "Send",
+      "thanks": "Thank you, your report has arrived.",
+      "failed": "The report could not be sent. Please try again in a moment.",
+      "from-hint": "Error message: “{message}”",
+      "none": "No reported problems.",
+      "show-done": "Show done ones",
+      "by": "{name}, {when}",
+      "page": "Page: {page}",
+      "details": "Version: {version} · Device: {device}",
+      "copy": "Copy as text",
+      "copied": "Copied.",
+      "copy-failed": "Copying did not work.",
+      "done": "Done",
+      "reopen": "Open again"
     }
   }
 }

@@ -456,6 +456,10 @@ Unter **Mehr → Konto → Konto löschen** löschst du dein eigenes Konto: Du t
 
 Unter **Mehr → Einstellungen → Mitteilungen** entscheidet jede Person, welche Mitteilungen sie bekommt (Web Push, keine Store-App). Der große Schalter „Mitteilungen auf diesem Gerät“ fragt nach der Erlaubnis; auf iPhone und iPad (ab 16.4) geht das nur für Kochheft auf dem Home-Bildschirm (die Seite verweist auf „Kochheft einrichten“). Sechs Schalter: **Essensplan** (jemand plant ein Gericht ein, eng aufeinanderfolgende kommen gesammelt), **Abend-Erinnerung** („Morgen: Lasagne“ zur gewählten Uhrzeit, mit „Denk ans Auftauen: …“ für Zutaten mit dem Label Fleisch, Fleischprodukte, Meeresfrüchte oder Tiefkühlware und „Am Vortag vorbereiten: …“ für Schritte mit „über Nacht“, „am Vortag“, „einweichen“, „marinieren“; nichts geplant, keine Mitteilung), **Einkaufsliste** (höchstens eine Mitteilung je Liste in 15 Minuten), **Wünsche**, **Eingang** (ein Rezept ist zum Prüfen bereit) und **Neuigkeiten** (einmal nach einem Update). Beim ersten Gerät sind Essensplan, Abend und Wünsche an. Niemand bekommt eine Mitteilung für das, was er selbst getan hat (Ausnahme „Eingang“); es gilt immer nur der eigene Haushalt. Mit „Test-Mitteilung senden“ prüfst du die Einrichtung, die Geräte-Liste erlaubt „Entfernen“. Der Server-Schlüssel (VAPID) entsteht beim ersten Gebrauch in `<Daten>/kh/vapid.json` (nur für die App lesbar, im Backup enthalten).
 
+### Fehler melden (D97)
+
+Klappt etwas nicht, meldet es jede Person unter **Mehr → Hilfe → Fehler melden**: kurz schreiben, was passiert ist, gern mit Foto oder Bildschirmfoto. Bei einer roten Fehlermeldung oben führt der Knopf **Melden** direkt dorthin und trägt die Meldung schon ein. Mitgeschickt werden Seite, Kochheft-Version, Gerät und Name. Die Admins der Gruppe bekommen eine Mitteilung und einen Eintrag in der Glocke und finden alle Meldungen unter **Einstellungen → Gemeldete Fehler**: abhaken, löschen oder **Als Text kopieren**, um sie weiterzugeben. Meldungen bleiben auf eurem Server (Tabelle `kh_bug_reports`, Fotos unter `<Daten>/kh/reports/`, beides im Backup); nichts geht an GitHub oder per Mail hinaus.
+
 ### Telegram-Bot einrichten
 
 Optional und standardmäßig aus: Wer Links, Texte oder Fotos lieber an einen Telegram-Chat schickt, bekommt sie als Entwurf im **Eingang** (P7.1). Der Bot fragt Telegram selbst nach Nachrichten, es wird kein Port geöffnet.
@@ -984,6 +988,10 @@ Under **More → Account → Delete account** you delete your own account: you t
 ### Notifications (D75)
 
 Under **More → Settings → Notifications** each person chooses which push messages they get (web push, no store app). The big switch "Notifications on this device" asks for permission; on iPhone and iPad (16.4 or newer) this only works for Cookbook on the home screen. Six switches: **Meal plan**, **Evening reminder** ("Morgen: Lasagne" at the chosen time with thawing and prepare-the-day-before hints; nothing planned, no message), **Shopping list** (at most one message per list in 15 minutes), **Wishes**, **Inbox** (a recipe is ready for review) and **What's new** (once after an update). The first device switches on meal plan, evening and wishes. Nobody is told about what they did themselves (except "Inbox"), and only the own household counts. "Send test notification" checks the setup; the device list lets you remove devices. The server's VAPID key is made on first use in `<data>/kh/vapid.json` (readable by the app only, included in backups).
+
+### Report a problem (D97)
+
+When something does not work, anyone reports it under **More → Help → Report a problem**: write briefly what happened, a photo or screenshot is welcome. A red error message at the top has a **Report** button that leads there with the message already filled in. The page, the Cookbook version, the device and the name go along. The group's admins get a notification and an entry in the bell and find all reports under **Settings → Reported problems**: tick off, delete or **Copy as text** to pass on. Reports stay on your server (table `kh_bug_reports`, photos under `<data>/kh/reports/`, both in the backup); nothing goes out to GitHub or by mail.
 
 ### Set up the Telegram bot
 
