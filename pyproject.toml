@@ -47,7 +47,7 @@ dependencies = [
     "httpx-curl-cffi==0.1.5",
     "fpdf2==2.9.0",
     "pywebpush==2.5.0",  # KH: web push for "Mitteilungen" (D75), MPL-2.0
-    "pypdf==7.1.1",  # KH: reads shared PDFs (D84), BSD-3-Clause; 7.1.1 for the advisories of 18.11.2026
+    "pypdf==7.2.0",  # KH: reads shared PDFs (D84), BSD-3-Clause; 7.2.0 for the advisories of 18. and 26.11.2026
     "weasyprint==70.0",  # KH: the cookbook PDF on the server (D100), BSD-3-Clause
 ]
 
@@ -201,3 +201,5 @@ add-bounds = "exact"
 # supply-chain attacks (compromised releases are usually caught and yanked
 # within days). Evaluated at resolve time as a rolling window.
 exclude-newer = "5 days"
+# KH: pypdf 7.2.0 (security fixes of 26.11.2026) ahead of the window; remove this line from 02.12.2026
+exclude-newer-package = { pypdf = "2026-11-27T00:00:00Z" }

@@ -1,7 +1,7 @@
 #!/bin/sh
 # KH: tests the logic of upgrade_test.sh without Docker: which older releases come into
 # question, the recipe fingerprint that is compared before and after, the default login
-# lookup and the argument checks.
+# lookup, the argument checks and the PDF probe.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -60,5 +60,17 @@ printf '%s\n' '#!/bin/sh' 'printf "%s\n" v1.1 v1.0 v0.4' > "$tmp/bin/git"
 chmod +x "$tmp/bin/docker" "$tmp/bin/git"
 check "missing older images stop the release" "$( (PATH="$tmp/bin:$PATH" REPO=. from_previous_release v1.1 img img:new) >/dev/null 2>&1 && echo passed || echo stopped)" "stopped"
 check "the first release has nothing to compare" "$( (PATH="$tmp/bin:$PATH" REPO=. from_previous_release v0.4 img img:new) >/dev/null 2>&1 && echo passed || echo stopped)" "passed"
+
+# --- PDF probe of the new version (D100): a PDF passes, no route on an older version is skipped, else it fails ---
+printf '%s\n' '#!/bin/sh' 'while [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done' \
+  'printf "%s" "$FAKE_BODY" > "$out"; printf "%s" "$FAKE_CODE"' > "$tmp/bin/curl"
+chmod +x "$tmp/bin/curl"
+probe() {  # code body
+  (PATH="$tmp/bin:$PATH" WORK=$tmp URL=http://test AUTH=x FAKE_CODE=$1 FAKE_BODY=$2 pdf_check) 2>/dev/null || echo failed
+}
+check "a PDF passes" "$(probe 200 '%PDF-1.7')" "ok"
+check "an older version without the route is skipped" "$(probe 404 '')" "übersprungen"
+check "a server error fails" "$(probe 500 '{}')" "failed"
+check "an answer that is no PDF fails" "$(probe 200 '<html>')" "failed"
 
 [ "$failures" -eq 0 ] && echo "all upgrade tests passed" || { echo "$failures check(s) failed"; exit 1; }

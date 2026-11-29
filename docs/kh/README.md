@@ -57,20 +57,7 @@ Zutaten: Auf der Rezeptseite stehen Menge und Einheit links, Zutat und Hinweis r
   - Colima startet beim Anmelden (`brew services start colima`).
 - **Speicher:** siehe [Was du brauchst](#was-du-brauchst--what-you-need).
 
-### 1. Bei ghcr.io anmelden
-
-Das ist nur nötig, solange die Images privat sind.
-
-1. Lege bei GitHub einen Schlüssel an: Settings → Developer settings → Personal access tokens → Tokens (classic). Setz nur das Häkchen bei `read:packages`.
-2. Melde dich an:
-
-   ```bash
-   docker login ghcr.io -u DEIN-GITHUB-NAME
-   ```
-
-   Als Passwort fügst du den Schlüssel ein.
-
-### 2. Betriebsdateien holen
+### 1. Betriebsdateien holen
 
 Die Dateien kommen aus dem Release-Image. Der Name ohne Zusatz gilt für jeden Rechner (Pi, Apple Silicon, Intel, AMD); Docker holt selbst die passende Fassung. Die Namen mit Zusatz (`-arm64`, `-amd64`) gibt es weiterhin, bestehende Installationen bleiben dabei und aktualisieren sich entlang davon.
 
@@ -80,7 +67,7 @@ image=ghcr.io/gamingnet006/own-recipe-app:v0.1
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/out --entrypoint sh "$image" -c 'cp -R /app/kh-bundle/. /out/'
 ```
 
-### 3. Einrichten und starten
+### 2. Einrichten und starten
 
 ```bash
 kh/ops/install.sh "$image"
@@ -93,7 +80,7 @@ Das Skript fragt zwei Dinge:
 
 Danach startet es alles, legt den Schlüssel für die Backups an und zeigt die erste Anmeldung an. Das tägliche Backup läuft um 3:30 Uhr.
 
-### 4. Erste Anmeldung
+### 3. Erste Anmeldung
 
 1. Öffne die angezeigte Adresse und melde dich mit dem Standard-Konto an, das `install.sh` nennt.
 2. Ändere sofort unter **Mehr → Einstellungen → Name, Foto, Passwort, E-Mail** dein Passwort und deine E-Mail.
@@ -101,25 +88,24 @@ Danach startet es alles, legt den Schlüssel für die Backups an und zeigt die e
 
 **Anmeldung und Passwort:** Wer das Passwort ändert, wird auf allen Geräten abgemeldet. Sonst bleibt eine Anmeldung bis zu 30 Tage gültig (`KH_TOKEN_TIME`, 720 Stunden). Ist ein Handy verloren, ändere also das Passwort.
 
-### 5. Familie einladen
+### 4. Familie einladen
 
 Jede Person bekommt einen Einladungslink und legt ihr Konto selbst an. Oder du legst es unter **Admin → Benutzer** selbst an, auch ohne E-Mail; dann wählt die Person beim ersten Anmelden ihr eigenes Passwort. Beides steht in [familienkonten.md](familienkonten.md).
 
 **Mehrere Haushalte:** Wohnt jemand in zwei Haushalten, gibst du ihm unter **Mehr → Einstellungen → Haushalte freigeben** einen weiteren frei, auch in einer anderen Gruppe. Kochheft legt dafür ein verbundenes Konto an; die Person schaltet unter **Mehr → Einstellungen → Haushalt wechseln** um, ohne Passwort. Was sie dort anlegt, gehört zu diesem Haushalt. Die Rechte sind überall dieselben wie beim Hauptkonto (D52).
 
-### 6. Automatische Updates
+### 5. Automatische Updates
 
 Jede Nacht um 4 Uhr holt Kochheft die neueste stabile Version und spielt sie mit Backup und Rückfall ein (D29).
 
-1. Trag den Lese-Schlüssel aus Schritt 1 in `kh/ops/.env` ein, zum Beispiel mit `nano kh/ops/.env`: `KH_REGISTRY_USER` (dein GitHub-Name) und `KH_REGISTRY_TOKEN` (der Schlüssel).
-2. Schalte die Updates ein und prüf den Stand:
+Schalte die Updates ein und prüf den Stand:
 
-   ```bash
-   kh/ops/auto_update.sh on
-   kh/ops/auto_update.sh status
-   ```
+```bash
+kh/ops/auto_update.sh on
+kh/ops/auto_update.sh status
+```
 
-### 7. KI einrichten (Gemini)
+### 6. KI einrichten (Gemini)
 
 Eine KI liest Fotos, Screenshots, Texte und Links ohne Rezeptdaten. Links mit Rezeptdaten gehen auch ohne sie. Kochheft nutzt dafür Google Gemini mit einem kostenlosen Schlüssel (D35). Ein Google-Konto genügt, eine Kreditkarte nicht.
 
@@ -561,7 +547,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Teilen per Kurzbefehl | Link, Text oder Foto, mit dem Schlüssel des Geräts | dein Kochheft, direkt vom Gerät (D37) | Kurzbefehl löschen; Token Mehr → Einstellungen → Erweitert → Mealie-Einstellungen → API-Tokens löschen |
 | Mitteilungen (Web Push, D75) | verschlüsselte Mitteilung (Titel und Text); der Dienst sieht nur, dass eine Mitteilung an ein Gerät geht, nicht ihren Inhalt | der Push-Dienst von Apple, Google oder Mozilla, je nach Gerät | Schalter unter Mehr → Einstellungen → Mitteilungen aus oder Gerät entfernen |
 | Zugang von unterwegs | gesamter Verkehr zur Web-App; Cloudflare kann ihn lesen, weil HTTPS dort endet | Cloudflare (Tunnel, D27) | `kh/ops/tunnel.sh off` |
-| Automatische Updates | Abruf der Versionsliste und der neuen Images, mit dem Lese-Schlüssel, solange das Repo privat ist; beim Erneuern des Backup-Dienstes das Alpine-Basisimage und Pakete | GitHub (ghcr.io), Docker Hub, Alpine-Paketspiegel (D29) | `kh/ops/auto_update.sh off` |
+| Automatische Updates | Abruf der Versionsliste und der neuen Images (öffentlich, ohne Anmeldung); beim Erneuern des Backup-Dienstes das Alpine-Basisimage und Pakete | GitHub (ghcr.io), Docker Hub, Alpine-Paketspiegel (D29) | `kh/ops/auto_update.sh off` |
 | Mealies Versionsprüfung | nur die Frage nach der neuesten Mealie-Version, wenn ein Admin die Verwaltung öffnet | GitHub (api.github.com) | – |
 | Fehler oder Tipp an die Entwickler (D97, nur auf Wunsch) | der Text, die Version und das Gerät, die du vorher siehst und ändern kannst; nichts geht automatisch | GitHub, öffentlich, abgeschickt erst dort mit deinem eigenen Konto | Knopf einfach nicht benutzen |
 | Backups und Kopie | alle Daten, auch der KI-Schlüssel | dein Backup-Ordner und, falls eingerichtet, der USB-Stick; verschlüsselt, wenn beim Einrichten ein Passwort gewählt wurde (D32, D33) | `kh/ops/backup_copy.sh off` für die Kopie |
@@ -607,20 +593,7 @@ Ingredients: on the recipe page amount and unit stand on the left, food and note
   - Colima starts at login (`brew services start colima`).
 - **Memory:** see [What you need](#was-du-brauchst--what-you-need).
 
-### 1. Log in to ghcr.io
-
-This is only needed while the images are private.
-
-1. Create a key on GitHub: Settings → Developer settings → Personal access tokens → Tokens (classic). Tick only `read:packages`.
-2. Log in:
-
-   ```bash
-   docker login ghcr.io -u YOUR-GITHUB-NAME
-   ```
-
-   Paste the key as the password.
-
-### 2. Get the ops files
+### 1. Get the ops files
 
 The files come from the release image. The name without a suffix works on every machine (Pi, Apple Silicon, Intel, AMD); Docker fetches the matching build itself. The names with a suffix (`-arm64`, `-amd64`) still exist, existing installs keep them and update along them.
 
@@ -630,7 +603,7 @@ image=ghcr.io/gamingnet006/own-recipe-app:v0.1
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/out --entrypoint sh "$image" -c 'cp -R /app/kh-bundle/. /out/'
 ```
 
-### 3. Set up and start
+### 2. Set up and start
 
 ```bash
 kh/ops/install.sh "$image"
@@ -643,7 +616,7 @@ The script asks two things:
 
 It then starts everything, creates the key for the backups and shows the first login. The daily backup runs at 3:30 am.
 
-### 4. First login
+### 3. First login
 
 1. Open the address shown and log in with the default account that `install.sh` names.
 2. Change e-mail and password right away under **More → Settings → Name, photo, password, e-mail**.
@@ -651,25 +624,24 @@ It then starts everything, creates the key for the backups and shows the first l
 
 **Sign-in and password:** Changing your password signs you out on all devices. Otherwise a sign-in stays valid for up to 30 days (`KH_TOKEN_TIME`, 720 hours), so if a phone is lost, change the password.
 
-### 5. Invite the family
+### 4. Invite the family
 
 Each person gets an invite link and creates their own account. Or you create it yourself under **Admin → Users**, also without e-mail; the person then chooses their own password at the first sign-in. Both are in [familienkonten.en.md](familienkonten.en.md).
 
 **Several households:** if someone lives in two households, give them another one under **More → Settings → Household access**, also in another group. Cookbook creates a linked account for it; the person switches under **More → Settings → Switch household**, without a password. What they add there belongs to that household. Rights are the same everywhere as on the main account (D52).
 
-### 6. Automatic updates
+### 5. Automatic updates
 
 Every night at 4 am Cookbook fetches the newest stable version and installs it with a backup and a rollback (D29).
 
-1. Put the read key from step 1 into `kh/ops/.env`, for example with `nano kh/ops/.env`: `KH_REGISTRY_USER` (your GitHub name) and `KH_REGISTRY_TOKEN` (the key).
-2. Switch the updates on and check the state:
+Switch the updates on and check the state:
 
-   ```bash
-   kh/ops/auto_update.sh on
-   kh/ops/auto_update.sh status
-   ```
+```bash
+kh/ops/auto_update.sh on
+kh/ops/auto_update.sh status
+```
 
-### 7. Set up AI (Gemini)
+### 6. Set up AI (Gemini)
 
 An AI reads photos, screenshots, texts and links without recipe data. Links with recipe data work without it. Cookbook uses Google Gemini with a free key for this (D35). A Google account is enough, no credit card.
 
@@ -1104,7 +1076,7 @@ What Cookbook sends out. There is no telemetry.
 | Share shortcut | link, text or photo, with the device's key | your Cookbook, straight from the device (D37) | delete the shortcut; delete the token More → Settings → Advanced → Mealie settings → API tokens |
 | Notifications (web push, D75) | an encrypted message (title and text); the service only sees that a message goes to a device, not its content | the push service of Apple, Google or Mozilla, depending on the device | switch off under More → Settings → Notifications or remove the device |
 | Access from outside | all traffic to the web app; Cloudflare can read it because HTTPS ends there | Cloudflare (tunnel, D27) | `kh/ops/tunnel.sh off` |
-| Automatic updates | requests for the version list and the new images, with the read key while the repo is private; when the backup service is rebuilt, the Alpine base image and packages | GitHub (ghcr.io), Docker Hub, Alpine package mirrors (D29) | `kh/ops/auto_update.sh off` |
+| Automatic updates | requests for the version list and the new images (public, no login); when the backup service is rebuilt, the Alpine base image and packages | GitHub (ghcr.io), Docker Hub, Alpine package mirrors (D29) | `kh/ops/auto_update.sh off` |
 | Mealie's version check | only the question for the newest Mealie version, when an admin opens the admin pages | GitHub (api.github.com) | – |
 | Problem or tip to the developers (D97, only on request) | the text, the version and the device you see and can change beforehand; nothing goes automatically | GitHub, public, sent only there with your own account | simply do not use the button |
 | Backups and copy | all data, the AI key included | your backup folder and, if set up, the USB stick; encrypted when a password was chosen during setup (D32, D33) | `kh/ops/backup_copy.sh off` for the copy |

@@ -30,8 +30,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
   and server PDF match. "Print directly" stays.
 - Spread zoom: tapping a spread in the preview shows it large in a full-screen dialog with paging (buttons, arrow keys).
 - Security (upstream check, no new Mealie release after 3.31.0): authlib 1.9.5 → 1.9.9 (JOSE and OAuth advisories of
-  14.–17.11.), pypdf 7.1.0 → 7.1.1 (memory use of crafted PDFs, advisories of 18.11.). pypdf 7.2.0 (advisories of
-  26.11.) follows once it is past the five-day cooling window of `exclude-newer`.
+  14.–17.11.), pypdf 7.1.0 → 7.2.0 (memory use of crafted PDFs, advisories of 18. and 26.11.; taken ahead of the five-day
+  `exclude-newer` cooling window with an exception for pypdf only, to be removed from 02.12.).
 - Intake: "Save all without hints" approves every ready draft without warnings one after the other, with the AI's and
   the Notes folder's categories, without force (new possible doubles stay).
 

@@ -15,9 +15,9 @@ result after each step. `LIESMICH.txt` (German) has the same steps for people.
 
 ## Restore
 
-1. Install Kochheft from the private GitHub repo `gamingnet006/own-recipe-app`
-   (`docs/kh/README.md`, section "Install (English)"). It needs Docker with Compose, and while
-   the images are private a `docker login ghcr.io` with a token that may read packages. Prefer
+1. Install Kochheft from the public GitHub repo `gamingnet006/own-recipe-app`
+   (`docs/kh/README.md`, section "Install (English)"). It needs Docker with Compose; the images
+   on ghcr.io are public, so no login is needed. Prefer
    the newest release: Mealie's restore builds the schema up to the backup's migration, so a
    newer version restores older backups, but an older version cannot read newer ones.
 2. In the install folder (the one holding `kh/`):

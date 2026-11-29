@@ -87,6 +87,17 @@ data_state() {  # slugs
   python3 -c 'import hashlib, sys; print("image", hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$WORK/image.webp"
 }
 
+# The cookbook PDF (D100) needs Pango and fonts in the image: the new version makes a one-page PDF. Prints
+# "ok", or "übersprungen" for a version before v1.9, which has no such route (404); fails on anything else.
+pdf_check() {
+  page='{"html": "<!doctype html><html><head><style>@page { size: 148mm 210mm }</style></head><body><h1>Kochheft</h1></body></html>"}'
+  code=$(curl -sS -m 120 -o "$WORK/test.pdf" -w '%{http_code}' -X POST "$URL/api/kh/print/pdf" -H "$AUTH" \
+    -H "Content-Type: application/json" -d "$page") || return 1
+  if [ "$code" = 404 ]; then echo "übersprungen"; return 0; fi
+  [ "$code" = 200 ] && [ "$(head -c 4 "$WORK/test.pdf")" = "%PDF" ] || return 1
+  echo "ok"
+}
+
 # Removes the throwaway install, its containers and its rollback image.
 cleanup() {
   if [ -d "$WORK/ops" ]; then (cd "$WORK/ops" && docker compose down -v --remove-orphans >/dev/null 2>&1) || true; fi
@@ -123,14 +134,15 @@ run_test() {  # old_image new_image
   echo "3/4 Update mit update.sh auf $2"
   ./update.sh "$2" || fail "update.sh hat das Update nicht geschafft"
 
-  echo "4/4 Rezepte und Bild vergleichen"
+  echo "4/4 Rezepte und Bild vergleichen, PDF erzeugen"
   after=$(data_state "$slugs") || fail "die Daten nach dem Update sind nicht lesbar"
   if [ "$before" != "$after" ]; then
     printf 'Vorher:\n%s\nNachher:\n%s\n' "$before" "$after" >&2
     fail "Rezepte oder Bild haben sich beim Update verändert"
   fi
   [ -n "$(docker compose ps -q backup)" ] || fail "der Backup-Dienst läuft nach dem Update nicht"
-  echo "Upgrade-Test bestanden: $1 -> $2 ($(printf '%s\n' "$slugs" | wc -l | tr -d ' ') Rezepte, Bild unverändert)"
+  pdf=$(pdf_check) || fail "die neue Version erzeugt kein PDF (fehlen Pango oder Schriften im Image?)"
+  echo "Upgrade-Test bestanden: $1 -> $2 ($(printf '%s\n' "$slugs" | wc -l | tr -d ' ') Rezepte, Bild unverändert, PDF $pdf)"
 }
 
 # CI: tests the upgrade from the newest older release that has an image for this machine.

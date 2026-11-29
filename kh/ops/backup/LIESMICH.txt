@@ -23,8 +23,8 @@ Im Dateinamen stehen Datum und Uhrzeit, zum Beispiel ..._2026.11.02.02.30.00.zip
 WAS DU BRAUCHST
 
   1. Einen Rechner mit Docker: einen Mac, einen Linux-Rechner oder einen Raspberry Pi.
-  2. Das Programm Kochheft. Es liegt bei GitHub im privaten Repo gamingnet006/own-recipe-app,
-     dafür brauchst du Zugang zu diesem GitHub-Konto. Wie man es installiert, steht dort in
+  2. Das Programm Kochheft. Es liegt öffentlich bei GitHub im Repo gamingnet006/own-recipe-app,
+     ein GitHub-Konto brauchst du nicht. Wie man es installiert, steht dort in
      docs/kh/README.md im Abschnitt „Installieren“.
   3. Nur für verschlüsselte Backups (.zip.age): das Passwort, das beim Einrichten der Kopie
      gewählt wurde. Ohne dieses Passwort lässt sich kein verschlüsseltes Backup öffnen, von
@@ -80,7 +80,7 @@ KÜCHENHELFER: HOW TO GET YOUR RECIPES BACK
   everything: recipes and photos, shopping lists, meal plans, drafts and the accounts. *.zip.age
   are encrypted (key: kuechenhelfer-schluessel.age, locked with the password chosen at setup),
   *.zip are normal Mealie backups. The date is in the file name; take the newest.
-  1. Install Kochheft, preferably the newest version (private GitHub repo
+  1. Install Kochheft, preferably the newest version (public GitHub repo
      gamingnet006/own-recipe-app, docs/kh/README.md, "Install (English)").
   2. Encrypted: kh/ops/backup_copy.sh decrypt "/path/to/<name>.zip.age" (asks for the password).
      Plain: copy the .zip into the install's backup folder (kh/ops/backups).
