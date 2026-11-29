@@ -6,6 +6,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+## [v1.7] - 2026-11-29
+
 **Kurz gesagt:**
 - Sicherheitsupdates für Werkzeuge, mit denen das Frontend gebaut und getestet wird.
 - Weniger falsche Hinweise beim Prüfen: „Lachs“ im Schritt passt jetzt zu „Lachsfilets TK“, „Spinat“ zu „Rahmspinat“.
