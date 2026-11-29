@@ -163,10 +163,10 @@
     },
     "units": {
       "title": "Units",
-      "short": "Short (tbsp, g)",
-      "long": "Spelled out (tablespoon, gram)",
-      "default": "As saved",
-      "hint": "How units show in recipes. “As saved” follows each unit’s own setting."
+      "short": "Short",
+      "long": "Long",
+      "default": "As stored",
+      "hint": "How units show in recipes: short (tbsp, g) or long (tablespoon, gram). \"As stored\" follows each unit's own setting."
     },
     "nav": {
       "customize": "Customize",

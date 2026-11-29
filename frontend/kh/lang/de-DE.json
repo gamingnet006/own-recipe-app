@@ -163,10 +163,10 @@
     },
     "units": {
       "title": "Einheiten",
-      "short": "Kurz (EL, g)",
-      "long": "Ausgeschrieben (Esslöffel, Gramm)",
+      "short": "Kurz",
+      "long": "Lang",
       "default": "Wie hinterlegt",
-      "hint": "So werden Einheiten in Rezepten angezeigt. „Wie hinterlegt“ folgt der Einstellung der jeweiligen Einheit."
+      "hint": "So stehen Einheiten in Rezepten: kurz (EL, g) oder lang (Esslöffel, Gramm). „Wie hinterlegt“ folgt der Einstellung der jeweiligen Einheit."
     },
     "nav": {
       "customize": "Anpassen",
