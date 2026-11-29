@@ -1,11 +1,20 @@
 """KH: the family cookbook's routes under /api/kh (D43): print settings per cookbook, and the own-photo flag per
 recipe."""
 
-from fastapi import HTTPException, Query, Request, status
+from fastapi import File, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import UUID4
 
 from mealie.kh.books.schemas import BookSettings, RecipeFlags
-from mealie.kh.books.service import load_settings, own_photo_slugs, save_settings, set_own_photo
+from mealie.kh.books.service import (
+    image_path,
+    load_settings,
+    own_photo_slugs,
+    save_settings,
+    set_own_photo,
+    store_image,
+)
+from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.messages import request_locale, say
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base import BaseUserController, controller
@@ -44,15 +53,56 @@ class KhBooksController(BaseUserController):
         self._cookbook(cookbook_id)
         return load_settings(self.session, self.group_id, cookbook_id)
 
-    @router.put("/cookbooks/{cookbook_id}/print", response_model=BookSettings)
-    def put_print(self, cookbook_id: UUID4, data: BookSettings, request: Request) -> BookSettings:
-        """Stores the settings, only for the cookbook's own household, and returns them as stored."""
-        if self._cookbook(cookbook_id).household_id != self.household_id:
+    def _own_cookbook(self, cookbook_id: UUID4, request: Request) -> CookBookOut:
+        """The cookbook if it belongs to the user's household; 403 for one of another household of the group."""
+        cookbook = self._cookbook(cookbook_id)
+        if cookbook.household_id != self.household_id:
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN,
                 say("collection_own_household", request_locale(self.session, self.user.id, request)),
             )
+        return cookbook
+
+    @staticmethod
+    def _path(cookbook_id: UUID4, name: str):
+        """The picture's path; 422 for a name that is not cover, back or chapter-<id>."""
+        try:
+            return image_path(cookbook_id, name)
+        except ValueError as error:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": "name"}) from error
+
+    @router.put("/cookbooks/{cookbook_id}/print", response_model=BookSettings)
+    def put_print(self, cookbook_id: UUID4, data: BookSettings, request: Request) -> BookSettings:
+        """Stores the settings, only for the cookbook's own household, and returns them as stored."""
+        self._own_cookbook(cookbook_id, request)
         return save_settings(self.session, self.group_id, cookbook_id, data)
+
+    @router.put("/cookbooks/{cookbook_id}/print/images/{name}", status_code=status.HTTP_204_NO_CONTENT)
+    async def put_image(self, cookbook_id: UUID4, name: str, request: Request, file: UploadFile = File(...)) -> None:
+        """Stores an own picture of the book (D99): cover, back or chapter-<id>; 422 with code "name", "too_large"
+        or "not_an_image" stores nothing."""
+        self._own_cookbook(cookbook_id, request)
+        self._path(cookbook_id, name)
+        data = await file.read(get_kh_settings().draft_max_image_mb * 1024 * 1024 + 1)
+        try:
+            store_image(cookbook_id, name, data)
+        except ValueError as error:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": str(error)}) from error
+
+    @router.get("/cookbooks/{cookbook_id}/print/images/{name}")
+    def get_image(self, cookbook_id: UUID4, name: str) -> FileResponse:
+        """An own picture of the book; 404 when there is none."""
+        self._cookbook(cookbook_id)
+        path = self._path(cookbook_id, name)
+        if not path.exists():
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        return FileResponse(path, media_type="image/webp")
+
+    @router.delete("/cookbooks/{cookbook_id}/print/images/{name}", status_code=status.HTTP_204_NO_CONTENT)
+    def delete_image(self, cookbook_id: UUID4, name: str, request: Request) -> None:
+        """Removes an own picture of the book."""
+        self._own_cookbook(cookbook_id, request)
+        self._path(cookbook_id, name).unlink(missing_ok=True)
 
     @router.get("/recipes/flags", response_model=dict[str, RecipeFlags])
     def get_flags(self, slugs: str = Query("", description="Comma-separated recipe slugs")) -> dict[str, RecipeFlags]:

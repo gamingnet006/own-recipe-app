@@ -1,23 +1,25 @@
-/* KH: the family cookbook's printout and its preview (D43). One layout for both: --mm is a real millimetre when
-   printing and 1/210 of the preview's width on screen, so the preview is the printout scaled down. Black on white
-   whatever the theme. */
-@page kh-book {
-  size: A4;
-  margin: 15mm;
-}
+/* KH: the family cookbook's printout and its preview (D43, designer D99). One layout for both: --mm is a real
+   millimetre when printing and the page's width / --pw on screen, so the preview is the printout scaled down. --pw and
+   --ph are the page size in millimetres, --scale fits the type to it. Black on white whatever the theme. */
+/* The page size comes from KhPrintBook, as an @page rule only while the book is open: a named page here would force
+   a page break, and so an empty page, where the print enters and leaves the book */
 
 .kh-print {
   --mm: 1mm;
-  page: kh-book;
+  --pw: 210;
+  --ph: 297;
+  --scale: 1;
   background: #fff;
   color: #000;
 }
 
-/* The base size sits on the sheets, not on .kh-print: in the preview .kh-print is the size container, and an element
+/* The base size sits on the sheets, not on .kh-print: in the preview a spread is the size container, and an element
    cannot measure itself, so a size on it would follow the window instead of the sheet */
 .kh-print .kh-sheet {
-  font-size: calc(var(--mm) * 3.6);
+  font-size: calc(var(--mm) * 3.6 * var(--scale));
   line-height: 1.4;
+  position: relative;
+  box-sizing: border-box;
 }
 
 .kh-print a,
@@ -38,43 +40,100 @@
 }
 
 .kh-print h1 {
-  font-size: calc(var(--mm) * 12);
+  font-size: calc(var(--mm) * 12 * var(--scale));
   line-height: 1.15;
   margin: 0 0 calc(var(--mm) * 4);
 }
 .kh-print h2 {
-  font-size: calc(var(--mm) * 7);
+  font-size: calc(var(--mm) * 7 * var(--scale));
   line-height: 1.2;
   margin: 0 0 calc(var(--mm) * 2);
 }
 .kh-print h3 {
-  font-size: calc(var(--mm) * 4.4);
+  font-size: calc(var(--mm) * 4.4 * var(--scale));
   margin: 0 0 calc(var(--mm) * 2);
   border-bottom: 1px solid #000;
 }
 .kh-print h4 {
-  font-size: calc(var(--mm) * 3.8);
+  font-size: calc(var(--mm) * 3.8 * var(--scale));
   margin: calc(var(--mm) * 2) 0 calc(var(--mm) * 1);
 }
 .kh-print p {
   margin: 0 0 calc(var(--mm) * 1.5);
 }
 
-.kh-title-page {
+/* Cover: picture on top, title below; without a picture the title in the middle */
+.kh-page-cover {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+}
+.kh-cover-image {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: cover;
+  margin-bottom: calc(var(--mm) * 6);
+}
+.kh-cover-titles {
   text-align: center;
-  min-height: calc(var(--mm) * 260); /* about the height inside the margins, so the title sits in the middle */
+  margin: auto 0;
+}
+.kh-cover-image + .kh-cover-titles {
+  margin: 0;
 }
 
-.kh-toc ol {
+.kh-print ol {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.kh-toc li {
+.kh-print li {
   padding: calc(var(--mm) * 0.8) 0;
+}
+.kh-toc-chapter {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Chapter page: the name low on the page, its recipes below */
+.kh-page-chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.kh-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* A picture that fills the page: chapter picture and recipe photo left of the recipe */
+.kh-full-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kh-page-photo .kh-full-image {
+  height: calc(100% - var(--mm) * 10);
+}
+.kh-caption {
+  font-weight: 600;
+  margin-top: calc(var(--mm) * 3);
+}
+
+.kh-page-back {
+  display: flex;
+  flex-direction: column;
+}
+.kh-back-image {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: cover;
+  margin-bottom: calc(var(--mm) * 6);
+}
+.kh-back-text {
+  margin-top: auto;
 }
 
 .kh-nr {
@@ -116,24 +175,33 @@
   margin-top: calc(var(--mm) * 4);
 }
 
-/* On screen: each sheet a white A4 page scaled to the column, with a shadow */
+/* On screen: two pages side by side at the book's proportions, scaled to the column; a page that holds more than fits
+   (a long recipe) grows, as it runs on to the next page in print */
 .kh-preview {
-  container-type: inline-size;
-  --mm: calc(100cqw / 210);
   background: transparent;
 }
-
+.kh-preview .kh-spread {
+  container-type: inline-size;
+  display: flex;
+  margin: 0 auto calc(var(--mm) * 6);
+  width: min(100%, calc((100vh - 220px) * 2 * var(--pw) / var(--ph)));
+}
 .kh-preview .kh-sheet {
+  --mm: calc(50cqw / var(--pw));
+  width: 50%;
+  aspect-ratio: var(--pw) / var(--ph);
   background: #fff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-  box-sizing: border-box;
-  margin-bottom: calc(var(--mm) * 6);
-  min-height: calc(var(--mm) * 297);
-  padding: calc(var(--mm) * 15);
+  padding: calc(var(--mm) * 12);
 }
-
-.kh-preview .kh-title-page {
-  min-height: calc(var(--mm) * 297);
+.kh-preview .kh-none {
+  visibility: hidden;
+}
+.kh-preview .kh-page-photo,
+.kh-preview .kh-page-chapter-image,
+.kh-preview .kh-page-cover,
+.kh-preview .kh-page-back {
+  overflow: hidden;
 }
 
 @media print {
@@ -148,26 +216,41 @@
     padding: 0 !important;
     max-width: none !important;
   }
+  /* the app's frame keeps no height or colour of its own, so nothing comes before the first page or after the last */
+  body:has(.kh-print) .v-application,
+  body:has(.kh-print) .v-application__wrap,
+  body:has(.kh-print) .v-main {
+    background: #fff !important;
+    min-height: 0 !important;
+  }
 
-  /* The preview on screen prints as the plain book: real millimetres, no shadow, no padding (the page has margins) */
-  .kh-preview {
+  /* The pages one after the other at the real size inside the page margins (one millimetre less, so rounding never
+     spills a page over); pictures and title pages fill one page, a recipe may run on */
+  .kh-preview .kh-spread {
+    display: contents;
+  }
+  .kh-print .kh-sheet {
     --mm: 1mm;
-    container-type: normal;
-  }
-  .kh-preview .kh-sheet {
+    width: auto;
+    aspect-ratio: auto;
     box-shadow: none;
-    margin: 0;
-    min-height: 0;
     padding: 0;
-  }
-  .kh-preview .kh-title-page {
-    min-height: calc(var(--mm) * 260);
-  }
-
-  .kh-sheet + .kh-sheet {
+    min-height: calc(var(--ph) * 1mm - 25mm);
     break-before: page;
   }
-  .kh-sheet {
-    break-after: auto;
+  .kh-print .kh-first {
+    break-before: auto;
+  }
+  .kh-print .kh-page-cover,
+  .kh-print .kh-page-photo,
+  .kh-print .kh-page-chapter-image,
+  .kh-print .kh-page-chapter,
+  .kh-print .kh-page-back,
+  .kh-print .kh-page-blank {
+    height: calc(var(--ph) * 1mm - 25mm);
+    overflow: hidden;
+  }
+  .kh-print .kh-none {
+    display: none;
   }
 }

@@ -42,6 +42,17 @@ def test_defaults_when_nothing_is_stored(api_client: TestClient, unique_user: Te
         "notes": True,
         "oven": True,
         "recipes": {},
+        # D99: the book designer; a book saved before it keeps looking as it did (photo above the recipe, A4)
+        "format": "a4",
+        "widthMm": 170.0,
+        "heightMm": 220.0,
+        "landscape": False,
+        "layout": "top",
+        "foreword": "",
+        "cover": None,
+        "backText": "",
+        "backImage": False,
+        "chapters": None,
     }
 
 
@@ -59,8 +70,11 @@ def test_put_then_get_round_trip(api_client: TestClient, unique_user: TestUser):
         "recipes": {"kuchen": {"include": False, "photo": False, "servings": 6}},
     }
     put = api_client.put(print_url(cookbook), json=settings, headers=unique_user.token)
-    assert put.status_code == 200 and put.json() == settings
-    assert api_client.get(print_url(cookbook), headers=unique_user.token).json() == settings
+    # what was sent comes back; a recipe also gets the designer's per-recipe default (D99)
+    expected = {**settings, "recipes": {"kuchen": {**settings["recipes"]["kuchen"], "layout": "default"}}}
+    assert put.status_code == 200 and {key: put.json()[key] for key in settings} == expected
+    stored = api_client.get(print_url(cookbook), headers=unique_user.token).json()
+    assert {key: stored[key] for key in settings} == expected
     again = api_client.put(print_url(cookbook), json={**settings, "title": "Neu"}, headers=unique_user.token)
     assert again.json()["title"] == "Neu"  # the second save replaces the first
 

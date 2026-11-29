@@ -28,7 +28,7 @@ describe("defaults", () => {
     expect(d).toMatchObject({ title: "Kuchen", subtitle: "Muster · 2026", titlePage: true, toc: true, order: "category", recipes: {} });
   });
   test("an unknown recipe has the defaults", () => {
-    expect(recipeSettings(settings(), "nix")).toEqual({ include: true, photo: false, servings: null });
+    expect(recipeSettings(settings(), "nix")).toEqual({ include: true, photo: false, servings: null, layout: "default" });
   });
 });
 
@@ -95,7 +95,7 @@ describe("settings helpers", () => {
   test("withRecipe changes one recipe and leaves the others and the original alone", () => {
     const base = settings({ recipes: { a: { include: false, photo: false, servings: 2 } } });
     const next = withRecipe(base, "b", { photo: true });
-    expect(next.recipes).toEqual({ a: base.recipes.a, b: { include: true, photo: true, servings: null } });
+    expect(next.recipes).toEqual({ a: base.recipes.a, b: { include: true, photo: true, servings: null, layout: "default" } });
     expect(base.recipes.b).toBeUndefined();
   });
 });

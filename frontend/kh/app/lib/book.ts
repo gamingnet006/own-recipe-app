@@ -26,19 +26,29 @@ export function defaultBookSettings(cookbookName: string, householdName: string,
     notes: true,
     oven: true,
     recipes: {},
+    format: "a4",
+    widthMm: 170,
+    heightMm: 220,
+    landscape: false,
+    layout: "top",
+    foreword: "",
+    cover: null,
+    backText: "",
+    backImage: false,
+    chapters: null,
   };
 }
 
 /** What SETTINGS say about the recipe SLUG; a recipe they never mention is in, without photo, at its own servings. */
 export function recipeSettings(settings: KhBookSettings, slug: string): KhBookRecipeSettings {
-  return settings.recipes[slug] ?? { include: true, photo: false, servings: null };
+  return settings.recipes[slug] ?? { include: true, photo: false, servings: null, layout: "default" };
 }
 
 const collator = new Intl.Collator("de");
 const firstCategory = (recipe: RecipeOut) => recipe.recipeCategory?.[0]?.name ?? null;
 
 /** Compares by first category (recipes without one last), then by title, in German order. */
-function byCategoryThenTitle(a: RecipeOut, b: RecipeOut): number {
+export function byCategoryThenTitle(a: RecipeOut, b: RecipeOut): number {
   const [ca, cb] = [firstCategory(a), firstCategory(b)];
   if (ca !== cb) {
     if (ca === null) return 1;

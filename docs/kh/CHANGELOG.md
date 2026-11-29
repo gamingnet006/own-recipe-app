@@ -6,6 +6,20 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 ## [Unreleased]
 
+**Kurz gesagt:**
+- **Kochbuch gestalten:** Im Kochbuch unter ⋮ → PDF wählst du Format (A4, A5, Quadrat, eigene Maße, hoch oder quer) und wie die Rezepte stehen: Foto links und Rezept rechts, Foto oben oder nur Text – für das ganze Buch und pro Rezept.
+- **Kapitel:** eigene Kapitel mit Bild, Rezepte verschieben und mit einer Suche nach dem Titel neue Rezepte dazuholen.
+- **Deckblatt und Rückseite** mit eigenen Bildern, dazu ein Vorwort. Die Vorschau zeigt Doppelseiten und passt auf Handy, iPad und Mac.
+
+- Book designer (D99, spec `docs/kh/specs/2026-11-29-kochbuch-editor-design.md`): the print settings gain `format`
+  (a4/a5/square/custom with `widthMm`/`heightMm` 80–420), `landscape`, `layout` (spread/top/text, default `top` as
+  before), `foreword`, `cover` (null, "own" or a recipe slug whose photo is ours), `backText`, `backImage`, `chapters`
+  (null = one per first category) and per recipe `layout`. Own pictures for cover, back and chapters:
+  `PUT/GET/DELETE /api/kh/cookbooks/{id}/print/images/{cover|back|chapter-<id>}` (checked like draft photos, WebP
+  under `<data>/kh/books/<id>/`, removed with the cookbook). "+ Add recipe" gives a recipe the cookbook's category
+  (one-category cookbooks). The preview shows spreads; the print uses the same pages with `@page size` of the format.
+  "Neu in Kochheft" 1.9.
+
 ## [v1.8.1] - 2026-11-29
 
 **Kurz gesagt:**

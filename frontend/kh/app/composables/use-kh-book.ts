@@ -110,3 +110,21 @@ export async function loadRecipeCard(slug: string, servings: number | null): Pro
   const settings = servings && servings > 0 ? withRecipe(base, slug, { servings }) : base;
   return { recipes: [recipe], flags: (await books.getFlags([slug])).data ?? {}, settings };
 }
+
+/** Puts the recipe SLUG into the cookbook of the category CATEGORYID (D99, "+ Rezept hinzufügen"): it gets that
+ * category, unless it has it, and is returned in full with its flags; null when it cannot be read or changed. */
+export async function addRecipeToCookbook(slug: string, categoryId: string): Promise<{ recipe: RecipeOut; flags: Record<string, KhRecipeFlags> } | null> {
+  const api = useUserApi();
+  const { data: recipe } = await api.recipes.getOne(slug);
+  if (!recipe) return null;
+  let categories = recipe.recipeCategory ?? [];
+  if (!categories.some(category => category.id === categoryId)) {
+    const { data: category } = await api.categories.getOne(categoryId);
+    if (!category) return null;
+    categories = [...categories, category];
+    const { error } = await api.recipes.patchOne(slug, { recipeCategory: categories });
+    if (error) return null;
+  }
+  const { data: flags } = await new KhBooksApi(useRequests()).getFlags([slug]);
+  return { recipe: { ...recipe, recipeCategory: categories }, flags: flags ?? {} };
+}

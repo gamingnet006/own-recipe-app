@@ -1,12 +1,42 @@
-"""KH: the family cookbook's data access (D43): print settings per cookbook and the own-photo flag per recipe."""
+"""KH: the family cookbook's data access (D43): print settings per cookbook, the own-photo flag per recipe, and the
+book's own pictures for cover, back and chapters (D99) in Mealie's data folder, so every backup carries them."""
+
+import re
+import shutil
+from pathlib import Path
 
 import sqlalchemy as sa
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
+from mealie.core.config import get_app_dirs
 from mealie.db.models.recipe.recipe import RecipeModel
 from mealie.kh.books.models import KhCookbookPrint, KhRecipeFlags
 from mealie.kh.books.schemas import BookSettings
+from mealie.kh.drafts.files import WEBP_QUALITY, prepare_original
+from mealie.kh.features.settings import get_kh_settings
+
+IMAGE_NAME = re.compile(r"^(cover|back|chapter-[a-z0-9-]{1,40})$")  # the only names a book picture can have
+
+
+def book_dir(cookbook_id: UUID4 | str) -> Path:
+    """Folder of one cookbook's own pictures."""
+    return get_app_dirs().DATA_DIR / "kh" / "books" / str(cookbook_id)
+
+
+def image_path(cookbook_id: UUID4 | str, name: str) -> Path:
+    """Where the picture NAME (cover, back or chapter-<id>) lies; ValueError("name") for any other name."""
+    if not IMAGE_NAME.fullmatch(name):
+        raise ValueError("name")
+    return book_dir(cookbook_id) / f"{name}.webp"
+
+
+def store_image(cookbook_id: UUID4 | str, name: str, data: bytes) -> None:
+    """Checks the picture like a draft photo and stores it as WebP; ValueError("name"/"too_large"/"not_an_image")."""
+    path = image_path(cookbook_id, name)
+    image = prepare_original(data, get_kh_settings().draft_max_image_mb)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, format="WEBP", quality=WEBP_QUALITY)
 
 
 def delete_print_settings(session: Session, cookbook_id: UUID4) -> None:
@@ -14,6 +44,7 @@ def delete_print_settings(session: Session, cookbook_id: UUID4) -> None:
     enough. Commits."""
     session.execute(sa.delete(KhCookbookPrint).where(KhCookbookPrint.cookbook_id == cookbook_id))
     session.commit()
+    shutil.rmtree(book_dir(cookbook_id), ignore_errors=True)  # its own pictures (D99)
 
 
 def delete_flags(session: Session, recipe_ids: list[UUID4]) -> None:
@@ -50,14 +81,17 @@ def _print_row(session: Session, cookbook_id: UUID4) -> KhCookbookPrint | None:
 
 
 def _only_own_photos(session: Session, group_id: UUID4, settings: BookSettings) -> BookSettings:
-    """SETTINGS with the photo switched off for every recipe not marked as ours (D43 F4)."""
-    ours = own_photo_slugs(session, group_id, list(settings.recipes))
+    """SETTINGS with the photo switched off for every recipe not marked as ours (D43 F4); a recipe photo on the cover
+    needs the same mark (D99)."""
+    cover_slug = settings.cover if settings.cover not in (None, "own") else None
+    ours = own_photo_slugs(session, group_id, [*settings.recipes, *([cover_slug] if cover_slug else [])])
     return settings.model_copy(
         update={
             "recipes": {
                 slug: recipe.model_copy(update={"photo": recipe.photo and ours.get(slug, False)})
                 for slug, recipe in settings.recipes.items()
-            }
+            },
+            "cover": None if cover_slug and not ours.get(cover_slug, False) else settings.cover,
         }
     )
 

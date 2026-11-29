@@ -398,8 +398,8 @@
       "subtitle": "Untertitel",
       "title-page": "Titelseite",
       "order": "Reihenfolge",
-      "order-category": "nach Kategorie, dann A–Z",
-      "order-alpha": "A–Z",
+      "order-category": "In Kapiteln",
+      "order-alpha": "A–Z, ohne Kapitel",
       "all-recipes": "Für alle Rezepte",
       "oven": "Umluft-Klammern",
       "recipes": "Rezepte",
@@ -416,7 +416,55 @@
       "recipes-failed": "{n} Rezepte konnten nicht geladen werden, das Buch ist unvollständig.",
       "reload": "Neu laden",
       "retry": "Erneut versuchen",
-      "flag-forbidden": "Dieses Rezept darfst du nicht ändern"
+      "flag-forbidden": "Dieses Rezept darfst du nicht ändern",
+      "print-hint": "Eigene Seitengrößen druckt Chrome oder Edge am Mac oder PC genau so; Safari und das iPad drucken auf ihr eingestelltes Papier.",
+      "format": "Format",
+      "format-a4": "A4",
+      "format-a5": "A5",
+      "format-square": "Quadrat 21 × 21",
+      "format-custom": "Eigene Maße",
+      "width-mm": "Breite (mm)",
+      "height-mm": "Höhe (mm)",
+      "portrait": "Hochformat",
+      "landscape": "Querformat",
+      "layout-book": "Aufbau der Rezepte",
+      "layout": "Aufbau",
+      "layout-spread": "Foto links, Rezept rechts",
+      "layout-top": "Foto oben",
+      "layout-text": "Nur Text",
+      "layout-default": "Wie das Buch",
+      "layout-hint": "Jedes Rezept kann unten einen eigenen Aufbau bekommen. Ein Foto kommt nur ins Buch, wenn es eingeschaltet und als „Foto ist von uns“ markiert ist; sonst steht das Rezept als Text.",
+      "cover": "Deckblatt",
+      "cover-image": "Bild auf dem Deckblatt",
+      "cover-none": "Ohne Bild",
+      "cover-own": "Eigenes Bild",
+      "cover-recipe": "Foto von „{name}“",
+      "cover-own-hint": "Oder ein eigenes Bild fürs Deckblatt:",
+      "foreword": "Vorwort",
+      "back": "Rückseite",
+      "back-text": "Text auf der Rückseite",
+      "contents": "Inhalt",
+      "chapters": "Kapitel und Rezepte",
+      "chapter": "Kapitel",
+      "chapter-name": "Name des Kapitels",
+      "chapter-remove": "Kapitel entfernen",
+      "chapter-image": "Bild für die Kapitelseite",
+      "chapter-empty": "Noch keine Rezepte. Füge eines hinzu oder verschiebe eines hierher.",
+      "chapter-add": "Kapitel hinzufügen",
+      "chapter-new": "Neues Kapitel",
+      "chapter-other": "Weitere Rezepte",
+      "chapter-n": "Kapitel {n}",
+      "add-recipe": "Rezept hinzufügen",
+      "add-search": "Rezept suchen (Titel)",
+      "add-hint": "Das Rezept steht danach auch in diesem Kochbuch.",
+      "add-none": "Kein Rezept mit diesem Titel",
+      "add-all-in": "Alle Rezepte sind schon im Buch",
+      "add-failed": "Das Rezept konnte nicht hinzugefügt werden.",
+      "image-choose": "Bild wählen",
+      "image-change": "Anderes Bild",
+      "image-remove": "Bild entfernen",
+      "image-failed": "Das Bild konnte nicht gespeichert werden. Nimm ein Foto (JPEG, PNG, HEIC) bis 20 MB.",
+      "photo-servings": "Foto und Portionen"
     },
     "duplicates": {
       "description": "Rezepte, die doppelt sein könnten. Behalte beide oder lösche eines.",
@@ -1244,6 +1292,20 @@
         "github": {
           "title": "An die Entwickler",
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
+        }
+      },
+      "v1-9": {
+        "designer": {
+          "title": "Kochbuch gestalten",
+          "text": "Im Kochbuch unter ⋮ → PDF wählst du Format (A4, A5, Quadrat oder eigene Maße, hoch oder quer) und wie die Rezepte stehen: Foto links und Rezept rechts, Foto oben oder nur Text."
+        },
+        "chapters": {
+          "title": "Kapitel, Deckblatt, Rückseite",
+          "text": "Lege eigene Kapitel an, gib ihnen ein Bild und hol mit der Suche weitere Rezepte ins Buch. Deckblatt und Rückseite bekommen eigene Bilder, dazu ein Vorwort."
+        },
+        "waiting": {
+          "title": "Warten statt Fehler",
+          "text": "Ist das KI-Kontingent aufgebraucht, warten neue Rezepte im Eingang und laufen von selbst weiter, sobald wieder Kontingent da ist."
         }
       }
     },

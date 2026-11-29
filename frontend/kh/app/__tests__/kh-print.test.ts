@@ -1,9 +1,11 @@
-// KH: a mount test of the print layout (D43): title page, table of contents with numbers, photos only on request,
+// KH: a mount test of the print layout (D43, D99): cover, table of contents with numbers, photos only on request,
 // the amount bracket in a step and the switches that leave parts out. The preview and the printout are this one component.
 import { mount } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
 import KhPrintBook from "../components/KhPrintBook.vue";
 import { defaultBookSettings, type BookEntry } from "../lib/book";
+import { bookSpreads } from "../lib/book-pages";
+import type { KhBookSettings } from "../lib/api/books";
 import { i18n } from "~/tests/setup";
 import khTexts from "../../lang/de-DE.json";
 
@@ -23,16 +25,23 @@ const recipe = (id: string, name: string, extra: object = {}) => ({
 const entry = (number: number, name: string, photo = false): BookEntry => ({ number, recipe: recipe(`r${number}`, name) as never, photo, servings: 4 });
 const entries = [entry(1, "Apfelkuchen"), entry(2, "Brot")];
 
-function render(settings = defaultBookSettings("Kuchen", "Muster", 2026), list = entries, oven: "fan" | null = null, preview = false) {
-  return mount(KhPrintBook, { props: { settings, entries: list, oven, preview }, global: { stubs: { SafeMarkdown: markdown } } });
+const book = (over: Partial<KhBookSettings> = {}): KhBookSettings => ({ ...defaultBookSettings("Kuchen", "Muster", 2026), order: "alpha", ...over });
+
+function render(settings = book(), list = entries, oven: "fan" | null = null, preview = false) {
+  const chapters = [{ id: "", name: "", image: false, entries: list }];
+  const props = {
+    settings, spreads: bookSpreads(settings, chapters), chapters, cookbookId: null, imageVersion: 0, coverRecipe: null,
+    numbered: list.length > 1, oven, preview,
+  };
+  return mount(KhPrintBook, { props, global: { stubs: { SafeMarkdown: markdown } } });
 }
 
 describe("KhPrintBook", () => {
   test("title page, numbered table of contents and a numbered sheet per recipe", () => {
     const wrapper = render();
-    expect(wrapper.find(".kh-title-page").text()).toContain("Kuchen");
-    expect(wrapper.find(".kh-title-page").text()).toContain("Muster · 2026");
-    const toc = wrapper.find(".kh-toc").text();
+    expect(wrapper.find(".kh-page-cover").text()).toContain("Kuchen");
+    expect(wrapper.find(".kh-page-cover").text()).toContain("Muster · 2026");
+    const toc = wrapper.find(".kh-page-toc").text();
     expect(toc).toContain("Nr. 1 Apfelkuchen");
     expect(toc).toContain("Nr. 2 Brot");
     expect(wrapper.findAll(".kh-recipe")).toHaveLength(2);
@@ -40,9 +49,9 @@ describe("KhPrintBook", () => {
   });
 
   test("a single recipe has no number, title page or table of contents", () => {
-    const wrapper = render({ ...defaultBookSettings("Karte", "x", 2026), titlePage: false, toc: false }, [entry(1, "Apfelkuchen")]);
-    expect(wrapper.find(".kh-title-page").exists()).toBe(false);
-    expect(wrapper.find(".kh-toc").exists()).toBe(false);
+    const wrapper = render(book({ title: "Karte", titlePage: false, toc: false }), [entry(1, "Apfelkuchen")]);
+    expect(wrapper.find(".kh-page-cover").exists()).toBe(false);
+    expect(wrapper.find(".kh-page-toc").exists()).toBe(false);
     expect(wrapper.find(".kh-recipe h2").text()).not.toContain("Nr.");
   });
 
@@ -62,12 +71,17 @@ describe("KhPrintBook", () => {
   });
 
   test("description and notes follow their switches; the preview marks the sheets", () => {
-    const off = render({ ...defaultBookSettings("K", "x", 2026), description: false, notes: false }).find(".kh-recipe").text();
+    const off = render(book({ description: false, notes: false })).find(".kh-recipe").text();
     expect(off).not.toContain("Beschreibung von");
     expect(off).not.toContain("Notiz zu");
     const on = render(undefined, entries, null, true);
     expect(on.find(".kh-recipe").text()).toContain("Notiz zu r1");
     expect(on.classes()).toContain("kh-preview");
+  });
+
+  test("the print dialog gets the book's page size", () => {
+    render(book({ format: "a5", landscape: true }));
+    expect(document.head.innerHTML).toContain("@page { size: 210mm 148mm; margin: 12mm; }");
   });
 
   test("nothing at all without entries", () => {

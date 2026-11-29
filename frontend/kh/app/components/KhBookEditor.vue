@@ -1,6 +1,6 @@
-<!-- KH: the editor of the family cookbook (D43): the switches and the recipe list on the left (above on a phone), the
-live preview, which is the printout itself, on the right. In "book" mode the settings are saved by themselves; in
-"recipe" mode (the recipe card) nothing is saved. -->
+<!-- KH: the book editor (D43, designer D99): the settings on the left (above on a phone), the live preview as spreads
+on the right, which stays in view while the settings scroll. In "book" mode the settings are saved by themselves; in
+"recipe" mode (the recipe card) nothing is saved and only format and the recipe's options show. -->
 <template>
   <div class="kh-editor">
     <div class="kh-controls d-print-none">
@@ -20,123 +20,228 @@ live preview, which is the printout itself, on the right. In "book" mode the set
         color="primary"
         block
         size="large"
-        class="mb-4"
+        class="mb-1"
         :disabled="state.empty || !state.entries.length"
         @click="print"
       >
         {{ $t("kh.book.print") }}
       </v-btn>
+      <p class="text-caption text-medium-emphasis mb-4">
+        {{ $t("kh.book.print-hint") }}
+      </p>
+
+      <section class="kh-section">
+        <h2 class="text-subtitle-1 font-weight-bold">
+          {{ $t("kh.book.format") }}
+        </h2>
+        <v-chip-group v-model="settings.format" mandatory column selected-class="kh-chosen">
+          <v-chip v-for="format in FORMAT_KEYS" :key="format" :value="format" variant="outlined" filter>
+            {{ $t(`kh.book.format-${format}`) }}
+          </v-chip>
+        </v-chip-group>
+        <div v-if="settings.format === 'custom'" class="d-flex ga-2 mt-3">
+          <v-text-field
+            v-model.number="settings.widthMm"
+            type="number"
+            :min="80"
+            :max="420"
+            :label="$t('kh.book.width-mm')"
+            density="compact"
+            hide-details
+          />
+          <v-text-field
+            v-model.number="settings.heightMm"
+            type="number"
+            :min="80"
+            :max="420"
+            :label="$t('kh.book.height-mm')"
+            density="compact"
+            hide-details
+          />
+        </div>
+        <v-btn-toggle v-model="settings.landscape" mandatory color="primary" density="comfortable" class="mt-3">
+          <v-btn :value="false">
+            {{ $t("kh.book.portrait") }}
+          </v-btn>
+          <v-btn :value="true">
+            {{ $t("kh.book.landscape") }}
+          </v-btn>
+        </v-btn-toggle>
+      </section>
 
       <template v-if="mode === 'book'">
-        <v-text-field v-model="settings.title" :label="$t('kh.book.title')" :maxlength="BOOK_TEXT_MAX" counter />
-        <v-text-field v-model="settings.subtitle" :label="$t('kh.book.subtitle')" :maxlength="BOOK_TEXT_MAX" counter />
-        <v-switch v-model="settings.titlePage" color="primary" :label="$t('kh.book.title-page')" hide-details />
-        <v-switch v-model="settings.toc" color="primary" :label="$t('kh.book.toc')" hide-details />
-        <v-select
-          v-model="settings.order"
-          :items="orders"
-          :label="$t('kh.book.order')"
-          class="mt-2"
-        />
+        <section class="kh-section">
+          <h2 class="text-subtitle-1 font-weight-bold">
+            {{ $t("kh.book.layout-book") }}
+          </h2>
+          <v-chip-group v-model="settings.layout" mandatory column selected-class="kh-chosen">
+            <v-chip v-for="layout in LAYOUT_KEYS" :key="layout" :value="layout" variant="outlined" filter>
+              {{ $t(`kh.book.layout-${layout}`) }}
+            </v-chip>
+          </v-chip-group>
+          <p class="text-caption text-medium-emphasis mt-2">
+            {{ $t("kh.book.layout-hint") }}
+          </p>
+        </section>
+
+        <section class="kh-section">
+          <h2 class="text-subtitle-1 font-weight-bold">
+            {{ $t("kh.book.cover") }}
+          </h2>
+          <v-switch v-model="settings.titlePage" color="primary" :label="$t('kh.book.title-page')" hide-details />
+          <v-text-field v-model="settings.title" :label="$t('kh.book.title')" :maxlength="BOOK_TEXT_MAX" counter />
+          <v-text-field v-model="settings.subtitle" :label="$t('kh.book.subtitle')" :maxlength="BOOK_TEXT_MAX" counter />
+          <v-select v-model="settings.cover" :items="coverItems" :label="$t('kh.book.cover-image')" />
+          <p class="text-caption text-medium-emphasis mb-1">
+            {{ $t("kh.book.cover-own-hint") }}
+          </p>
+          <KhBookImageField
+            v-if="cookbookId"
+            :cookbook-id="cookbookId"
+            name="cover"
+            :has="settings.cover === 'own'"
+            :version="imageVersion"
+            :disabled="!canSave"
+            @changed="settings.cover = $event ? 'own' : null; imageVersion++"
+          />
+          <v-textarea
+            v-model="settings.foreword"
+            :label="$t('kh.book.foreword')"
+            :maxlength="FOREWORD_MAX"
+            counter
+            auto-grow
+            rows="3"
+          />
+        </section>
+
+        <section class="kh-section">
+          <h2 class="text-subtitle-1 font-weight-bold">
+            {{ $t("kh.book.back") }}
+          </h2>
+          <KhBookImageField
+            v-if="cookbookId"
+            :cookbook-id="cookbookId"
+            name="back"
+            :has="settings.backImage"
+            :version="imageVersion"
+            :disabled="!canSave"
+            @changed="settings.backImage = $event; imageVersion++"
+          />
+          <v-textarea
+            v-model="settings.backText"
+            :label="$t('kh.book.back-text')"
+            :maxlength="BACK_TEXT_MAX"
+            counter
+            auto-grow
+            rows="2"
+          />
+        </section>
+
+        <section class="kh-section">
+          <h2 class="text-subtitle-1 font-weight-bold">
+            {{ $t("kh.book.contents") }}
+          </h2>
+          <v-switch v-model="settings.toc" color="primary" :label="$t('kh.book.toc')" hide-details />
+          <v-select v-model="settings.order" :items="orders" :label="$t('kh.book.order')" class="mt-2" />
+        </section>
       </template>
 
-      <h2 class="text-subtitle-1 font-weight-bold mt-2">
-        {{ $t("kh.book.all-recipes") }}
-      </h2>
-      <v-switch v-model="settings.description" color="primary" :label="$t('recipe.description')" hide-details />
-      <v-switch v-model="settings.notes" color="primary" :label="$t('recipe.notes')" hide-details />
-      <v-switch v-if="khOn.oven" v-model="settings.oven" color="primary" :label="$t('kh.book.oven')" hide-details />
+      <section class="kh-section">
+        <h2 class="text-subtitle-1 font-weight-bold">
+          {{ $t("kh.book.all-recipes") }}
+        </h2>
+        <v-switch v-model="settings.description" color="primary" :label="$t('recipe.description')" hide-details />
+        <v-switch v-model="settings.notes" color="primary" :label="$t('recipe.notes')" hide-details />
+        <v-switch v-if="khOn.oven" v-model="settings.oven" color="primary" :label="$t('kh.book.oven')" hide-details />
+      </section>
 
-      <h2 class="text-subtitle-1 font-weight-bold mt-4">
-        {{ $t("kh.book.recipes") }}
-      </h2>
-      <v-card v-for="recipe in recipes" :key="recipe.id" variant="outlined" class="pa-3 mb-2">
-        <div class="d-flex align-center ga-3">
-          <v-avatar rounded="lg" size="48" color="surface-variant">
-            <v-img v-if="recipe.image" :src="recipeTinyImage(recipe.id, recipe.image)" cover />
-          </v-avatar>
-          <div class="text-body-1 font-weight-medium">
-            {{ recipe.name }}
-          </div>
-        </div>
-        <v-switch
-          v-if="mode === 'book'"
-          :model-value="of(recipe).include"
-          color="primary"
-          :label="$t('kh.book.in-book')"
-          hide-details
-          @update:model-value="change(recipe, { include: !!$event })"
+      <section class="kh-section">
+        <h2 class="text-subtitle-1 font-weight-bold">
+          {{ $t(withChapters ? "kh.book.chapters" : "kh.book.recipes") }}
+        </h2>
+        <KhBookChapters
+          v-if="withChapters && cookbookId"
+          v-model:settings="settings"
+          v-model:flags="flags"
+          v-model:image-version="imageVersion"
+          :recipes="recipes"
+          :cookbook-id="cookbookId"
+          :can-save="canSave"
+          :can-add="canAdd"
+          @add-recipe="emit('add-recipe', $event)"
         />
-        <v-switch
-          :model-value="of(recipe).photo && ownPhoto(recipe)"
-          color="primary"
-          :label="$t('kh.book.with-photo')"
-          :disabled="!ownPhoto(recipe) || !recipe.image"
-          hide-details
-          @update:model-value="change(recipe, { photo: !!$event })"
-        />
-        <v-switch
-          :model-value="ownPhoto(recipe)"
-          color="primary"
-          :label="$t('kh.book.own-photo')"
-          :hint="$t('kh.book.own-photo-hint')"
-          persistent-hint
-          @update:model-value="setOwnPhoto(recipe, !!$event)"
-        />
-        <v-text-field
-          :model-value="of(recipe).servings ?? ''"
-          type="number"
-          min="1"
-          :label="$t('kh.book.servings')"
-          :placeholder="String(recipe.recipeServings ?? '')"
-          class="mt-2"
-          hide-details
-          @update:model-value="change(recipe, { servings: servingsOf($event) })"
-        />
-      </v-card>
+        <template v-else>
+          <KhBookRecipeRow
+            v-for="recipe in recipes"
+            :key="recipe.id"
+            v-model:settings="settings"
+            v-model:flags="flags"
+            :recipe="recipe"
+            :book="mode === 'book'"
+          />
+        </template>
+      </section>
     </div>
 
     <div class="kh-preview-column">
       <v-alert v-if="state.empty" type="info" variant="tonal" class="d-print-none">
         {{ $t("kh.book.empty") }}
       </v-alert>
-      <KhPrintBook v-else :settings="settings" :entries="state.entries" :oven="settings.oven && khOn.oven ? oven : null" preview />
+      <KhPrintBook
+        v-else
+        :settings="settings"
+        :spreads="spreads"
+        :chapters="chapters"
+        :cookbook-id="cookbookId ?? null"
+        :image-version="imageVersion"
+        :cover-recipe="coverRecipe"
+        :numbered="mode === 'book' && state.entries.length > 1"
+        :oven="settings.oven && khOn.oven ? oven : null"
+        preview
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import KhBookChapters from "./KhBookChapters.vue";
+import KhBookImageField from "./KhBookImageField.vue";
+import KhBookRecipeRow from "./KhBookRecipeRow.vue";
 import KhPrintBook from "./KhPrintBook.vue";
 import { useBookSaving } from "../composables/use-kh-book";
-import { KhBooksApi, type KhBookRecipeSettings, type KhBookSettings, type KhRecipeFlags } from "../lib/api/books";
-import { editorState, recipeSettings, withRecipe } from "../lib/book";
+import type { KhBookSettings, KhRecipeFlags } from "../lib/api/books";
+import { editorState } from "../lib/book";
+import { bookSpreads, chapterViews } from "../lib/book-pages";
 import { useKhOn } from "../composables/use-kh-addons";
 import { useKhOven } from "../lib/oven";
-import { useStaticRoutes } from "~/composables/api";
-import { useRequests } from "~/composables/api/api-client";
-import { alert } from "~/composables/use-toast";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 
-/** Longest title or subtitle; the server refuses more (422). */
+// as the server takes them
 const BOOK_TEXT_MAX = 120;
+const FOREWORD_MAX = 2000;
+const BACK_TEXT_MAX = 600;
+const FORMAT_KEYS = ["a4", "a5", "square", "custom"] as const;
+const LAYOUT_KEYS = ["spread", "top", "text"] as const;
 
 const props = defineProps<{
   mode: "book" | "recipe";
   recipes: RecipeOut[];
   /** Whether this user may change the cookbook's settings (the cookbook of their own household). */
   canSave: boolean;
-  /** The cookbook's id for saving; "book" mode only. */
+  /** The cookbook's id for saving and its pictures; "book" mode only. */
   cookbookId?: string;
+  /** Recipes can be added to the book (a one-category cookbook of the own household). */
+  canAdd?: boolean;
 }>();
 const settings = defineModel<KhBookSettings>("settings", { required: true });
 const flags = defineModel<Record<string, KhRecipeFlags>>("flags", { required: true });
+const emit = defineEmits<{ "add-recipe": [{ slug: string; chapterId: string }] }>();
 
 const i18n = useI18n();
-const { recipeTinyImage } = useStaticRoutes();
-const books = new KhBooksApi(useRequests());
 const oven = useKhOven();
 const khOn = useKhOn();
+const imageVersion = ref(Date.now()); // a picture shown fresh after each upload
 
 const { status, retry } = useBookSaving(props.cookbookId ?? "", settings, props.mode === "book" && props.canSave);
 const forbidden = computed(() => props.mode === "book" && (!props.canSave || status.value === "forbidden"));
@@ -145,33 +250,21 @@ const orders = computed(() => [
   { title: i18n.t("kh.book.order-category"), value: "category" },
   { title: i18n.t("kh.book.order-alpha"), value: "alpha" },
 ]);
+const withChapters = computed(() => props.mode === "book" && settings.value.order === "category");
 const state = computed(() => editorState(props.recipes, settings.value, flags.value));
+// a recipe card is one recipe without chapter, cover or contents
+const pageSettings = computed(() => (props.mode === "book" ? settings.value : { ...settings.value, order: "alpha" as const, titlePage: false, toc: false }));
+const chapters = computed(() => chapterViews(props.recipes, state.value.entries, pageSettings.value, i18n.t("kh.book.chapter-other")));
+const spreads = computed(() => bookSpreads(pageSettings.value, chapters.value));
 
-const of = (recipe: RecipeOut): KhBookRecipeSettings => recipeSettings(settings.value, recipe.slug ?? "");
-const ownPhoto = (recipe: RecipeOut): boolean => !!flags.value[recipe.slug ?? ""]?.ownPhoto;
-
-/** Changes one recipe's settings. */
-function change(recipe: RecipeOut, patch: Partial<KhBookRecipeSettings>) {
-  settings.value = withRecipe(settings.value, recipe.slug ?? "", patch);
-}
-
-/** The servings typed in the field; empty or not a positive number means the recipe's own. */
-function servingsOf(value: string | number | null): number | null {
-  const servings = Number(value);
-  return value !== "" && value !== null && servings > 0 ? servings : null;
-}
-
-/** Sets the "photo is ours" flag on the server first; a refusal says so and leaves the switch as it was. */
-async function setOwnPhoto(recipe: RecipeOut, value: boolean) {
-  const slug = recipe.slug ?? "";
-  const { error } = await books.putFlags(slug, value);
-  if (error) {
-    alert.error(i18n.t(error.response?.status === 403 ? "kh.book.flag-forbidden" : "kh.book.save-failed"));
-    return;
-  }
-  flags.value = { ...flags.value, [slug]: { ownPhoto: value } };
-  if (!value) change(recipe, { photo: false });
-}
+// the cover picture: an own one, or the photo of a recipe marked "photo is ours"
+const ownPhotos = computed(() => props.recipes.filter(recipe => recipe.image && flags.value[recipe.slug ?? ""]?.ownPhoto));
+const coverItems = computed(() => [
+  { title: i18n.t("kh.book.cover-none"), value: null },
+  ...(settings.value.cover === "own" ? [{ title: i18n.t("kh.book.cover-own"), value: "own" }] : []),
+  ...ownPhotos.value.map(recipe => ({ title: i18n.t("kh.book.cover-recipe", { name: recipe.name ?? "" }), value: recipe.slug ?? "" })),
+]);
+const coverRecipe = computed(() => ownPhotos.value.find(recipe => recipe.slug === settings.value.cover) ?? null);
 
 function print() {
   window.print();
@@ -184,16 +277,43 @@ function print() {
   gap: 24px;
 }
 
-@media (min-width: 840px) {
+.kh-section {
+  margin-bottom: 20px;
+}
+
+.kh-chosen {
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+}
+
+/* iPad upright and laptops: settings and preview side by side, the preview stays in view while the settings scroll */
+@media (min-width: 741px) {
+  .kh-editor {
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+  }
+  .kh-preview-column {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1100px) {
   .kh-editor {
     grid-template-columns: 360px minmax(0, 1fr);
-    align-items: start;
   }
 }
 
 @media print {
   .kh-editor {
     display: block;
+  }
+  .kh-preview-column {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 </style>

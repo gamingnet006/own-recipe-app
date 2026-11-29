@@ -398,8 +398,8 @@
       "subtitle": "Subtitle",
       "title-page": "Title page",
       "order": "Order",
-      "order-category": "by category, then A–Z",
-      "order-alpha": "A–Z",
+      "order-category": "In chapters",
+      "order-alpha": "A–Z, without chapters",
       "all-recipes": "For all recipes",
       "oven": "Fan-oven brackets",
       "recipes": "Recipes",
@@ -416,7 +416,55 @@
       "recipes-failed": "{n} recipes could not be loaded, so the book is incomplete.",
       "reload": "Reload",
       "retry": "Try again",
-      "flag-forbidden": "You may not change this recipe"
+      "flag-forbidden": "You may not change this recipe",
+      "print-hint": "Chrome or Edge on a Mac or PC print own page sizes exactly; Safari and the iPad print on the paper they are set to.",
+      "format": "Format",
+      "format-a4": "A4",
+      "format-a5": "A5",
+      "format-square": "Square 21 × 21",
+      "format-custom": "Own size",
+      "width-mm": "Width (mm)",
+      "height-mm": "Height (mm)",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "layout-book": "Recipe layout",
+      "layout": "Layout",
+      "layout-spread": "Photo left, recipe right",
+      "layout-top": "Photo on top",
+      "layout-text": "Text only",
+      "layout-default": "As the book",
+      "layout-hint": "Each recipe can get its own layout below. A photo only goes into the book when it is switched on and marked “photo is ours”; otherwise the recipe is text.",
+      "cover": "Cover",
+      "cover-image": "Picture on the cover",
+      "cover-none": "No picture",
+      "cover-own": "Own picture",
+      "cover-recipe": "Photo of “{name}”",
+      "cover-own-hint": "Or an own picture for the cover:",
+      "foreword": "Foreword",
+      "back": "Back cover",
+      "back-text": "Text on the back",
+      "contents": "Contents",
+      "chapters": "Chapters and recipes",
+      "chapter": "Chapter",
+      "chapter-name": "Chapter name",
+      "chapter-remove": "Remove chapter",
+      "chapter-image": "Picture for the chapter page",
+      "chapter-empty": "No recipes yet. Add one or move one here.",
+      "chapter-add": "Add chapter",
+      "chapter-new": "New chapter",
+      "chapter-other": "More recipes",
+      "chapter-n": "Chapter {n}",
+      "add-recipe": "Add recipe",
+      "add-search": "Search recipe (title)",
+      "add-hint": "The recipe is then in this cookbook too.",
+      "add-none": "No recipe with this title",
+      "add-all-in": "All recipes are in the book already",
+      "add-failed": "The recipe could not be added.",
+      "image-choose": "Choose picture",
+      "image-change": "Other picture",
+      "image-remove": "Remove picture",
+      "image-failed": "The picture could not be saved. Take a photo (JPEG, PNG, HEIC) up to 20 MB.",
+      "photo-servings": "Photo and servings"
     },
     "duplicates": {
       "description": "Recipes that may be the same. Keep both or delete one.",
@@ -1244,6 +1292,20 @@
         "github": {
           "title": "To the developers",
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
+        }
+      },
+      "v1-9": {
+        "designer": {
+          "title": "Design your cookbook",
+          "text": "In a cookbook under ⋮ → PDF you choose the format (A4, A5, square or an own size, portrait or landscape) and how the recipes sit: photo left and recipe right, photo on top or text only."
+        },
+        "chapters": {
+          "title": "Chapters, cover, back",
+          "text": "Make your own chapters, give them a picture and bring more recipes into the book with the search. Cover and back get own pictures, plus a foreword."
+        },
+        "waiting": {
+          "title": "Waiting instead of failing",
+          "text": "When the AI quota is used up, new recipes wait in the inbox and go on by themselves once there is quota again."
         }
       }
     },

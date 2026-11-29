@@ -265,15 +265,18 @@ Kochheft legt beim ersten Mal 24 Start-Schlagworte an (Frühstück, Suppe, veget
 - Beim Hinzufügen eines Rezepts schlägt Kochheft Schlagworte vor, aber nur aus denen, die es schon gibt. Ohne KI geht das nach Regeln: „schnell“ bis 30 Minuten, „vegetarisch“, „vegan“, „mit Fleisch“ und „mit Fisch“ aus den Zutaten. In der Prüfung kannst du jedes Schlagwort entfernen oder mit **Schlagwort hinzufügen** ein anderes wählen.
 - **Schlagworte vorschlagen** (Knopf auf der Seite der Schlagworte): macht Vorschläge für Rezepte ohne Schlagworte. Du hakst an, was stimmt; nur das wird gespeichert. Ist eine KI eingerichtet, kann sie jeweils 10 Rezepte ansehen und die Vorschläge der Regeln ergänzen. Die Regeln für vegetarisch und vegan sind eine Hilfe, kein Versprechen: prüfe sie. Rezepte, nach denen die KI schon gefragt wurde, fragt sie in diesem Browser nicht noch einmal; **Erneut fragen** setzt das zurück.
 
-### Familienkochbuch drucken
+### Familienkochbuch gestalten und drucken
 
-1. Öffne in Mealie ein Kochbuch und tippe **Als Buch drucken**. Es öffnet sich der Editor mit Live-Vorschau.
-2. Stelle ein: Titel, Untertitel, Titelseite, Inhaltsverzeichnis (mit Rezeptnummern), Reihenfolge, Beschreibung, Notizen und die Umluft-Klammern. Pro Rezept wählst du: **ins Buch**, **mit Foto** und **Portionen**.
-3. **Drucken / Als PDF sichern** drücken. Am Mac wählst du im Druckdialog **Als PDF sichern**. Am iPhone: **Teilen** → **Drucken**, dann das Teilen-Symbol und **In Dateien sichern** (das ergibt ein PDF).
+1. Öffne ein Kochbuch und tippe oben im Menü **⋮** auf **PDF**. Es öffnet sich der Editor: links die Einstellungen, rechts die Vorschau als Doppelseiten (am Handy untereinander).
+2. **Format:** A4, A5, Quadrat (21 × 21 cm) oder eigene Maße in Millimetern, hoch oder quer. Schrift und Bilder passen sich der Seite an.
+3. **Aufbau der Rezepte:** **Foto links, Rezept rechts**, **Foto oben** oder **Nur Text**; jedes Rezept kann einen eigenen Aufbau bekommen. Ein Foto kommt nur ins Buch, wenn es beim Rezept eingeschaltet und als **Foto ist von uns** markiert ist, sonst steht das Rezept als Text.
+4. **Deckblatt:** Titel, Untertitel, ein Rezeptfoto oder ein eigenes hochgeladenes Bild, dazu ein **Vorwort**. **Rückseite:** eigenes Bild und Text.
+5. **Kapitel und Rezepte:** Am Anfang ist jede Kategorie ein Kapitel. Kapitel lassen sich umbenennen, neu anlegen, mit einem eigenen Bild für die Kapitelseite versehen und (leer) entfernen; jedes Rezept wechselt mit **Kapitel** in ein anderes. **+ Rezept hinzufügen** sucht nach dem Titel in allen Rezepten; das Rezept bekommt die Kategorie des Kochbuchs und steht danach auch im Kochbuch (bei Kochbüchern mit genau einer Kategorie). Mit der Reihenfolge **A–Z, ohne Kapitel** ist das Buch eine Liste wie früher.
+6. **Drucken / Als PDF sichern** drücken. Am Mac wählst du im Druckdialog **Als PDF sichern**. Eigene Seitengrößen druckt **Chrome oder Edge** genau so; Safari und das iPad drucken auf das eingestellte Papier. Am iPhone: **Teilen** → **Drucken**, dann das Teilen-Symbol und **In Dateien sichern**.
 
-- Die Einstellungen werden pro Kochbuch gespeichert und gelten auf allen Geräten. Nur der eigene Haushalt kann sie ändern; andere können das Buch drucken.
-- Ein einzelnes Rezept druckst du als Rezeptkarte: Rezeptmenü **⋯** → **Drucken**.
-- Fotos kommen nur ins Buch, wenn du **Foto ist von uns** anhakst. Hake das nur bei Fotos an, die ihr selbst gemacht habt.
+- Alles wird pro Kochbuch gespeichert und gilt auf allen Geräten; eigene Bilder liegen unter `<Daten>/kh/books/` und sind im Backup. Nur der eigene Haushalt kann das Buch ändern; andere können es drucken.
+- Lange Rezepte laufen im Druck auf die nächste Seite weiter; in der Vorschau ist so eine Seite länger.
+- Ein einzelnes Rezept druckst du als Rezeptkarte: Rezeptmenü **⋯** → **Drucken** (mit Formatwahl).
 
 ### Rezepte als Text teilen und exportieren
 
@@ -810,15 +813,18 @@ On first start Cookbook creates 24 starter tags (Breakfast, Soup, Vegetarian, Qu
 - When you add a recipe, Cookbook suggests tags, but only from those that already exist. Without AI it uses rules: "Quick" up to 30 minutes, "Vegetarian", "Vegan", "With meat" and "With fish" from the ingredients. In the review you can remove any tag or pick another with **Add tag**.
 - **Suggest tags** (button on the tags page): proposes tags for recipes that have none. You tick what is right; only that is saved. If an AI is set up, it can look at 10 recipes at a time and add to the rules' suggestions. The vegetarian and vegan rules are a help, not a promise: check them. Recipes the AI was already asked about are not asked again in this browser; **Ask again** resets that.
 
-### Print the family cookbook
+### Design and print the family cookbook
 
-1. In Mealie, open a cookbook and tap **Print as book**. The editor opens with a live preview.
-2. Set: title, subtitle, title page, contents (with recipe numbers), order, description, notes and the fan-oven brackets. Per recipe you choose: **in the book**, **with photo** and **servings**.
-3. Press **Print / Save as PDF**. On the Mac, choose **Save as PDF** in the print dialog. On the iPhone: **Share** → **Print**, then the share icon and **Save to Files** (this makes a PDF).
+1. Open a cookbook and tap **PDF** in the **⋮** menu at the top. The editor opens: settings on the left, the preview as spreads on the right (one below the other on a phone).
+2. **Format:** A4, A5, square (21 × 21 cm) or an own size in millimetres, portrait or landscape. Type and pictures fit the page.
+3. **Recipe layout:** **Photo left, recipe right**, **Photo on top** or **Text only**; each recipe can get its own. A photo only goes into the book when it is switched on for the recipe and marked **photo is ours**, otherwise the recipe is text.
+4. **Cover:** title, subtitle, a recipe photo or an own uploaded picture, plus a **foreword**. **Back cover:** own picture and text.
+5. **Chapters and recipes:** at first each category is a chapter. Chapters can be renamed, added, given an own picture for the chapter page and (when empty) removed; each recipe moves to another with **Chapter**. **+ Add recipe** searches the titles of all recipes; the recipe gets the cookbook's category and is then in the cookbook too (for cookbooks of exactly one category). With the order **A–Z, without chapters** the book is a list as before.
+6. Press **Print / save as PDF**. On a Mac choose **Save as PDF** in the print dialog. **Chrome or Edge** print own page sizes exactly; Safari and the iPad print on the paper they are set to. On an iPhone: **Share** → **Print**, then the share symbol and **Save to Files**.
 
-- Settings are saved per cookbook and apply on every device. Only your own household can change them; others can print the book.
-- To print a single recipe as a recipe card, use the recipe menu **⋯** → **Print**.
-- Photos go into the book only if you tick **The photo is ours**. Tick it only for photos you took yourselves.
+- Everything is saved per cookbook and applies on all devices; own pictures lie under `<data>/kh/books/` and are in the backup. Only the own household can change the book; others can print it.
+- Long recipes run on to the next page in print; in the preview such a page is longer.
+- A single recipe prints as a recipe card: recipe menu **⋯** → **Print** (with the format choice).
 
 ### Share and export recipes as text
 

@@ -4,12 +4,26 @@ import { BaseAPI } from "~/lib/api/base/base-clients";
 
 const base = "/api/kh";
 
+/** How a recipe sits on the pages (D99): photo left and recipe right, photo above the recipe, text only. */
+export type KhBookLayout = "spread" | "top" | "text";
+export type KhBookFormat = "a4" | "a5" | "square" | "custom";
+
 /** What one recipe contributes to a book. */
 export interface KhBookRecipeSettings {
   include: boolean;
   photo: boolean;
   /** Null: the recipe's own number of servings. */
   servings: number | null;
+  /** "default" (or missing): the book's layout (D99). */
+  layout?: KhBookLayout | "default";
+}
+
+/** A chapter of the book (D99); IMAGE: it has an own picture "chapter-<id>". */
+export interface KhBookChapter {
+  id: string;
+  name: string;
+  image: boolean;
+  recipes: string[];
 }
 
 export interface KhBookSettings {
@@ -23,7 +37,23 @@ export interface KhBookSettings {
   oven: boolean;
   /** Keyed by recipe slug; a recipe without an entry has the defaults. */
   recipes: Record<string, KhBookRecipeSettings>;
+  // D99, the book designer
+  format: KhBookFormat;
+  widthMm: number;
+  heightMm: number;
+  landscape: boolean;
+  layout: KhBookLayout;
+  foreword: string;
+  /** "own" (the picture "cover"), a recipe slug (its photo, if ours) or null. */
+  cover: string | null;
+  backText: string;
+  backImage: boolean;
+  /** Null: one chapter per first category. */
+  chapters: KhBookChapter[] | null;
 }
+
+/** The names of a book's own pictures (D99). */
+export type KhBookImageName = "cover" | "back" | `chapter-${string}`;
 
 export interface KhRecipeFlags {
   ownPhoto: boolean;
@@ -63,6 +93,18 @@ export class KhBooksApi extends BaseAPI {
     return await this.requests.get<Record<string, KhRecipeFlags>>(`${base}/recipes/flags?slugs=${slugs.map(encodeURIComponent).join(",")}`);
   }
 
+  /** Stores an own picture of the book (D99). */
+  async putImage(cookbookId: string, name: KhBookImageName, file: File) {
+    const form = new FormData();
+    form.append("file", file);
+    return await this.requests.put<undefined, FormData>(`${base}/cookbooks/${cookbookId}/print/images/${name}`, form);
+  }
+
+  /** Removes an own picture of the book. */
+  async deleteImage(cookbookId: string, name: KhBookImageName) {
+    return await this.requests.delete(`${base}/cookbooks/${cookbookId}/print/images/${name}`);
+  }
+
   async putFlags(slug: string, ownPhoto: boolean) {
     return await this.requests.put<KhRecipeFlags>(`${base}/recipes/${encodeURIComponent(slug)}/flags`, { ownPhoto });
   }
@@ -76,4 +118,9 @@ export class KhBooksApi extends BaseAPI {
   async ignoreDuplicate(a: string, b: string) {
     return await this.requests.post<undefined>(`${base}/duplicates/ignore`, { a, b });
   }
+}
+
+/** Where an own picture of the book is shown from; VERSION changes after an upload, so the browser loads it anew. */
+export function bookImageUrl(cookbookId: string, name: KhBookImageName, version = 0): string {
+  return `${base}/cookbooks/${cookbookId}/print/images/${name}?v=${version}`;
 }
