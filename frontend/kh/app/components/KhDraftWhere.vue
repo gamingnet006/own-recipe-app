@@ -57,12 +57,12 @@ import { alert } from "~/composables/use-toast";
 import type { CookBookCreate } from "~/lib/api/types/cookbook";
 import type { CategoryOut } from "~/lib/api/types/recipe";
 import type { KhCategoryRef } from "../lib/api/drafts";
-import { cookbookFilter, findByName, folderCategory, oneCategoryCookbooks } from "../lib/draft-edit";
+import { cookbookFilter, findByName, oneCategoryCookbooks, withFolderCategory } from "../lib/draft-edit";
 
 const NEW = "__new__"; // the list's last entry, which asks for a name instead of picking something
 const NONE = "";
 
-// FOLDER: the Notes folder the draft came from; its category is chosen to begin with
+// FOLDER: the Notes folder the draft came from; its category joins the ones the AI chose
 const props = defineProps<{ folder?: string | null }>();
 
 // the categories the recipe goes to; empty: nothing changes
@@ -101,10 +101,9 @@ const categoryIds = computed({
 
 // the store is read fresh, so a category of the folder's name that exists is found, not proposed again
 onMounted(async () => {
-  if (!props.folder || chosen.value.length) return;
+  if (!props.folder) return;
   await categoryActions.refresh();
-  const category = folderCategory(categories.value.map(toRef), props.folder, canOrganize.value);
-  if (category && !chosen.value.length) chosen.value = [category];
+  chosen.value = withFolderCategory(chosen.value, categories.value.map(toRef), props.folder, canOrganize.value);
 });
 
 function toRef(category: CategoryOut): KhCategoryRef {

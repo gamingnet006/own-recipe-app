@@ -2,10 +2,14 @@
 // a person's ticks in the proposal list into what is sent.
 import type { KhTagProposal, KhTagRef } from "./api/tags";
 
-/** The tags a draft's recipe came with (the group's own, chosen by the rules or the AI); tags without an ID are
- * skipped, because only existing tags may be kept. */
+/** The organizers of a recognized list that the group has (those with an ID): only existing ones may be kept. */
+export function existingRefs(items: { id?: string | null; name: string; slug?: string | null }[] | null | undefined) {
+  return (items ?? []).flatMap(item => (item.id ? [{ id: item.id, name: item.name, slug: item.slug ?? "" }] : []));
+}
+
+/** The tags a draft's recipe came with (the group's own, chosen by the rules or the AI). */
 export function recognizedTags(recipe: { tags?: { id?: string | null; name: string; slug?: string | null }[] } | null): KhTagRef[] {
-  return (recipe?.tags ?? []).flatMap(tag => (tag.id ? [{ id: tag.id, name: tag.name, slug: tag.slug ?? "" }] : []));
+  return existingRefs(recipe?.tags);
 }
 
 /** The chosen tags plus TAG, once. */

@@ -1,7 +1,7 @@
 // KH: tests for editing a draft in its preview and choosing where it goes (D55): the edit request's body, the step
 // links that follow an edit, which cookbooks count as one-category cookbooks, and the texts.
 import { describe, expect, test } from "vitest";
-import { cookbookFilter, editBody, findByName, folderCategory, forApproval, oneCategoryCookbooks, remapLinked } from "../lib/draft-edit";
+import { cookbookFilter, editBody, findByName, forApproval, oneCategoryCookbooks, remapLinked, withFolderCategory } from "../lib/draft-edit";
 import de from "../../lang/de-DE.json";
 import en from "../../lang/en-US.json";
 
@@ -77,20 +77,28 @@ describe("texts", () => {
   });
 });
 
-describe("folderCategory", () => {
+describe("withFolderCategory", () => {
   const existing = [{ id: "c1", name: "Kuchen", slug: "kuchen" }];
+  const ai = { id: "c2", name: "Party", slug: "party" };
 
-  test("takes the category of that name, ignoring case", () => {
-    expect(folderCategory(existing, " kuchen ", true)).toEqual(existing[0]);
+  test("adds the category of that name, ignoring case, to what the AI chose", () => {
+    expect(withFolderCategory([ai], existing, " kuchen ", true)).toEqual([ai, existing[0]]);
+  });
+
+  test("adds it once", () => {
+    expect(withFolderCategory([existing[0]], existing, "Kuchen", true)).toEqual([existing[0]]);
   });
 
   test("proposes a new one, or nothing without the right to organize", () => {
-    expect(folderCategory(existing, "Suppen", true)).toEqual({ id: "new:Suppen", name: "Suppen", slug: "" });
-    expect(folderCategory(existing, "Suppen", false)).toBeNull();
+    expect(withFolderCategory([], existing, "Suppen", true)).toEqual([{ id: "new:Suppen", name: "Suppen", slug: "" }]);
+    expect(withFolderCategory([ai], existing, "Suppen", false)).toEqual([ai]);
   });
+});
 
+describe("forApproval", () => {
   test("a proposed category is sent as its name only", () => {
-    const changes = { recipeCategory: [existing[0], { id: "new:Suppen", name: "Suppen", slug: "" }] } as never;
-    expect(forApproval(changes).recipeCategory).toEqual([existing[0], { name: "Suppen" }]);
+    const kuchen = { id: "c1", name: "Kuchen", slug: "kuchen" };
+    const changes = { recipeCategory: [kuchen, { id: "new:Suppen", name: "Suppen", slug: "" }] } as never;
+    expect(forApproval(changes).recipeCategory).toEqual([kuchen, { name: "Suppen" }]);
   });
 });

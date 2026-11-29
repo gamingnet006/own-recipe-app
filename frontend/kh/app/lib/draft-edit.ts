@@ -60,11 +60,13 @@ export function findByName<T extends { name: string }>(items: T[], name: string)
 // the id of a category that only has a name yet: the server makes it when the recipe is saved
 const PENDING = "new:";
 
-/** The category a Notes folder stands for: the one of that name (any case), else a proposed new one. */
-export function folderCategory(categories: KhCategoryRef[], folder: string, canCreate: boolean): KhCategoryRef | null {
+/** The chosen categories plus the one a Notes folder stands for, once: the one of that name (any case), else a
+ * proposed new one, else (without the right to organize) none. */
+export function withFolderCategory(chosen: KhCategoryRef[], categories: KhCategoryRef[], folder: string, canCreate: boolean): KhCategoryRef[] {
+  if (findByName(chosen, folder)) return chosen;
   const found = findByName(categories, folder);
-  if (found) return { id: found.id, name: found.name, slug: found.slug };
-  return canCreate ? { id: PENDING + folder, name: folder, slug: "" } : null;
+  if (found) return [...chosen, { id: found.id, name: found.name, slug: found.slug }];
+  return canCreate ? [...chosen, { id: PENDING + folder, name: folder, slug: "" }] : chosen;
 }
 
 /** The changes as the server takes them: a proposed category goes without id and slug. */
