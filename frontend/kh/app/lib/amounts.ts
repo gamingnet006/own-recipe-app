@@ -85,11 +85,21 @@ function endText(value: number, unit: KhUnit | null | undefined, locale: string,
   return fractionText(value, locale);
 }
 
+// The spelled-out kg and l of the "long" unit style: German, English singular, English plural
+const LONG_METRIC = { kg: ["Kilogramm", "kilogram", "kilograms"], l: ["Liter", "liter", "liters"] };
+
+/** "kg" or "l" in the person's unit style: spelled out for "long" (by language; English plural unless exactly 1). */
+function metricName(metric: "kg" | "l", thousands: number, locale: string): string {
+  if (khUnitStyle.value !== "long") return metric;
+  const [de, one, many] = LONG_METRIC[metric];
+  return locale.startsWith("de") ? de : thousands === 1 ? one : many;
+}
+
 /** A single amount, where the unit may change: grams to kg and millilitres to l from 1000, 3 TL to 1 EL. */
 function singleText(value: number, unit: KhUnit | null | undefined, locale: string, exact: boolean): Pick<KhAmountText, "quantity" | "unit"> {
   const metric = unitIs(unit, GRAMS) ? "kg" : unitIs(unit, MILLILITRES) ? "l" : null;
   const rounded = exact ? value : roundMetric(value);
-  if (metric && rounded >= 1000) return { quantity: decimal(rounded / 1000, locale, 2), unit: metric };
+  if (metric && rounded >= 1000) return { quantity: decimal(rounded / 1000, locale, 2), unit: metricName(metric, rounded / 1000, locale) };
   const spoon = SPOONS.find(spoon => unitIs(unit, spoon.from));
   const spoons = value / 3;
   if (spoon && spoons >= 1 && Math.abs(spoons - Math.round(spoons)) < 0.01) {

@@ -56,12 +56,13 @@ timers and two big buttons. Swiping, the arrow keys and the space bar move betwe
         <p v-if="needs.length" class="text-body-1 text-medium-emphasis mt-3">
           {{ $t("kh.cook.you-need") }} {{ needs.join(" · ") }}
         </p>
-        <SafeMarkdown
-          v-if="current"
-          class="kh-cook-text mt-3"
-          :source="khStepDisplay(cook.step.value, current, recipe, scale, khOn.oven ? oven : null).html"
-          @click="onStepTextClick($event, cook.step.value, current, recipe, scale)"
-        />
+        <KhStepPhotos v-if="current" class="mt-3">
+          <SafeMarkdown
+            class="kh-cook-text"
+            :source="khStepDisplay(cook.step.value, current, recipe, scale, khOn.oven ? oven : null).html"
+            @click="onStepTextClick($event, cook.step.value, current, recipe, scale)"
+          />
+        </KhStepPhotos>
       </template>
 
       <KhTimers class="mt-4" />
@@ -107,6 +108,7 @@ timers and two big buttons. Swiping, the arrow keys and the space bar move betwe
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useEventListener, useLocalStorage, useMediaQuery, useSwipe, useWakeLock } from "@vueuse/core";
 import { cookForward, handleCookKey, showsSegments, type KhCook } from "../composables/use-kh-cook";
+import KhStepPhotos from "./KhStepPhotos.vue";
 import { useKhTimeTap } from "../composables/use-kh-time-tap";
 import { timersListedInStep } from "../composables/use-kh-timers";
 import { useKhOn } from "../composables/use-kh-addons";

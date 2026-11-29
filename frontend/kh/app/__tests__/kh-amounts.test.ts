@@ -244,3 +244,17 @@ test("English pans, inches read as centimetres", () => {
   expect(parsePan("a baking dish")).toBeNull();
   expect(parsePan("Serves 4")).toBeNull();
 });
+
+test("unit style long spells out kg and l by language, short and as stored keep them", () => {
+  khUnitStyle.value = "long";
+  expect(fmt({ quantity: 1500, unit: g })).toMatchObject({ quantity: "1,5", unit: "Kilogramm" });
+  expect(fmt({ quantity: 1500, unit: ml })).toMatchObject({ quantity: "1,5", unit: "Liter" });
+  expect(fmt({ quantity: 1500, unit: g }, 1, "en-US")).toMatchObject({ quantity: "1.5", unit: "kilograms" });
+  expect(fmt({ quantity: 1000, unit: g }, 1, "en-US")).toMatchObject({ quantity: "1", unit: "kilogram" });
+  expect(fmt({ quantity: 2000, unit: ml }, 1, "en-US")).toMatchObject({ unit: "liters" });
+  expect(fmt({ quantity: 500, unit: g })).toMatchObject({ unit: null });
+  khUnitStyle.value = "short";
+  expect(fmt({ quantity: 1500, unit: g })).toMatchObject({ unit: "kg" });
+  khUnitStyle.value = null;
+  expect(fmt({ quantity: 1500, unit: ml })).toMatchObject({ unit: "l" });
+});

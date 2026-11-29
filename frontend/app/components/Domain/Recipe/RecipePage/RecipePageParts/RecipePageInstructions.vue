@@ -490,10 +490,13 @@
                       <!-- KH: a tap on a time in the text starts a timer instead of ticking the step off (D42) -->
                       <v-col @click="onStepTextClick($event, index, step, recipe, scale)">
                         <!-- KH: linked amounts follow the factor, amounts and timers in the step text; the editor keeps the text as saved (D39, D41, D42) -->
-                        <SafeMarkdown
-                          class="markdown"
-                          :source="khStepDisplay(index, step, recipe, scale, khOn.oven ? oven : null).html"
-                        />
+                        <!-- KH: a tap on a photo in the step opens it large -->
+                        <KhStepPhotos>
+                          <SafeMarkdown
+                            class="markdown"
+                            :source="khStepDisplay(index, step, recipe, scale, khOn.oven ? oven : null).html"
+                          />
+                        </KhStepPhotos>
                       </v-col>
                     </v-row>
                   </v-card-text>
@@ -526,6 +529,7 @@ import RecipeIngredientHtml from "~/components/Domain/Recipe/RecipeIngredientHtm
 import { khStepDisplay } from "~~/kh/app/lib/step-text"; // KH: amounts and timers in the steps (D39, D41, D42)
 import { useKhTimeTap } from "~~/kh/app/composables/use-kh-time-tap"; // KH: tap a time to start a timer (D42)
 import { useKhOven } from "~~/kh/app/lib/oven"; // KH: fan-oven bracket in the steps (D43)
+import KhStepPhotos from "~~/kh/app/components/KhStepPhotos.vue"; // KH: tap a step photo to see it large
 import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on switches (D46)
 import { mergeSteps, undoStepMerge, type StepMerge } from "~/lib/recipe/instruction-merge";
 import CookTime from "./CookTime.vue";
