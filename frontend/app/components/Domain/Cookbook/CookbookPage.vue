@@ -142,7 +142,8 @@ const headerButtons = computed<ButtonOption[]>(() => [
   ...(isOwnGroup.value
     ? [{
         icon: $globals.icons.download,
-        text: downloadingPdf.value ? i18n.t("recipe.preparing-pdf") : i18n.t("recipe.download-pdf"),
+        // KH: Kochheft's own texts, Mealie's German has the English ones
+        text: downloadingPdf.value ? i18n.t("kh.collections.preparing-pdf") : i18n.t("kh.collections.download-pdf"),
         event: "download-pdf",
         loading: downloadingPdf.value,
       }]
@@ -217,6 +218,7 @@ async function editCookbook() {
 }
 
 useSeoMeta({
-  title: book?.value?.name || "Cookbook",
+  // KH: follows the collection once it has loaded; the name of one, not Mealie's English "Cookbook", before that
+  title: () => book?.value?.name || i18n.t("kh.collections.one"),
 });
 </script>

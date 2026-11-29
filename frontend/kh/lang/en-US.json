@@ -1360,7 +1360,9 @@
       "public": "Public collection",
       "public-description": "Public collections can be shared with people without an account and are shown on your group page.",
       "name": "Collection name",
-      "household-name": "{0} Collection {1}"
+      "household-name": "{0} Collection {1}",
+      "download-pdf": "Download PDF",
+      "preparing-pdf": "Preparing PDF…"
     },
     "settings": {
       "me": "Me",

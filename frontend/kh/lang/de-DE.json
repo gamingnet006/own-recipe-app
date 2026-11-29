@@ -1360,7 +1360,9 @@
       "public": "Öffentliche Sammlung",
       "public-description": "Öffentliche Sammlungen können mit Personen ohne Konto geteilt werden und erscheinen auf deiner Gruppenseite.",
       "name": "Name der Sammlung",
-      "household-name": "{0} Sammlung {1}"
+      "household-name": "{0} Sammlung {1}",
+      "download-pdf": "PDF herunterladen",
+      "preparing-pdf": "PDF wird erstellt …"
     },
     "settings": {
       "me": "Ich",
