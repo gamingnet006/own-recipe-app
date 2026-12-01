@@ -357,10 +357,37 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 ### v1.9 (veröffentlicht 29.11.2026; Videolinks kommen in v1.10)
 
 - [x] **Kochbuch-Editor** (D99) nach dem Mock-up v2.3 (https://claude.ai/artifact/3NqTbqSxHuYTWqtpWaYDJi, vom Nutzer übernommen): Format A4/A5/Quadrat/eigene Maße, hoch oder quer; Aufbau als Standard und pro Rezept (Foto links und Rezept rechts, Foto oben, nur Text); eigene Kapitel mit Kapitelseite und eigenem Bild; „+ Rezept hinzufügen“ mit Suche nach dem Titel (das Rezept steht danach auch im Kochbuch); Deckblatt mit Rezeptfoto oder eigenem Bild, Vorwort; Rückseite mit eigenem Bild und Text. Passend für Handy, iPad hoch und quer und Mac. Offen: wofür das Buch vor allem ist (zu Hause drucken, Fotobuch-Dienst, Tablet), davon hängt ab, ob das PDF über den Druckdialog oder millimetergenau erzeugt wird. Baut auf D43 auf.
-- [ ] **Videolinks** (YouTube, Instagram, Facebook, TikTok): die beste erlaubte Lösung suchen, wenn der Nutzer fragt, was als Nächstes kommt. Stand: Nur YouTube hat eine kostenlose offizielle Schnittstelle (Titel und Beschreibung); Gemini kann öffentliche YouTube-Videos per Link ansehen (prüfen, ob über Kochhefts Anschluss); Instagram, TikTok und Facebook lassen fremde Beiträge offiziell nicht lesen. Kein Video-Downloader (D5).
+- [→] **Videolinks**: recherchiert am 30.11.2026, geht in v1.10 (siehe Roadmap).
 - [x] **Warten auf KI-Kontingent** (D98, v1.8.1).
 - [ ] Ab 02.12.2026 die Ausnahme `exclude-newer-package` für pypdf aus `pyproject.toml` nehmen (pypdf 7.2.0 kam auf Wunsch vor Ablauf der 5-Tage-Wartefrist); authlib 1.9.9 und pypdf 7.2.0 sind drin.
 - [x] **PDF vom Server** (D100), **Doppelseite groß ansehen** in der Vorschau, **Alle ohne Hinweise übernehmen** im Eingang.
+
+### Roadmap (Stand 01.12.2026, vom Nutzer übernommen)
+
+**Jetzt, ohne Release**
+- [ ] Notizen-Import am MacBook (Nutzer), danach im Eingang „Alle ohne Hinweise übernehmen“.
+- [ ] Kochbuch-PDF einmal am iPad herunterladen und ansehen (Nutzer).
+- [ ] Ab 02.12.2026 die pypdf-Ausnahme entfernen (siehe oben).
+- [ ] **Offene Entscheidung Gemini in der EU:** Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
+
+**v1.10: Videolinks und Schriftarten**
+- [ ] **YouTube:** Titel und Beschreibung über die offizielle YouTube Data API v3 (`videos.list`, eigener kostenloser Google-Cloud-Schlüssel, 1 Einheit je Abruf, 10.000 am Tag; Daten höchstens 30 Tage zwischenspeichern). Steht das Rezept in der Beschreibung, wird es ein Entwurf.
+- [ ] **TikTok, Instagram, Facebook:** keine erlaubte automatische Quelle (oEmbed liefert keinen Beschreibungstext, Meta erlaubt es nur zum Anzeigen, Auslesen der Seiten verbieten die Bedingungen). Der Entwurf erklärt, wie es geht: Beschreibung kopieren und als Text teilen oder Screenshot; der Link bleibt als Quelle.
+- [ ] **Schriftarten im Kochbuch-Editor:** Auswahl aus einigen freien Schriften (OFL oder Apache), mitgeliefert in App und Image, im Browser und im Server-PDF gleich; nie von Google Fonts nachladen.
+- Später möglich: Gemini liest das Gesprochene eines öffentlichen YouTube-Videos (Vorschau-Funktion, nur über Geminis eigene Schnittstelle, 8 Stunden Video am Tag frei); hängt an der Gemini-Entscheidung oben.
+
+**v1.11: Kochmodus auf zwei Geräten** (Idee vom 19.11.2026): iPad zeigt die Schritte, das Handy läuft mit denselben Timern mit.
+
+**Wenn Mealie ein neues Release herausbringt:** Sicherheitsfixes sofort übernehmen, neue Funktionen (z. B. Import aus PDF/Word, KI ergänzt normale Importe) nur nach Absprache.
+
+**Alte offene Punkte:** Pi-Probe T8, sobald ein Pi da ist. Erststart-Assistent und das Entfernen ungenutzter Mealie-Tabellen nicht weiterverfolgen (install.sh deckt den Start ab; das Entfernen bringt Risiko bei wenig Nutzen).
+
+**Ideen für später (Vorschläge, nicht beschlossen)**
+- Backup außer Haus: eine dritte, verschlüsselte Kopie außerhalb der Wohnung (Mac mini und USB-Stick stehen am selben Ort).
+- Druckerei-PDF mit 3 mm Beschnitt und Schnittmarken für Fotobuch-Dienste.
+- Kurzanleitung „So benutzt du Kochheft“ für die Familie, getrennt von der langen Technik-Anleitung.
+- Automatischer Klicktest der wichtigsten Wege (PDF, Entwurf übernehmen, Einkaufsliste) in der CI.
+- Größere Schrift im Kochmodus als eigene Einstellung.
 
 ---
 
