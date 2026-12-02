@@ -73,6 +73,18 @@ conf_without_remote() {  # conf_file
     !skip { print }' "$1"
 }
 
+# The token JSON from what rclone authorize printed: older versions print it as is ({...}), 1.7x wraps
+# it base64url-encoded as {"token":"<escaped JSON>"} (eyJ...). Prints nothing for anything else.
+token_json() {  # answer
+  case "$1" in
+    "{"*) printf '%s\n' "$1" ;;
+    eyJ*)
+      b64=$(printf '%s' "$1" | tr '_-' '/+')
+      while [ $(( ${#b64} % 4 )) -ne 0 ]; do b64="$b64="; done
+      printf '%s' "$b64" | base64 -d 2>/dev/null | sed -e 's/^{"token":"//' -e 's/"}$//' -e 's/\\"/"/g' ;;
+  esac
+}
+
 # One-time login: asks for the Google client, shows the command that logs in on a computer with a
 # browser (the server has none: rclone's remote authorization), takes the answer and writes the remote.
 connect_cmd() {
@@ -90,10 +102,11 @@ connect_cmd() {
   echo
   echo "  rclone authorize \"drive\" \"$blob\""
   echo
-  echo "Der Browser öffnet sich, bei Google anmelden und zustimmen. Dann gibt rclone eine Zeile aus,"
-  echo "die mit { beginnt. Sie hier einfügen:"
-  printf "Antwort: "; read -r token || token=""
-  case "$token" in "{"*access_token*"}") ;; *) fail "keine Antwort von rclone authorize (die Zeile mit { ... })" ;; esac
+  echo "Der Browser öffnet sich, bei Google anmelden und zustimmen. Dann gibt rclone eine lange Zeile aus"
+  echo "(zwischen ---> und <---End paste, sie beginnt mit eyJ oder {). Sie hier einfügen:"
+  printf "Antwort: "; read -r answer || answer=""
+  token=$(token_json "$answer")
+  case "$token" in "{"*access_token*"}") ;; *) fail "keine Antwort von rclone authorize (die lange Zeile nach --->)" ;; esac
   current=""
   [ ! -f "$CONF_DIR/rclone.conf" ] || current=$(conf_without_remote "$CONF_DIR/rclone.conf")
   (umask 077; {

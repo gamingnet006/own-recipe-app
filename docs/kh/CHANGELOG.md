@@ -4,6 +4,14 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.9.2] - 2026-12-03
+
+**Kurz gesagt:**
+- **Cloud-Backup:** Die Einrichtung nimmt die Antwort von rclone jetzt so an, wie rclone 1.76 sie ausgibt.
+
+- `kh/ops/cloud_backup.sh connect` accepts the base64-wrapped answer of `rclone authorize` 1.7x (`eyJ…`) as well as the
+  plain token JSON; anything else is still refused.
+
 ## [v1.9.1] - 2026-12-02
 
 **Kurz gesagt:**

@@ -185,6 +185,13 @@ check "connect: exit 0" "$(printf '%s\n' "$res" | last)" "exit 0"
 check "connect: authorize command as rclone prints it" "$(printf '%s\n' "$res" | grep -cF "rclone authorize \"drive\" \"$expect_blob\"")" "1"
 check "connect: remote written" "$(grep -cE '^\[kochheft\]$|^scope = drive.file$|^token = ' "$ops/rclone/rclone.conf")" "3"
 check "connect: folder 700, file 600" "$(ls -ld "$ops/rclone" | cut -c1-10) $(ls -l "$ops/rclone/rclone.conf" | cut -c1-10)" "drwx------ -rw-------"
+# rclone 1.7x prints the token wrapped in base64url ({"token":"<escaped JSON>"}); connect unwraps it
+T64=$(printf '{"token":"%s"}' "$(printf '%s' "$TOKEN" | sed 's/"/\\"/g')" | base64 | tr '+/' '-_' | tr -d '=\n')
+rm -rf "$ops/rclone"; res=$(printf 'abc.apps.googleusercontent.com\nsecretdef\n%s\n' "$T64" | inst connect_cmd)
+check "connect: base64 answer accepted" "$(printf '%s\n' "$res" | last)" "exit 0"
+check "connect: base64 answer stored as token JSON" "$(grep -cxF "token = $TOKEN" "$ops/rclone/rclone.conf")" "1"
+res=$(printf 'abc.apps.googleusercontent.com\nsecretdef\nnonsense\n' | inst connect_cmd)
+check "connect: other answer refused" "$(printf '%s\n' "$res" | last)" "exit 1"
 printf '[onedrive]\ntype = onedrive\n' >> "$ops/rclone/rclone.conf"
 printf 'abc.apps.googleusercontent.com\nsecretdef\n%s\n' "$TOKEN" | inst connect_cmd > /dev/null
 check "connect again: replaces the remote, keeps others" "$(grep -c '^\[kochheft\]$' "$ops/rclone/rclone.conf") $(grep -c '^\[onedrive\]$' "$ops/rclone/rclone.conf")" "1 1"
