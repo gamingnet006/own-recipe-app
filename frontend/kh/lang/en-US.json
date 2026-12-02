@@ -873,6 +873,7 @@
       },
       "forgot-admin": "Forgot your password? Ask your admin.",
       "forgot-hint": "Only for accounts with an e-mail address; otherwise your admin can help.",
+      "login-private-note": "Private family cookbook – for invited family members only.",
       "no-email": "no e-mail",
       "admin": {
         "create-email-hint": "Optional. With an address and mail sending set up, the person gets a welcome mail with a link to choose their password. Without one they sign in with the username.",

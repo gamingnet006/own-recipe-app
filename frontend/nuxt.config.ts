@@ -42,11 +42,8 @@ export default defineNuxtConfig({
           property: "og:description",
           content: "Kochheft is a recipe management app for your kitchen.",
         },
-        {
-          property: "og:image",
-          content:
-            "https://raw.githubusercontent.com/mealie-recipes/mealie/9571816ac4eed5beacfc0abf6c03eff1427fd0eb/frontend/static/icons/android-chrome-512x512.png",
-        },
+        // KH: link preview image served by the app itself instead of GitHub (no third-party request)
+        { property: "og:image", content: "/icon.png" },
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         {
