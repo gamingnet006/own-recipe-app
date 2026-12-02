@@ -104,7 +104,13 @@ connect_cmd() {
   echo
   echo "Der Browser öffnet sich, bei Google anmelden und zustimmen. Dann gibt rclone eine lange Zeile aus"
   echo "(zwischen ---> und <---End paste, sie beginnt mit eyJ oder {). Sie hier einfügen:"
-  printf "Antwort: "; read -r answer || answer=""
+  printf "Antwort: "
+  # a copied answer often starts with the line break before it: skip empty or other lines (at most 5)
+  answer=""; lines=0
+  while [ -z "$answer" ] && [ "$lines" -lt 5 ] && read -r line; do
+    lines=$((lines + 1))
+    answer=$(printf '%s\n' "$line" | grep -oE 'eyJ[A-Za-z0-9_-]+|[{].*access_token.*[}]' | head -n 1)
+  done
   token=$(token_json "$answer")
   case "$token" in "{"*access_token*"}") ;; *) fail "keine Antwort von rclone authorize (die lange Zeile nach --->)" ;; esac
   current=""

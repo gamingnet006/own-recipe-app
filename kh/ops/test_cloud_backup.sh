@@ -190,6 +190,10 @@ T64=$(printf '{"token":"%s"}' "$(printf '%s' "$TOKEN" | sed 's/"/\\"/g')" | base
 rm -rf "$ops/rclone"; res=$(printf 'abc.apps.googleusercontent.com\nsecretdef\n%s\n' "$T64" | inst connect_cmd)
 check "connect: base64 answer accepted" "$(printf '%s\n' "$res" | last)" "exit 0"
 check "connect: base64 answer stored as token JSON" "$(grep -cxF "token = $TOKEN" "$ops/rclone/rclone.conf")" "1"
+# a paste that starts with the line break or the "--->" line before the answer still works
+rm -rf "$ops/rclone"; res=$(printf 'abc.apps.googleusercontent.com\nsecretdef\n\nPaste the following into your remote machine --->\n%s\n<---End paste\n' "$T64" | inst connect_cmd)
+check "connect: answer after an empty line accepted" "$(printf '%s\n' "$res" | last)" "exit 0"
+check "connect: that answer stored as token JSON" "$(grep -cxF "token = $TOKEN" "$ops/rclone/rclone.conf")" "1"
 res=$(printf 'abc.apps.googleusercontent.com\nsecretdef\nnonsense\n' | inst connect_cmd)
 check "connect: other answer refused" "$(printf '%s\n' "$res" | last)" "exit 1"
 printf '[onedrive]\ntype = onedrive\n' >> "$ops/rclone/rclone.conf"
