@@ -62,7 +62,10 @@ check_safe() {
     || fail "KH_TUNNEL_TOKEN enthält Leerzeichen: nur die lange Zeichenkette nach --token eintragen, nicht den ganzen Befehl"
   token=$(setting KH_BACKUP_API_TOKEN '')
   [ -n "$token" ] || fail "KH_BACKUP_API_TOKEN fehlt in .env (wird für die Prüfung der Konten gebraucht)"
-  [ "$(health_status)" = healthy ] || fail "das Kochheft läuft nicht oder ist nicht bereit"
+  [ -n "$(container_id)" ] || fail "das Kochheft läuft nicht"
+  # right after "docker compose up" Mealie is still starting: wait for it as install.sh does
+  TIMEOUT=$(setting KH_UPDATE_TIMEOUT 600)
+  wait_healthy || fail "das Kochheft wird nicht bereit; Meldungen zeigt: docker compose logs mealie"
   url="http://localhost:$(setting KH_PORT 9091)"
   about=$(curl -fsS -m 10 "$url/api/app/about") || fail "Mealie antwortet nicht"
   ! signup_open "$about" || fail "die Selbstregistrierung ist an"

@@ -50,6 +50,7 @@ Zutaten: Auf der Rezeptseite stehen Menge und Einheit links, Zutat und Hinweis r
   - Windows mit Docker Desktop (WSL2) ist noch nicht getestet.
 - **Docker mit Compose:**
   - Auf dem Pi und unter Linux: [Docker Engine](https://docs.docker.com/engine/install/).
+  - Ubuntu Server: Der Installer lässt den Benutzernamen `admin` nicht zu, und die Zeitzone steht auf UTC. Danach `sudo timedatectl set-timezone Europe/Berlin`, sonst laufen die nächtlichen Jobs zur falschen Stunde.
   - Auf dem Mac: [Colima](https://github.com/abiosoft/colima), zum Beispiel `brew install colima docker docker-compose`, dann `colima start --cpu 2 --memory 4`. Docker Desktop geht auch.
 - **Auf dem Mac außerdem:**
   - Ruhezustand aus.
@@ -492,6 +493,7 @@ Mit einer eigenen Aufnahme von etwa 1 Minute misst es auch die Spracherkennung: 
   5. Mit `KH_BIND=127.0.0.1` in `kh/ops/.env` ist Kochheft nur noch über den Tunnel-Link erreichbar, nicht von jedem Gerät im WLAN unter `:9091`. Der Tunnel erreicht die App innerhalb von Docker.
 - **Meldungen an Uptime Kuma:** Lege zwei Monitore vom Typ „Push“ an und trag ihre Adressen ein, mit Hinweisen in `kh/ops/.env.example`.
   - `KH_BACKUP_PUSH_URL`: mit `host.docker.internal` statt `localhost`, weil das Backup im Container läuft.
+    - Läuft Uptime Kuma selbst in Docker und nur auf `127.0.0.1`: Kuma mit `docker network connect kuechenhelfer_default uptime-kuma` ins Netz von Kochheft hängen, hier `http://uptime-kuma:3001/…` eintragen und auf dem Rechner die Zeile `127.0.0.1 uptime-kuma` in `/etc/hosts` ergänzen. Dann findet auch die nächtliche USB-Kopie, die außerhalb von Docker läuft, die Adresse.
   - `KH_UPDATE_PUSH_URL`
   - Danach `docker compose -f kh/ops/docker-compose.yml up -d backup`.
 - **Backup prüfen:** `kh/ops/restore_test.sh` spielt das neueste Backup in eine Wegwerf-Installation ein und vergleicht Rezepte und Dateien.
@@ -587,6 +589,7 @@ Ingredients: on the recipe page amount and unit stand on the left, food and note
   - Windows with Docker Desktop (WSL2) is not tested yet.
 - **Docker with Compose:**
   - On the Pi and on Linux: [Docker Engine](https://docs.docker.com/engine/install/).
+  - Ubuntu Server: the installer refuses the user name `admin`, and the time zone is UTC. Afterwards run `sudo timedatectl set-timezone Europe/Berlin` (your zone), or the nightly jobs run at the wrong hour.
   - On a Mac: [Colima](https://github.com/abiosoft/colima), for example `brew install colima docker docker-compose`, then `colima start --cpu 2 --memory 4`. Docker Desktop works too.
 - **On a Mac also:**
   - Sleep off.
@@ -1022,6 +1025,7 @@ With your own recording of about 1 minute it also measures speech recognition: `
   5. With `KH_BIND=127.0.0.1` in `kh/ops/.env`, Kochheft is reachable only through the tunnel link, not from every device at home on `:9091`. The tunnel reaches the app inside Docker.
 - **Reports to Uptime Kuma:** create two monitors of type "Push" and put their addresses in, with hints in `kh/ops/.env.example`.
   - `KH_BACKUP_PUSH_URL`: with `host.docker.internal` instead of `localhost`, because the backup runs in a container.
+    - If Uptime Kuma runs in Docker too and only on `127.0.0.1`: join it to Kochheft's network with `docker network connect kuechenhelfer_default uptime-kuma`, put `http://uptime-kuma:3001/…` here and add the line `127.0.0.1 uptime-kuma` to `/etc/hosts` on the machine. Then the nightly USB copy, which runs outside Docker, finds the address too.
   - `KH_UPDATE_PUSH_URL`
   - Then run `docker compose -f kh/ops/docker-compose.yml up -d backup`.
 - **Check a backup:** `kh/ops/restore_test.sh` restores the newest backup into a throwaway install and compares recipes and files.

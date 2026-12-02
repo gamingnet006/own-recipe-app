@@ -378,22 +378,22 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] 5. Anmeldung: Bremse je Absender-IP für Login und „Passwort vergessen“, Kontosperre 1 statt 24 Stunden.
 - [x] 6. Passwort mindestens 8 und höchstens 72 Zeichen, auch beim Zurücksetzen und bei vom Admin angelegten Konten.
 - [x] 7. Upload-Grenze 1 GB → 100 MB.
-- [ ] 8. Test: gespeicherte Fotos ohne GPS-Ort.
-- [ ] 9. Vorschaubild für Link-Vorschauen nicht mehr von GitHub.
-- [ ] 10. Frontend-Build-Werkzeuge aktualisieren (cross-spawn, minimatch, ws, terser, node-forge, tar, nuxt nach Prüfung); nur Build, nicht in der App.
-- [ ] 11. Wartefrist für neue Frontend-Pakete (5 Tage wie Python).
-- [ ] 12. Workflows: Aktionen per Commit-SHA, Rechte minimal, Test-Images mit fester Version.
-- [ ] 13. Backup-Image mit festem Digest.
+- [x] 8. Test: gespeicherte Fotos ohne GPS-Ort.
+- [x] 9. Vorschaubild für Link-Vorschauen nicht mehr von GitHub.
+- [x] 10. Frontend-Build-Werkzeuge aktualisieren (cross-spawn, minimatch, ws, terser, node-forge, tar, nuxt nach Prüfung); nur Build, nicht in der App.
+- [x] 11. Wartefrist für neue Frontend-Pakete (5 Tage wie Python).
+- [x] 12. Workflows: Aktionen per Commit-SHA, Rechte minimal, Test-Images mit fester Version.
+- [x] 13. Backup-Image mit festem Digest.
 - [x] 14. `kh/ops/.env.pre-update` auf dem MacBook gelöscht (02.12.2026, auf ausdrücklichen Wunsch).
-- [ ] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS: Anleitung als PDF auf dem Schreibtisch; der Nutzer zieht um, wenn er zu Hause ist.
+- [x] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS (02.12.2026 erledigt, Benutzer `homelab`, Stromausfall-Test bestanden). Befunde: `tunnel.sh on` wartete nicht auf ein bereites Kochheft (behoben in v1.9.1); Host-Jobs lösen `uptime-kuma` in `KH_BACKUP_PUSH_URL` nicht auf (auf dem Mini per `/etc/hosts` gelöst); Ubuntu-Installer: `admin` ist reserviert, Zeitzone steht auf UTC.
 - [x] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini (02.12.2026 bestanden).
 - [x] 17. Entfällt durch den Umzug (02.12.2026). Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
 - [x] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook.
 - [x] 19. Docker-Logs begrenzen.
-- [ ] 20. USB-Backup verschlüsseln (Nutzer wählt das Passwort).
-- [ ] 21. Uptime Kuma: Alarm aufs Handy über ntfy (Nutzer, nach Anleitung).
-- [ ] 22. Satz „Privates Familien-Kochbuch“ auf der Anmeldeseite, README-Hinweis für Installationen mit Fremden.
-- [ ] 23. Bot-Schutz: allgemeine Bremse je Absender-IP für alle Anfragen in der App; dazu Cloudflare-Regeln (KI-Crawler sperren, Rate-Limit auf die Anmeldung; kein „Bot Fight Mode“, er bräche die Kurzbefehle) als Schritte für den Nutzer.
+- [x] 20. USB-Backup verschlüsselt (02.12.2026, Passwort beim Nutzer).
+- [x] 21. Uptime Kuma: Alarm per E-Mail statt ntfy (02.12.2026, vom Nutzer eingerichtet; Monitor auf den Tunnel-Link).
+- [x] 22. Satz „Privates Familien-Kochbuch“ auf der Anmeldeseite, README-Hinweis für Installationen mit Fremden.
+- [x] 23. Bot-Schutz: allgemeine Bremse je Absender-IP für alle Anfragen in der App; dazu Cloudflare-Regeln (KI-Crawler sperren, Rate-Limit auf die Anmeldung; kein „Bot Fight Mode“, er bräche die Kurzbefehle) als Schritte für den Nutzer.
 - [ ] **Offene Entscheidung Gemini in der EU:** Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
 
 **v1.10: Videolinks und Schriftarten**

@@ -4,14 +4,14 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.9.1] - 2026-12-03
 
 **Kurz gesagt:**
 - **Schutz gegen Bots:** Kochheft bremst jede Absender-Adresse, die zu viele Anfragen schickt, und lässt nur 5 Anmeldeversuche pro Minute zu. Nach 5 falschen Passwörtern ist ein Konto 1 Stunde gesperrt statt 24 Stunden.
 - **Sicherer im Browser:** Sicherheits-Header bei jeder Antwort, keine Suchmaschinen, die API-Beschreibung ist für Fremde aus.
 - **Passwörter:** überall 8 bis 72 Zeichen, auch beim Zurücksetzen.
 - **Weniger nach außen:** Das Vorschaubild für Links kommt aus der App statt von GitHub; Fotos werden nachweislich ohne GPS-Ort gespeichert.
-- **Betrieb:** Uploads höchstens 100 MB, Logs begrenzt, der Port lässt sich aus dem WLAN nehmen (`KH_BIND`).
+- **Betrieb:** Uploads höchstens 100 MB, Logs begrenzt, der Port lässt sich aus dem WLAN nehmen (`KH_BIND`); `tunnel.sh on` wartet, bis Kochheft bereit ist.
 
 - Security (D101, after a check against `docs/kh/WEB-STANDARDS.md`): a guard at the web entrance (`mealie/kh/guard.py`) adds
   nosniff, a same-origin referrer policy, no framing by other sites, a permissions policy and noindex to every answer
@@ -26,6 +26,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
   ws, terser and node-forge (cross-spawn 7.1 and tar 8 follow once past the cooling window); third-party actions pinned to
   commit SHAs, `contents: read` by default and `packages: write` only for the jobs that push; CI service images and the
   backup image pinned by digest.
+- `kh/ops/tunnel.sh on` waits until Mealie is healthy instead of stopping right after `docker compose up`.
+- README: notes for Ubuntu Server (user name `admin` refused, set the time zone) and for an Uptime Kuma that runs in Docker
+  on `127.0.0.1` only.
 
 ## [v1.9] - 2026-11-29
 
