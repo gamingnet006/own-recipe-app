@@ -359,7 +359,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **Kochbuch-Editor** (D99) nach dem Mock-up v2.3 (https://claude.ai/artifact/3NqTbqSxHuYTWqtpWaYDJi, vom Nutzer übernommen): Format A4/A5/Quadrat/eigene Maße, hoch oder quer; Aufbau als Standard und pro Rezept (Foto links und Rezept rechts, Foto oben, nur Text); eigene Kapitel mit Kapitelseite und eigenem Bild; „+ Rezept hinzufügen“ mit Suche nach dem Titel (das Rezept steht danach auch im Kochbuch); Deckblatt mit Rezeptfoto oder eigenem Bild, Vorwort; Rückseite mit eigenem Bild und Text. Passend für Handy, iPad hoch und quer und Mac. Offen: wofür das Buch vor allem ist (zu Hause drucken, Fotobuch-Dienst, Tablet), davon hängt ab, ob das PDF über den Druckdialog oder millimetergenau erzeugt wird. Baut auf D43 auf.
 - [→] **Videolinks**: recherchiert am 30.11.2026, geht in v1.10 (siehe Roadmap).
 - [x] **Warten auf KI-Kontingent** (D98, v1.8.1).
-- [ ] Ab 02.12.2026 die Ausnahme `exclude-newer-package` für pypdf aus `pyproject.toml` nehmen (pypdf 7.2.0 kam auf Wunsch vor Ablauf der 5-Tage-Wartefrist); authlib 1.9.9 und pypdf 7.2.0 sind drin.
+- [x] Am 02.12.2026 die Ausnahme `exclude-newer-package` für pypdf aus `pyproject.toml` genommen (pypdf 7.2.0 kam auf Wunsch vor Ablauf der 5-Tage-Wartefrist); authlib 1.9.9 und pypdf 7.2.0 sind drin.
 - [x] **PDF vom Server** (D100), **Doppelseite groß ansehen** in der Vorschau, **Alle ohne Hinweise übernehmen** im Eingang.
 
 ### Roadmap (Stand 01.12.2026, vom Nutzer übernommen)
@@ -367,7 +367,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 **Jetzt, ohne Release**
 - [ ] Notizen-Import am MacBook (Nutzer), danach im Eingang „Alle ohne Hinweise übernehmen“.
 - [ ] Kochbuch-PDF einmal am iPad herunterladen und ansehen (Nutzer).
-- [ ] Ab 02.12.2026 die pypdf-Ausnahme entfernen (siehe oben).
+- [x] Am 02.12.2026 die pypdf-Ausnahme entfernt (siehe oben).
 - [ ] **Offene Entscheidung Gemini in der EU:** Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
 
 **v1.10: Videolinks und Schriftarten**

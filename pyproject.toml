@@ -201,5 +201,3 @@ add-bounds = "exact"
 # supply-chain attacks (compromised releases are usually caught and yanked
 # within days). Evaluated at resolve time as a rolling window.
 exclude-newer = "5 days"
-# KH: pypdf 7.2.0 (security fixes of 26.11.2026) ahead of the window; remove this line from 02.12.2026
-exclude-newer-package = { pypdf = "2026-11-27T00:00:00Z" }
