@@ -386,9 +386,9 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [ ] 13. Backup-Image mit festem Digest.
 - [ ] 14. `kh/ops/.env.pre-update` auf dem MacBook löschen (nur nach ausdrücklichem OK).
 - [ ] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS: Anleitung als PDF auf dem Schreibtisch; der Nutzer zieht um, wenn er zu Hause ist.
-- [ ] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini.
+- [x] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini (02.12.2026 bestanden).
 - [ ] 17. Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
-- [ ] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook.
+- [x] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook.
 - [x] 19. Docker-Logs begrenzen.
 - [ ] 20. USB-Backup verschlüsseln (Nutzer wählt das Passwort).
 - [ ] 21. Uptime Kuma: Alarm aufs Handy über ntfy (Nutzer, nach Anleitung).
