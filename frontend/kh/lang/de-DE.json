@@ -873,6 +873,7 @@
       },
       "forgot-admin": "Passwort vergessen? Wende dich an den Admin.",
       "forgot-hint": "Nur für Konten mit E-Mail-Adresse; sonst hilft der Admin.",
+      "login-private-note": "Privates Familien-Kochbuch – nur für eingeladene Familienmitglieder.",
       "no-email": "keine E-Mail",
       "admin": {
         "create-email-hint": "Freiwillig. Mit Adresse und eingerichtetem Mail-Versand bekommt die Person eine Willkommens-Mail mit einem Link zum Festlegen ihres Passworts. Ohne Adresse meldet sie sich mit dem Benutzernamen an.",

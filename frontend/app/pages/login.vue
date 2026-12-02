@@ -187,6 +187,11 @@
           </span>
         </v-card-actions>
 
+        <!-- KH: quiet note that this is a private family cookbook -->
+        <p class="text-caption text-medium-emphasis text-center px-4">
+          {{ $t("kh.onboarding.login-private-note") }}
+        </p>
+
         <!-- KH: only a link to Kochheft's own source (KH_SOURCE_URL); Mealie's sponsor and docs links are gone -->
         <v-card-text class="d-flex justify-center">
           <v-btn
