@@ -368,6 +368,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [ ] Notizen-Import am MacBook (Nutzer), danach im Eingang „Alle ohne Hinweise übernehmen“.
 - [ ] Kochbuch-PDF einmal am iPad herunterladen und ansehen (Nutzer).
 - [x] Am 02.12.2026 die pypdf-Ausnahme entfernt (siehe oben).
+- [ ] Mit v1.10: Dependabot-Warnungen vom 01./02.12.2026 im Frontend beheben (nur Build-Werkzeuge, nicht in der ausgelieferten App): minimatch 11.0.5 → mindestens 11.0.8 (Override in `frontend/package.json` anheben), tar 7.5.22 → 8.x (kommt über `@mapbox/node-pre-gyp`; 8.x erst nach der Wartefrist und nur, wenn der Build damit läuft).
 - [ ] **Offene Entscheidung Gemini in der EU:** Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
 
 **v1.10: Videolinks und Schriftarten**
