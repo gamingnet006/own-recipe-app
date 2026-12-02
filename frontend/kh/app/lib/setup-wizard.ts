@@ -105,7 +105,7 @@ export function presetLabelKey(preset: KhPreset | null): string {
 const CHECK_KEYS = ["backup", "autoUpdate", "ai"];
 
 /** The compact system check: the shared rows for backup, automatic updates and AI, mail sending from the server's
- * flag, and the two things only the host's scripts know (USB copy, remote access) as hints. */
+ * flag, and the three things only the host's scripts know (USB copy, remote access, cloud backup) as hints. */
 export function compactCheck(rows: KhCheck[], emailReady: boolean): KhCheck[] {
   const wanted = CHECK_KEYS.map(key => rows.find(row => row.key === key)).filter((row): row is KhCheck => !!row);
   return [
@@ -113,5 +113,6 @@ export function compactCheck(rows: KhCheck[], emailReady: boolean): KhCheck[] {
     { key: "mail", state: emailReady ? "ok" : "warn", value: "" },
     { key: "usbCopy", state: "info", value: "" },
     { key: "tunnel", state: "info", value: "" },
+    { key: "cloudBackup", state: "info", value: "" },
   ];
 }

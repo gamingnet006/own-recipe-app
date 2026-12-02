@@ -691,6 +691,9 @@
         },
         "tunnel": {
           "info": "Access from outside: switched on at the host, not visible here. Check with kh/ops/tunnel.sh status."
+        },
+        "cloudBackup": {
+          "info": "Backup in the cloud (optional): once a week, encrypted, to your own Google Drive, OneDrive or Dropbox, with your own connection. Set it up on the host with kh/ops/cloud_backup.sh connect and then on (guide in the README, \"Backup in the cloud\"), check with kh/ops/cloud_backup.sh status."
         }
       },
       "start": {

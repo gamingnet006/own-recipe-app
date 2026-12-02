@@ -82,6 +82,7 @@ describe("compactCheck", () => {
   test("takes backup and AI from the shared rows, adds mail and the host-only hints", () => {
     expect(compactCheck(rows, true).map(r => [r.key, r.state])).toEqual([
       ["backup", "ok"], ["ai", "warn"], ["mail", "ok"], ["usbCopy", "info"], ["tunnel", "info"],
+      ["cloudBackup", "info"],
     ]);
   });
 
@@ -94,7 +95,7 @@ test("every text of the setup steps exists in both languages", () => {
   for (const texts of [khTexts, khTextsDe]) {
     const kh = texts.kh as unknown as Record<string, Record<string, unknown>>;
     expect(kh.addons!.presets).toHaveProperty(presetLabelKey(null).split(".").pop()!);
-    for (const key of ["mail", "usbCopy", "tunnel"]) {
+    for (const key of ["mail", "usbCopy", "tunnel", "cloudBackup"]) {
       expect((kh.system!.rows as Record<string, unknown>)[key], key).toBeTruthy();
     }
     expect(kh.wizard).toBeTruthy();

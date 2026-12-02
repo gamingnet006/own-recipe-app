@@ -691,6 +691,9 @@
         },
         "tunnel": {
           "info": "Zugang von unterwegs: wird am Rechner eingeschaltet, hier nicht sichtbar. Prüfen mit kh/ops/tunnel.sh status."
+        },
+        "cloudBackup": {
+          "info": "Backup in der Cloud (freiwillig): einmal pro Woche verschlüsselt in dein eigenes Google Drive, OneDrive oder Dropbox, mit deiner eigenen Verbindung. Einrichten am Rechner mit kh/ops/cloud_backup.sh connect und dann on (Anleitung im README, „Backup in der Cloud“), prüfen mit kh/ops/cloud_backup.sh status."
         }
       },
       "start": {
