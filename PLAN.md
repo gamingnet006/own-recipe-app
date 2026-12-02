@@ -129,6 +129,7 @@ Ein kostenloses, selbst gehostetes Rezept-System auf Basis eines Mealie-Forks: g
 | D98 | Warten auf KI-Kontingent (29.11.2026, auf Wunsch vor dem Notizen-Import): Sind alle Anbieter aufgebraucht oder nicht erreichbar, wartet ein Entwurf (Status `waiting`, „Wartet auf KI – macht … von selbst weiter“) bis zum frühesten Ende einer Anbieter-Pause, sonst `KH_DRAFT_RETRY_MINUTES`; alle 5 Minuten startet der Zeitplaner fällige Entwürfe nacheinander neu. „Jetzt versuchen“ und Verwerfen gehen weiter. | beschlossen |
 | D99 | Kochbuch-Editor (29.11.2026, nach Mock-up v2.3, Entwurf `docs/kh/specs/2026-11-29-kochbuch-editor-design.md`): Format (A4, A5, Quadrat, eigene Maße, hoch/quer), Aufbau für das Buch und pro Rezept (Foto links und Rezept rechts, Foto oben, nur Text), eigene Kapitel mit Bild, Rezepte per Titelsuche hinzufügen (bekommen die Kategorie des Kochbuchs), Deckblatt mit Rezeptfoto oder eigenem Bild, Vorwort, Rückseite mit Bild und Text; Vorschau als Doppelseiten, passend für Handy, iPad und Mac. PDF weiter über den Druckdialog (eigene Maße genau in Chrome/Edge); ein millimetergenaues Server-PDF erst, wenn es für einen Druckdienst gebraucht wird. | beschlossen |
 | D100 | PDF vom Server (29.11.2026, auf Wunsch: „dann hat jeder das perfekte PDF“): „Als PDF herunterladen“ schickt die Seiten der Vorschau mit dem Druck-CSS an den eigenen Server; WeasyPrint (BSD) setzt daraus das PDF in der gewählten Seitengröße, auf jedem Gerät gleich. Bilder nur Rezeptfotos und eigene Kochbuchbilder direkt aus dem Datenordner, sonst nichts abrufen; ein PDF zur Zeit (Pi). „Direkt drucken“ bleibt. Kein Headless-Chrome (zu groß für den Pi). Ersetzt den Vorbehalt in D99. | beschlossen |
+| D101 | Web-Standards (02.12.2026, vom Nutzer freigegeben): `docs/kh/WEB-STANDARDS.md` gilt für Kochheft, soweit sie passt; Kochhefts eigene Regeln gehen vor. Nicht übernommen: Supabase-Teil, Zwei-Faktor (Mealie hat keine; Cloudflare Access bräche die Kurzbefehle), 1-Stunden-Sitzungen (Anmeldung bleibt 30 Tage, D27), Design-Tokens, knip/jscpd, Datenexport je Person. Kochheft ist Fall S1 (nur Familie, hinter Anmeldung): kein Impressum, keine Datenschutzerklärung, kein Banner. Bot-Schutz doppelt: Bremse je Absender-IP in der App und Regeln in Cloudflare. Der Mac mini zieht auf Ubuntu Server 24.04 LTS um (macOS 12 ohne Updates). | beschlossen |
 | D51 | Seitenmenü ab 840 px (15.11.2026): Am Ende steht „Mehr“. Nur dort liegen die Zusatzfunktionen, Systemprüfung, Über und die Einstellungen für Umluft, Nährwerte und Uhr; ohne den Eintrag waren sie auf iPad quer und Computer nicht erreichbar. Ergänzt D38. | beschlossen |
 
 ---
@@ -368,7 +369,31 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [ ] Notizen-Import am MacBook (Nutzer), danach im Eingang „Alle ohne Hinweise übernehmen“.
 - [ ] Kochbuch-PDF einmal am iPad herunterladen und ansehen (Nutzer).
 - [x] Am 02.12.2026 die pypdf-Ausnahme entfernt (siehe oben).
-- [ ] Mit v1.10: Dependabot-Warnungen vom 01./02.12.2026 im Frontend beheben (nur Build-Werkzeuge, nicht in der ausgelieferten App): minimatch 11.0.5 → mindestens 11.0.8 (Override in `frontend/package.json` anheben), tar 7.5.22 → 8.x (kommt über `@mapbox/node-pre-gyp`; 8.x erst nach der Wartefrist und nur, wenn der Build damit läuft).
+
+**Sicherheits-Prüfung nach WEB-STANDARDS (02.12.2026, D101, vom Nutzer freigegeben)**
+- [x] 1. `docs/kh/WEB-STANDARDS.md` ohne Namen und Server-Beschreibung auf GitHub, mit Hinweis, was für Kochheft gilt.
+- [x] 2. Kurzer Verweis in `.claude/CLAUDE.md` statt Teil A zu kopieren.
+- [ ] 3. Sicherheits-Header (nosniff, Referrer-Policy, kein Einbetten, Permissions-Policy, HSTS) und „nicht in Suchmaschinen“ (noindex, `robots.txt`); eine strenge CSP später einzeln.
+- [ ] 4. API-Doku (`/docs`, `/openapi.json`) in Produktion aus.
+- [ ] 5. Anmeldung: Bremse je Absender-IP für Login und „Passwort vergessen“, Kontosperre 1 statt 24 Stunden.
+- [ ] 6. Passwort mindestens 8 und höchstens 72 Zeichen, auch beim Zurücksetzen und bei vom Admin angelegten Konten.
+- [ ] 7. Upload-Grenze 1 GB → 100 MB.
+- [ ] 8. Test: gespeicherte Fotos ohne GPS-Ort.
+- [ ] 9. Vorschaubild für Link-Vorschauen nicht mehr von GitHub.
+- [ ] 10. Frontend-Build-Werkzeuge aktualisieren (cross-spawn, minimatch, ws, terser, node-forge, tar, nuxt nach Prüfung); nur Build, nicht in der App.
+- [ ] 11. Wartefrist für neue Frontend-Pakete (5 Tage wie Python).
+- [ ] 12. Workflows: Aktionen per Commit-SHA, Rechte minimal, Test-Images mit fester Version.
+- [ ] 13. Backup-Image mit festem Digest.
+- [ ] 14. `kh/ops/.env.pre-update` auf dem MacBook löschen (nur nach ausdrücklichem OK).
+- [ ] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS: Anleitung als PDF auf dem Schreibtisch; der Nutzer zieht um, wenn er zu Hause ist.
+- [ ] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini.
+- [ ] 17. Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
+- [ ] 18. Port 9091 nur noch lokal (Tunnel und Tailscale bleiben; das MacBook nutzt den Tunnel-Link).
+- [ ] 19. Docker-Logs begrenzen.
+- [ ] 20. USB-Backup verschlüsseln (Nutzer wählt das Passwort).
+- [ ] 21. Uptime Kuma: Alarm aufs Handy über ntfy (Nutzer, nach Anleitung).
+- [ ] 22. Satz „Privates Familien-Kochbuch“ auf der Anmeldeseite, README-Hinweis für Installationen mit Fremden.
+- [ ] 23. Bot-Schutz: allgemeine Bremse je Absender-IP für alle Anfragen in der App; dazu Cloudflare-Regeln (KI-Crawler sperren, Rate-Limit auf die Anmeldung; kein „Bot Fight Mode“, er bräche die Kurzbefehle) als Schritte für den Nutzer.
 - [ ] **Offene Entscheidung Gemini in der EU:** Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
 
 **v1.10: Videolinks und Schriftarten**

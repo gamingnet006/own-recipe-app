@@ -60,6 +60,10 @@ Der Plan mit Phasen, Aufgaben und Entscheidungen steht in `PLAN.md`. Er wird nic
 - Pi-ähnlich testen: Container mit Limits starten (etwa 2 CPUs, 2 GB RAM). Am Ende jeder Phase auf dem echten Pi prüfen (64-Bit-System, Daten auf SSD statt SD-Karte).
 - Auf dem Mac läuft Ollama nativ (dort mit GPU, im Docker-Container ohne); auf dem Pi gilt das Profil `leicht`.
 
+## Web-Standards
+
+`docs/kh/WEB-STANDARDS.md` (D101) ist der Leitfaden für Sicherheit, Lieferkette, Server und Recht; die Regel-IDs stehen in Teil A. Nur den Abschnitt lesen, den die Aufgabe braucht. Er gilt, soweit er passt; diese Datei und `PLAN.md` gehen vor (Abschnitt 0 der Datei nennt die Abweichungen).
+
 ## Leitplanken (Kurzfassung, Details in `PLAN.md`)
 
 - Alles kostenlos, keine Abos.
