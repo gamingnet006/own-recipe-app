@@ -49,6 +49,8 @@ jobs:
         run: sh kh/ops/test_auto_update.sh
       - name: Backup copy script tests
         run: sh kh/ops/test_backup_copy.sh
+      - name: Cloud backup script tests
+        run: sh kh/ops/test_cloud_backup.sh
       - name: Hardware test script tests
         run: sh kh/ops/test_hardware_test.sh
       - name: License scan tests

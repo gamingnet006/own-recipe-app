@@ -193,5 +193,8 @@ kh/ops/auto_update.log
 kh/ops/.auto_update.*
 kh/ops/backup_copy.log
 kh/ops/.backup_copy.*/
+kh/ops/rclone/
+kh/ops/cloud_backup.log
+kh/ops/.cloud_backup.*/
 # Playwright MCP screenshots, snapshots, and console logs
 .playwright-mcp/

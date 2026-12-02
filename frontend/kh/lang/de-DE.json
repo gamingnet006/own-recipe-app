@@ -1311,6 +1311,12 @@
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
         }
       },
+      "v1-9-1": {
+        "cloud": {
+          "title": "Backup in der Cloud",
+          "text": "Admins können ein wöchentliches Backup in ihr eigenes Google Drive einschalten. Es geht nur verschlüsselt hoch, mit dem Schlüssel der USB-Kopie, und die App sieht dort sonst nichts. Einrichten: README, „Backup in der Cloud“."
+        }
+      },
       "v1-9": {
         "designer": {
           "title": "Kochbuch gestalten",

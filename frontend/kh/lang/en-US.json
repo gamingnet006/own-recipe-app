@@ -1311,6 +1311,12 @@
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
         }
       },
+      "v1-9-1": {
+        "cloud": {
+          "title": "Backup in the cloud",
+          "text": "Admins can switch on a weekly backup to their own Google Drive. It goes up encrypted only, with the key of the USB copy, and the app sees nothing else there. Setup: README, “Backup in the cloud”."
+        }
+      },
       "v1-9": {
         "designer": {
           "title": "Design your cookbook",

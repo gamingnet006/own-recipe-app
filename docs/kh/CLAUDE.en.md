@@ -92,6 +92,9 @@ kh/ops/auto_update.sh on|off|status|check|run
 # Copy of the backups on a USB stick, nightly at 3:45 am; "on" asks the first time whether with a password
 # (then encrypted with age), "decrypt" opens an encrypted copy. Tested, not yet tried with a real stick
 kh/ops/backup_copy.sh on <folder>|off|status|run|decrypt <file.zip.age>
+# Weekly encrypted copy of the newest backup to the cloud (Google Drive, rclone, checked nightly at 3:50, D102):
+# "connect" logs in once (browser step on the MacBook), "on" needs the USB copy's age key, default target kochheft:Kochheft-Backups
+kh/ops/cloud_backup.sh connect|on [<remote:folder>]|off|status|run [--scheduled]
 # Publish a release: set the tag, CI builds amd64 and arm64 and sets the joint tag; the script waits and checks the three tags
 kh/ops/release.sh <version>
 # Upgrade test by hand: old version with test recipes, update, compare (throwaway install on port 9191)
@@ -99,7 +102,7 @@ kh/ops/upgrade_test.sh <old-image> <new-image>
 # Restore test: restore the newest or the given backup with restore.sh into a throwaway install, compare recipes and files (port 9191)
 kh/ops/restore_test.sh [backup.zip]
 # Tests of the ops scripts (also run in CI)
-sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh
+sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh && sh kh/ops/test_cloud_backup.sh
 
 # Backend tests (same as `task py:test`); LDAP, Postgres and long-running tests are skipped
 docker run --rm -v "$PWD":/app -w /app -e UV_PROJECT_ENVIRONMENT=/venv -e UV_LINK_MODE=copy \

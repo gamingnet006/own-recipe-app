@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [v1.9.1] - 2026-12-03
+## [v1.9.1] - 2026-12-02
 
 **Kurz gesagt:**
 - **Schutz gegen Bots:** Kochheft bremst jede Absender-Adresse, die zu viele Anfragen schickt, und lässt nur 5 Anmeldeversuche pro Minute zu. Nach 5 falschen Passwörtern ist ein Konto 1 Stunde gesperrt statt 24 Stunden.
@@ -12,6 +12,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Passwörter:** überall 8 bis 72 Zeichen, auch beim Zurücksetzen.
 - **Weniger nach außen:** Das Vorschaubild für Links kommt aus der App statt von GitHub; Fotos werden nachweislich ohne GPS-Ort gespeichert.
 - **Betrieb:** Uploads höchstens 100 MB, Logs begrenzt, der Port lässt sich aus dem WLAN nehmen (`KH_BIND`); `tunnel.sh on` wartet, bis Kochheft bereit ist.
+- **Backup in der Cloud:** Auf Wunsch geht einmal pro Woche das neueste Backup verschlüsselt in dein Google Drive (`kh/ops/cloud_backup.sh`, ausgeschaltet, bis du es einrichtest; Kochheft sieht dort nur seine eigenen Dateien).
 
 - Security (D101, after a check against `docs/kh/WEB-STANDARDS.md`): a guard at the web entrance (`mealie/kh/guard.py`) adds
   nosniff, a same-origin referrer policy, no framing by other sites, a permissions policy and noindex to every answer
@@ -26,6 +27,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
   ws, terser and node-forge (cross-spawn 7.1 and tar 8 follow once past the cooling window); third-party actions pinned to
   commit SHAs, `contents: read` by default and `packages: write` only for the jobs that push; CI service images and the
   backup image pinned by digest.
+- Weekly encrypted cloud backup (D102, opt-in): `kh/ops/cloud_backup.sh connect|on|off|status|run` uploads the newest backup, age-encrypted
+  with the USB copy's public key (it refuses without one, so nothing leaves unencrypted), plus the locked key and the restore guide, to a
+  rclone remote (Google Drive with scope `drive.file` by default, `kochheft:Kochheft-Backups`). The nightly job at 3:50 uploads only when the
+  newest cloud copy is older than `KH_CLOUD_EVERY_DAYS` (7) and keeps the newest `KH_CLOUD_KEEP` (8). rclone 1.76.0 runs from an image pinned
+  by digest; the login lies in `kh/ops/rclone/` (not in the repo). `connect` uses rclone's remote authorization (the browser step runs on
+  another computer) and needs an own Google client ID, as rclone's shared one is being retired.
 - `kh/ops/tunnel.sh on` waits until Mealie is healthy instead of stopping right after `docker compose up`.
 - README: notes for Ubuntu Server (user name `admin` refused, set the time zone) and for an Uptime Kuma that runs in Docker
   on `127.0.0.1` only.

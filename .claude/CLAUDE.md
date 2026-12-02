@@ -96,6 +96,9 @@ kh/ops/auto_update.sh on|off|status|check|run
 # verschlüsselt), ohne Ordner fragt es nach dem Ort (so lässt er sich auch später wechseln, am Mac per Doppelklick auf
 # kh/ops/backup-ort-aendern.command), "decrypt" öffnet eine verschlüsselte Kopie. Am Mac mini mit echtem Stick in Betrieb
 kh/ops/backup_copy.sh on [<ordner>]|off|status|run|decrypt <datei.zip.age>
+# Wöchentliche verschlüsselte Kopie des neuesten Backups in die Cloud (Google Drive, rclone, nachts um 3:50 Uhr geprüft, D102):
+# "connect" meldet einmal an (Browser-Schritt am MacBook), "on" braucht den age-Schlüssel der USB-Kopie, Standardziel kochheft:Kochheft-Backups
+kh/ops/cloud_backup.sh connect|on [<remote:ordner>]|off|status|run [--scheduled]
 # Passendes Profil vorschlagen; mit --audio <datei> (etwa 1 Minute) auch die Whisper-Geschwindigkeit messen (Phase 7)
 sh kh/ops/hardware_test.sh [--audio <datei> [--seconds <länge>]]
 # Release veröffentlichen: Tag setzen, CI baut amd64 und arm64 und setzt den gemeinsamen Tag; das Skript wartet und prüft die drei Tags
@@ -105,7 +108,7 @@ kh/ops/upgrade_test.sh <altes-image> <neues-image>
 # Restore-Test: neuestes oder angegebenes Backup mit restore.sh in eine Wegwerf-Installation einspielen, Rezepte und Dateien vergleichen (Port 9191)
 kh/ops/restore_test.sh [backup.zip]
 # Tests der Betriebs-Skripte (laufen auch in der CI)
-sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh && sh kh/ops/test_hardware_test.sh
+sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh && sh kh/ops/test_cloud_backup.sh && sh kh/ops/test_hardware_test.sh
 
 # Backend-Tests (entspricht `mise run py:test`); LDAP-, Postgres- und Langläufer-Tests werden übersprungen
 docker run --rm -v "$PWD":/app -w /app -e UV_PROJECT_ENVIRONMENT=/venv -e UV_LINK_MODE=copy \

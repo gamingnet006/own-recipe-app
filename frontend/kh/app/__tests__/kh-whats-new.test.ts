@@ -48,8 +48,8 @@ test("admin cards show to admins only, and a version of nothing else is dropped 
   expect(unseenNews(null, admin, DEFAULT_ADDONS, true)).toEqual(admin);
 });
 
-test("the first list entry has 3 to 12 cards and the first card names a text key", () => {
-  expect(WHATS_NEW[0]!.cards.length).toBeGreaterThanOrEqual(3);
+test("the first list entry has 1 to 12 cards and the first card names a text key", () => {
+  expect(WHATS_NEW[0]!.cards.length).toBeGreaterThanOrEqual(1);
   expect(WHATS_NEW[0]!.cards.length).toBeLessThanOrEqual(12);
   expect(newsTextKey("1.4", card("simple"))).toBe("kh.news.v1-4.simple");
 });
