@@ -26,6 +26,10 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "de-DE": "Nur der eigene Haushalt kann diese Sammlung ändern",
         "en-US": "Only your own household can change this collection",
     },
+    "too_many_requests": {
+        "de-DE": "Zu viele Anfragen in kurzer Zeit. Bitte warte eine Minute und versuche es dann noch einmal.",
+        "en-US": "Too many requests in a short time. Please wait a minute and try again.",
+    },
     "pdf_failed": {
         "de-DE": "Das PDF ließ sich nicht erstellen. Bitte versuche es noch einmal.",
         "en-US": "The PDF could not be made. Please try again.",

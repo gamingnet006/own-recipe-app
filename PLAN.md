@@ -373,11 +373,11 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 **Sicherheits-Prüfung nach WEB-STANDARDS (02.12.2026, D101, vom Nutzer freigegeben)**
 - [x] 1. `docs/kh/WEB-STANDARDS.md` ohne Namen und Server-Beschreibung auf GitHub, mit Hinweis, was für Kochheft gilt.
 - [x] 2. Kurzer Verweis in `.claude/CLAUDE.md` statt Teil A zu kopieren.
-- [ ] 3. Sicherheits-Header (nosniff, Referrer-Policy, kein Einbetten, Permissions-Policy, HSTS) und „nicht in Suchmaschinen“ (noindex, `robots.txt`); eine strenge CSP später einzeln.
-- [ ] 4. API-Doku (`/docs`, `/openapi.json`) in Produktion aus.
-- [ ] 5. Anmeldung: Bremse je Absender-IP für Login und „Passwort vergessen“, Kontosperre 1 statt 24 Stunden.
-- [ ] 6. Passwort mindestens 8 und höchstens 72 Zeichen, auch beim Zurücksetzen und bei vom Admin angelegten Konten.
-- [ ] 7. Upload-Grenze 1 GB → 100 MB.
+- [x] 3. Sicherheits-Header (nosniff, Referrer-Policy, kein Einbetten, Permissions-Policy, HSTS) und „nicht in Suchmaschinen“ (noindex, `robots.txt`); eine strenge CSP später einzeln.
+- [x] 4. API-Doku (`/docs`, `/openapi.json`) in Produktion aus.
+- [x] 5. Anmeldung: Bremse je Absender-IP für Login und „Passwort vergessen“, Kontosperre 1 statt 24 Stunden.
+- [x] 6. Passwort mindestens 8 und höchstens 72 Zeichen, auch beim Zurücksetzen und bei vom Admin angelegten Konten.
+- [x] 7. Upload-Grenze 1 GB → 100 MB.
 - [ ] 8. Test: gespeicherte Fotos ohne GPS-Ort.
 - [ ] 9. Vorschaubild für Link-Vorschauen nicht mehr von GitHub.
 - [ ] 10. Frontend-Build-Werkzeuge aktualisieren (cross-spawn, minimatch, ws, terser, node-forge, tar, nuxt nach Prüfung); nur Build, nicht in der App.
@@ -389,7 +389,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [ ] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini.
 - [ ] 17. Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
 - [ ] 18. Port 9091 nur noch lokal (Tunnel und Tailscale bleiben; das MacBook nutzt den Tunnel-Link).
-- [ ] 19. Docker-Logs begrenzen.
+- [x] 19. Docker-Logs begrenzen.
 - [ ] 20. USB-Backup verschlüsseln (Nutzer wählt das Passwort).
 - [ ] 21. Uptime Kuma: Alarm aufs Handy über ntfy (Nutzer, nach Anleitung).
 - [ ] 22. Satz „Privates Familien-Kochbuch“ auf der Anmeldeseite, README-Hinweis für Installationen mit Fremden.

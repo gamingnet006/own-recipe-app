@@ -110,6 +110,10 @@ class KhSettings(BaseSettings):
     draft_max_media_mb: int = Field(TUNNEL_UPLOAD_MB, ge=1)
     # Profile (P7.4): how much the host can carry; sets the Whisper model, "lokal" keeps everything in the house
     profile: Literal["leicht", "normal", "stark", "lokal"] = "leicht"
+    # Brake per sender address (D101, mealie/kh/guard.py): requests a minute in general (a first app load is a few
+    # hundred files, and a household shares one address) and tries a minute at login and password reset; 0 = off
+    rate_limit_minute: int = Field(1200, ge=0)
+    login_limit_minute: int = Field(5, ge=0)
 
     @field_validator(*DEFAULT_SHORTCUT_URLS)
     @classmethod

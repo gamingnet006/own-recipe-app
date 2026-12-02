@@ -3,6 +3,13 @@
 # (`docker compose pull`), heavy builds never run on the Pi.
 name: kuechenhelfer
 
+# Logs stay small: 3 files of 10 MB per service instead of growing without end (D101).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   mealie:
     image: ${KH_IMAGE:-kuechenhelfer:dev}
@@ -11,10 +18,12 @@ services:
       dockerfile: docker/Dockerfile
       target: production
     restart: unless-stopped
+    logging: *logging
     # Upper bound for Mealie's RAM, so it never takes memory from other services on a shared machine.
     mem_limit: ${KH_MEMORY_LIMIT:-2g}
     ports:
-      - "${KH_PORT:-9091}:9000"
+      # KH_BIND=127.0.0.1 keeps the port off the home network (tunnel and Tailscale still reach it, D101)
+      - "${KH_BIND:-0.0.0.0}:${KH_PORT:-9091}:9000"
     volumes:
       - ${KH_DATA_DIR:-./data}:/app/data
     environment:
@@ -27,6 +36,16 @@ services:
       TOKEN_TIME: ${KH_TOKEN_TIME:-720}
       # Self sign-up stays off; family accounts come from the admin's invite links (D22, D31).
       ALLOW_SIGNUP: "false"
+      # No API description at /docs, /redoc or /openapi.json for strangers (D101).
+      API_DOCS: "false"
+      # Largest upload; Cloudflare's free tunnel takes 100 MB anyway, drafts stop at 95 MB (D101).
+      MAX_UPLOAD_SIZE_MB: 100
+      # A wrong password 5 times locks the account for 1 hour instead of Mealie's 24, so a stranger cannot lock out
+      # the family for a whole day; the brake per address (KH_LOGIN_LIMIT_MINUTE) slows guessing (D101).
+      SECURITY_USER_LOCKOUT_TIME: 1
+      # Brake per sender address against bots (D101): requests a minute in general and at login; 0 = off.
+      KH_RATE_LIMIT_MINUTE: ${KH_RATE_LIMIT_MINUTE:-1200}
+      KH_LOGIN_LIMIT_MINUTE: ${KH_LOGIN_LIMIT_MINUTE:-5}
       DB_ENGINE: sqlite
       # Public recipe pages by link stay off unless switched on (Leitplanke 1, mealie/kh/features).
       KH_SHARE_LINKS: ${KH_SHARE_LINKS:-false}
@@ -77,6 +96,7 @@ services:
     image: ${KH_IMAGE:-kuechenhelfer:dev}
     profiles: ["telegram"]
     restart: on-failure
+    logging: *logging
     entrypoint: ["python", "-m", "mealie.kh.telegram"]
     working_dir: /app
     user: "${KH_PUID:-1000}:${KH_PGID:-1000}"
@@ -101,6 +121,7 @@ services:
     image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
     profiles: ["whisper"]
     restart: unless-stopped
+    logging: *logging
     mem_limit: ${KH_WHISPER_MEM_LIMIT:-2g}
     # Only this machine, for kh/ops/hardware_test.sh --audio; the app reaches it as http://whisper:8000
     ports:
@@ -117,6 +138,7 @@ services:
     image: cloudflare/cloudflared:2026.10.1
     profiles: ["tunnel"]
     restart: unless-stopped
+    logging: *logging
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${KH_TUNNEL_TOKEN:-}
@@ -131,6 +153,7 @@ services:
     image: kuechenhelfer-backup:dev
     build: ./backup
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - mealie
     # Uptime Kuma on the same machine answers as host.docker.internal; Linux needs this mapping.

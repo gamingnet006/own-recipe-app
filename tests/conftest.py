@@ -12,6 +12,9 @@ _TEMP_DIR = Path(__file__).parent / (f".temp/{_WORKER_ID}" if _WORKER_ID else ".
 
 # KH: Mealie's own tests use share links, which Kochheft switches off by default (tests/kh)
 os.environ.setdefault("KH_SHARE_LINKS", "true")
+# KH: the suite logs in hundreds of times a minute from one address; tests/kh/test_kh_guard.py tests the brake (D101)
+os.environ.setdefault("KH_RATE_LIMIT_MINUTE", "0")
+os.environ.setdefault("KH_LOGIN_LIMIT_MINUTE", "0")
 
 
 def _clean_temp_dir():

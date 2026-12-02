@@ -30,6 +30,7 @@ logger = get_logger()
 
 PLACEHOLDER_DOMAIN = "no-email.invalid"
 MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 72  # bcrypt reads only 72 bytes; longer is refused, not silently cut (D101)
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 
@@ -146,6 +147,8 @@ def status_of(session: Session, user: User) -> OnboardingStatus:
 def _check_password(password: str) -> str:
     if len(password.strip()) < MIN_PASSWORD_LENGTH:
         raise _fail(status.HTTP_400_BAD_REQUEST, f"The password needs at least {MIN_PASSWORD_LENGTH} characters")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise _fail(status.HTTP_400_BAD_REQUEST, f"The password may have at most {MAX_PASSWORD_LENGTH} characters")
     return password
 
 

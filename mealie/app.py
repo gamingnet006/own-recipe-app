@@ -24,6 +24,8 @@ from mealie.core.settings import branding
 from mealie.core.settings.static import APP_VERSION
 from mealie.kh.drafts.files import sweep_orphans  # KH: daily cleanup of draft files (phase 2)
 from mealie.kh.drafts.waiting import resume_waiting  # KH: drafts waiting for AI quota go on (D98)
+from mealie.kh.features.settings import get_kh_settings  # KH: limits of the web entrance guard (D101)
+from mealie.kh.guard import KhGuardMiddleware  # KH: security headers and a brake per sender address (D101)
 from mealie.kh.notifications.tasks import run_notifications  # KH: push messages that wait or are due (D75)
 from mealie.kh.speakable import kh_http_exception_handler  # KH: top-level `message` on shortcut errors (D88)
 from mealie.kh.tags.starter import run_seeding  # KH: the 24 starter tags, once per group (wave 2)
@@ -114,6 +116,8 @@ app = FastAPI(
     description=description,
     version=APP_VERSION,
     docs_url=settings.DOCS_URL,
+    redoc_url=settings.DOCS_URL and "/redoc",  # KH: with API_DOCS off, no API description at all (D101)
+    openapi_url=settings.DOCS_URL and "/openapi.json",  # KH: see above
     lifespan=lifespan_fn,
 )
 
@@ -124,6 +128,12 @@ app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
 app.add_middleware(SessionMiddleware, secret_key=settings.SESSION_SECRET)
 app.add_middleware(LocaleContextMiddleware)
 app.add_middleware(BodySizeLimitMiddleware, max_body_size=settings.MAX_UPLOAD_SIZE_MB * 1024**2)
+# KH: outermost, so the brake runs before anything else and every answer gets the security headers (D101)
+app.add_middleware(
+    KhGuardMiddleware,
+    every_minute=get_kh_settings().rate_limit_minute,
+    login_minute=get_kh_settings().login_limit_minute,
+)
 
 if not settings.PRODUCTION:
     allowed_origins = ["http://localhost:3000"]

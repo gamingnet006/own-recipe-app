@@ -61,7 +61,8 @@ class DeleteTokenResponse(MealieModel):
 
 class ChangePassword(MealieModel):
     current_password: str = ""
-    new_password: str = Field(..., min_length=8)
+    # KH: bcrypt reads only 72 bytes, so longer passwords are refused instead of silently cut (D101)
+    new_password: str = Field(..., min_length=8, max_length=72)
 
 
 class GroupBase(MealieModel):
@@ -169,7 +170,7 @@ class UserBase(MealieModel):
 class UserIn(UserBase):
     username: str
     full_name: str
-    password: str
+    password: str = Field(..., min_length=8, max_length=72)  # KH: same rule as a password change (D101)
 
 
 class UserOut(UserBase, MealieOutModel):

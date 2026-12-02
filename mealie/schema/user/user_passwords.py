@@ -1,4 +1,4 @@
-from pydantic import UUID4, ConfigDict
+from pydantic import UUID4, ConfigDict, Field
 from sqlalchemy.orm import selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
@@ -22,7 +22,7 @@ class ValidateResetToken(MealieModel):
 
 class ResetPassword(ValidateResetToken):
     email: str
-    password: str
+    password: str = Field(..., min_length=8, max_length=72)  # KH: same rule as a password change (D101)
     passwordConfirm: str
 
 

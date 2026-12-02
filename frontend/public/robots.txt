@@ -1,2 +1,3 @@
+# KH: a private family app, no search engine indexing (D101)
 User-agent: *
-Disallow:
+Disallow: /
