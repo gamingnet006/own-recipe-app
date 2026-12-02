@@ -11,6 +11,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# KH: read-only token for every job; the reusable test workflows need nothing more
+permissions:
+  contents: read
+
 concurrency:
   group: kh-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -24,7 +28,9 @@ jobs:
     name: KH ops scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - name: Backup script tests
         run: sh kh/ops/backup/test_backup.sh
       - name: Update script tests
@@ -55,8 +61,10 @@ jobs:
     env:
       UV_FROZEN: "1"
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.14"
       - name: Install Python packages
@@ -65,10 +73,10 @@ jobs:
           sudo apt-get install -y libsasl2-dev libldap2-dev libssl-dev
           pip install uv
           uv sync --no-dev --extra pgsql
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           cache: "pnpm"
@@ -84,8 +92,9 @@ jobs:
     name: KH secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Scan with gitleaks
         run: >

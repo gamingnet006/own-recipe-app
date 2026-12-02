@@ -27,7 +27,8 @@ jobs:
     # Services
     services:
       postgres:
-        image: postgres
+        # KH: pinned to what `postgres` resolved to on 2026-12-02 (supply chain); bump deliberately
+        image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
         env:
           POSTGRES_USER: mealie
           POSTGRES_PASSWORD: mealie
@@ -36,7 +37,8 @@ jobs:
         ports:
           - 5432:5432
       ldap:
-        image: rroemhild/test-openldap
+        # KH: pinned to the digest of `latest` on 2026-12-02 (image unchanged since 2021)
+        image: rroemhild/test-openldap:latest@sha256:ee9b80948b97a66f1577b847777a27bb9ec79a84d952907ec5d3d1444fc397cc
         options: --health-interval 2s --health-timeout 5s --health-retries 15
         ports:
           - 10389:10389
