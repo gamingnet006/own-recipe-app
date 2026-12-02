@@ -22,7 +22,7 @@ services:
     # Upper bound for Mealie's RAM, so it never takes memory from other services on a shared machine.
     mem_limit: ${KH_MEMORY_LIMIT:-2g}
     ports:
-      # KH_BIND=127.0.0.1 keeps the port off the home network (tunnel and Tailscale still reach it, D101)
+      # KH_BIND=127.0.0.1 keeps the port off the home network; the tunnel reaches the app inside Docker anyway (D101)
       - "${KH_BIND:-0.0.0.0}:${KH_PORT:-9091}:9000"
     volumes:
       - ${KH_DATA_DIR:-./data}:/app/data

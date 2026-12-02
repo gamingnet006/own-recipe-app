@@ -4,6 +4,29 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Schutz gegen Bots:** Kochheft bremst jede Absender-Adresse, die zu viele Anfragen schickt, und lässt nur 5 Anmeldeversuche pro Minute zu. Nach 5 falschen Passwörtern ist ein Konto 1 Stunde gesperrt statt 24 Stunden.
+- **Sicherer im Browser:** Sicherheits-Header bei jeder Antwort, keine Suchmaschinen, die API-Beschreibung ist für Fremde aus.
+- **Passwörter:** überall 8 bis 72 Zeichen, auch beim Zurücksetzen.
+- **Weniger nach außen:** Das Vorschaubild für Links kommt aus der App statt von GitHub; Fotos werden nachweislich ohne GPS-Ort gespeichert.
+- **Betrieb:** Uploads höchstens 100 MB, Logs begrenzt, der Port lässt sich aus dem WLAN nehmen (`KH_BIND`).
+
+- Security (D101, after a check against `docs/kh/WEB-STANDARDS.md`): a guard at the web entrance (`mealie/kh/guard.py`) adds
+  nosniff, a same-origin referrer policy, no framing by other sites, a permissions policy and noindex to every answer
+  (HSTS on HTTPS) and answers 429 after 1,200 requests a minute per sender address (Cloudflare's CF-Connecting-IP behind
+  the tunnel) and after 5 tries a minute at login and password reset (`KH_RATE_LIMIT_MINUTE`, `KH_LOGIN_LIMIT_MINUTE`,
+  0 = off). `robots.txt` disallows everything. Compose: `API_DOCS=false` (also hides `/redoc` and `/openapi.json`),
+  `MAX_UPLOAD_SIZE_MB=100`, `SECURITY_USER_LOCKOUT_TIME=1`, log rotation (3 × 10 MB) for every service, `KH_BIND` for the
+  published port. Passwords need 8 to 72 characters when reset or created by an admin too (bcrypt ignores bytes after 72).
+- Link previews use the app's own `icon.png`; a test proves draft photos and recipe images are stored without EXIF/GPS.
+  A quiet "private family cookbook" note under the login form.
+- Supply chain: 5-day `minimumReleaseAge` for pnpm (like `exclude-newer` for Python); build-tool overrides for minimatch,
+  ws, terser and node-forge (cross-spawn 7.1 and tar 8 follow once past the cooling window); third-party actions pinned to
+  commit SHAs, `contents: read` by default and `packages: write` only for the jobs that push; CI service images and the
+  backup image pinned by digest.
+
 ## [v1.9] - 2026-11-29
 
 **Kurz gesagt:**

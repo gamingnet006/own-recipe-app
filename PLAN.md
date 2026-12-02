@@ -388,7 +388,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [ ] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS: Anleitung als PDF auf dem Schreibtisch; der Nutzer zieht um, wenn er zu Hause ist.
 - [ ] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini.
 - [ ] 17. Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
-- [ ] 18. Port 9091 nur noch lokal (Tunnel und Tailscale bleiben; das MacBook nutzt den Tunnel-Link).
+- [ ] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook.
 - [x] 19. Docker-Logs begrenzen.
 - [ ] 20. USB-Backup verschlüsseln (Nutzer wählt das Passwort).
 - [ ] 21. Uptime Kuma: Alarm aufs Handy über ntfy (Nutzer, nach Anleitung).

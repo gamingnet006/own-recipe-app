@@ -488,6 +488,8 @@ Mit einer eigenen Aufnahme von etwa 1 Minute misst es auch die Spracherkennung: 
   1. Leg in Cloudflare Zero Trust unter Networks → Tunnels einen Tunnel an, mit Route auf `http://mealie:9000`.
   2. Trag seinen Schlüssel als `KH_TUNNEL_TOKEN` und die öffentliche Adresse als `KH_BASE_URL` ein.
   3. Starte ihn mit `kh/ops/tunnel.sh on`. Das Skript geht nur online, wenn Selbstregistrierung aus ist, das Standard-Konto geändert ist und alle Gruppen und Haushalte privat sind.
+  4. Schutz gegen Bots (D101): Kochheft bremst je Absender-Adresse, höchstens 1.200 Anfragen pro Minute (`KH_RATE_LIMIT_MINUTE`) und 5 Anmeldeversuche pro Minute (`KH_LOGIN_LIMIT_MINUTE`); darüber antwortet es für den Rest der Minute mit „Zu viele Anfragen“. Nach 5 falschen Passwörtern ist ein Konto 1 Stunde gesperrt. Dazu kommen Sicherheits-Header, und Suchmaschinen bleiben draußen. In Cloudflare zusätzlich: unter Security → Bots „Block AI bots“ einschalten, „Bot Fight Mode“ aus lassen (er blockiert die Kurzbefehle), unter Security → WAF eine Rate-Limiting-Regel für `/api/auth/token`.
+  5. Mit `KH_BIND=127.0.0.1` in `kh/ops/.env` ist Kochheft nur noch über den Tunnel-Link erreichbar, nicht von jedem Gerät im WLAN unter `:9091`. Der Tunnel erreicht die App innerhalb von Docker.
 - **Meldungen an Uptime Kuma:** Lege zwei Monitore vom Typ „Push“ an und trag ihre Adressen ein, mit Hinweisen in `kh/ops/.env.example`.
   - `KH_BACKUP_PUSH_URL`: mit `host.docker.internal` statt `localhost`, weil das Backup im Container läuft.
   - `KH_UPDATE_PUSH_URL`
@@ -1016,6 +1018,8 @@ With your own recording of about 1 minute it also measures speech recognition: `
   1. Create a tunnel in Cloudflare Zero Trust under Networks → Tunnels, with a route to `http://mealie:9000`.
   2. Put its key into `KH_TUNNEL_TOKEN` and the public address into `KH_BASE_URL`.
   3. Start it with `kh/ops/tunnel.sh on`. The script only goes online when self sign-up is off, the default account is changed and every group and household is private.
+  4. Protection against bots (D101): Kochheft brakes per sender address, at most 1,200 requests a minute (`KH_RATE_LIMIT_MINUTE`) and 5 sign-in tries a minute (`KH_LOGIN_LIMIT_MINUTE`); above that it answers "Too many requests" for the rest of the minute. After 5 wrong passwords an account is locked for 1 hour. Security headers are set and search engines stay out. In Cloudflare, also switch on "Block AI bots" under Security → Bots, leave "Bot Fight Mode" off (it blocks the shortcuts), and add a rate limiting rule for `/api/auth/token` under Security → WAF.
+  5. With `KH_BIND=127.0.0.1` in `kh/ops/.env`, Kochheft is reachable only through the tunnel link, not from every device at home on `:9091`. The tunnel reaches the app inside Docker.
 - **Reports to Uptime Kuma:** create two monitors of type "Push" and put their addresses in, with hints in `kh/ops/.env.example`.
   - `KH_BACKUP_PUSH_URL`: with `host.docker.internal` instead of `localhost`, because the backup runs in a container.
   - `KH_UPDATE_PUSH_URL`
