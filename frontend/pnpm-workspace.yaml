@@ -13,5 +13,7 @@ overrides:
   'ws@<8.23.0': ^8.23.0
   'terser@<5.51.3': ^5.51.3
   'node-forge@<1.4.4': ^1.4.4
+  'cross-spawn@<7.1.0': ^7.1.0
+  'tar@<8.0.2': ^8.0.2
 # KH: new packages must be at least 5 days old (7200 minutes), matching the 5-day exclude-newer of pyproject.toml
 minimumReleaseAge: 7200

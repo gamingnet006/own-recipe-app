@@ -9,11 +9,13 @@ Notable changes per release. Every release is a git tag with the app image in GH
 **Kurz gesagt:**
 - **Cloud-Backup:** Die Einrichtung nimmt die Antwort von rclone jetzt so an, wie rclone 1.76 sie ausgibt, auch mit einem Zeilenumbruch davor.
 - **Einrichtungs-Assistent:** Der Schritt „Prüfen“ zeigt jetzt auch das freiwillige Backup in der Cloud, mit dem Befehl zum Einrichten in dein eigenes Cloud-Laufwerk.
+- **Sicherheit:** Updates für Werkzeuge, die nur beim Bauen der App gebraucht werden; an der App ändert sich dadurch nichts.
 
 - `kh/ops/cloud_backup.sh connect` accepts the base64-wrapped answer of `rclone authorize` 1.7x (`eyJ…`) as well as the
   plain token JSON, also after an empty line or the "--->" line; anything else is still refused.
 - Setup wizard, step "Prüfen": a hint row for the optional cloud backup (`cloudBackup`, set up on the host with
   `kh/ops/cloud_backup.sh connect` and `on`).
+- Overrides for cross-spawn and tar close the Dependabot alerts; build tooling only.
 
 ## [v1.9.1] - 2026-12-02
 
