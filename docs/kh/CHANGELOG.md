@@ -4,6 +4,14 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.9.3] - 2026-12-03
+
+**Kurz gesagt:**
+- **Sicherheit:** Updates für zwei Bausteine, die Rezepttexte aus dem Netz säubern (lxml-html-clean, DOMPurify); an der Bedienung ändert sich nichts.
+
+- lxml-html-clean 0.4.6 -> 0.4.7 (backend) and DOMPurify 3.4.17 -> 3.5.0 (frontend, `^3.4.18`) close the Dependabot
+  alerts; both sanitise HTML from imported recipes.
+
 ## [v1.9.2] - 2026-12-03
 
 **Kurz gesagt:**
