@@ -35,6 +35,10 @@ CASES = [  # line, quantity, upper, unit name, food name, note, fixed
     ("etwas Öl", None, None, None, None, "etwas Öl", True),
     ("Salz und Pfeffer nach Geschmack", None, None, None, None, "Salz und Pfeffer nach Geschmack", True),
     ("eine Handvoll Nüsse", None, None, None, None, "eine Handvoll Nüsse", False),
+    # a line for a purpose needs no amount: fixed, so the review does not ask for one ("amount_unparsed")
+    ("Butter zum Anbraten", None, None, None, None, "Butter zum Anbraten", True),
+    ("Öl zum Einfetten", None, None, None, None, "Öl zum Einfetten", True),
+    ("oil for frying", None, None, None, None, "oil for frying", True),
     # "etwas" only marks a line without an amount; a real amount still scales
     ("250 g Mehl, etwas mehr zum Ausrollen", 250, None, "Gramm", "Mehl", "etwas mehr zum Ausrollen", False),
     # a German thousands point is not a decimal point (v1.1)

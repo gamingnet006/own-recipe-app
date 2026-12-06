@@ -453,12 +453,9 @@
                           v-if="hasLinkedIngredients(step)"
                           class="ml-n4"
                         >
-                          <!-- KH: a line the step takes only a share of shows that share ("die Hälfte der Milch") -->
+                          <!-- KH: the lines "alle Zutaten" adds count too; a line the step takes only a share of shows that share -->
                           <RecipeIngredients
-                            :value="khStepIngredients(index, recipe.recipeIngredient.filter((ing) => {
-                              if (!step.ingredientReferences) return false
-                              return step.ingredientReferences.map((ref) => ref.referenceId).includes(ing.referenceId || '')
-                            }))"
+                            :value="khStepLines(index, step, recipe.recipeIngredient)"
                             :scale="scale"
                             :is-cook-mode="isCookMode"
                             :storage-key="ingredientStorageKey"
@@ -528,7 +525,7 @@ import { alert } from "~/composables/use-toast";
 import RecipeIngredients from "~/components/Domain/Recipe/RecipeIngredients.vue";
 import RecipeIngredientHtml from "~/components/Domain/Recipe/RecipeIngredientHtml.vue";
 import { khStepDisplay } from "~~/kh/app/lib/step-text"; // KH: amounts and timers in the steps (D39, D41, D42)
-import { khStepIngredients } from "~~/kh/app/lib/amounts-store"; // KH: the share of a line a step takes
+import { khStepLines, khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses and its shares
 import { useKhTimeTap } from "~~/kh/app/composables/use-kh-time-tap"; // KH: tap a time to start a timer (D42)
 import { useKhOven } from "~~/kh/app/lib/oven"; // KH: fan-oven bracket in the steps (D43)
 import KhStepPhotos from "~~/kh/app/components/KhStepPhotos.vue"; // KH: tap a step photo to see it large
@@ -809,7 +806,7 @@ function openLinkedNotesSheet(step: RecipeStep) {
 }
 
 function hasLinkedIngredients(step: RecipeStep): boolean {
-  return !!step.ingredientReferences && step.ingredientReferences.length > 0;
+  return khStepRefIds(instructionList.value.indexOf(step), step, isEditForm.value).size > 0; // KH: with the lines "alle Zutaten" adds
 }
 
 function hasLinkedNotes(step: RecipeStep): boolean {

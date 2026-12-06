@@ -1,5 +1,6 @@
 // KH: the amounts' API (D39) as a Mealie API class: a saved recipe's range ends, fixed lines and links in the steps.
 // The types are written by hand like the drafts' (mealie/kh/amounts/schemas.py).
+import type { KhUnit } from "../amounts";
 import { BaseAPI } from "~/lib/api/base/base-clients";
 
 /** An ingredient line's range end or its mark that it never scales, by the line's referenceId. */
@@ -19,17 +20,35 @@ export interface KhStepAmount {
   fraction: number;
 }
 
-/** The share of an ingredient line the step at place STEP takes where it is not the whole line ("die Hälfte der Milch"). */
+/** The amount in a text-only line's own text ("1 l" at 0–3 in "1 l Milch") and what it is. */
+export interface KhLineAmount {
+  start: number;
+  end: number;
+  text: string;
+  quantity: number;
+  unit: KhUnit | null;
+}
+
+/** The share of an ingredient line the step at place STEP takes where it is not the whole line ("die Hälfte der Milch");
+ * AMOUNT only for a line typed as text, so the share shows in its words. */
 export interface KhStepShare {
   step: number;
   referenceId: string;
   fraction: number;
+  amount?: KhLineAmount | null;
+}
+
+/** A line the step at place STEP uses without a link of its own ("alle Zutaten" in a text edited after saving). */
+export interface KhStepLink {
+  step: number;
+  referenceId: string;
 }
 
 export interface KhAmounts {
   extras: KhIngredientExtra[];
   stepAmounts: KhStepAmount[];
   stepShares?: KhStepShare[]; // only a saved recipe's answer has them
+  stepLinks?: KhStepLink[]; // only a saved recipe's answer has them
 }
 
 /** What a draft carries under khAmounts in its recipe JSON; the review may unlink a step link before approving. */

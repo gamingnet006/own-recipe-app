@@ -10,12 +10,28 @@ from sqlalchemy.orm import Session
 
 from mealie.kh.amounts.models import KhIngredientExtra, KhStepAmount
 from mealie.kh.amounts.parse import ensure_extra_units, parse_ingredient, section_title
-from mealie.kh.amounts.schemas import AmountsOut, DraftAmounts, DraftStepAmount, IngredientExtraOut, StepAmountOut
-from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps, recheck_link, yield_from_steps
+from mealie.kh.amounts.schemas import (
+    AmountsOut,
+    DraftAmounts,
+    DraftStepAmount,
+    IngredientExtraOut,
+    StepAmountOut,
+    StepLinkOut,
+    StepShareOut,
+)
+from mealie.kh.amounts.steps import (
+    line_amount,
+    link_all_steps,
+    link_named_lines,
+    link_quantities,
+    link_steps,
+    recheck_link,
+    yield_from_steps,
+)
 from mealie.kh.i18n.locale import DEFAULT_LOCALE, installation_locale
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
-from mealie.schema.recipe.recipe_ingredient import IngredientUnitOut, RecipeIngredient
+from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut, RecipeIngredient
 from mealie.schema.recipe.recipe_step import RecipeStep
 from mealie.services.parser_services._base import DataMatcher
 
@@ -58,23 +74,21 @@ def merge_section_titles(ingredients: list[RecipeIngredient]) -> list[RecipeIngr
     return result
 
 
-def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale: str | None = None) -> ReadAmounts:
-    """Reads the recipe's text-only lines in place, with the group's units and foods, and links the steps' amounts
-    to the lines; adds the extra units of the group's language once first. LOCALE says how numbers are written
-    ("1,000" is a thousand in English); without one the installation's language counts, else German. A line without
-    an amount stays as it was."""
-    ensure_extra_units(repos)
-    locale = locale or installation_locale(repos.session) or DEFAULT_LOCALE
-    yield_from_steps(recipe)
-    recipe.recipe_ingredient = merge_section_titles(recipe.recipe_ingredient)
-    matcher = DataMatcher(repos)
+def parse_text_lines(
+    recipe: RecipeDraft | RecipeOut,
+    units: dict[str, IngredientUnitOut],
+    foods: dict[str, IngredientFoodOut],
+    locale: str,
+) -> tuple[list[IngredientExtraOut], list[str]]:
+    """Reads the recipe's text-only lines in place with UNITS and FOODS; returns the range ends and fixed marks found
+    and the lines without an amount, which stay as they were."""
     extras: list[IngredientExtraOut] = []
     unparsed: list[str] = []
     for index, ingredient in enumerate(recipe.recipe_ingredient):
         if not text_only(ingredient):
             continue
         line = ingredient.note or ""
-        parsed = parse_ingredient(line, matcher.units_by_alias, matcher.foods_by_alias, locale)
+        parsed = parse_ingredient(line, units, foods, locale)
         if parsed.upper is not None or parsed.fixed:
             extras.append(
                 IngredientExtraOut(reference_id=ingredient.reference_id, upper=parsed.upper, fixed=parsed.fixed)
@@ -88,6 +102,20 @@ def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale
         recipe.recipe_ingredient[index] = RecipeIngredient.model_validate(
             ingredient.model_dump() | changes | {"original_text": line, "display": ""}
         )
+    return extras, unparsed
+
+
+def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale: str | None = None) -> ReadAmounts:
+    """Reads the recipe's text-only lines in place, with the group's units and foods, and links the steps' amounts
+    to the lines; adds the extra units of the group's language once first. LOCALE says how numbers are written
+    ("1,000" is a thousand in English); without one the installation's language counts, else German. A line without
+    an amount stays as it was."""
+    ensure_extra_units(repos)
+    locale = locale or installation_locale(repos.session) or DEFAULT_LOCALE
+    yield_from_steps(recipe)
+    recipe.recipe_ingredient = merge_section_titles(recipe.recipe_ingredient)
+    matcher = DataMatcher(repos)
+    extras, unparsed = parse_text_lines(recipe, matcher.units_by_alias, matcher.foods_by_alias, locale)
     link_steps(recipe, matcher.units_by_alias)  # pages read without AI bring no links between steps and ingredients
     links = link_quantities(recipe, matcher.units_by_alias)
     link_all_steps(recipe, links, matcher.units_by_alias)  # "alle Zutaten", "die restlichen Zutaten"
@@ -124,9 +152,20 @@ def save_amounts(session: Session, draft_recipe: dict[str, Any], saved: RecipeOu
     session.commit()
 
 
+def added_links(before: RecipeDraft | RecipeOut, after: RecipeDraft | RecipeOut) -> list[StepLinkOut]:
+    """The lines the steps of AFTER, a linked copy of BEFORE, use beyond their own links."""
+    pairs = enumerate(zip(before.recipe_instructions or [], after.recipe_instructions or [], strict=True))
+    return [
+        StepLinkOut(step=place, reference_id=ref.reference_id)
+        for place, (old, new) in pairs
+        for ref in new.ingredient_references
+        if ref.reference_id and ref.reference_id not in {own.reference_id for own in old.ingredient_references}
+    ]
+
+
 def load_amounts(session: Session, recipe: RecipeOut, units: dict[str, IngredientUnitOut]) -> AmountsOut:
-    """A saved recipe's amounts; the links by step and place, and the shares of the lines its steps take, worked out
-    from the steps as they are now with the group's UNITS."""
+    """A saved recipe's amounts; the links by step and place, and the shares of the lines its steps take and the lines
+    "alle Zutaten" adds to them (D104), worked out from the steps as they are now with the group's UNITS."""
     extras = session.execute(sa.select(KhIngredientExtra).where(KhIngredientExtra.recipe_id == recipe.id)).scalars()
     rows = session.execute(
         sa.select(KhStepAmount)
@@ -134,11 +173,34 @@ def load_amounts(session: Session, recipe: RecipeOut, units: dict[str, Ingredien
         .order_by(KhStepAmount.step, KhStepAmount.start)
     ).scalars()
     steps = [StepAmountOut.model_validate(row) for row in rows]
+    shares, links = steps_on_read(recipe, steps, units, installation_locale(session) or DEFAULT_LOCALE)
     return AmountsOut(
         extras=[IngredientExtraOut.model_validate(row) for row in extras],
         step_amounts=steps,
-        step_shares=link_all_steps(recipe.model_copy(deep=True), steps, units),  # a copy: it may add links
+        step_shares=shares,
+        step_links=links,
     )
+
+
+def steps_on_read(
+    recipe: RecipeDraft | RecipeOut, stored: list[StepAmountOut], units: dict[str, IngredientUnitOut], locale: str
+) -> tuple[list[StepShareOut], list[StepLinkOut]]:
+    """The shares of the lines the steps take and the lines they use beyond their own links (D104), worked out on a
+    copy of RECIPE as it is now, with its STORED step links and the group's UNITS; nothing is stored. A share of a line
+    typed as text carries where the line's amount stands, for the views."""
+    linked = recipe.model_copy(deep=True)
+    parse_text_lines(linked, units, {}, locale)  # lines typed as text in the editor ("1 l Milch") get their amount
+    link_named_lines(linked, units)  # steps written or changed after saving name their lines too
+    # amounts typed into a step after saving ("250 ml Milch") count for the shares; the stored ones win in their step
+    places = {link.step for link in stored}
+    typed = [link for link in link_quantities(linked, units) if link.step not in places]
+    shares = link_all_steps(linked, [*stored, *typed], units)
+    read = {line.reference_id: line.quantity for line in linked.recipe_ingredient}
+    notes = {line.reference_id: line.note or "" for line in recipe.recipe_ingredient if text_only(line)}
+    for share in shares:  # a line typed as text shows a step's share in its own words: "½ l Milch" of "1 l Milch"
+        if share.reference_id in notes:
+            share.amount = line_amount(notes[share.reference_id], read[share.reference_id], units)
+    return shares, added_links(recipe, linked)
 
 
 def delete_amounts(session: Session, recipe_ids: list[UUID4]) -> None:

@@ -9,7 +9,7 @@ timers and two big buttons. Swiping, the arrow keys and the space bar move betwe
         :scale="scale"
         is-cook-mode
         :storage-key="ingredientStorageKey"
-        :highlight-ids="[...stepIngredientIds(current)]"
+        :highlight-ids="[...khStepRefIds(cook.step.value, current)]"
       />
     </aside>
     <div class="kh-cook-main">
@@ -113,7 +113,9 @@ import { useKhTimeTap } from "../composables/use-kh-time-tap";
 import { timersListedInStep } from "../composables/use-kh-timers";
 import { useKhOn } from "../composables/use-kh-addons";
 import { useKhOven } from "../lib/oven";
-import { khStepDisplay, khStepNeeds, stepIngredientIds } from "../lib/step-text";
+import { khStepDisplay, khStepNeeds } from "../lib/step-text";
+import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
+import { khStepRefIds } from "../lib/amounts-store";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 import RecipeIngredients from "~/components/Domain/Recipe/RecipeIngredients.vue";
 import RecipeLastMade from "~/components/Domain/Recipe/RecipeLastMade.vue";
@@ -137,7 +139,8 @@ const area = ref<HTMLElement | null>(null);
 const steps = computed(() => props.recipe.recipeInstructions ?? []);
 const total = computed(() => steps.value.length);
 const current = computed(() => steps.value[props.cook.step.value]);
-const needs = computed(() => (current.value ? khStepNeeds(props.cook.step.value, current.value, props.recipe, props.scale) : []));
+const textParser = useIngredientTextParser(); // made in setup: the computed below may run outside rendering
+const needs = computed(() => (current.value ? khStepNeeds(props.cook.step.value, current.value, props.recipe, props.scale, textParser) : []));
 
 // A new step starts at the top of the page.
 watch(props.cook.step, () => window.scrollTo({ top: 0 }));

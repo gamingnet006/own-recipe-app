@@ -4,6 +4,51 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.10.2] - 2026-12-06
+
+**Kurz gesagt:**
+- **Musik läuft weiter:** Kochheft hält den Ton für die Küchen-Timer bereit, ohne Musik aus anderen Apps anzuhalten; nur ein klingelnder Timer übertönt sie kurz (auch bei stummgeschaltetem iPhone).
+- **Zeiten auf der Prüfseite:** Erkannte Zeiten („Gesamtzeit 15 Min.“) stehen jetzt auch auf der Prüfseite, nicht erst im Rezept.
+- **„Alle Zutaten“ nach dem Bearbeiten:** Ändert man einen Schritt eines gespeicherten Rezepts zu „Alle Zutaten zu einem Teig verrühren“ (oder „die restlichen Zutaten …“), zeigen Kochmodus, Druckansicht und „Du brauchst:“ jetzt die passenden Zutaten.
+- **Zutaten mit Zweck:** Zeilen wie „Öl zum Anbraten“ oder „Puderzucker zum Bestäuben“ gehören nicht mehr zu „alle Zutaten“ oder „die restlichen Zutaten“; ein Schritt, der sie nennt („Öl in der Pfanne erhitzen“), bekommt sie weiter.
+- **Prüfseite:** Das Feld neben der Portionenzahl zeigt „Portionen“ und darunter einen Hinweis („z. B. 4 Portionen oder 12 Muffins“).
+- **Zutaten ohne Menge:** „Butter zum Anbraten“ oder „Öl zum Einfetten“ ohne Zahl gelten nicht mehr als unlesbare Menge und werden beim Umrechnen nicht verändert.
+- **Keine Anleitung gefunden:** „Schritte eintragen“ übernimmt den Entwurf und öffnet den Rezept-Editor gleich bei den Schritten (mit einem leeren ersten Schritt).
+- **Editor aus einem Entwurf:** Unten stehen „Zurück zur Prüfung“ (ohne Speichern zurück zum Entwurf, mit Rückfrage bei Änderungen) und „Speichern und fertig“.
+- **Schritte und Zutaten genauer:** Steht im Schritt eine Menge in einer anderen Einheit („500 ml Milch“ bei „1 l Milch“, „250 g“ bei „1 kg“), zählt sie als Teil der Zeile, und „die restlichen Zutaten“ zeigen den Rest. Zusammengesetzte Namen finden zueinander („Lachs“ und „Lachsfilets“, „Spinat“ und „Rahmspinat“), ohne dass „Butter“ die „Buttermilch“ trifft oder „schlagen“ die „Schlagsahne“. „Frische Petersilie“ wird über „Petersilie“ gefunden. „Die restliche Milch“ oder „den Rest der Milch“ nimmt, was frühere Schritte übrig ließen. Eine im Editor als Text getippte Zeile („1 l Milch“) zeigt im Schritt ihren Anteil („½ l Milch“). „Alle Zutaten für die Soße“ meint nur den Abschnitt „Für die Soße“. Im Editor als Text getippte Zeilen („1 l Milch“) werden dafür gelesen. Der Hinweis „nicht verwendet“ meldet jetzt auch ungenutzte Eier.
+
+- `GET /api/kh/amounts/{id}` also returns `stepLinks` (step place, referenceId): the lines an "all ingredients" or
+  "remaining ingredients" step uses beyond its own links, worked out on read and not stored (D104). One helper
+  (`khStepRefIds`, `khStepLines` in `frontend/kh/app/lib/amounts-store.ts`) merges them with the step's own links for
+  cook mode (Mealie's and Kochheft's), the print view, the recipe page and "Du brauchst:".
+- The all/remaining rule skips purpose lines (`PURPOSE_LINE`: "zum Anbraten/Braten/Einfetten/…/Servieren", "für die
+  Pfanne/Form", "Beilage", "for frying/greasing/serving/garnish/dusting/decorating", "to serve") by food, note or original
+  text; they are not counted as taken for shares.
+- Review page: the yield text field has the placeholder "servings" and a hint below; an empty text still means servings.
+- A line without an amount that says its purpose is fixed (`IngredientExtra.fixed`) like "etwas", so it gets no
+  `amount_unparsed` warning; `PURPOSE_LINE` lives in `mealie/kh/amounts/parse.py`.
+- No-steps banner: "Add steps" runs the "Save and edit" approval (duplicate check, revert on leaving) with `&khFocus=steps`;
+  the editor (`useKhEditorFocus`) scrolls to the steps and, without steps, adds an empty one and focuses it.
+- Editor opened from a draft (`?khDraft`): `KhDraftEditBar` under the notes with "Back to review" (Mealie's close,
+  discard dialog when edited, then the revert) and "Save and finish" (Mealie's save).
+- Steps and lines (`mealie/kh/amounts/steps.py`): an amount in a step converts to the line's unit by Mealie's standard
+  units (`unit_factor`, Mealie's `UnitConverter`), so "500 ml" of "1 l" is half. Names match by stem, else for a
+  capitalized step word as a compound part either way (`lines_named`; the exact name wins, verbs never compound); a
+  note's name skips lowercase words before a capitalized one. "All/remaining ingredients for the X" keeps to the
+  section whose title has X (`section_lines`). On read, text-only lines are parsed on the copy first (`steps_on_read`,
+  `parse_text_lines` in `service.py`). "die restliche/übrige Milch", "der Rest der Milch", "the remaining/rest of the milk" take what earlier
+  steps left (part word `LEFT` in `PART_SHARES`). `stepShares[].amount` (start, end, text, quantity, unit) says where a
+  text-only line's amount stands; `khShareNote` (amounts-store) writes the share into the note with `scaleStepText`,
+  for the step's lines and "Du brauchst:". `unused_ingredients` uses the same name rule; its filler words compare before
+  stemming, since "eine" stems to "ei" and hid unused eggs. Scenario table in `tests/kh/amounts/test_kh_amounts_scenarios.py`.
+
+- Timer sound: the Web Audio context waits on the iOS "ambient" audio session, which mixes with other apps' music; only a
+  ringing alarm switches to "playback" (through the mute switch) and back.
+- Review page: times come from the seconds fields (what recognition fills) like on the recipe page, via `recipeTimes`.
+
+- Cook mode: "Du brauchst:" also on a direct load or reload of a cook step (the text parser is made in the
+  component's setup instead of inside a computed, which ran without Vuetify's locale).
+
 ## [v1.10.1] - 2026-12-06
 
 **Kurz gesagt:**

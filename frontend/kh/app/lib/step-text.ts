@@ -3,7 +3,7 @@
 import { parseTimes, type KhTime } from "./times";
 import { ovenBrackets, type Oven } from "./oven";
 import { splitUnitWord } from "./shopping-items";
-import { khAmounts, khStepShare, khStepText } from "./amounts-store";
+import { khAmounts, khShareNote, khStepRefIds, khStepShare, khStepText, type KhStepRefs } from "./amounts-store";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
 import type { RecipeOut, RecipeIngredient, RecipeStep } from "~/lib/api/types/recipe";
 
@@ -16,22 +16,17 @@ export interface KhStepIngredient {
   shareAmount?: (fraction: number) => string | null;
 }
 
-type StepReferences = { text?: string; ingredientReferences?: { referenceId?: string | null }[] };
+type StepReferences = KhStepRefs & { text?: string };
 
-/** Whether STEP references the ingredient REFERENCEID. */
-function references(step: StepReferences | undefined, referenceId: string): boolean {
-  return !!step?.ingredientReferences?.some(r => r.referenceId === referenceId);
-}
-
-/** The ids of the ingredients STEP references (the ones the wide cook view highlights in its list). */
-export function stepIngredientIds(step: StepReferences | undefined): Set<string> {
-  return new Set((step?.ingredientReferences ?? []).flatMap(r => (r.referenceId ? [r.referenceId] : [])));
+/** Whether STEP at PLACE uses the ingredient REFERENCEID. */
+function references(place: number, step: StepReferences | undefined, referenceId: string): boolean {
+  return khStepRefIds(place, step).has(referenceId);
 }
 
 /** The place of the one step that references REFERENCEID; null if no step or several do (then no amount is
  * shown, since the whole amount would not fit one step). */
 export function onlyStepOf(referenceId: string, steps: StepReferences[]): number | null {
-  const places = steps.flatMap((step, place) => (references(step, referenceId) ? [place] : []));
+  const places = steps.flatMap((step, place) => (references(place, step, referenceId) ? [place] : []));
   return places.length === 1 ? places[0]! : null;
 }
 
@@ -88,7 +83,7 @@ function namedShare(
 ): { fraction: number; end: number } | null {
   let used: number | null = 0; // null once an earlier step named no share, so the rest is unknown
   for (let i = 0; i < place; i++) {
-    if (!references(steps[i], referenceId)) continue;
+    if (!references(i, steps[i], referenceId)) continue;
     const part = partNamed(steps[i]!.text ?? "", names)?.part ?? null;
     used = part === null || used === null ? null : used + (part === REST ? 1 - used : part);
   }
@@ -105,7 +100,7 @@ function amountSpot(ingredient: KhStepIngredient, place: number, text: string, s
     const match = wholeWord(ingredient.names).exec(text);
     return match && ingredient.amount ? { end: match.index + match[0].length, amount: ingredient.amount } : null;
   }
-  if (!references(steps[place], ingredient.referenceId)) return null;
+  if (!references(place, steps[place], ingredient.referenceId)) return null;
   const share = namedShare(ingredient.referenceId, ingredient.names, place, text, steps);
   const amount = share && ingredient.shareAmount?.(share.fraction);
   return share && amount ? { end: share.end, amount } : null;
@@ -171,7 +166,7 @@ export interface KhNeed {
  * ingredients the step references, with the amount for those no other step uses, or the share the step takes (from
  * the server, else as the step text names it: "125 g Mehl"); else the name alone (the whole amount would not fit one of several steps). */
 export function stepNeeds(place: number, step: StepReferences, needs: KhNeed[], steps: StepReferences[]): string[] {
-  const referenced = new Set(step.ingredientReferences?.map(r => r.referenceId));
+  const referenced = khStepRefIds(place, step);
   return needs
     .filter(need => referenced.has(need.referenceId))
     .map((need) => {
@@ -182,24 +177,28 @@ export function stepNeeds(place: number, step: StepReferences, needs: KhNeed[], 
     });
 }
 
-/** The shown amount ("200 g") of ingredient LINE at SCALE; null without a quantity. */
-function lineAmount(line: RecipeIngredient, scale: number): string | null {
-  const { quantity, unit } = useIngredientTextParser().useParsedIngredientText(line, scale, false);
+type TextParser = ReturnType<typeof useIngredientTextParser>;
+
+/** The shown amount ("200 g") of ingredient LINE at SCALE through PARSER; null without a quantity. */
+function lineAmount(parser: TextParser, line: RecipeIngredient, scale: number): string | null {
+  const { quantity, unit } = parser.useParsedIngredientText(line, scale, false);
   return quantity ? `${quantity} ${unit ?? ""}`.trim() : null;
 }
 
-/** The "Du brauchst:" entries of step STEP at place PLACE of RECIPE at SCALE. */
-export function khStepNeeds(place: number, step: RecipeStep, recipe: RecipeOut, scale: number): string[] {
+/** The "Du brauchst:" entries of step STEP at place PLACE of RECIPE at SCALE. PARSER needs Vuetify's locale: a
+ * component makes it in its setup and passes it, since a computed may run outside rendering (a direct page load). */
+export function khStepNeeds(place: number, step: RecipeStep, recipe: RecipeOut, scale: number, parser: TextParser): string[] {
   const needs = (recipe.recipeIngredient ?? []).flatMap((line): KhNeed[] => {
     // a line without a food may start with its unit ("g Zucker", amount in the quantity): the unit joins the amount
     const loose = line.food || line.unit || !line.note ? null : splitUnitWord(line.note);
     const name = line.food?.name ?? loose?.rest ?? line.note;
     if (!line.referenceId || !name) return [];
     const amount = (fraction: number) => {
-      const shown = lineAmount(line, scale * fraction);
+      const shown = lineAmount(parser, line, scale * fraction);
       return shown && loose ? `${shown} ${loose.unit.abbreviation || loose.unit.name}` : shown;
     };
-    return [{ referenceId: line.referenceId, name, names: [name, line.food?.pluralName ?? ""], amount: amount(1), shareAmount: amount }];
+    const shown = khShareNote(place, line) ?? name; // a line typed as text names its share itself ("½ l Milch")
+    return [{ referenceId: line.referenceId, name: shown, names: [name, line.food?.pluralName ?? ""], amount: amount(1), shareAmount: amount }];
   });
   return stepNeeds(place, step, needs, recipe.recipeInstructions ?? []);
 }
@@ -215,13 +214,14 @@ export function khStepTimes(place: number, step: RecipeStep, recipe: RecipeOut, 
  * Call it while a component renders only: the amount text needs Vuetify's locale. */
 export function khStepDisplay(place: number, step: RecipeStep, recipe: RecipeOut, scale: number, oven: Oven | null = null): { html: string; times: KhTime[] } {
   const lines = recipe.recipeIngredient ?? [];
+  const parser = useIngredientTextParser();
   const ingredients = lines.flatMap((line): KhStepIngredient[] => {
     if (!line.referenceId || !line.food) return [];
     return [{
       referenceId: line.referenceId,
       names: [line.food.name, line.food.pluralName ?? ""],
-      amount: lineAmount(line, scale),
-      shareAmount: fraction => lineAmount(line, scale * fraction),
+      amount: lineAmount(parser, line, scale),
+      shareAmount: fraction => lineAmount(parser, line, scale * fraction),
     }];
   });
   const linkedIds = new Set(khAmounts.value.stepAmounts.filter(link => link.step === place).map(link => link.referenceId));

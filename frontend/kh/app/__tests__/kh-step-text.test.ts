@@ -1,8 +1,12 @@
 // KH: tests for the step display text (D41, D42): amount parentheses behind ingredient names under the four
 // conditions of the spec, and the highlighted times, also inside Markdown.
-import { describe, expect, test } from "vitest";
-import { khAmounts } from "../lib/amounts-store";
-import { onlyStepOf, stepDisplay, stepIngredientIds, stepNeeds, timeIndex, timerLabel, type KhNeed, type KhStepIngredient } from "../lib/step-text";
+import { describe, expect, test, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { khAmounts, khShareNote, khStepLines, khStepRefIds } from "../lib/amounts-store";
+import { onlyStepOf, stepDisplay, stepNeeds, timeIndex, timerLabel, type KhNeed, type KhStepIngredient } from "../lib/step-text";
+
+// the share of a text line is written in the reader's language, which needs no Vue setup here
+vi.mock("~/composables/use-global-i18n", () => ({ useGlobalI18n: () => ({ locale: { value: "de-DE" }, t: (key: string) => key }) }));
 
 const butter: KhStepIngredient = { referenceId: "b", names: ["Butter"], amount: "200 g" };
 const ref = (...ids: string[]) => ({ ingredientReferences: ids.map(referenceId => ({ referenceId })) });
@@ -200,20 +204,55 @@ describe("stepNeeds", () => {
     expect(stepNeeds(1, steps[1]!, needs, steps)).toEqual(["150 g Mehl"]);
     khAmounts.value = { extras: [], stepAmounts: [] };
   });
+  test("the lines the server links to \"alle Zutaten\" in an edited step", () => {
+    khAmounts.value = { extras: [], stepAmounts: [], stepLinks: [{ step: 1, referenceId: "m" }, { step: 1, referenceId: "b" }] };
+    const steps = [refText("Den Ofen vorheizen."), refText("Alle Zutaten verrühren.")];
+    expect(stepNeeds(1, steps[1]!, needs, steps)).toEqual(["200 g Butter", "300 g Mehl"]);
+    khAmounts.value = { extras: [], stepAmounts: [] };
+  });
   test("nothing without references", () => {
     expect(stepNeeds(0, ref(), needs, [ref()])).toEqual([]);
     expect(stepNeeds(0, {}, needs, [{}])).toEqual([]);
   });
 });
 
-describe("stepIngredientIds", () => {
+describe("khStepRefIds", () => {
   test("lists the ingredients a step references and ignores empty ids", () => {
     const step = { ingredientReferences: [{ referenceId: "a" }, { referenceId: null }, { referenceId: "b" }] };
-    expect([...stepIngredientIds(step)]).toEqual(["a", "b"]);
+    expect([...khStepRefIds(0, step)]).toEqual(["a", "b"]);
   });
 
   test("a step without references or no step uses none", () => {
-    expect(stepIngredientIds({}).size).toBe(0);
-    expect(stepIngredientIds(undefined).size).toBe(0);
+    expect(khStepRefIds(0, {}).size).toBe(0);
+    expect(khStepRefIds(0, undefined).size).toBe(0);
+  });
+
+  test("adds the lines the server links to \"alle Zutaten\" at the step's place only", () => {
+    khAmounts.value = { extras: [], stepAmounts: [], stepLinks: [{ step: 1, referenceId: "m" }, { step: 1, referenceId: "b" }] };
+    expect([...khStepRefIds(1, ref("b"))]).toEqual(["b", "m"]);
+    expect([...khStepRefIds(0, ref("b"))]).toEqual(["b"]);
+    const lines = [{ referenceId: "b", quantity: 200 }, { referenceId: "m", quantity: 300 }, { referenceId: "o", quantity: 1 }];
+    expect(khStepLines(1, {}, lines).map(line => line.referenceId)).toEqual(["b", "m"]);
+    expect(onlyStepOf("m", [ref(), ref()])).toBe(1);
+    khAmounts.value = { extras: [], stepAmounts: [] };
+  });
+
+  test("a line typed as text shows the step's share in its own words", () => {
+    // "1 l Milch" typed in the editor: the server says where its amount stands, the step shows half of it
+    const amount = { start: 0, end: 3, text: "1 l", quantity: 1, unit: { name: "Liter", abbreviation: "l" } };
+    khAmounts.value = { extras: [], stepAmounts: [], stepShares: [{ step: 0, referenceId: "m", fraction: 0.5, amount }] };
+    const milk = { referenceId: "m", quantity: 0, note: "1 l Milch" };
+    const steps = [refText("500 ml Milch verquirlen.", "m"), refText("Rühren.", "m")];
+    expect(khStepLines(0, steps[0], [milk])[0]?.note).toBe("½ l Milch");
+    expect(khStepLines(1, steps[1], [milk])[0]?.note).toBe("1 l Milch");
+    expect(khShareNote(0, { ...milk, note: "Milch, 1 l" })).toBe("Milch, 1 l"); // the amount must stand where it was read
+    expect(khShareNote(0, { ...milk, quantity: 1 })).toBeUndefined(); // a line with an amount scales as before
+    khAmounts.value = { extras: [], stepAmounts: [] };
+  });
+
+  test("every view of a step's lines goes through it", () => {
+    const source = (path: string) => readFileSync(`app/components/Domain/Recipe/${path}`, "utf8");
+    expect(source("RecipePage/RecipePageParts/RecipePageInstructions.vue")).toContain("khStepLines(index, step, recipe.recipeIngredient)");
+    expect(source("RecipePrintView.vue")).toContain("khStepLines(section.stepOffset + stepIndex, step, props.recipe.recipeIngredient)");
   });
 });

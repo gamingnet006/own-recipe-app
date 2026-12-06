@@ -282,6 +282,8 @@ describe("drafts list and review", () => {
     const id = "0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0";
     expect(approveTarget("testkuchen", "familie", true, id)).toBe(`/g/familie/r/testkuchen?edit=true&khDraft=${id}`);
     expect(approveTarget("testkuchen", "familie", false, id)).toBe("/g/familie/r/testkuchen");
+    // the no-steps banner opens the editor at the steps
+    expect(approveTarget("testkuchen", "familie", true, id, "steps")).toBe(`/g/familie/r/testkuchen?edit=true&khDraft=${id}&khFocus=steps`);
   });
 
   test("amount warnings link nowhere", () => {

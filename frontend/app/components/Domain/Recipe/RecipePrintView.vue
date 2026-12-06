@@ -138,8 +138,9 @@
               class="recipe-step-body"
             />
             <!-- Step Ingredients -->
+            <!-- KH: the step's lines from stepLinkedIngredients, with those "alle Zutaten" adds (D104) -->
             <div
-              v-if="preferences.showLinkedIngredients && step.ingredientReferences && step.ingredientReferences.length > 0"
+              v-if="preferences.showLinkedIngredients && stepLinkedIngredients.has(`${sectionIndex}-${stepIndex}`)"
               class="print-section"
             >
               <h6
@@ -149,7 +150,7 @@
               </h6>
               <div
                 class="step-ingredient-grid"
-                :style="{ gridTemplateRows: `repeat(${Math.ceil(step.ingredientReferences.length / 2)}, min-content)` }"
+                :style="{ gridTemplateRows: `repeat(${Math.ceil((stepLinkedIngredients.get(`${sectionIndex}-${stepIndex}`)?.length ?? 0) / 2)}, min-content)` }"
               >
                 <template
                   v-for="(ingredient, ingredientIndex) in stepLinkedIngredients.get(`${sectionIndex}-${stepIndex}`) ?? []"
@@ -225,7 +226,7 @@ import { ImagePosition, useUserPrintPreferences } from "~/composables/use-users/
 import { ingredientSubstitutionSummary, useFoodPlurality, useIngredientTextParser, useNutritionLabels } from "~/composables/recipes";
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useScaledAmount } from "~/composables/recipes/use-scaled-amount";
-import { khStepIngredients, khStepText } from "~~/kh/app/lib/amounts-store"; // KH: scaled amounts and shares in the steps (D39)
+import { khStepLines, khStepText } from "~~/kh/app/lib/amounts-store"; // KH: scaled amounts, the lines a step uses and its shares (D39)
 
 type IngredientSection = {
   sectionName: string;
@@ -393,16 +394,9 @@ const stepLinkedIngredients = computed(() => {
 
   instructionSections.value.forEach((section, sectionIndex) => {
     section.instructions.forEach((step, stepIndex) => {
-      if (!step.ingredientReferences?.length) {
-        return;
-      }
-
-      const referenceIds = new Set(step.ingredientReferences.map(ref => ref.referenceId));
-      map.set(
-        `${sectionIndex}-${stepIndex}`,
-        // KH: a line the step takes only a share of shows that share ("die Hälfte der Milch")
-        khStepIngredients(section.stepOffset + stepIndex, props.recipe.recipeIngredient.filter(ing => ing.referenceId && referenceIds.has(ing.referenceId))),
-      );
+      // KH: the lines "alle Zutaten" adds count too; a line the step takes only a share of shows that share
+      const lines = khStepLines(section.stepOffset + stepIndex, step, props.recipe.recipeIngredient);
+      if (lines.length) map.set(`${sectionIndex}-${stepIndex}`, lines);
     });
   });
 

@@ -14,7 +14,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
         v-if="draft.status === 'ready'"
         :warnings="draft.warnings"
         :source-url="draft.sourceUrl ?? draft.recipe?.orgURL"
-        @add="review?.addStep()"
+        @add="approve(true, false, 'steps')"
       />
       <BasePageTitle divider>
         <template #title>
@@ -79,7 +79,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
             <!-- D76: "Ergibt 12 Muffins"; the number is saved as servings and yield amount, the text as yield text.
                  It stands where the review shows the yield, as the one place for servings while editing. -->
             <template v-if="draft.status === 'ready' && changes" #yield>
-              <div class="d-flex align-center ga-3 mb-2">
+              <div class="d-flex align-center ga-3">
                 <span class="text-body-1">{{ $t("kh.drafts.yield") }}</span>
                 <v-number-input
                   v-model="yieldAmount"
@@ -92,13 +92,18 @@ recognized (one below the other on a phone, side by side from iPad width), then 
                   :aria-label="$t('recipe.servings')"
                   style="max-width: 5rem"
                 />
+                <!-- an empty text stays empty and means servings, so the placeholder reads "Ergibt 4 Portionen" -->
                 <v-text-field
                   v-model="changes.recipeYield"
                   density="compact"
                   hide-details
                   variant="underlined"
+                  :placeholder="$t('kh.drafts.yield-placeholder')"
                   :aria-label="$t('recipe.yield-text')"
                 />
+              </div>
+              <div class="text-caption text-medium-emphasis mt-n1 mb-2">
+                {{ $t("kh.drafts.yield-hint") }}
               </div>
             </template>
           </KhDraftReview>
@@ -149,7 +154,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       color="warning"
       can-submit
       :submit-text="$t('kh.drafts.approve-anyway')"
-      @submit="approve(duplicates.edit, true)"
+      @submit="approve(duplicates.edit, true, duplicates.focus)"
     >
       <v-card-text>
         <KhDraftWarnings :warnings="duplicates.warnings" />
@@ -194,7 +199,7 @@ const i18n = useI18n();
 const { $globals } = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
-const review = ref<{ addStep: () => void; jump: (target: KhJump) => void } | null>(null);
+const review = ref<{ jump: (target: KhJump) => void } | null>(null);
 const listedWarnings = computed(() => draft.value?.warnings.filter(warning => warning.kind !== "no_steps") ?? []);
 const display = useDisplay();
 const api = useKhDraftsApi();
@@ -206,7 +211,7 @@ const missing = ref(false);
 const loadError = ref<string | null>(null);
 const busy = ref(false);
 const discarding = ref(false);
-const duplicates = reactive({ open: false, edit: false, warnings: [] as KhDraftWarning[] });
+const duplicates = reactive({ open: false, edit: false, focus: "", warnings: [] as KhDraftWarning[] });
 const changes = ref<KhRecipeChanges | null>(null);
 // the step links the review keeps (D39); only a ready draft can change them
 const linkedSteps = computed({
@@ -282,20 +287,21 @@ async function send(body: KhDraftEdit): Promise<boolean> {
   return true;
 }
 
-/** Saves the draft as a recipe with the review's servings and yield and opens it. Possible duplicates found
- * since the recognition are asked about first; FORCE saves anyway. If someone else was quicker, their recipe opens. */
-async function approve(edit: boolean, force = false) {
+/** Saves the draft as a recipe with the review's servings and yield and opens it, in the editor for EDIT (at FOCUS:
+ * "steps" for the no-steps banner). Possible duplicates found since the recognition are asked about first; FORCE saves
+ * anyway. If someone else was quicker, their recipe opens. */
+async function approve(edit: boolean, force = false, focus = "") {
   busy.value = true;
   await pending; // an edit still on its way is part of what is saved
   const { data, error } = await api.approve(id, force, changes.value ?? undefined);
   busy.value = false;
   if (data) {
-    router.push(approveTarget(data.slug, groupSlug, edit, id));
+    router.push(approveTarget(data.slug, groupSlug, edit, id, focus));
     return;
   }
   const answer = requestError(error);
   if (answer.code === "duplicates") {
-    Object.assign(duplicates, { open: true, edit, warnings: answer.warnings ?? [] });
+    Object.assign(duplicates, { open: true, edit, focus, warnings: answer.warnings ?? [] });
   }
   else if (answer.code === "already_approved" && answer.slug) {
     router.push(approveTarget(answer.slug, groupSlug, false));

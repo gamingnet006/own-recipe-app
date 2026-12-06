@@ -127,6 +127,7 @@
             </v-col>
           </v-row>
           <RecipePageFooter v-model="recipe" />
+          <KhDraftEditBar v-if="isEditMode" @back="closeEditor" @save="saveRecipe" /> <!-- KH: editor opened from a draft -->
         </v-card-text>
       </v-card>
       <WakelockSwitch />
@@ -300,6 +301,9 @@ import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on swi
 import { useKhAmounts } from "~~/kh/app/composables/use-kh-amounts"; // KH: explicit, vitest has no Nuxt auto-imports
 import { useKhCook } from "~~/kh/app/composables/use-kh-cook"; // KH: same
 import { useKhDraftRevert } from "~~/kh/app/composables/use-kh-draft-revert"; // KH: same
+import { khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses (D104)
+import { useKhEditorFocus } from "~~/kh/app/composables/use-kh-editor-focus"; // KH: explicit, vitest has no Nuxt auto-imports
+import KhDraftEditBar from "~~/kh/app/components/KhDraftEditBar.vue"; // KH: back to the review or save, under a draft's editor
 import { useNavigationWarning } from "~/composables/use-navigation-warning";
 import { useUnitConversion, useUnitSystem } from "~/composables/recipes";
 
@@ -360,9 +364,8 @@ const displayedRecipe = computed<RecipeOut>(() => {
 
 const notLinkedIngredients = computed(() => {
   return displayedRecipe.value.recipeIngredient.filter((ingredient) => {
-    return !recipe.value.recipeInstructions.some(step =>
-      step.ingredientReferences?.map(ref => ref.referenceId).includes(ingredient.referenceId),
-    );
+    // KH: with the lines "alle Zutaten" adds (D104)
+    return !recipe.value.recipeInstructions.some((step, place) => khStepRefIds(place, step, isEditMode.value).has(ingredient.referenceId ?? ""));
   });
 });
 
@@ -458,9 +461,7 @@ onUnmounted(() => {
 // KH: opened by "Save and edit" on a draft: leaving the editor unsaved turns the recipe back into the draft
 const khDraft = useKhDraftRevert(isEditMode, groupSlug);
 const hasLinkedIngredients = computed(() => {
-  return recipe.value.recipeInstructions.some(
-    step => step.ingredientReferences && step.ingredientReferences.length > 0,
-  );
+  return recipe.value.recipeInstructions.some((step, place) => khStepRefIds(place, step, isEditMode.value).size > 0); // KH: D104
 });
 /** =============================================================
  * Set State onMounted
@@ -520,6 +521,8 @@ watch(isParsing, () => {
  */
 
 const instructionForm = ref<VForm | null>(null);
+// KH: opened from a draft without steps ("Add steps"): start at the steps, with an empty one to type in
+useKhEditorFocus(() => instructionForm.value?.$el, () => recipe.value.recipeInstructions.length, addStep);
 
 async function saveRecipe() {
   if (isEditForm.value) {

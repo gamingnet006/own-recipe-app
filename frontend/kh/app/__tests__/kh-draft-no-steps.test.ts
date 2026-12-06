@@ -1,4 +1,5 @@
 // KH: the banner on a draft without steps: shown only with the no_steps warning, the video button only with a source.
+import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
 import { describe, expect, test } from "vitest";
@@ -24,7 +25,7 @@ describe("KhDraftNoSteps", () => {
     const video = wrapper.find("a[href='https://www.youtube.com/watch?v=abc']");
     expect(video.text()).toBe("Video ansehen");
     expect(video.attributes("rel")).toContain("noopener");
-    expect(wrapper.text()).toContain("Schritt hinzufügen");
+    expect(wrapper.text()).toContain("Schritte eintragen");
   });
 
   test("is hidden without the warning", () => {
@@ -36,9 +37,13 @@ describe("KhDraftNoSteps", () => {
     expect(show({ warnings: [warning("no_steps")], sourceUrl: "javascript:alert(1)" }).text()).not.toContain("Video ansehen");
   });
 
-  test("the add button tells the page", async () => {
+  test("the add button tells the page, which saves and edits at the steps", async () => {
     const wrapper = show({ warnings: [warning("no_steps")] });
     await wrapper.findAll("button").at(-1)!.trigger("click");
     expect(wrapper.emitted("add")).toHaveLength(1);
+    // the same flow as "Save and edit" (duplicate check, revert on leaving), with the focus on the steps
+    const page = readFileSync("kh/app/pages/g/[groupSlug]/drafts/[id].vue", "utf8");
+    expect(page).toContain("@add=\"approve(true, false, 'steps')\"");
+    expect(page).toContain("@submit=\"approve(duplicates.edit, true, duplicates.focus)\"");
   });
 });

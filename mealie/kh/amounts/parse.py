@@ -26,6 +26,15 @@ WORD = re.compile(r"\S+")
 
 FIXED_UNITS = {"prise", "messerspitze", "pinch", "dash"}  # normalized unit names that never scale
 FIXED_WORDS = re.compile(r"\b(?:etwas|nach geschmack|some|to taste|as needed)\b", re.IGNORECASE)
+# a line that says what it is for ("Öl zum Anbraten", "Puderzucker zum Bestäuben", "parsley for garnish") is no part of
+# a dough or batter: "alle Zutaten" and "die restlichen Zutaten" leave it out, only a step naming it links it; without
+# an amount it needs none and never scales, like "etwas"
+PURPOSE_LINE = re.compile(
+    r"\bzum\s+(?:anbraten|braten|einfetten|ausfetten|fetten|bestreuen|bestäuben|servieren|garnieren|frittieren"
+    r"|ausbacken|bepinseln|beträufeln|dekorieren)\b|\bfür\s+(?:die\s+)?(?:pfanne|form)\b|\bbeilagen?\b"
+    r"|\bfor\s+(?:the\s+)?(?:frying|greasing|serving|garnish(?:ing)?|dusting|decorating)\b|\bto\s+serve\b",
+    re.IGNORECASE,
+)
 ABOUT = re.compile(
     r"^(?:ca\.?|circa|etwa|ungefähr|rund|about|approx\.?|approximately|around)\s+(?=\d)", re.IGNORECASE
 )  # "ca. 200 g": the amount follows
@@ -205,8 +214,8 @@ def parse_ingredient(
     how numbers are written. A line without an amount stays as it was, as note."""
     text = ABOUT.sub("", clean(line, locale))
     match = QUANTITY.match(text)
-    if match is None:  # "etwas Öl": only a line without an amount is fixed by its words
-        return ParsedLine(None, None, None, None, line, bool(FIXED_WORDS.search(line)))
+    if match is None:  # "etwas Öl", "Öl zum Anbraten": only a line without an amount is fixed by its words
+        return ParsedLine(None, None, None, None, line, bool(FIXED_WORDS.search(line) or PURPOSE_LINE.search(line)))
     quantity, upper = amount_of(match)
     rest = text[match.end() :]
     unit = None

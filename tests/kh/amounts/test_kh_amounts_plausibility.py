@@ -4,9 +4,10 @@ not below it, and a clean recipe gets none."""
 from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.plausibility import plausibility_warnings
-from mealie.kh.amounts.service import ReadAmounts
+from mealie.kh.amounts.service import ReadAmounts, read_amounts
 from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps
 from mealie.schema.recipe.recipe import RecipeDraft
+from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
 from mealie.services.parser_services._base import DataMatcher
 from tests.kh.amounts.helpers import build_recipe, recognized
 from tests.utils.fixture_schemas import TestUser
@@ -33,6 +34,15 @@ def test_a_clean_recipe_has_no_warnings(german: DataMatcher):
 def test_unparsed_lines(german: DataMatcher):
     recipe = build_recipe(german, ["etwas Öl"], ["Mit etwas Öl braten."])
     assert warnings(recipe, unparsed=("eine Handvoll Nüsse",)) == [("amount_unparsed", "eine Handvoll Nüsse")]
+
+
+def test_a_line_for_a_purpose_needs_no_amount(german: DataMatcher, unique_user: TestUser):
+    # "Butter zum Anbraten" without a number is no line Kochheft failed to read; it is fixed, like "etwas Öl"
+    notes = ["Butter zum Anbraten", "eine Handvoll Nüsse"]
+    recipe = RecipeDraft(name="Testrezept", recipe_ingredient=[RecipeIngredient(note=note) for note in notes])
+    read = read_amounts(unique_user.repos, recipe, "de-DE")
+    assert read.unparsed == ["eine Handvoll Nüsse"]
+    assert [extra.fixed for extra in read.extras] == [True]
 
 
 def test_unusual_amounts(german: DataMatcher):
@@ -121,3 +131,10 @@ def test_a_line_used_in_part_stays_for_the_remaining_ones(german: DataMatcher):
 
 def test_without_steps_no_ingredient_counts_as_unused(german: DataMatcher):
     assert of_kind(warnings(build_recipe(german, ["3 Eier", "250 g Mehl"], [])), "ingredient_unused") == []
+
+
+def test_a_line_for_a_purpose_is_not_unused(german: DataMatcher):
+    # "alle Zutaten" leaves the oil out, and the oil needs no step of its own
+    recipe = build_recipe(german, ["250 g Mehl", "1 EL Öl zum Einfetten der Pfanne"], ["Alle Zutaten verrühren."])
+    link_all_steps(recipe, [], german.units_by_alias)
+    assert of_kind(warnings(recipe), "ingredient_unused") == []

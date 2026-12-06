@@ -3,9 +3,10 @@ over a day, temperatures out of an oven's range, ingredients no step uses, and u
 
 import re
 
-from mealie.db.models.recipe.ingredient import IngredientUnitModel
+from mealie.db.models.recipe.ingredient import IngredientFoodModel, IngredientUnitModel
 from mealie.kh.amounts.parse import stem
 from mealie.kh.amounts.service import ReadAmounts
+from mealie.kh.amounts.steps import for_purpose, lines_named
 from mealie.kh.drafts.schemas import DraftWarning
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
@@ -35,14 +36,12 @@ IMPERIAL_WORDS = re.compile(
     re.IGNORECASE,
 )
 LETTERS = re.compile(r"[^\W\d_]{2,}")  # words of two letters or more, without numbers
-# Shortest word that counts as part of a compound ("Lachs" in "Lachsfilets"); shorter ones ("Ei") would match
-# inside too many other words
-MIN_COMPOUND_PART = 4
 # Most words of a line without amount that still only names a seasoning ("Salz, Pfeffer");
 # "eine Handvoll Nüsse" has three
 BARE_NAME_WORDS = 2
+# normalized, not stemmed: the stem of "eine" is "ei", the egg's
 FILLERS = {
-    stem(word)
+    IngredientFoodModel.normalize(word)
     for word in (
         "etwas",
         "und",
@@ -111,12 +110,6 @@ def unusual_temperatures(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
     return found
 
 
-def _part_of(part: str, word: str) -> bool:
-    """True if PART is WORD or begins or ends it as a compound part ("lachs" in "lachsfilets", "spinat" in
-    "rahmspinat"); parts shorter than MIN_COMPOUND_PART only count whole."""
-    return part == word or (len(part) >= MIN_COMPOUND_PART and (word.startswith(part) or word.endswith(part)))
-
-
 def bare_name(line: str) -> bool:
     """True for a line that only names something, "Pfeffer" or "Salz, Pfeffer": without an amount it means "to
     taste", so it is no line Kochheft failed to read. Up to BARE_NAME_WORDS words and no digit."""
@@ -124,21 +117,21 @@ def bare_name(line: str) -> bool:
 
 
 def unused_ingredients(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
-    """Lines whose name no step uses, compared by stem and compound parts either way ("Lachs" in the step,
+    """Lines whose name no step uses, compared like the links by name (lines_named: "Lachs" in the step,
     "Lachsfilets TK" in the list); filler words such as "etwas" name nothing. A line a step is linked to counts as
-    used ("alle Zutaten verrühren")."""
+    used ("alle Zutaten verrühren"), and a line for a purpose ("Öl zum Anbraten") needs no step of its own."""
     steps = recipe.recipe_instructions or []
     if not any(step.text.strip() for step in steps):
         return []  # without steps the review says so once ("no_steps"), not once per ingredient
-    used = {stem(word) for step in steps for word in LETTERS.findall(step.text)}
+    used = {word for step in steps for word in LETTERS.findall(step.text)}
     linked = {ref.reference_id for step in steps for ref in step.ingredient_references}
     found = []
     for ingredient in recipe.recipe_ingredient:
-        if ingredient.reference_id in linked:
+        if ingredient.reference_id in linked or for_purpose(ingredient):
             continue
         name = ingredient.food.name if ingredient.food else ingredient.note or ""
-        names = {stem(word) for word in LETTERS.findall(name)} - FILLERS
-        if names and not any(_part_of(a, b) or _part_of(b, a) for a in names for b in used):
+        names = {stem(word) for word in LETTERS.findall(name) if IngredientFoodModel.normalize(word) not in FILLERS}
+        if names and not any(lines_named(word, [(ingredient, names)]) for word in used):
             found.append(DraftWarning(kind="ingredient_unused", name=name))
     return found
 

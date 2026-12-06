@@ -225,9 +225,10 @@ export function bulkChanges(draft: KhDraft, categories: KhCategoryRef[], canCrea
 }
 
 /** Where approving leads: the saved recipe, in Mealie's edit mode for "Save and edit"; khDraft lets the recipe page
- * take the approval back when the editor is left without saving. */
-export function approveTarget(slug: string, groupSlug: string, edit: boolean, draftId = ""): string {
-  return `/g/${groupSlug}/r/${slug}${edit ? `?edit=true${draftId ? `&khDraft=${draftId}` : ""}` : ""}`;
+ * take the approval back when the editor is left without saving, FOCUS ("steps") says where the editor starts. */
+export function approveTarget(slug: string, groupSlug: string, edit: boolean, draftId = "", focus = ""): string {
+  if (!edit) return `/g/${groupSlug}/r/${slug}`;
+  return `/g/${groupSlug}/r/${slug}?edit=true${draftId ? `&khDraft=${draftId}` : ""}${focus ? `&khFocus=${focus}` : ""}`;
 }
 
 /** Where a hint on a possible duplicate leads: the saved recipe, else the other draft; nowhere for a hint on what

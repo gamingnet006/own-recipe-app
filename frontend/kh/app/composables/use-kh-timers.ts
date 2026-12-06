@@ -137,12 +137,20 @@ export function formatTimeLeft(seconds: number): string {
 }
 
 let audio: AudioContext | undefined;
+let alarmOn = false; // a ringing alarm holds the playback channel until it stops
 
-/** Allows sounds: iOS only plays Web Audio that was started by a tap, so call this from a tap. */
-export function unlockAudio(): void {
-  // The "playback" channel ignores the iPhone's mute switch (Safari 17+); without it the alarm stays silent there.
+/** Puts iOS audio (Safari 17+) on CHANNEL: "ambient" mixes with other apps, so their music keeps playing; "playback"
+ * ignores the mute switch but stops other audio, so only a ringing alarm uses it. */
+function setAudioChannel(channel: "ambient" | "playback"): void {
+  if (channel === "ambient" && alarmOn) return; // a tap while it rings must not quieten it
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = "playback";
+  if (session) session.type = channel;
+}
+
+/** Allows sounds: iOS only plays Web Audio that was started by a tap, so call this from a tap. Waits on the ambient
+ * channel, so music from other apps keeps playing. */
+export function unlockAudio(): void {
+  setAudioChannel("ambient");
   audio ??= new AudioContext();
   void audio.resume();
 }
@@ -164,12 +172,19 @@ export function startAlarm(): () => void {
     beep();
     navigator.vibrate?.(VIBRATION_PATTERN);
   };
+  alarmOn = true;
+  setAudioChannel("playback"); // the alarm rings through the mute switch and over other music
   round();
   const rounds = setInterval(round, ALARM_ROUND_MS);
-  const limit = setTimeout(() => clearInterval(rounds), ALARM_MAX_MS);
-  return () => {
+  const quiet = () => {
     clearInterval(rounds);
+    alarmOn = false;
+    setAudioChannel("ambient"); // the other app's music may play on
+  };
+  const limit = setTimeout(quiet, ALARM_MAX_MS);
+  return () => {
     clearTimeout(limit);
+    quiet();
   };
 }
 

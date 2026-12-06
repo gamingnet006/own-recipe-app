@@ -85,6 +85,47 @@ def test_the_views_get_the_shares(api_client: TestClient, unique_user: TestUser)
     assert amounts_of(api_client, unique_user, recipe)["stepShares"] == []
 
 
+def linked_names(german: DataMatcher, lines: list[str], steps: list[str]) -> list[list[str]]:
+    """The names of the lines each step is linked to after the links by name and "alle Zutaten"."""
+    recipe = build_recipe(german, lines, steps)
+    link_steps(recipe, german.units_by_alias)
+    link_all_steps(recipe, [], german.units_by_alias)
+    names = {line.reference_id: line.food.name if line.food else line.note for line in recipe.recipe_ingredient}
+    return [
+        [names[ref.reference_id] for ref in step.ingredient_references] for step in recipe.recipe_instructions or []
+    ]
+
+
+def test_all_and_rest_skip_lines_for_a_purpose(german: DataMatcher):
+    # "Öl zum Anbraten" is no part of the batter; a step naming the oil still links it
+    lines = [*PANCAKE, "1 EL Öl zum Anbraten"]
+    batter, fry = "Alle Zutaten zu einem Teig verrühren.", "Öl in der Pfanne erhitzen."
+    assert linked_names(german, lines, [batter, fry]) == [["Milch", "Ei", "Mehl"], ["Öl zum Anbraten"]]
+    assert linked_names(german, lines, ["Die Milch mit den Eiern verquirlen.", REST]) == [["Milch", "Ei"], ["Mehl"]]
+    assert shares(german, lines, ["Die Hälfte der Milch erwärmen.", REST]) == [(0, "Milch", 0.5), (1, "Milch", 0.5)]
+    english = ["500 ml milk", "oil for frying", "parsley, to serve"]
+    assert linked_names(german, english, ["Mix all ingredients."]) == [["milk"]]
+
+
+def test_the_views_get_links_of_an_edited_all_step(api_client: TestClient, unique_user: TestUser):
+    # a step edited after saving to "alle Zutaten" gets its lines on read, not stored (D104), without the frying oil
+    slug = api_client.post("/api/recipes", json={"name": f"Crêpes {uuid4()}"}, headers=unique_user.token).json()
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    notes = ["250 ml Milch", "2 Eier", "125 g Mehl", "1 EL Öl zum Anbraten"]
+    refs = [str(uuid4()) for _ in notes]
+    recipe["recipeIngredient"] = [{"note": note, "referenceId": ref} for note, ref in zip(notes, refs, strict=True)]
+    recipe["recipeInstructions"] = [{"text": "Den Teig ruhen lassen."}, {"text": "In der Pfanne backen."}]
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    assert amounts_of(api_client, unique_user, recipe)["stepLinks"] == []
+    recipe["recipeInstructions"][0]["text"] = "Alle Zutaten zu einem Teig verrühren."
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    amounts = amounts_of(api_client, unique_user, recipe)
+    assert [(link["step"], link["referenceId"]) for link in amounts["stepLinks"]] == [(0, ref) for ref in refs[:3]]
+    assert amounts["stepShares"] == []
+    saved = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    assert saved["recipeInstructions"][0]["ingredientReferences"] == []  # computed, not stored
+
+
 def test_whole_amount_is_linked(german: DataMatcher):
     assert links(german, ["250 g Mehl"], ["250 g Mehl unterrühren."]) == [(0, 5, "250 g", 1)]
 
@@ -208,3 +249,26 @@ def test_a_new_unit_drops_the_links(api_client: TestClient, unique_user: TestUse
     recipe["recipeIngredient"][0]["unit"] = recipe["recipeIngredient"][1]["unit"]  # 250 g Mehl → 250 EL
     recipe = api_client.put(f"/api/recipes/{recipe['slug']}", json=recipe, headers=unique_user.token).json()
     assert [link["text"] for link in amounts_of(api_client, unique_user, recipe)["stepAmounts"]] == ["2 EL"]
+
+
+def test_a_hand_written_recipe_gets_its_steps_lines_and_shares_on_read(api_client: TestClient, unique_user: TestUser):
+    # written in the editor, never read as a draft: names and amounts in the steps still link and share (D104)
+    slug = api_client.post("/api/recipes", json={"name": f"Pfannkuchen {uuid4()}"}, headers=unique_user.token).json()
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    notes = ["1 l Milch", "3 Eier", "250 g Mehl", "1 EL Öl zum Anbraten"]
+    refs = [str(uuid4()) for _ in notes]
+    recipe["recipeIngredient"] = [{"note": note, "referenceId": ref} for note, ref in zip(notes, refs, strict=True)]
+    recipe["recipeInstructions"] = [
+        {"text": "500 ml Milch mit den Eiern verquirlen."},
+        {"text": "Die restlichen Zutaten unterrühren."},
+        {"text": "Das Öl erhitzen und backen."},
+    ]
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    amounts = amounts_of(api_client, unique_user, recipe)
+    links = {(link["step"], link["referenceId"]) for link in amounts["stepLinks"]}
+    milk, eggs, flour, oil = refs
+    assert links == {(0, milk), (0, eggs), (1, milk), (1, flour), (2, oil)}
+    shares = {(share["step"], share["referenceId"]): share["fraction"] for share in amounts["stepShares"]}
+    assert shares == {(0, milk): 0.5, (1, milk): 0.5}
+    # the line is text, so each share says where its amount stands for the views ("½ l Milch")
+    assert {(share["amount"]["text"], share["amount"]["quantity"]) for share in amounts["stepShares"]} == {("1 l", 1)}

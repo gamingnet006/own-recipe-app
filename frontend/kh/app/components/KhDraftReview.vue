@@ -104,7 +104,7 @@ draft run; nothing else from a draft is put into the page as HTML. -->
         </KhEditableLine>
       </li>
       <!-- a new step goes after the last one: the server appends when the index is one past the end -->
-      <li v-if="editable && isActive('step', stepCount)" ref="newStepRow">
+      <li v-if="editable && isActive('step', stepCount)">
         <KhEditableLine
           editable
           active
@@ -128,6 +128,7 @@ import RecipeYield from "~/components/Domain/Recipe/RecipeYield.vue";
 import { useStaticRoutes } from "~/composables/api";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 import { draftAmounts } from "../composables/use-kh-drafts";
+import { recipeTimes } from "../composables/use-kh-recipe";
 import { stepSegments } from "../lib/amounts";
 import { editBody, shortSource, sourceHref, type KhDraftEdit, type KhJump, type KhEditTarget } from "../lib/draft-edit";
 import { khAmounts } from "../lib/amounts-store";
@@ -145,8 +146,6 @@ function isActive(kind: KhEditTarget["kind"], index?: number): boolean {
   return open?.kind === kind && (open.kind === "name" || open.index === index);
 }
 
-/** Opens the field for a new step after the last one (the banner on a draft without steps uses it). */
-const newStepRow = ref<HTMLElement | null>(null);
 const root = ref<HTMLElement | null>(null);
 defineExpose({
   /** Scrolls to the ingredient line or the steps a hint is about and focuses it. */
@@ -155,13 +154,6 @@ defineExpose({
     const row = root.value?.querySelector<HTMLElement>(place);
     row?.scrollIntoView({ block: "center" });
     (row?.querySelector<HTMLElement>("button") ?? row)?.focus();
-  },
-  async addStep() {
-    open("step", stepCount.value);
-    await nextTick();
-    const field = newStepRow.value?.querySelector("textarea");
-    field?.focus();
-    field?.scrollIntoView({ block: "center" });
   },
 });
 
@@ -189,9 +181,8 @@ const image = computed(() => (props.recipe.id && props.recipe.image ? recipeImag
 const slots = useSlots();
 const facts = computed(() => [
   { label: i18n.t("recipe.servings"), value: slots.yield ? undefined : props.recipe.recipeServings }, // field in the slot
-  { label: i18n.t("recipe.total-time"), value: props.recipe.totalTime },
-  { label: i18n.t("recipe.prep-time"), value: props.recipe.prepTime },
-  { label: i18n.t("recipe.perform-time"), value: props.recipe.performTime },
+  // the times as the recipe page shows them: the seconds fields first (what recognition fills), else Mealie's text
+  ...recipeTimes(props.recipe, i18n.locale.value).map(time => ({ label: i18n.t(`recipe.${time.key}-time`), value: time.value })),
 ].filter(fact => fact.value));
 
 const links = computed(() => draftAmounts(props.recipe).stepAmounts);

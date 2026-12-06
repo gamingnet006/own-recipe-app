@@ -1,4 +1,5 @@
-<!-- KH: the banner at the top of a draft whose recognition found no steps: look at the video yourself, or add the steps. -->
+<!-- KH: the banner at the top of a draft whose recognition found no steps: look at the video yourself, or add the steps
+(the page saves the draft and opens the recipe editor at its steps). -->
 <template>
   <v-alert
     v-if="show"
@@ -14,7 +15,7 @@
         {{ t("kh.drafts.no-steps-banner.video") }}
       </v-btn>
       <v-btn variant="outlined" @click="emit('add')">
-        {{ t("kh.drafts.edit.add-step") }}
+        {{ t("kh.drafts.no-steps-banner.add") }}
       </v-btn>
     </div>
   </v-alert>

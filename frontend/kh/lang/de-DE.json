@@ -123,7 +123,8 @@
       "no-steps-banner": {
         "title": "Keine Anleitung gefunden",
         "body": "Im Video und in der Beschreibung stehen keine Arbeitsschritte. Schau dir das Video selbst an und trag die Schritte ein.",
-        "video": "Video ansehen"
+        "video": "Video ansehen",
+        "add": "Schritte eintragen"
       },
       "warning-group": {
         "unused": "{n} Zutat kommt in keinem Schritt vor | {n} Zutaten kommen in keinem Schritt vor",
@@ -160,6 +161,12 @@
       "shortcut-link": "Kochheft einrichten",
       "type-yourself-short": "Selbst eintippen",
       "yield": "Ergibt",
+      "yield-placeholder": "Portionen",
+      "yield-hint": "Anzahl und Einheit, z. B. 4 Portionen oder 12 Muffins",
+      "edit-bar": {
+        "back": "Zurück zur Prüfung",
+        "save": "Speichern und fertig"
+      },
       "discard-this": "Diesen Entwurf verwerfen",
       "tags": {
         "title": "Schlagworte",
@@ -1344,6 +1351,16 @@
         "github": {
           "title": "An die Entwickler",
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
+        }
+      },
+      "v1-10-2": {
+        "steps": {
+          "title": "Kochmodus kennt jede Zutat",
+          "text": "Auch bei selbst geschriebenen oder geänderten Rezepten zeigt jeder Schritt seine Zutaten: „die Hälfte der Milch“, „die restlichen Zutaten“, „alle Zutaten für die Soße“. Öl zum Anbraten und Ähnliches bleibt außen vor."
+        },
+        "music": {
+          "title": "Musik läuft weiter",
+          "text": "Kochheft hält deine Musik nicht mehr an. Nur ein klingelnder Timer übertönt sie kurz. Aus einem Entwurf heraus bringen dich unten „Zurück zur Prüfung“ und „Speichern und fertig“ weiter."
         }
       },
       "v1-10-1": {

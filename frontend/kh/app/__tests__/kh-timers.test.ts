@@ -275,12 +275,19 @@ function fakeAudio(state = "running") {
   return { made, resume };
 }
 
-test("unlocking sound puts iOS audio on the playback channel, so the mute switch does not silence it", async () => {
+test("unlocking sound keeps other apps' music playing; only a ringing alarm takes the playback channel", async () => {
   const audioSession = { type: "auto" };
   vi.stubGlobal("navigator", { vibrate: vi.fn(), audioSession });
   fakeAudio();
-  (await fresh()).unlockAudio();
+  const { unlockAudio, startAlarm } = await fresh();
+  unlockAudio();
+  expect(audioSession.type).toBe("ambient"); // mixes with music, so a tap on the page does not pause it
+  const stop = startAlarm();
+  expect(audioSession.type).toBe("playback"); // rings through the mute switch
+  unlockAudio(); // a tap while it rings (a second timer started) keeps it ringing through
   expect(audioSession.type).toBe("playback");
+  stop();
+  expect(audioSession.type).toBe("ambient");
 });
 
 test("after a reload the first tap anywhere unlocks sound, and a beep wakes a suspended audio context", async () => {

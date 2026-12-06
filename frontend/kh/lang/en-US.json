@@ -123,7 +123,8 @@
       "no-steps-banner": {
         "title": "No instructions found",
         "body": "The video and its description contain no steps. Watch the video yourself and add the steps.",
-        "video": "Watch video"
+        "video": "Watch video",
+        "add": "Add steps"
       },
       "warning-group": {
         "unused": "{n} ingredient is not used in any step | {n} ingredients are not used in any step",
@@ -160,6 +161,12 @@
       "shortcut-link": "Set up @:{'kh.app.name'}",
       "type-yourself-short": "Type it yourself",
       "yield": "Makes",
+      "yield-placeholder": "servings",
+      "yield-hint": "Number and what it counts, e.g. 4 servings or 12 muffins",
+      "edit-bar": {
+        "back": "Back to review",
+        "save": "Save and finish"
+      },
       "discard-this": "Discard this draft",
       "tags": {
         "title": "Tags",
@@ -1344,6 +1351,16 @@
         "github": {
           "title": "To the developers",
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
+        }
+      },
+      "v1-10-2": {
+        "steps": {
+          "title": "Cook mode knows every ingredient",
+          "text": "Hand-written and edited recipes show each step's ingredients too: \"half the milk\", \"the remaining ingredients\", \"all ingredients for the sauce\". Oil for frying and the like stays out."
+        },
+        "music": {
+          "title": "Your music keeps playing",
+          "text": "Cookbook no longer pauses your music; only a ringing timer sounds over it briefly. Coming from a draft, \"Back to review\" and \"Save and finish\" at the bottom take you on."
         }
       },
       "v1-10-1": {
