@@ -17,7 +17,7 @@ from mealie.kh.drafts.schemas import DraftError
 from mealie.kh.features.settings import KhSettings
 
 MEDIA_FILE = "media"  # the recording inside the draft's folder, deleted once it is transcribed
-LANGUAGE = "de"
+LANGUAGE = "de"  # own recordings; video sound passes None so Whisper detects the language (English posts)
 # A long recording on a small host takes minutes; only the wait for the answer is long
 READ_TIMEOUT_SECONDS = 1800
 TIMEOUT = httpx.Timeout(connect=10, read=READ_TIMEOUT_SECONDS, write=600, pool=10)
@@ -77,27 +77,32 @@ def store_media(draft_id: UUID4 | str, source: BinaryIO, max_mb: int) -> None:
             write(chunk)
 
 
-async def _ask(client: httpx.AsyncClient, draft_id: UUID4 | str, filename: str, model: str) -> httpx.Response:
+async def _ask(
+    client: httpx.AsyncClient, draft_id: UUID4 | str, filename: str, model: str, language: str | None
+) -> httpx.Response:
     with media_path(draft_id).open("rb") as recording:
         return await client.post(
             "/v1/audio/transcriptions",
-            data={"model": model, "language": LANGUAGE, "response_format": "json"},
+            data={"model": model, "response_format": "json"} | ({"language": language} if language else {}),
             files={"file": (filename, recording)},
         )
 
 
-async def transcribe(draft_id: UUID4 | str, filename: str, settings: KhSettings) -> str:
+async def transcribe(
+    draft_id: UUID4 | str, filename: str, settings: KhSettings, language: str | None = LANGUAGE
+) -> str:
     """The text of the draft's recording. A server that does not know the model yet (404) is told to download it
-    once and asked again. Raises WhisperError with the code to show."""
+    once and asked again. LANGUAGE None lets Whisper detect it (video posts may be English). Raises WhisperError with
+    the code to show."""
     model = whisper_model(settings)
     try:
         async with httpx.AsyncClient(
             base_url=settings.whisper_url or "", transport=TRANSPORT, timeout=TIMEOUT
         ) as client:
-            response = await _ask(client, draft_id, filename, model)
+            response = await _ask(client, draft_id, filename, model, language)
             if response.status_code == 404:
                 await client.post(f"/v1/models/{model}")
-                response = await _ask(client, draft_id, filename, model)
+                response = await _ask(client, draft_id, filename, model, language)
     except httpx.TimeoutException as error:
         raise WhisperError(DraftError.whisper_timeout) from error
     except httpx.TransportError as error:

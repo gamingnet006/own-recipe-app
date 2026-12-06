@@ -162,6 +162,7 @@ def test_a_description_without_a_recipe_fetches_the_sound_and_adds_the_transcrip
     paths = [request.url.path for request in seen]
     assert paths == ["/api/fetch", "/api/fetch", AUDIO_PATH, "/v1/audio/transcriptions"]
     assert seen[2].headers["authorization"] == f"Bearer {TOKEN}"  # the one-time download is asked with the token too
+    assert b'name="language"' not in seen[3].content  # no language given: Whisper detects German or English itself
     assert not (draft_dir(draft["id"]) / whisper.MEDIA_FILE).exists()  # the sound is gone once transcribed
 
 

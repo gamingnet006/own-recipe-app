@@ -205,7 +205,7 @@ async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
         await download_audio(draft.id, post["audio_url"], settings)
         set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
         try:
-            transcript = (await transcribe(draft.id, "video.m4a", settings)).strip()
+            transcript = (await transcribe(draft.id, "video.m4a", settings, language=None)).strip()
         finally:
             media_path(draft.id).unlink(missing_ok=True)
         text = "\n\n".join(part for part in (text, transcript) if part)
