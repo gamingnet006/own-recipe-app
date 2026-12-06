@@ -28,6 +28,7 @@ from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStatus
 from mealie.kh.drafts.text_format import parse_kochheft_text
 from mealie.kh.drafts.video import is_video_link
+from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, looks_like_recipe
 from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe
 from mealie.kh.features.settings import get_kh_settings
@@ -77,7 +78,7 @@ def error_code(ex: Exception) -> DraftError:
         return DraftError.ai_not_configured
     if isinstance(ex, NoRecipeDataError) or (isinstance(ex, HTTPException) and ex.status_code == 400):
         return DraftError.no_recipe_data
-    if isinstance(ex, WhisperError):
+    if isinstance(ex, WhisperError | VideoHelperError):
         return ex.code
     if isinstance(ex, VideoLinkError):
         return DraftError.video_link
@@ -163,19 +164,56 @@ async def build(
     ), True
 
 
+def cap_text(text: str) -> str:
+    """TEXT cut with a note when it is over the draft text limit."""
+    limit = get_kh_settings().draft_max_text
+    return text if len(text) <= limit else text[: limit - len(TRUNCATED_NOTE)] + TRUNCATED_NOTE
+
+
 async def transcribe_recording(draft: DraftOut, session: Session) -> DraftOut:
     """A draft that waits for the transcript of its recording gets it as its text, and the recording is deleted.
     An empty transcript counts as no recipe found; one over the text limit is cut with a note."""
     set_fields(session, draft.id, status=DraftStatus.working)  # restarts the interruption clock for a long wait
-    settings = get_kh_settings()
-    text = (await transcribe(draft.id, draft.source_note or "recording", settings)).strip()
+    text = (await transcribe(draft.id, draft.source_note or "recording", get_kh_settings())).strip()
     if not text:
         raise NoRecipeDataError()
-    if len(text) > settings.draft_max_text:
-        text = text[: settings.draft_max_text - len(TRUNCATED_NOTE)] + TRUNCATED_NOTE
+    text = cap_text(text)
     set_fields(session, draft.id, source_text=text)
     media_path(draft.id).unlink(missing_ok=True)  # a duplicate job may have removed it already
     return draft.model_copy(update={"source_text": text})
+
+
+def video_helper_link(draft: DraftOut) -> bool:
+    """Whether the draft is a link to a video site that the video helper is set up to read."""
+    return (
+        draft.source_type == DraftSource.link
+        and get_kh_settings().video_helper_on
+        and is_video_link(draft.source_url or "")
+    )
+
+
+async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
+    """A link draft with a video link becomes a text draft (D103): the helper's title and description are the text;
+    without a recipe in them and with Whisper set up, the sound is fetched, transcribed and appended. The link stays
+    the draft's source_url. Nothing at all to read counts as no recipe found."""
+    settings = get_kh_settings()
+    url = draft.source_url or ""
+    post = await fetch_post(url, settings)
+    text = "\n\n".join(part for part in (post["title"], post["description"]) if part)
+    if not looks_like_recipe(text) and settings.whisper_url:
+        post = await fetch_post(url, settings, audio=True)
+        await download_audio(draft.id, post["audio_url"], settings)
+        set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
+        try:
+            transcript = (await transcribe(draft.id, "video.m4a", settings)).strip()
+        finally:
+            media_path(draft.id).unlink(missing_ok=True)
+        text = "\n\n".join(part for part in (text, transcript) if part)
+    if not text:
+        raise NoRecipeDataError()
+    text = cap_text(text)
+    set_fields(session, draft.id, source_type=DraftSource.text, source_text=text)
+    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text})
 
 
 # One semaphore per event loop (a semaphore must not be shared between loops), rebuilt when the limit changes.
@@ -227,10 +265,16 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
             return
         ai = AIRecipeService(repos, user, household, translator=translator)
         used_providers.set([])  # the priority list notes each provider that answers (D39)
+        from_video = False
         try:
             if draft.source_type == DraftSource.text and not draft.source_text and media_path(draft_id).exists():
                 draft = await transcribe_recording(draft, session)
+            elif video_helper_link(draft):
+                draft = await video_to_text(draft, session)
+                from_video = True
             recipe, used_ai = await build(draft, ai, repos, translator, heartbeat(session, draft_id))
+            if from_video and not recipe.org_url:
+                recipe.org_url = draft.source_url  # the text came from the video link: it stays the recipe's source
             add_rule_tags(recipe, repos.tags.get_all())  # tags from the rules, only the group's existing ones
             amounts = read_amounts(repos, recipe)  # German amounts, without AI (D39)
             recognized = recipe.model_dump(mode="json", by_alias=True)

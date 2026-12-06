@@ -13,6 +13,7 @@ import {
   errorText,
   fileSummary,
   importRedirectTarget,
+  asksForTextInstead,
   isVideoLink,
   NO_AI_ERROR,
   originLabel,
@@ -77,6 +78,14 @@ describe("importRedirectTarget", () => {
   });
 });
 
+describe("asksForTextInstead", () => {
+  test("a video link needs text or a photo, unless the video helper is set up", () => {
+    expect(asksForTextInstead("https://youtu.be/1", false)).toBe(true);
+    expect(asksForTextInstead("https://youtu.be/1", true)).toBe(false);
+    expect(asksForTextInstead("https://example.org/kuchen", false)).toBe(false);
+  });
+});
+
 describe("isVideoLink", () => {
   test("links to video sites and their subdomains are video links", () => {
     for (const url of ["https://www.instagram.com/reel/x", "https://vm.tiktok.com/a", "https://youtu.be/1",
@@ -122,7 +131,7 @@ describe("texts", () => {
   });
 
   test("the recording errors have their own texts, a recording is titled by its file name", () => {
-    for (const code of ["whisper_unreachable", "whisper_timeout", "whisper_failed", "media_too_large", "media_not_configured", "not_audio_video"]) {
+    for (const code of ["whisper_unreachable", "whisper_timeout", "whisper_failed", "video_helper_unreachable", "video_helper_failed", "media_too_large", "media_not_configured", "not_audio_video"]) {
       expect(errorText(code, t)).toBe(`kh.drafts.error.${code}`);
     }
     expect(draftTitle({ recipe: null, sourceUrl: null, sourceNote: "oma.m4a", sourceText: null } as KhDraft)).toBe("oma.m4a");

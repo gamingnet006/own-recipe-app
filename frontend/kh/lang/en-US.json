@@ -83,6 +83,8 @@
         "whisper_unreachable": "The speech recognition (Whisper) does not answer. Is it running?",
         "whisper_timeout": "The speech recognition took too long. Try a shorter recording.",
         "whisper_failed": "The speech recognition could not read this recording.",
+        "video_helper_unreachable": "The video helper does not answer. Is it running?",
+        "video_helper_failed": "The video helper could not fetch the post. Is it public? Otherwise copy the description or share a screenshot.",
         "media_too_large": "The recording is too large.",
         "media_not_configured": "Recordings are not switched on (Whisper).",
         "not_audio_video": "This file is not an audio or video recording.",
@@ -680,6 +682,9 @@
         },
         "whisper": {
           "info": "Speech recognition (Whisper): {value}"
+        },
+        "videoHelper": {
+          "info": "Video helper: {value}"
         },
         "mail": {
           "ok": "Mail sending is on: reset mails and welcome links arrive by e-mail.",

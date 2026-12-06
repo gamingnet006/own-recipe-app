@@ -7,9 +7,20 @@ Notable changes per release. Every release is a git tag with the app image in GH
 ## [Unreleased]
 
 **Kurz gesagt:**
+- **Video-Links:** Wer einen eigenen Video-Helfer betreibt (nicht Teil von Kochheft), kann TikTok-, Instagram- und YouTube-Links teilen: Beschreibung, bei Bedarf auch der Ton (mit Whisper), wird zum Entwurf; der Link bleibt die Quelle. Standardmäßig aus, Einstellung und Schnittstelle in der README.
+- **Whisper:** Der Spracherkennungs-Dienst braucht weniger Speicher (Standardgrenze 1,5 GB statt 2 GB, nach dem Entladen des Modells etwa 170 statt 860 MB).
 - **Zutaten:** Mehr Platz in der Zutatenliste: Menge und Einheit rechtsbündig in einer festen Spalte, die Zutat daneben, Hinweise klein darunter, dünne Linien zwischen den Zeilen.
 - **Einheiten:** Wer nichts eingestellt hat, sieht jetzt Kürzel (ml statt Milliliter, EL statt Esslöffel), auch auf der Einkaufsliste und im Druck. „Lang“ unter Einstellungen bleibt lang; die Wahl „Wie hinterlegt“ entfällt.
 
+- Optional video helper (D103): `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` (both empty = off). A video link alone
+  becomes a link draft; recognizing asks only that address for title and description (Bearer token, 150 s/330 s
+  limits), turns them into the text, and with no recipe in it (fewer than two ingredient lines) and Whisper set up
+  downloads the one-time audio path (`/api/audio/...` only) and appends the transcript. The link stays the recipe's
+  `orgURL`. New draft errors `video_helper_unreachable` and `video_helper_failed`, features answer `videoHelper`,
+  system check row "videoHelper". The helper itself is not part of Cookbook; interface in the README.
+- Whisper service in the compose file: `cpus: 2`, `MALLOC_ARENA_MAX=2`, `MALLOC_TRIM_THRESHOLD_=131072` (measured on an
+  Intel i5: about 860 MB kept after unloading the model without them, about 170 MB with them) and the memory limit
+  default 1536m (model small peaks around 1.1 GB).
 - Recipe page ingredients: fixed 6.5rem amount column (right-aligned), 1rem gap, 12px row padding and a thin divider
   line in the theme's border colour between rows; cook mode uses the same component.
 - Unit style: nothing chosen now means short (abbreviation), Mealie's per-unit "use abbreviation" flag no longer decides

@@ -83,6 +83,8 @@
         "whisper_unreachable": "Die Spracherkennung (Whisper) antwortet nicht. Läuft sie?",
         "whisper_timeout": "Die Spracherkennung hat zu lange gebraucht. Versuche eine kürzere Aufnahme.",
         "whisper_failed": "Die Spracherkennung konnte diese Aufnahme nicht lesen.",
+        "video_helper_unreachable": "Der Video-Helfer antwortet nicht. Läuft er?",
+        "video_helper_failed": "Der Video-Helfer konnte den Beitrag nicht abrufen. Ist er öffentlich? Sonst Beschreibung kopieren oder Screenshot teilen.",
         "media_too_large": "Die Aufnahme ist zu groß.",
         "media_not_configured": "Aufnahmen sind nicht eingeschaltet (Whisper).",
         "not_audio_video": "Diese Datei ist keine Audio- oder Videoaufnahme.",
@@ -680,6 +682,9 @@
         },
         "whisper": {
           "info": "Spracherkennung (Whisper): {value}"
+        },
+        "videoHelper": {
+          "info": "Video-Helfer: {value}"
         },
         "mail": {
           "ok": "Mailversand ist an: Mails zum Zurücksetzen und Willkommens-Links kommen per E-Mail.",

@@ -3,6 +3,8 @@ Whisper server (the compose service `whisper`, KH_WHISPER_URL) turn it into text
 ever contacted; the recording never leaves the house unless that address does."""
 
 import shutil
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 from typing import BinaryIO
@@ -46,20 +48,33 @@ def media_path(draft_id: UUID4 | str) -> Path:
     return draft_dir(draft_id) / MEDIA_FILE
 
 
-def store_media(draft_id: UUID4 | str, source: BinaryIO, max_mb: int) -> None:
-    """Copies the upload to the draft's folder in chunks. Raises ValueError("media_too_large") over MAX_MB and
-    removes what was written then."""
+@contextmanager
+def media_writer(draft_id: UUID4 | str, max_mb: int) -> Iterator[Callable[[bytes], None]]:
+    """Opens the draft's recording for writing chunk by chunk; the returned function raises
+    ValueError("media_too_large") over MAX_MB and removes what was written then."""
     path = media_path(draft_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     size = 0
     with path.open("wb") as target:
-        while chunk := source.read(CHUNK):
+
+        def write(chunk: bytes) -> None:
+            nonlocal size
             size += len(chunk)
             if size > max_mb * CHUNK:
                 target.close()
                 shutil.rmtree(path.parent, ignore_errors=True)
                 raise ValueError("media_too_large")
             target.write(chunk)
+
+        yield write
+
+
+def store_media(draft_id: UUID4 | str, source: BinaryIO, max_mb: int) -> None:
+    """Copies the upload to the draft's folder in chunks. Raises ValueError("media_too_large") over MAX_MB and
+    removes what was written then."""
+    with media_writer(draft_id, max_mb) as write:
+        while chunk := source.read(CHUNK):
+            write(chunk)
 
 
 async def _ask(client: httpx.AsyncClient, draft_id: UUID4 | str, filename: str, model: str) -> httpx.Response:

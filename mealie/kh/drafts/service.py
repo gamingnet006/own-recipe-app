@@ -99,7 +99,9 @@ class DraftService:
             raise bad_request("media_not_configured")
         if media and not (media.content_type or "").startswith(("audio/", "video/")):
             raise bad_request("not_audio_video")
-        if url and is_video_link(url):  # never fetched (D5): text or photos that come along are the source
+        # never fetched by Kochheft (D5): text or photos that come along are the source; a video link alone is
+        # accepted when the video helper reads it (D103)
+        if url and is_video_link(url) and (len(given) > 1 or not self.settings.video_helper_on):
             given.remove(DraftSource.link)
             if not given:
                 raise bad_request("video_link")

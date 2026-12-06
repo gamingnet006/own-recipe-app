@@ -77,6 +77,8 @@ services:
       KH_TELEGRAM_TOKEN: ${KH_TELEGRAM_TOKEN:-}
       KH_WHISPER_URL: ${KH_WHISPER_URL:-}
       KH_WHISPER_MODEL: ${KH_WHISPER_MODEL:-}
+      KH_VIDEO_HELPER_URL: ${KH_VIDEO_HELPER_URL:-}
+      KH_VIDEO_HELPER_TOKEN: ${KH_VIDEO_HELPER_TOKEN:-}
       KH_DRAFT_MAX_MEDIA_MB: ${KH_DRAFT_MAX_MEDIA_MB:-}
       KH_PROFILE: ${KH_PROFILE:-}
       KH_ACCOUNT_LINK_HOURS: ${KH_ACCOUNT_LINK_HOURS:-}
@@ -122,13 +124,19 @@ services:
     profiles: ["whisper"]
     restart: unless-stopped
     logging: *logging
-    mem_limit: ${KH_WHISPER_MEM_LIMIT:-2g}
+    # The model "small" peaks at about 1.1 GB, so 1536m is enough; the CPU limit and the two malloc settings keep the
+    # memory low: measured 06.12.2026 on an Intel i5, speaches kept about 860 MB after unloading the model without
+    # them and about 170 MB with them. WHISPER__TTL (default 300 s) unloads the model after 5 idle minutes.
+    mem_limit: ${KH_WHISPER_MEM_LIMIT:-1536m}
+    cpus: 2
     # Only this machine, for kh/ops/hardware_test.sh --audio; the app reaches it as http://whisper:8000
     ports:
       - "127.0.0.1:${KH_WHISPER_PORT:-8000}:8000"
     environment:
       TZ: ${KH_TZ:-Europe/Berlin}
       WHISPER__COMPUTE_TYPE: int8
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_TRIM_THRESHOLD_: "131072"
     volumes:
       - whisper-models:/home/ubuntu/.cache/huggingface/hub
 

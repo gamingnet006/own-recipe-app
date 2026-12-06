@@ -122,4 +122,5 @@ def module_checks(settings: KhSettings) -> list[Check]:
     return [
         module_check("telegram", bool(settings.telegram_token)),
         module_check("whisper", bool(settings.whisper_url)),
+        module_check("videoHelper", settings.video_helper_on),
     ]

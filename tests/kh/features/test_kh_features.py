@@ -70,6 +70,7 @@ def test_features_report_the_switch(api_client: TestClient, share_links):
             "baseUrl": None if get_app_settings().is_default_base_url else get_app_settings().BASE_URL,
             "addressChangedAt": None,
             "media": False,
+            "videoHelper": False,
             "profile": "leicht",
         }
 

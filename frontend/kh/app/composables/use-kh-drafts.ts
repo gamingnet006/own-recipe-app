@@ -113,6 +113,12 @@ export function isVideoLink(url: string): boolean {
   }
 }
 
+/** Whether the intake must ask for the description or a screenshot instead of the link: a video link, unless the
+ * own video helper reads it (D103). */
+export function asksForTextInstead(url: string, videoHelper: boolean): boolean {
+  return isVideoLink(url) && !videoHelper;
+}
+
 /** The error code of a draft that failed because no AI provider is set up (D76): trying again cannot help, typing can. */
 export const NO_AI_ERROR = "ai_not_configured";
 

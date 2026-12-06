@@ -108,6 +108,10 @@ class KhSettings(BaseSettings):
     whisper_url: str | None = None
     whisper_model: str | None = None
     draft_max_media_mb: int = Field(TUNNEL_UPLOAD_MB, ge=1)
+    # Video helper (D103): the user's own private service that reads a video link's description and sound; it is
+    # only used when both are set, and it is not part of Kochheft (the interface is in docs/kh/README.md)
+    video_helper_url: str | None = None
+    video_helper_token: str | None = None
     # Profile (P7.4): how much the host can carry; sets the Whisper model, "lokal" keeps everything in the house
     profile: Literal["leicht", "normal", "stark", "lokal"] = "leicht"
     # Brake per sender address (D101, mealie/kh/guard.py): requests a minute in general (a first app load is a few
@@ -126,6 +130,11 @@ class KhSettings(BaseSettings):
             logger.warning(f"KH_{str(info.field_name).upper()} is not an iCloud Shortcuts link, ignored")
             return None
         return value
+
+    @property
+    def video_helper_on(self) -> bool:
+        """Whether the video helper is set up: it needs both its address and its token (D103)."""
+        return bool(self.video_helper_url and self.video_helper_token)
 
     def shortcut_urls(self) -> dict[str, dict[str, str | None]]:
         """The ready-made shortcut links per UI language, as the features answer sends them."""

@@ -103,8 +103,10 @@ def test_auto_update_is_yellow_when_on_but_silent():
 def test_check_list_never_shows_secret_values(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     monkeypatch.setattr(get_kh_settings(), "telegram_token", "secret-token")
     monkeypatch.setattr(get_kh_settings(), "whisper_url", "http://secret-host:9000")
+    monkeypatch.setattr(get_kh_settings(), "video_helper_url", "http://secret-helper:8080")
+    monkeypatch.setattr(get_kh_settings(), "video_helper_token", "secret-helper-token")
     listed = checks.module_checks(get_kh_settings())
-    assert [(c.key, c.value) for c in listed] == [("telegram", "on"), ("whisper", "on")]
+    assert [(c.key, c.value) for c in listed] == [("telegram", "on"), ("whisper", "on"), ("videoHelper", "on")]
     assert "secret" not in str(listed)
 
 
@@ -188,7 +190,7 @@ def test_system_route_lists_every_row(api_client: TestClient, admin_token, data_
     assert [row["key"] for row in rows] == [
         "version", "database", "disk", "backup", "ai", "profile", "signup", "defaultAccount", "autoUpdate", "nutrition",
         "address",
-        "telegram", "whisper",
+        "telegram", "whisper", "videoHelper",
     ]  # fmt: skip
     assert {row["state"] for row in rows} <= {"ok", "warn", "bad", "info"}
     by_key = {row["key"]: row for row in rows}

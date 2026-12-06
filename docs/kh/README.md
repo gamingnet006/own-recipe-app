@@ -470,10 +470,33 @@ Danach legt jeder Link, Text oder jedes Foto aus einem freigeschalteten Chat ein
 Optional und standardmäßig aus (P7.3): Eigene Aufnahmen, zum Beispiel ein Sprachmemo von Oma oder ein selbst gedrehtes Kochvideo, wandelt ein Whisper-Dienst in Text um. Der Text wird zum Entwurf und geht den üblichen Weg mit dem KI-Anbieter. Die Datei bleibt in deinem Netz.
 
 1. In `kh/ops/.env` `KH_WHISPER_URL=http://whisper:8000` eintragen.
-2. Dienst starten: `docker compose -f kh/ops/docker-compose.yml --profile whisper up -d whisper`. Den Speicher begrenzt `KH_WHISPER_MEM_LIMIT` (Standard 2g). Beim ersten Mal lädt der Dienst das Modell aus dem Netz (Hugging Face), danach nicht mehr; nach 5 Minuten ohne Aufnahme gibt er den Speicher wieder frei.
+2. Dienst starten: `docker compose -f kh/ops/docker-compose.yml --profile whisper up -d whisper`. Den Speicher begrenzt `KH_WHISPER_MEM_LIMIT` (Standard 1536m). Beim ersten Mal lädt der Dienst das Modell aus dem Netz (Hugging Face), danach nicht mehr; nach 5 Minuten ohne Aufnahme gibt er den Speicher wieder frei.
 3. Kochheft neu starten (`docker compose -f kh/ops/docker-compose.yml up -d`). Im Eingang erscheint dann **Audio- oder Videodatei (eigene Aufnahme)**.
 
 Das Modell hängt vom Profil ab (siehe „Profile und Hardware-Test“): `tiny`, `base` oder `small`; mit `KH_WHISPER_MODEL` kannst du es festlegen. Größte Datei: `KH_DRAFT_MAX_MEDIA_MB` (Standard 95, weil Cloudflare Tunnel im Gratis-Tarif bei 100 MB abschneidet). Die Umwandlung läuft im Hintergrund und kann auf einem Pi Minuten dauern; die Aufnahme wird danach gelöscht, der Dateiname bleibt als Hinweis am Entwurf. Ohne `KH_WHISPER_URL` gibt es kein Dateifeld. Videos aus dem Netz (Instagram, TikTok, YouTube) lädt Kochheft nie; es geht nur um deine eigenen Dateien.
+
+### Video-Links mit eigenem Helfer (D103)
+
+Optional und standardmäßig aus. Kochheft lädt selbst keine Videos und liefert dafür nichts mit. Wer möchte, dass geteilte TikTok-, Instagram- und YouTube-Links zu Entwürfen werden, baut sich einen eigenen, privaten Helfer (irgendein kleiner Dienst, der die Schnittstelle unten spricht, zum Beispiel mit yt-dlp in einem Container) und trägt ihn in `kh/ops/.env` ein:
+
+```
+KH_VIDEO_HELPER_URL=http://video-helper:8080
+KH_VIDEO_HELPER_TOKEN=ein-langes-geheimes-token
+```
+
+Beides muss gesetzt sein; leer heißt aus, dann gilt alles wie bisher (Beschreibung einfügen oder Screenshot hochladen). Danach Kochheft neu starten.
+
+**Ablauf:** Ein Video-Link (Instagram, TikTok, YouTube, Facebook) allein wird zum Entwurf. Kochheft fragt den Helfer nach Titel und Beschreibung und macht daraus wie aus geteiltem Text einen Entwurf. Steht darin kein Rezept (weniger als zwei Zeilen, die wie Zutaten beginnen, etwa „200 g Mehl“) und ist Whisper eingerichtet, holt Kochheft auch den Ton und lässt ihn in Text verwandeln; der Text kommt hinter die Beschreibung. Der Link bleibt die Quelle des Rezepts. Kommt zum Link ein Text oder ein Foto, zählt wie bisher nur das. Ohne lesbaren Text (und ohne Whisper) meldet der Entwurf „kein Rezept gefunden“.
+
+**Schnittstelle des Helfers** (Kochheft ruft nur diese eine Adresse auf):
+
+- `GET /health` → `{"ok": true, "version": "...", "yt_dlp": "..."}`
+- `POST /api/fetch` mit Kopfzeile `Authorization: Bearer <token>` und JSON `{"url": "...", "audio": false}` → 200 `{"title","description","uploader","duration","source_url"}`. Mit `"audio": true` kommt zusätzlich `"audio_url": "/api/audio/<id>"`: ein einmaliger Download-Pfad relativ zur Helfer-Adresse. Er wird mit `GET` und derselben Bearer-Kopfzeile geholt und liefert `audio/mp4` (m4a). Kochheft folgt nur Pfaden, die mit `/api/audio/` beginnen.
+- Fehler: 400 ungültige Adresse, 401 Token falsch, 413 zu lang oder zu groß, 422 Abruf fehlgeschlagen `{"error": "..."}`, 503 beschäftigt, 504 Zeitüberschreitung. Kochheft zeigt dazu nur „Der Video-Helfer konnte den Beitrag nicht abrufen“ (Text des Helfers nur im Protokoll) oder, wenn er gar nicht antwortet, „Der Video-Helfer antwortet nicht“.
+
+**Grenzen:** Die Beschreibung wird bei `KH_DRAFT_MAX_TEXT` abgeschnitten, der Ton bei `KH_DRAFT_MAX_MEDIA_MB`; Kochheft wartet auf die Beschreibung bis zu 150 Sekunden, mit Ton bis zu 330 Sekunden. Der Ton wird nach dem Umwandeln gelöscht.
+
+**Hinweise:** Nur für den privaten Gebrauch. Die Nutzungsbedingungen der Plattformen beachtet jeder selbst. Braucht dein Helfer bei Instagram eine Anmeldung (Cookies), nimm dafür nur ein Zweitkonto, nie dein eigenes.
 
 ### Profile und Hardware-Test
 
@@ -568,6 +591,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Mail-Versand (D53, nur wenn eingerichtet) | Willkommens-, Bestätigungs- und Passwort-Mails mit Name, Benutzername und Link | dein Mail-Anbieter (`KH_SMTP_*`) und das Postfach der Person | `KH_SMTP_HOST` leer lassen |
 | Nährwerte | die Zutatennamen, nur zum Abgleich mit der Tabelle in deinem eigenen Kochheft | nirgends: Die BLS-Tabelle (CC BY 4.0) liegt im Image | – |
 | Videolinks (Instagram, TikTok, YouTube, Facebook) | nichts: Kochheft ruft sie nicht ab und lädt keine Videos (D5); du fügst die Beschreibung ein oder lädst einen Screenshot hoch | niemand | – |
+| Videolinks mit eigenem Video-Helfer (D103, aus, bis du ihn einträgst) | der Link; zurück kommen Beschreibung und, falls nötig, der Ton | nur deine Adresse `KH_VIDEO_HELPER_URL` (dein eigener Dienst, der selbst bei der Plattform nachfragt); Kochheft ruft die Plattformen nie selbst ab | `KH_VIDEO_HELPER_URL` und `KH_VIDEO_HELPER_TOKEN` leer lassen |
 | Teilen per Telegram (Zusatzmodul, standardmäßig aus) | Link, Text oder Foto aus deinem Chat | Telegram-Server; im Profil „lokal“ gesperrt | Dienst `telegram` nicht starten |
 | Sprachbefehle (Test, Zusatzfunktion, standardmäßig aus) | das Mikrofon-Audio, nur an die Erkennung im Browser selbst; das Sprachmodell kommt vom eigenen Kochheft | nirgends | Schalter **Sprachbefehle (Test)** aus oder **Sprachbefehle aus** im Kochmodus |
 | Audio und Video mit Whisper (Zusatzmodul, standardmäßig aus) | die eigene Datei, nur an das Whisper im eigenen Netz | dein Whisper-Dienst, nicht nach draußen | Dienst `whisper` nicht starten |
@@ -1012,10 +1036,33 @@ From then on every link, text or photo from an allowed chat becomes a draft; the
 Optional and off by default (P7.3): a Whisper service turns your own recordings, for example a voice memo from grandma or a cooking video you filmed, into text. The text becomes a draft and takes the usual way through the AI provider. The file stays in your network.
 
 1. Put `KH_WHISPER_URL=http://whisper:8000` into `kh/ops/.env`.
-2. Start the service: `docker compose -f kh/ops/docker-compose.yml --profile whisper up -d whisper`. `KH_WHISPER_MEM_LIMIT` caps its memory (default 2g). The first time, the service downloads the model from the internet (Hugging Face), never again; after 5 minutes without a recording it frees the memory.
+2. Start the service: `docker compose -f kh/ops/docker-compose.yml --profile whisper up -d whisper`. `KH_WHISPER_MEM_LIMIT` caps its memory (default 1536m). The first time, the service downloads the model from the internet (Hugging Face), never again; after 5 minutes without a recording it frees the memory.
 3. Restart Cookbook (`docker compose -f kh/ops/docker-compose.yml up -d`). The intake then offers **Audio or video file (own recording)**.
 
 The model depends on the profile (see "Profiles and hardware test"): `tiny`, `base` or `small`; `KH_WHISPER_MODEL` overrides it. Largest file: `KH_DRAFT_MAX_MEDIA_MB` (default 95, because the free Cloudflare tunnel cuts uploads at 100 MB). The conversion runs in the background and can take minutes on a Pi; the recording is deleted afterwards, its file name stays as a note on the draft. Without `KH_WHISPER_URL` there is no file field. Cookbook never downloads videos from the internet (Instagram, TikTok, YouTube); this is about your own files only.
+
+### Video links with your own helper (D103)
+
+Optional and off by default. Cookbook does not download videos and ships nothing for it. If you want shared TikTok, Instagram and YouTube links to become drafts, build your own private helper (any small service that speaks the interface below, for example yt-dlp in a container) and enter it in `kh/ops/.env`:
+
+```
+KH_VIDEO_HELPER_URL=http://video-helper:8080
+KH_VIDEO_HELPER_TOKEN=a-long-secret-token
+```
+
+Both must be set; empty means off and everything works as before (paste the description or upload a screenshot). Restart Cookbook afterwards.
+
+**Flow:** A video link (Instagram, TikTok, YouTube, Facebook) on its own becomes a draft. Cookbook asks the helper for title and description and makes a draft from them like from shared text. If there is no recipe in it (fewer than two lines that start like ingredients, e.g. "200 g flour") and Whisper is set up, Cookbook also fetches the sound and has it turned into text, which is added after the description. The link stays the recipe's source. If a text or photo comes with the link, only that counts, as before. With nothing readable (and no Whisper) the draft reports "no recipe found".
+
+**The helper's interface** (Cookbook only ever calls this one address):
+
+- `GET /health` → `{"ok": true, "version": "...", "yt_dlp": "..."}`
+- `POST /api/fetch` with header `Authorization: Bearer <token>` and JSON `{"url": "...", "audio": false}` → 200 `{"title","description","uploader","duration","source_url"}`. With `"audio": true` it also returns `"audio_url": "/api/audio/<id>"`: a one-time download path relative to the helper's address. It is fetched with `GET` and the same Bearer header and returns `audio/mp4` (m4a). Cookbook only follows paths that start with `/api/audio/`.
+- Errors: 400 bad URL, 401 token, 413 too long or too large, 422 fetch failed `{"error": "..."}`, 503 busy, 504 timeout. Cookbook shows only "The video helper could not fetch the post" (the helper's text goes to the log only), or "The video helper does not answer" when it cannot be reached.
+
+**Limits:** The description is cut at `KH_DRAFT_MAX_TEXT`, the sound at `KH_DRAFT_MAX_MEDIA_MB`; Cookbook waits up to 150 seconds for the description and up to 330 seconds with sound. The sound is deleted after it is transcribed.
+
+**Notes:** Private use only. Everyone respects the platforms' terms. If your helper needs a login (cookies) for Instagram, use a spare account only, never your own.
 
 ### Profiles and hardware test
 
@@ -1110,6 +1157,7 @@ What Cookbook sends out. There is no telemetry.
 | Mail sending (D53, only when set up) | welcome, confirm and password mails with name, user name and link | your mail provider (`KH_SMTP_*`) and the person's mailbox | leave `KH_SMTP_HOST` empty |
 | Nutrition | the ingredient names, only to match them with the table inside your own Cookbook | nowhere: the BLS table (CC BY 4.0) ships in the image | – |
 | Video links (Instagram, TikTok, YouTube, Facebook) | nothing: Cookbook does not fetch them and does not download videos (D5); you paste the description or upload a screenshot | nobody | – |
+| Video links with your own helper (D103, off until you set it) | the link; description and, if needed, the sound come back | only your address `KH_VIDEO_HELPER_URL` (your own service, which itself asks the platform); Cookbook never contacts the platforms itself | leave `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` empty |
 | Share via Telegram (optional module, off by default) | link, text or photo from your chat | Telegram servers; blocked in the "lokal" profile | do not start the `telegram` service |
 | Voice commands (test, add-on, off by default) | the microphone audio, only to the recognizer in the browser itself; the speech model comes from your own Cookbook | nowhere | switch **Voice commands (test)** off, or **Voice commands off** in cook mode |
 | Audio and video with Whisper (optional module, off by default) | your own file, only to the Whisper in your own network | your Whisper service, not outside | do not start the `whisper` service |

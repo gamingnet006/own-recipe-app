@@ -9,6 +9,7 @@ export interface KhFeatures {
   sourceUrl: string; // where the source of this fork can be read (AGPL), from KH_SOURCE_URL
   shortcutUrls: Record<string, KhShortcutUrls>; // ready-made shortcuts to add per language ("de-DE", "en-US"), see shortcutUrlsFor
   media: boolean; // own audio and video files are accepted, because a Whisper server is set (P7.3)
+  videoHelper: boolean; // video links are read by the user's own helper, because it is set up (D103)
   profile: string; // leicht, normal, stark or lokal (P7.4)
   emailReady: boolean; // mail sending is set up, so reset links and verification mails work (D53)
   draftMaxText: number; // longest recipe text one draft takes; a text shared into the app is cut here (D57)
@@ -25,6 +26,7 @@ const ALL_HIDDEN: KhFeatures = {
   sourceUrl: "https://github.com/gamingnet006/own-recipe-app",
   shortcutUrls: {},
   media: false,
+  videoHelper: false,
   profile: "leicht",
   emailReady: false,
   draftMaxText: 20000,

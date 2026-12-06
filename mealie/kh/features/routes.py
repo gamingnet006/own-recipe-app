@@ -19,6 +19,7 @@ class KhFeatures(MealieModel):
     notice_poll_minutes: int  # how often the bell asks for new notices (D39)
     source_url: str  # where the source of this fork can be read (AGPL), shown on the About page
     media: bool  # own audio and video files are accepted, because a Whisper server is set (P7.3)
+    video_helper: bool  # video links are read by the user's own helper, because it is set up (D103)
     profile: str  # leicht, normal, stark or lokal (P7.4)
     # ready-made shortcuts to add per UI language ("de-DE", "en-US"): clock (D42), import (D68) and siri (D68), each
     # null while not configured
@@ -39,6 +40,7 @@ def get_features() -> KhFeatures:
         notice_poll_minutes=settings.notice_poll_minutes,
         source_url=settings.source_url,
         media=bool(settings.whisper_url),
+        video_helper=settings.video_helper_on,
         profile=settings.profile,
         shortcut_urls=settings.shortcut_urls(),
         email_ready=app_settings.SMTP_ENABLE,

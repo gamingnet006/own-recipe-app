@@ -45,6 +45,8 @@ class DraftError(StrEnum):
     whisper_unreachable = "whisper_unreachable"  # P7.3: the Whisper server does not answer
     whisper_timeout = "whisper_timeout"
     whisper_failed = "whisper_failed"
+    video_helper_unreachable = "video_helper_unreachable"  # D103: the own video helper does not answer
+    video_helper_failed = "video_helper_failed"  # it answered with an error or something unreadable
     interrupted = "interrupted"
     unknown = "unknown"
 

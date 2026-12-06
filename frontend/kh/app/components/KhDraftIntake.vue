@@ -152,7 +152,7 @@ which is recognized in the background and then waits in the list above for a rev
 
 <script setup lang="ts">
 import type { KhDraftSource } from "~~/kh/app/lib/api/drafts";
-import { errorText, fileSummary, isVideoLink, requestError, useKhDraftsApi } from "~~/kh/app/composables/use-kh-drafts";
+import { asksForTextInstead, errorText, fileSummary, requestError, useKhDraftsApi } from "~~/kh/app/composables/use-kh-drafts";
 import { applyOrder } from "~~/kh/app/lib/photo-order";
 import { aiHintKey, useKhAiApi } from "~~/kh/app/composables/use-kh-ai";
 import { khAddons } from "~~/kh/app/composables/use-kh-addons";
@@ -201,8 +201,8 @@ const uploaded = ref(0); // share of the file sent so far, 0 to 1
 const summary = ref(""); // what the last file import made and left out
 const sending = ref(false);
 
-// A video link asks for text or photos too (D5)
-const videoLink = computed(() => source.value === "link" && isVideoLink(link.value));
+// A video link asks for text or photos too (D5), unless the own video helper reads it (D103)
+const videoLink = computed(() => source.value === "link" && asksForTextInstead(link.value, $khFeatures.videoHelper));
 
 const complete = computed(() => {
   if (videoLink.value) return text.value.trim() !== "" || photos.value.length > 0;

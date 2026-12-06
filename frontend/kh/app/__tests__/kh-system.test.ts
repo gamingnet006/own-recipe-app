@@ -29,6 +29,7 @@ const STATES: Record<string, string[]> = {
   nutrition: ["ok", "bad"],
   telegram: ["info"],
   whisper: ["info"],
+  videoHelper: ["info"],
 };
 
 describe("row texts", () => {

@@ -113,6 +113,17 @@ def amount_of(match: re.Match[str]) -> tuple[float, float | None]:
     return number(match.group("value")), number(upper) if upper else None
 
 
+LIST_MARK = re.compile(r"^[\s\-–•*·]+")  # a bullet or dash in front of a line
+
+
+def has_amount(line: str) -> bool:
+    """Whether LINE starts with an amount and has something after it ("200 g Mehl", "- ½ TL Salz"), as an ingredient
+    line does. Needs no database, so a caption can be checked before any recipe is built."""
+    body = LIST_MARK.sub("", line)
+    found = QUANTITY.match(body)
+    return bool(found and body[found.end() :].strip())
+
+
 # Older spellings of units (family recipes, old cookbooks) read as the unit they mean; looked up when the group's
 # own names and aliases do not match, so existing installs need no new aliases in the database
 OLD_SPELLINGS = {
