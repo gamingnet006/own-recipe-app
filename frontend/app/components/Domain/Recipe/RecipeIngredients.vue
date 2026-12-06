@@ -12,7 +12,8 @@
         :copy-text="ingredientCopyText"
       />
     </div>
-    <div>
+    <!-- KH: kh-ingredient-rows draws the thin lines between the rows -->
+    <div class="kh-ingredient-rows">
       <div
         v-for="(ingredient, index) in value"
         :key="'ingredient' + index"
@@ -165,6 +166,17 @@ function setChecked(index: number, value: boolean) {
 .kh-ingredient-title {
   font-weight: 700;
   font-size: 1.05rem;
+}
+
+/* KH: roomy rows with a thin line between them, in the theme's divider colour */
+.kh-ingredient-rows {
+  border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.kh-ingredient-rows .ingredient-list-item {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 /* KH: the ingredients the current cook step uses (D74) */

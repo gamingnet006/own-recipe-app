@@ -178,8 +178,7 @@
       "title": "Units",
       "short": "Short",
       "long": "Long",
-      "default": "As stored",
-      "hint": "How units show in recipes: short (tbsp, g) or long (tablespoon, gram). \"As stored\" follows each unit's own setting."
+      "hint": "How units show in recipes, on the shopping list and in print: short (tbsp, g, ml) or long (tablespoon, gram, millilitre). Short unless you choose otherwise."
     },
     "nav": {
       "customize": "Customize",

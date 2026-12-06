@@ -1,14 +1,16 @@
 // KH: tests for the recipe page's two-column ingredient line: amount and unit left, food and note right, an empty
-// left cell for a line without an amount, and the plain inline flow when columns are not asked for.
+// left cell for a line without an amount, and the plain inline flow when columns are not asked for. Also the rows
+// wrapper (.kh-ingredient-rows) and section heading of the whole ingredient list.
 import { mount } from "@vue/test-utils";
 import { describe, expect, test, vi } from "vitest";
 import RecipeIngredientListItem from "~/components/Domain/Recipe/RecipeIngredientListItem.vue";
+import RecipeIngredients from "~/components/Domain/Recipe/RecipeIngredients.vue";
 
 const parsed = vi.hoisted(() => ({
   value: { quantity: "200", unit: "g", name: "Mehl", note: "" } as Record<string, string | undefined>,
 }));
 vi.mock("~/composables/recipes", () => ({
-  useIngredientTextParser: () => ({ useParsedIngredientText: () => parsed.value }),
+  useIngredientTextParser: () => ({ useParsedIngredientText: () => parsed.value, parseIngredientText: () => "" }),
 }));
 vi.stubGlobal("useRoute", () => ({ params: {} }));
 vi.stubGlobal("useMealieAuth", () => ({ user: { value: undefined } }));
@@ -38,5 +40,29 @@ describe("two-column ingredient line", () => {
 
   test("without the columns prop the line is no grid", () => {
     expect(mountLine(false).classes()).not.toContain("kh-columns");
+  });
+});
+
+describe("ingredient list layout", () => {
+  test("rows sit inside .kh-ingredient-rows and the section heading shows", () => {
+    // Vuetify pieces are stubbed to plain elements that still render their slots
+    const passthrough = { template: "<div><slot name=\"prepend\" /><slot /></div>" };
+    const wrapper = mount(RecipeIngredients, {
+      props: { value: [{ title: "Für den Teig", quantity: 200, note: "Mehl" }, { title: "", quantity: 0, note: "Salz" }] as never },
+      global: {
+        stubs: {
+          VListItem: passthrough,
+          VListItemTitle: passthrough,
+          VCheckbox: true,
+          VDivider: true,
+          AppButtonCopy: true,
+          RecipeIngredientListItem: true,
+        },
+      },
+    });
+    const rows = wrapper.find(".kh-ingredient-rows");
+    expect(rows.findAll(".ingredient-list-item")).toHaveLength(2);
+    expect(wrapper.find(".kh-ingredient-title").text()).toBe("Für den Teig");
+    expect(wrapper.findAll(".kh-ingredient-title")).toHaveLength(1);
   });
 });

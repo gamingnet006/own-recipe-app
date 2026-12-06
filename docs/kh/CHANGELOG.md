@@ -4,6 +4,17 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Zutaten:** Mehr Platz in der Zutatenliste: Menge und Einheit rechtsbündig in einer festen Spalte, die Zutat daneben, Hinweise klein darunter, dünne Linien zwischen den Zeilen.
+- **Einheiten:** Wer nichts eingestellt hat, sieht jetzt Kürzel (ml statt Milliliter, EL statt Esslöffel), auch auf der Einkaufsliste und im Druck. „Lang“ unter Einstellungen bleibt lang; die Wahl „Wie hinterlegt“ entfällt.
+
+- Recipe page ingredients: fixed 6.5rem amount column (right-aligned), 1rem gap, 12px row padding and a thin divider
+  line in the theme's border colour between rows; cook mode uses the same component.
+- Unit style: nothing chosen now means short (abbreviation), Mealie's per-unit "use abbreviation" flag no longer decides
+  the display; the settings row has two choices (short, long). Stored choices are kept, no migration.
+
 ## [v1.9.3] - 2026-12-03
 
 **Kurz gesagt:**

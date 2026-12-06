@@ -74,6 +74,7 @@ test("3 TL are 1 EL when it divides", () => {
   expect(fmt({ quantity: 3, unit: tl })).toMatchObject({ quantity: "1", unit: "EL" });
   expect(fmt({ quantity: 6, unit: tl })).toMatchObject({ quantity: "2", unit: "EL" });
   expect(fmt({ quantity: 4, unit: tl })).toMatchObject({ quantity: "4", unit: null });
+  expect(fmt({ quantity: 6, unit: { name: "Teelöffel", abbreviation: "TL" } })).toMatchObject({ unit: "EL" }); // nothing chosen: short, whatever the unit's own flag
 });
 
 test("the converted spoon follows the person's unit style", () => {

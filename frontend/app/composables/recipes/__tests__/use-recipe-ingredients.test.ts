@@ -102,7 +102,8 @@ describe("parseIngredientText", () => {
       food: { id: "1", name: "diced onion", pluralName: "diced onions" },
     });
 
-    expect(parseIngredientText(ingredient)).toEqual("2 tablespoons diced onions");
+    // KH: units show short unless the person chose long
+    expect(parseIngredientText(ingredient)).toEqual("2 tbsps diced onions");
   });
 
   test("plural test : single qty : use abbreviation", () => {
@@ -122,7 +123,8 @@ describe("parseIngredientText", () => {
       food: { id: "1", name: "diced onion", pluralName: "diced onions" },
     });
 
-    expect(parseIngredientText(ingredient)).toEqual("1 tablespoon diced onion");
+    // KH: units show short unless the person chose long
+    expect(parseIngredientText(ingredient)).toEqual("1 tbsp diced onion");
   });
 
   test("plural test : small qty : use abbreviation", () => {
@@ -144,7 +146,8 @@ describe("parseIngredientText", () => {
     });
 
     // KH: Kochheft's amount display: fraction characters, one decimal, never below 0.1 shown as 0 (D39)
-    expect(parseIngredientText(ingredient)).toEqual("½ tablespoon diced onion");
+    // KH: units show short unless the person chose long
+    expect(parseIngredientText(ingredient)).toEqual("½ tbsp diced onion");
   });
 
   test("plural test : zero qty", () => {
@@ -164,7 +167,8 @@ describe("parseIngredientText", () => {
       food: { id: "1", name: "diced onion", pluralName: "diced onions" },
     });
 
-    expect(parseIngredientText(ingredient, 2)).toEqual("2 tablespoons diced onions");
+    // KH: units show short unless the person chose long
+    expect(parseIngredientText(ingredient, 2)).toEqual("2 tbsps diced onions");
   });
 
   test("plural handling: 'always' strategy uses plural food with unit", () => {

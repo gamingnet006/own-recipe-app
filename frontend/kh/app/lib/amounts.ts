@@ -103,7 +103,7 @@ function singleText(value: number, unit: KhUnit | null | undefined, locale: stri
   const spoon = SPOONS.find(spoon => unitIs(unit, spoon.from));
   const spoons = value / 3;
   if (spoon && spoons >= 1 && Math.abs(spoons - Math.round(spoons)) < 0.01) {
-    const short = khUnitStyle.value ? khUnitStyle.value === "short" : unit?.useAbbreviation; // the person's style first
+    const short = khUnitStyle.value !== "long"; // short unless the person chose long
     const name = short ? spoon.abbreviation : spoons > 1 ? spoon.plural : spoon.name;
     return { quantity: fractionText(spoons, locale), unit: name };
   }

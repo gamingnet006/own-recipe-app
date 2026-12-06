@@ -136,11 +136,12 @@ const parsedIng = computed(() => {
   display: contents;
 }
 
-// KH: one grid column width for every line, so the amounts line up on the right (Chefkoch style)
+// KH: one fixed column width for every line, so the amounts line up on the right and every food starts at the same
+// place, also on lines without an amount
 .ingredient-item.kh-columns {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  column-gap: 0.75rem;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1rem;
 
   .kh-amount,
   .kh-what {

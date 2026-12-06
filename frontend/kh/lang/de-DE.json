@@ -178,8 +178,7 @@
       "title": "Einheiten",
       "short": "Kurz",
       "long": "Lang",
-      "default": "Wie hinterlegt",
-      "hint": "So stehen Einheiten in Rezepten: kurz (EL, g) oder lang (Esslöffel, Gramm). „Wie hinterlegt“ folgt der Einstellung der jeweiligen Einheit."
+      "hint": "So stehen Einheiten in Rezepten, auf der Einkaufsliste und im Druck: kurz (EL, g, ml) oder lang (Esslöffel, Gramm, Milliliter). Ohne Wahl gilt kurz."
     },
     "nav": {
       "customize": "Anpassen",

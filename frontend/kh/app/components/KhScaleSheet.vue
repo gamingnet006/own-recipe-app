@@ -104,6 +104,7 @@
 <script setup lang="ts">
 import { haveOnlyFactor, panFactor, parsePan, servingsFactor, type KhPan } from "../lib/amounts";
 import { scaleBase } from "../composables/use-kh-recipe";
+import { khUnitName } from "../lib/unit-style";
 import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 
@@ -131,7 +132,7 @@ const pans = reactive<PanForm[]>([{ shape: "round", ...oldPan }, { shape: oldPan
 const chosen = computed(() => props.recipe.recipeIngredient[lineIndex.value ?? -1]);
 const unitText = computed(() => {
   const unit = chosen.value?.unit;
-  return (unit?.useAbbreviation ? unit.abbreviation : unit?.name) || "";
+  return unit ? khUnitName(unit, false) : ""; // the person's unit style, like the recipe page
 });
 
 /** The pan the form describes; a field left empty makes it unusable. */

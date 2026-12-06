@@ -1,4 +1,4 @@
-// KH: tests for the unit style (short, long, as stored): the lib function and the hook in Mealie's ingredient text.
+// KH: tests for the unit style (short, long; nothing chosen is short): the lib function and the hook in Mealie's ingredient text.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { asKhUnitStyle, khUnitName, khUnitStyle } from "../lib/unit-style";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
@@ -15,8 +15,10 @@ afterEach(() => {
 });
 
 describe("khUnitName", () => {
-  test("as stored: null, so Mealie's logic decides", () => {
-    expect(khUnitName(spoon, false)).toBeNull();
+  test("nothing chosen shows the abbreviation, whatever the unit's own flag says", () => {
+    expect(khUnitName(spoon, false)).toBe("EL");
+    expect(khUnitName(gram, false)).toBe("g");
+    expect(khUnitName({ name: "Milliliter", abbreviation: "ml", useAbbreviation: false }, false)).toBe("ml");
   });
 
   test("short uses the abbreviation, plural falls back to the singular one, no abbreviation falls back to the name", () => {
@@ -47,9 +49,9 @@ describe("hook in the ingredient text", () => {
     return useIngredientTextParser().useParsedIngredientText({ quantity: 2, unit, food: { name: "Mehl" }, note: "" } as never, 1, false).unit;
   };
 
-  test("follows the person's style, else the stored one", () => {
+  test("follows the person's style, short when nothing is chosen", () => {
     expect(text(gram)).toBe("g");
-    expect(text(spoon)).toBe("Esslöffel");
+    expect(text(spoon)).toBe("EL");
     khUnitStyle.value = "long";
     expect(text(gram)).toBe("Gramm");
     khUnitStyle.value = "short";

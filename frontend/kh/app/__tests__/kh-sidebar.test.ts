@@ -183,14 +183,14 @@ describe("language", () => {
 });
 
 describe("saveKhUnitStyle", () => {
-  test("shows the choice at once and sends it, \"default\" for as stored", async () => {
+  test("shows the choice at once and sends it", async () => {
     put.mockResolvedValue({ data: {} });
     const saving = saveKhUnitStyle("short");
     expect(khUnitStyle.value).toBe("short");
     await saving;
     expect(put.mock.calls[0][4]).toBe("short");
-    await saveKhUnitStyle(null);
-    expect(put.mock.calls[1][4]).toBe("default");
+    await saveKhUnitStyle("long");
+    expect(put.mock.calls[1][4]).toBe("long");
   });
 
   test("a failed save brings the old choice back and tells the person", async () => {

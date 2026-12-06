@@ -24,21 +24,7 @@ function useUnitName(unit: IngredientUnitCreate | IngredientUnitOut | undefined,
     return "";
   }
 
-  const personal = khUnitName(unit, usePlural); // KH: the person's own unit style (short, long) beats the stored one
-  if (personal !== null) {
-    return personal;
-  }
-
-  let returnVal = "";
-  if (unit.useAbbreviation) {
-    returnVal = (usePlural ? unit.pluralAbbreviation || unit.abbreviation : unit.abbreviation) || "";
-  }
-
-  if (!returnVal) {
-    returnVal = (usePlural ? unit.pluralName || unit.name : unit.name) || "";
-  }
-
-  return returnVal;
+  return khUnitName(unit, usePlural); // KH: the person's unit style (short unless long) replaces the per-unit flag
 }
 
 function useRecipeLink(recipe: RecipeDraft | undefined, groupSlug: string | undefined): string | undefined {
