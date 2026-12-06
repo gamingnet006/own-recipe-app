@@ -10,7 +10,7 @@ from uuid import UUID
 from mealie.kh.amounts.parse import PURPOSE_LINE, QUANTITY, WORD, amount_of, stem, unit_at
 from mealie.kh.amounts.schemas import DraftStepAmount, LineAmountOut, StepAmountOut, StepShareOut
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
-from mealie.schema.recipe.recipe_ingredient import IngredientUnitOut, RecipeIngredient
+from mealie.schema.recipe.recipe_ingredient import IngredientUnitCreate, IngredientUnitOut, RecipeIngredient
 from mealie.schema.recipe.recipe_step import IngredientReferences, RecipeStep
 from mealie.services.parser_services.parser_utils.unit_utils import UnitConverter
 
@@ -80,7 +80,7 @@ def part_of(value: float, quantity: float | None) -> float | None:
     return next((part for part in PARTS if abs(share - part) <= TOLERANCE * part), None)
 
 
-def unit_factor(unit: IngredientUnitOut | None, to: IngredientUnitOut | None) -> float | None:
+def unit_factor(unit: IngredientUnitCreate | None, to: IngredientUnitCreate | None) -> float | None:
     """How many of TO one UNIT is: 1 for the same unit or none on both sides, else by Mealie's standard units for
     units of one kind ("500 ml" of "1 l", "250 g" of "1 kg"); None when they do not convert."""
     if getattr(unit, "id", None) == getattr(to, "id", None):
