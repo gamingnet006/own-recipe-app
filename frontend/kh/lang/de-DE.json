@@ -1327,6 +1327,20 @@
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
         }
       },
+      "v1-10": {
+        "ingredients": {
+          "title": "Übersichtliche Zutaten",
+          "text": "Menge und Einheit stehen rechtsbündig in einer festen Spalte, die Zutat daneben, mit Linien und mehr Abstand. Einheiten stehen jetzt kurz (ml, EL, g); „Lang“ wählst du unter Einstellungen."
+        },
+        "videos": {
+          "title": "Rezepte aus Videos und Pinterest",
+          "text": "Hat dein Admin einen eigenen Video-Helfer eingerichtet, teilst du TikTok-, Instagram-, YouTube- oder Pinterest-Links einfach an Kochheft. Aus Beschreibung, Ton oder Originalseite wird ein Entwurf, mit Bild; der Link bleibt die Quelle."
+        },
+        "progress": {
+          "title": "Fortschritt im Eingang",
+          "text": "Ein Entwurf in Arbeit zeigt, was gerade passiert, und beim Umwandeln von Ton die Restzeit. Gut gegliederte Texte mit Zutaten und Schritten werden jetzt ohne KI zum Rezept."
+        }
+      },
       "v1-9-1": {
         "cloud": {
           "title": "Backup in der Cloud",

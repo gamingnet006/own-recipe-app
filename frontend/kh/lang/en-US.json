@@ -1327,6 +1327,20 @@
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
         }
       },
+      "v1-10": {
+        "ingredients": {
+          "title": "Tidy ingredients",
+          "text": "Amount and unit sit right-aligned in a fixed column with the food next to them, divided by lines and with more space. Units now show short (ml, tbsp, g); choose “Long” in Settings."
+        },
+        "videos": {
+          "title": "Recipes from videos and Pinterest",
+          "text": "If your admin set up their own video helper, just share TikTok, Instagram, YouTube or Pinterest links with @:{'kh.app.name'}. The description, the sound or the original page becomes a draft, with a picture; the link stays the source."
+        },
+        "progress": {
+          "title": "Progress in the inbox",
+          "text": "A draft being worked on shows what is happening and, while sound turns into text, the time left. Well-structured texts with ingredients and steps now become a recipe without AI."
+        }
+      },
       "v1-9-1": {
         "cloud": {
           "title": "Backup in the cloud",

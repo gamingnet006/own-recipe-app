@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.10] - 2026-12-06
 
 **Kurz gesagt:**
 - **Video-Links:** Wer einen eigenen Video-Helfer betreibt (nicht Teil von Kochheft), kann TikTok-, Instagram- und YouTube-Links teilen: Beschreibung, bei Bedarf auch der Ton (mit Whisper), wird zum Entwurf; der Link bleibt die Quelle. Auch Pinterest-Links gehen dann über den Helfer: Verweist ein Pin auf eine Rezeptseite, wird diese Originalseite gelesen und ist die Quelle. Den Ton versteht Whisper auf Deutsch und Englisch. Standardmäßig aus, Einstellung und Schnittstelle in der README.
