@@ -206,7 +206,7 @@ const tags = computed({
   },
 });
 const yieldAmount = computed({
-  get: () => (changes.value ? yieldNumber(changes.value) : 0),
+  get: () => (changes.value ? yieldNumber(changes.value) || null : null), // none recognized: empty, not "0"
   set: (value: number | null) => {
     if (changes.value) setYieldNumber(changes.value, value ?? 0);
   },

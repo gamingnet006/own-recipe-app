@@ -537,7 +537,7 @@ def test_a_video_with_sound_goes_through_the_stages_and_clears_them(
 ):
     fake_ai("recipe.json")
     helper(caption_handler(NO_RECIPE_CAPTION))
-    steps: list[tuple[str, object]] = []
+    steps: list[tuple[str, object, object]] = []
     real = recognize.set_stage
 
     def spy(session, draft_id, stage, until=None):
@@ -561,9 +561,12 @@ def test_a_link_to_a_page_goes_from_fetching_to_recipe(
     fake_page(None)
     stages: list[str] = []
     real = recognize.set_stage
-    monkeypatch.setattr(
-        recognize, "set_stage", lambda s, d, stage, until=None: (stages.append(stage), real(s, d, stage, until))
-    )
+
+    def spy(session, draft_id, stage, until=None):
+        stages.append(stage)
+        real(session, draft_id, stage, until)
+
+    monkeypatch.setattr(recognize, "set_stage", spy)
     response = post_draft(api_client, unique_user, data={"url": "https://example.org/kuchen"})
     assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
     assert stages == ["fetching", "recipe"]

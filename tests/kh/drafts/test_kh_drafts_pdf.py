@@ -89,7 +89,12 @@ def test_a_page_listing_many_copies_of_one_image_stops_at_the_limit(monkeypatch:
     settings = get_kh_settings().model_copy(update={"draft_max_images": 2})
     decoded = []
     real = pdf_module._jpeg
-    monkeypatch.setattr(pdf_module, "_jpeg", lambda image: decoded.append(1) or real(image))
+
+    def counting(image):
+        decoded.append(1)
+        return real(image)
+
+    monkeypatch.setattr(pdf_module, "_jpeg", counting)
     _, images = read_pdf(pdf_with_repeated_image(2000), settings, budget(settings))
     assert len(images) == 2 and len(decoded) == 2
 

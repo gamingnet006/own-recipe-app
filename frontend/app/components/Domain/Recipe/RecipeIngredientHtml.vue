@@ -1,6 +1,7 @@
 <template>
   <div class="ingredient-link-label links-disabled">
-    <SafeMarkdown v-if="baseText" :source="baseText" />
+    <!-- KH: inline like the note, so "2" and "Eier" of an unlinked ingredient stay on one line -->
+    <SafeMarkdown v-if="baseText" class="d-inline" :source="baseText" />
     <SafeMarkdown
       v-if="ingredient?.note"
       class="d-inline"
@@ -35,6 +36,10 @@ const baseText = computed(() => {
   line-height: 1.25;
   word-break: break-word;
   font-size: 0.95rem;
+}
+/* KH: the markdown paragraphs inside flow inline too, else each part starts a new line */
+.ingredient-link-label :deep(p) {
+  display: inline;
 }
 .links-disabled :deep(a) {
   pointer-events: none;

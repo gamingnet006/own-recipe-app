@@ -1,6 +1,8 @@
 """KH: tests for the recipe language (phase 2): what the AI reads is translated into KH_RECIPE_LANGUAGE by Mealie's
 translate step; without one, recipes stay in the language they came in, and links with recipe data need no AI."""
 
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -10,7 +12,7 @@ from tests.utils.fixture_schemas import TestUser
 
 LINK = "https://example.org/poffertjes"
 TEXT = "Poffertjes: 250 g bloem, 10 g gist, 2 eieren, 5 g zout."
-SOURCES = {
+SOURCES: dict[str, dict[str, Any]] = {
     "text": {"data": {"text": TEXT}},
     "image": {"files": {"images": ("zettel.png", png(400, 300), "image/png")}},
     "link": {"data": {"url": LINK}},

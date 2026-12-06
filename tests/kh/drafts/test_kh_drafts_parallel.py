@@ -21,7 +21,8 @@ def limit_one(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 async def run_two(work) -> None:
-    await asyncio.gather(*(recognize.recognize(n, user=None, household=None, translator=None) for n in (1, 2)))
+    # the fake recognition only counts plain numbers as draft ids
+    await asyncio.gather(*(recognize.recognize(n, user=None, household=None, translator=None) for n in (1, 2)))  # type: ignore[arg-type]
 
 
 def test_never_more_recognitions_than_the_limit_and_all_finish(limit_one, monkeypatch):
