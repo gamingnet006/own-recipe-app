@@ -1346,6 +1346,16 @@
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
         }
       },
+      "v1-10-1": {
+        "review": {
+          "title": "Entwürfe besser prüfen",
+          "text": "Fehlen Schritte, zeigt ein Hinweis oben „Video ansehen“ und „Schritt hinzufügen“. Warnungen sind zusammengefasst und springen zur passenden Zeile. Wer „Übernehmen und bearbeiten“ ohne Speichern verlässt, hat wieder den Entwurf."
+        },
+        "shares": {
+          "title": "Teilmengen im Kochmodus",
+          "text": "„Die Hälfte der Milch“ zeigt am Schritt die halbe Menge, „die restlichen Zutaten“ den Rest. Portionen lassen sich jetzt beliebig hoch und bis ½ oder ¼ herunterrechnen."
+        }
+      },
       "v1-10": {
         "ingredients": {
           "title": "Übersichtliche Zutaten",

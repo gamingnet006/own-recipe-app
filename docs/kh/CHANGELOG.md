@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.10.1] - 2026-12-06
 
 **Kurz gesagt:**
 - **Ton von Videos:** Whisper bekommt jetzt die Sprache (die der Beschreibung, sonst die Rezeptsprache, sonst Deutsch) und verwirft Erfindungen bei reiner Musik („Thanks for watching“); so landen keine erfundenen Sätze mehr im Rezept.

@@ -1346,6 +1346,16 @@
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
         }
       },
+      "v1-10-1": {
+        "review": {
+          "title": "Easier draft review",
+          "text": "When steps are missing, a notice at the top offers \"Watch video\" and \"Add step\". Warnings are grouped and jump to their line. Leaving \"Approve and edit\" without saving brings the draft back."
+        },
+        "shares": {
+          "title": "Partial amounts in cook mode",
+          "text": "\"Half the milk\" shows half the amount at the step, \"the remaining ingredients\" the rest. Servings now scale up without limit and down to ½ or ¼."
+        }
+      },
       "v1-10": {
         "ingredients": {
           "title": "Tidy ingredients",

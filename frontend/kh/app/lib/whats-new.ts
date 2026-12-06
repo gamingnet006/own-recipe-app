@@ -22,6 +22,13 @@ export interface KhNewsVersion {
 
 export const WHATS_NEW: KhNewsVersion[] = [
   {
+    version: "1.10.1",
+    cards: [
+      { icon: "alertCircle", key: "review" },
+      { icon: "ruler", key: "shares" },
+    ],
+  },
+  {
     version: "1.10",
     cards: [
       { icon: "formatListCheck", key: "ingredients" },
