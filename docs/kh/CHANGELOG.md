@@ -11,7 +11,19 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Whisper:** Der Spracherkennungs-Dienst braucht weniger Speicher (Standardgrenze 1,5 GB statt 2 GB, nach dem Entladen des Modells etwa 170 statt 860 MB).
 - **Zutaten:** Mehr Platz in der Zutatenliste: Menge und Einheit rechtsbündig in einer festen Spalte, die Zutat daneben, Hinweise klein darunter, dünne Linien zwischen den Zeilen.
 - **Einheiten:** Wer nichts eingestellt hat, sieht jetzt Kürzel (ml statt Milliliter, EL statt Esslöffel), auch auf der Einkaufsliste und im Druck. „Lang“ unter Einstellungen bleibt lang; die Wahl „Wie hinterlegt“ entfällt.
+- **Saubere Quelle:** Geteilte Links verlieren Tracking-Anhängsel (`?utm_source=…`, `?igsh=…`, `?si=…`), damit die Quelle des Rezepts kurz bleibt; bei Pins steht der Pin-Link zusätzlich als Notiz „Gefunden auf Pinterest“ im Rezept.
+- **Titelbild vom Video-Helfer:** Bietet der Helfer das Titelbild des Beitrags an, wird es das Bild des Rezepts (ohne Bild bleibt der Entwurf wie bisher).
+- **Fortschrittsbalken:** Beim Erkennen eines Entwurfs zeigt ein Balken den Schritt und, beim Umwandeln von Ton in Text, die ungefähre Restzeit (`KH_WHISPER_SECONDS_PER_MINUTE`, Standard 45).
 
+- Shared links are stored without tracking parameters (`clean_link`): helper hosts keep only the post (YouTube and Facebook
+  watch links their `v`), other sites lose `utm_*`, `fbclid`, `gclid`, `igsh`, `igshid`, `si`, `share_id` and the like.
+  A pin read from its recipe page gets the recipe note "Gefunden auf Pinterest" / "Found on Pinterest" with the pin link.
+- The helper's answer may carry `image_url` (`/api/image/...` only, no `..`, `image/*`, up to 5 MB); it is stored as the
+  draft's first original, so approving makes it the recipe image (a pin page's own picture wins). A failing image never
+  fails the draft.
+- Drafts being recognized report `stage`, `stageSince` and `stageUntil` (migration kh0021, also in the backup's datetime
+  list), cleared when they finish: fetching, sound, transcribing, recipe. The list and the review page show a progress bar;
+  during transcribing of video sound the end is `duration` times the new `KH_WHISPER_SECONDS_PER_MINUTE` (default 45).
 - With the video helper, Pinterest links are read through it too: a pin that links to a recipe page is imported from that original page, which becomes the source; other pins use their description.
 - Video sound goes to Whisper without a language, so it detects German or English itself; own recordings stay "de".
 - Optional video helper (D103): `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` (both empty = off). A video link alone

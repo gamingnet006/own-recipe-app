@@ -27,7 +27,7 @@ from mealie.kh.drafts.files import (
     store_original,
 )
 from mealie.kh.drafts.models import KhDraft
-from mealie.kh.drafts.recognize import set_fields
+from mealie.kh.drafts.recognize import NO_STAGE, set_fields
 from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import (
     ApproveIn,
@@ -43,7 +43,7 @@ from mealie.kh.drafts.schemas import (
     SkippedFile,
 )
 from mealie.kh.drafts.share import ShareDecision, ShareKind
-from mealie.kh.drafts.video import is_video_link
+from mealie.kh.drafts.video import clean_link, is_video_link
 from mealie.kh.drafts.whisper import RECORDING_STALE_AFTER, media_path, store_media
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.locale import DEFAULT_LOCALE
@@ -127,6 +127,7 @@ class DraftService:
         CAPTION is the text that came with photos (a shared note): it is kept as the draft's text and read with them."""
         url, text = (url or "").strip() or None, (text or "").strip() or None
         source = self._source(url, text, images, media)
+        url = clean_link(url) if url else None  # the recipe's source never carries tracking parameters
         if caption and len(caption) > self.settings.draft_max_text:
             raise bad_request("text_too_long")
         try:
@@ -253,7 +254,7 @@ class DraftService:
             self.session.execute(
                 sa.update(KhDraft)
                 .where(KhDraft.id.in_(stale), KhDraft.status == DraftStatus.working)
-                .values(status=DraftStatus.failed, error=DraftError.interrupted)
+                .values(status=DraftStatus.failed, error=DraftError.interrupted, **NO_STAGE)
             )
             self.session.commit()
 

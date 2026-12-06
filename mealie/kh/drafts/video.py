@@ -3,7 +3,7 @@ collect from social media (RECHT.md point 2). The frontend keeps the same list i
 kh/app/composables/use-kh-drafts.ts."""
 
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit, urlunsplit
 
 VIDEO_HOSTS = ("instagram.com", "tiktok.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch")
 
@@ -45,3 +45,34 @@ def is_video_link(url: str) -> bool:
 def is_helper_link(url: str) -> bool:
     """Whether the video helper can read URL: a video site or Pinterest."""
     return _host_in(url, VIDEO_HOSTS + PINTEREST_HOSTS)
+
+
+# Query parameters that only say where a link was shared from; every other site keeps the rest of its query
+TRACKING_PARAMS = re.compile(
+    r"utm_.*|fbclid|gclid|igsh|igshid|si|share_id|is_from_webapp|sender_device|web_id|_r|_t|mc_cid|mc_eid"
+)
+# On helper hosts the query is dropped but for the parameter that names the post (YouTube watch links; Facebook
+# watch links, which would otherwise lose their video)
+POST_PARAMS = ("v",)
+POST_PARAM_HOSTS = ("youtube.com", "facebook.com")
+
+
+def clean_link(url: str) -> str:
+    """URL without what only tracks the share, so the recipe's source stays short and the same post is the same
+    link. Video and Pinterest links keep only the parameter that names the post; other links lose just the known
+    tracking parameters. A link pasted with words around it is cut to the link; anything else is returned as is."""
+    found = re.search(r"https?://\S+", url)
+    if not found:
+        return url
+    link = found.group()
+    try:
+        parts = urlsplit(link)
+    except ValueError:  # e.g. a broken IPv6 address
+        return link
+    pairs = [pair for pair in parts.query.split("&") if pair]
+    if is_helper_link(link):
+        keep = POST_PARAMS if _host_in(link, POST_PARAM_HOSTS) else ()
+        return urlunsplit(parts._replace(query="&".join(p for p in pairs if p.split("=")[0] in keep), fragment=""))
+    return urlunsplit(
+        parts._replace(query="&".join(p for p in pairs if not TRACKING_PARAMS.fullmatch(p.split("=")[0])))
+    )

@@ -63,6 +63,7 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
           <div v-if="draft.status === 'failed'" class="text-error text-body-2 text-wrap">
             {{ errorText(draft.error ?? "unknown", i18n.t, canManage) }}
           </div>
+          <KhDraftProgress v-else-if="draft.status === 'working'" :draft="draft" class="mt-1" />
           <!-- D98: all AI quota used up: the draft goes on by itself, so this is no error -->
           <div v-else-if="draft.status === 'waiting' && draft.retryAt" class="text-body-2 text-medium-emphasis text-wrap">
             {{ $t("kh.drafts.waiting-text", { when: resumeWhen(draft.retryAt, new Date(), i18n.locale.value, i18n.t) }) }}
@@ -75,7 +76,7 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
             <v-btn v-if="draft.status === 'failed' || draft.status === 'waiting'" variant="text" @click.stop.prevent="retry(draft)">
               {{ $t(draft.status === "waiting" ? "kh.drafts.try-now" : "kh.drafts.retry") }}
             </v-btn>
-            <v-chip v-else size="small" :color="draft.status === 'ready' ? 'success' : 'info'">
+            <v-chip v-else-if="draft.status !== 'working'" size="small" :color="draft.status === 'ready' ? 'success' : 'info'">
               {{ $t(`kh.drafts.status.${draft.status}`) }}
             </v-chip>
           </template>

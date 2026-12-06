@@ -29,6 +29,8 @@ export interface KhDraftWarning {
   draftId: string | null;
 }
 
+export type KhDraftStage = "fetching" | "sound" | "transcribing" | "recipe";
+
 export interface KhDraft {
   id: string;
   groupId: string;
@@ -37,6 +39,9 @@ export interface KhDraft {
   userName: string;
   status: KhDraftStatus;
   retryAt?: string | null; // a waiting draft goes on by itself from then (D98)
+  stage?: KhDraftStage | null; // what a working draft does now, for the progress bar
+  stageSince?: string | null;
+  stageUntil?: string | null; // when the stage probably ends, only where that can be predicted
   sourceType: KhDraftSource;
   sourceNote: string | null; // the file name of a recording (P7.3)
   folder: string | null; // the Notes folder a shared note came from: the review offers it as the category

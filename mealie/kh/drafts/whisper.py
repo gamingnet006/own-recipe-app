@@ -5,13 +5,14 @@ ever contacted; the recording never leaves the house unless that address does.""
 import shutil
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import BinaryIO
 
 import httpx
 from pydantic import UUID4
 
+from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.drafts.files import draft_dir
 from mealie.kh.drafts.schemas import DraftError
 from mealie.kh.features.settings import KhSettings
@@ -41,6 +42,14 @@ def whisper_model(settings: KhSettings) -> str:
     """The model to ask for: KH_WHISPER_MODEL (a size like "small" or a full name), else the profile's size."""
     name = settings.whisper_model or PROFILE_MODELS[settings.profile]
     return name if "/" in name else f"{MODEL_PREFIX}{name}"
+
+
+def transcription_end(duration: float | None, settings: KhSettings) -> datetime | None:
+    """When transcribing DURATION seconds of speech, started now, is expected to end; None when the length is unknown.
+    Rests on KH_WHISPER_SECONDS_PER_MINUTE, which is a measurement of one host."""
+    if not duration:
+        return None
+    return get_utc_now() + timedelta(seconds=duration * settings.whisper_seconds_per_minute / 60)
 
 
 def media_path(draft_id: UUID4 | str) -> Path:

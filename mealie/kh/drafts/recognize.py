@@ -5,6 +5,8 @@ import asyncio
 import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import datetime
+from functools import partial
 from typing import Any
 
 import sqlalchemy as sa
@@ -22,16 +24,25 @@ from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
 from mealie.kh.drafts.duplicates import candidates, find_duplicates
-from mealie.kh.drafts.files import original_path
+from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
-from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStatus
+from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus
 from mealie.kh.drafts.text_format import parse_kochheft_text
 from mealie.kh.drafts.video import is_helper_link, is_video_link
-from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, has_full_recipe
+from mealie.kh.drafts.video_helper import (
+    MAX_COVER_MB,
+    VideoHelperError,
+    download_audio,
+    download_image,
+    fetch_post,
+    has_full_recipe,
+)
 from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
-from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe
-from mealie.kh.features.settings import get_kh_settings
+from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe, transcription_end
+from mealie.kh.features.settings import KhSettings, get_kh_settings
+from mealie.kh.i18n.locale import person_locale
+from mealie.kh.i18n.messages import say
 from mealie.kh.notifications.events import notify_draft_ready
 from mealie.kh.tags.suggest import add_rule_tags
 from mealie.lang.providers import Translator
@@ -40,6 +51,7 @@ from mealie.repos.all_repositories import get_repositories
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.household.household import HouseholdOut
 from mealie.schema.recipe.recipe import RecipeDraft
+from mealie.schema.recipe.recipe_notes import RecipeNote
 from mealie.schema.user.user import PrivateUser
 from mealie.services.openai.openai import OpenAINotEnabledException, OpenAIService
 from mealie.services.recipe.ai_recipe_service import AIProviderNotEnabledError, AIRecipeService
@@ -95,11 +107,21 @@ def set_fields(session: Session, draft_id: UUID4, **values: Any) -> None:
     session.commit()
 
 
+NO_STAGE = {"stage": None, "stage_since": None, "stage_until": None}  # a draft that is not being recognized
+
+
+def set_stage(session: Session, draft_id: UUID4, stage: DraftStage, until: datetime | None = None) -> None:
+    """Notes that the draft is now in STAGE, which ends at UNTIL when that can be predicted (progress bar)."""
+    set_fields(session, draft_id, stage=stage, stage_since=get_utc_now(), stage_until=until)
+
+
 def finish(session: Session, draft_id: UUID4, **values: Any) -> None:
     """Writes the end of a recognition only while the draft is still working, so a stale duplicate job
-    cannot overwrite what another job or the interruption check already decided."""
+    cannot overwrite what another job or the interruption check already decided. The stage ends with it."""
     session.execute(
-        sa.update(KhDraft).where(KhDraft.id == draft_id, KhDraft.status == DraftStatus.working).values(**values)
+        sa.update(KhDraft)
+        .where(KhDraft.id == draft_id, KhDraft.status == DraftStatus.working)
+        .values(**NO_STAGE, **values)
     )
     session.commit()
 
@@ -135,6 +157,7 @@ async def build(
     repos: AllRepositories,
     translator: Translator,
     on_progress: Callable[[str], Awaitable[None]] | None = None,
+    on_stage: Callable[[DraftStage], None] = lambda stage: None,
 ) -> tuple[RecipeDraft, bool]:
     """Recognizes the draft's source without saving a recipe; returns the recipe and whether the AI was used.
     What the AI reads comes out in the recipe language; a page's own recipe data stays as the page wrote it."""
@@ -143,13 +166,16 @@ async def build(
         url = draft.source_url or ""  # always set for links: create() refuses a link draft without one
         if is_video_link(url):  # drafts from before D5 may still hold one; they are never fetched
             raise VideoLinkError(url)
+        on_stage(DraftStage.fetching)
         found = await read_page_recipe(url, repos, translator)
         if found:
             return found, False
+        on_stage(DraftStage.recipe)
         try:
             return await ai.build_recipe(url=url, translate_language=language, on_progress=on_progress), True
         except NO_AI as ex:
             raise NoRecipeDataError() from ex  # no recipe data on the page and no AI to read it
+    on_stage(DraftStage.recipe)
     if draft.source_type == DraftSource.text:
         own = parse_kochheft_text(draft.source_text or "")  # Kochheft's own export format needs no AI (D62)
         if own:
@@ -174,6 +200,7 @@ async def transcribe_recording(draft: DraftOut, session: Session) -> DraftOut:
     """A draft that waits for the transcript of its recording gets it as its text, and the recording is deleted.
     An empty transcript counts as no recipe found; one over the text limit is cut with a note."""
     set_fields(session, draft.id, status=DraftStatus.working)  # restarts the interruption clock for a long wait
+    set_stage(session, draft.id, DraftStage.transcribing)  # the recording's length is not known cheaply
     text = (await transcribe(draft.id, draft.source_note or "recording", get_kh_settings())).strip()
     if not text:
         raise NoRecipeDataError()
@@ -192,28 +219,58 @@ def video_helper_link(draft: DraftOut) -> bool:
     )
 
 
+async def keep_helper_cover(draft: DraftOut, image_url: str | None, session: Session) -> DraftOut:
+    """Stores the post's cover image the helper offers as the draft's first original, which becomes the recipe's image
+    when the draft is approved. A missing or failing image never fails the draft."""
+    if not image_url:
+        return draft
+    try:
+        image = prepare_original(await download_image(image_url, get_kh_settings()), MAX_COVER_MB)
+        name = store_original(draft.id, 1, image)
+    except (VideoHelperError, ValueError, OSError) as error:
+        logger.info(f"KH: no cover image for draft {draft.id}: {error}")
+        return draft
+    set_fields(session, draft.id, original_files=[name])
+    return draft.model_copy(update={"original_files": [name]})
+
+
+def drop_cover(draft_id: UUID4, session: Session) -> None:
+    """Removes the helper's cover image again, e.g. when the recipe page has its own picture."""
+    remove_draft_dir(draft_id)
+    set_fields(session, draft_id, original_files=[])
+
+
+async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings, url: str) -> str:
+    """The transcript of the video's sound: fetched from the helper, then turned into text by Whisper."""
+    set_stage(session, draft.id, DraftStage.sound)
+    post = await fetch_post(url, settings, audio=True)
+    await download_audio(draft.id, post["audio_url"], settings)
+    set_stage(session, draft.id, DraftStage.transcribing, transcription_end(post["duration"], settings))
+    set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
+    try:
+        return (await transcribe(draft.id, "video.m4a", settings, language=None)).strip()
+    finally:
+        media_path(draft.id).unlink(missing_ok=True)
+
+
 async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
     link draft, now to that page (it becomes the source). Otherwise the draft becomes a text draft: the helper's
     title and description are the text; for a video link without a recipe in them and with Whisper set up, the sound
-    is fetched, transcribed and appended. Nothing at all to read counts as no recipe found."""
+    is fetched, transcribed and appended. Nothing at all to read counts as no recipe found. The post's cover image
+    is kept as the draft's first original."""
     settings = get_kh_settings()
     url = draft.source_url or ""
+    set_stage(session, draft.id, DraftStage.fetching)
     post = await fetch_post(url, settings)
+    draft = await keep_helper_cover(draft, post["image_url"], session)
     page = post["recipe_url"] or ""
     if page.startswith(("http://", "https://")) and not is_helper_link(page):  # never a loop through the helper
         set_fields(session, draft.id, source_url=page)
         return draft.model_copy(update={"source_url": page})
     text = "\n\n".join(part for part in (post["title"], post["description"]) if part)
     if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
-        post = await fetch_post(url, settings, audio=True)
-        await download_audio(draft.id, post["audio_url"], settings)
-        set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
-        try:
-            transcript = (await transcribe(draft.id, "video.m4a", settings, language=None)).strip()
-        finally:
-            media_path(draft.id).unlink(missing_ok=True)
-        text = "\n\n".join(part for part in (text, transcript) if part)
+        text = "\n\n".join(part for part in (text, await sound_to_text(draft, session, settings, url)) if part)
     if not text:
         raise NoRecipeDataError()
     text = cap_text(text)
@@ -271,15 +328,24 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
         ai = AIRecipeService(repos, user, household, translator=translator)
         used_providers.set([])  # the priority list notes each provider that answers (D39)
         from_video = False
+        pin_link = None  # the pin's own link, when the pin led to its recipe page
         try:
             if draft.source_type == DraftSource.text and not draft.source_text and media_path(draft_id).exists():
                 draft = await transcribe_recording(draft, session)
             elif video_helper_link(draft):
+                before = draft.source_url
                 draft = await video_to_text(draft, session)
                 from_video = True
-            recipe, used_ai = await build(draft, ai, repos, translator, heartbeat(session, draft_id))
+                pin_link = before if draft.source_url != before else None
+            stage = partial(set_stage, session, draft_id)
+            recipe, used_ai = await build(draft, ai, repos, translator, heartbeat(session, draft_id), stage)
             if from_video and not recipe.org_url:
                 recipe.org_url = draft.source_url  # what came from the helper's link stays the recipe's source
+            if pin_link:
+                title = say("pin_note_title", person_locale(session, user.id, None))
+                recipe.notes.append(RecipeNote(title=title, text=pin_link))  # keeps the way to the pin
+                if recipe.image:  # the page has its own picture
+                    drop_cover(draft_id, session)
             add_rule_tags(recipe, repos.tags.get_all())  # tags from the rules, only the group's existing ones
             amounts = read_amounts(repos, recipe)  # German amounts, without AI (D39)
             recognized = recipe.model_dump(mode="json", by_alias=True)

@@ -78,6 +78,8 @@ class AlchemyExporter(BaseService):
         "tokens_valid_after",
         "approved_at",  # KH: kh_drafts (phase 2)
         "retry_at",  # KH: kh_drafts, when a draft waiting for AI quota goes on (D98)
+        "stage_since",  # KH: kh_drafts, the progress bar of a draft being recognized
+        "stage_until",  # KH: kh_drafts, estimated end of the stage
         "paused_until",  # KH: kh_ai_provider_state (D39)
         "until",  # KH: kh_notices (D39)
         "last_ok_at",  # KH: kh_push_subscriptions (D75)

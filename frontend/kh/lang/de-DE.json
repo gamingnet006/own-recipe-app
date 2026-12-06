@@ -29,6 +29,15 @@
         "approved": "Als Rezept gespeichert",
         "waiting": "Wartet auf KI"
       },
+      "stage": {
+        "fetching": "Beitrag wird abgerufen",
+        "sound": "Ton wird geholt",
+        "transcribing": "Ton wird in Text umgewandelt",
+        "recipe": "Rezept wird erstellt"
+      },
+      "left-less-than-minute": "noch weniger als eine Minute",
+      "left-minute": "noch etwa {n} Minute",
+      "left-minutes": "noch etwa {n} Minuten",
       "retry": "Neu versuchen",
       "original": "Original",
       "result": "Erkannt",

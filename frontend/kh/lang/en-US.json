@@ -29,6 +29,15 @@
         "approved": "Saved as a recipe",
         "waiting": "Waiting for AI"
       },
+      "stage": {
+        "fetching": "Fetching the post",
+        "sound": "Getting the sound",
+        "transcribing": "Turning the sound into text",
+        "recipe": "Writing the recipe"
+      },
+      "left-less-than-minute": "less than a minute left",
+      "left-minute": "about {n} minute left",
+      "left-minutes": "about {n} minutes left",
       "retry": "Try again",
       "original": "Original",
       "result": "Recognized",

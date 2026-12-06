@@ -50,9 +50,10 @@ recognized (one below the other on a phone, side by side from iPad width), then 
           <h2 class="text-h6 mb-2">
             {{ $t("kh.drafts.result") }}
           </h2>
-          <p v-if="draft.status === 'working'">
-            {{ $t("kh.drafts.working-hint") }}
-          </p>
+          <template v-if="draft.status === 'working'">
+            <p>{{ $t("kh.drafts.working-hint") }}</p>
+            <KhDraftProgress :draft="draft" />
+          </template>
           <KhDraftReview
             v-else-if="draft.recipe"
             v-model:linked="linkedSteps"

@@ -30,6 +30,7 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "de-DE": "Zu viele Anfragen in kurzer Zeit. Bitte warte eine Minute und versuche es dann noch einmal.",
         "en-US": "Too many requests in a short time. Please wait a minute and try again.",
     },
+    "pin_note_title": {"de-DE": "Gefunden auf Pinterest", "en-US": "Found on Pinterest"},
     "pdf_failed": {
         "de-DE": "Das PDF ließ sich nicht erstellen. Bitte versuche es noch einmal.",
         "en-US": "The PDF could not be made. Please try again.",

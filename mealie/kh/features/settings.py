@@ -108,6 +108,9 @@ class KhSettings(BaseSettings):
     whisper_url: str | None = None
     whisper_model: str | None = None
     draft_max_media_mb: int = Field(TUNNEL_UPLOAD_MB, ge=1)
+    # How long Whisper needs per minute of speech, for the progress bar's remaining time. Measured 06.12.2026 with
+    # model "small" on the Mac mini (i5): 40 to 49 seconds per minute of German speech; a faster host can lower it
+    whisper_seconds_per_minute: float = Field(45, gt=0)
     # Video helper (D103): the user's own private service that reads a video link's description and sound; it is
     # only used when both are set, and it is not part of Kochheft (the interface is in docs/kh/README.md)
     video_helper_url: str | None = None

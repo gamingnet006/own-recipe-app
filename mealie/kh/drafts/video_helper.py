@@ -21,6 +21,8 @@ INLINE_BULLETS = re.compile(r"[•·▪◦‣]")  # captions often put a whole l
 STEP_LINE = re.compile(r"^\s*\d+\s*[.)]", re.MULTILINE)  # "1. Nudelwasser ...", "2) ..."
 STEP_HEADINGS = ("zubereitung", "anleitung", "so geht", "instructions", "method", "directions", "steps")
 AUDIO_PATH_PREFIX = "/api/audio/"  # the only place the helper may point the sound download to
+IMAGE_PATH_PREFIX = "/api/image/"  # the only place it may point the cover image download to
+MAX_COVER_MB = 5  # a post's cover image is a thumbnail; anything larger is not taken
 # The helper itself needs time to fetch the post; its answer with the sound takes longer (it cuts the audio)
 METADATA_TIMEOUT = httpx.Timeout(connect=10, read=150, write=30, pool=10)
 AUDIO_TIMEOUT = httpx.Timeout(connect=10, read=330, write=30, pool=10)
@@ -45,6 +47,7 @@ class HelperAnswer(BaseModel):
     source_url: str | None = None
     audio_url: str | None = None
     recipe_url: str | None = None  # the original recipe page a Pinterest pin links to
+    image_url: str | None = None  # one-time download path of the post's cover image
 
 
 def _client(settings: KhSettings, timeout: httpx.Timeout) -> httpx.AsyncClient:
@@ -100,6 +103,28 @@ async def download_audio(draft_id: UUID4 | str, audio_url: str, settings: KhSett
         raise VideoHelperError(DraftError.video_helper_unreachable) from error
     except ValueError as error:  # the sound is larger than the media limit
         raise VideoHelperError(DraftError.video_helper_failed) from error
+
+
+async def download_image(image_url: str, settings: KhSettings) -> bytes:
+    """The cover image at IMAGE_URL (a path on the helper), at most MAX_COVER_MB. Raises VideoHelperError."""
+    if not image_url.startswith(IMAGE_PATH_PREFIX) or ".." in image_url:
+        raise VideoHelperError(DraftError.video_helper_failed)
+    limit = MAX_COVER_MB * CHUNK
+    data = bytearray()
+    try:
+        async with _client(settings, METADATA_TIMEOUT) as client, client.stream("GET", image_url) as response:
+            if not response.is_success:
+                await response.aread()
+                raise _failed(response.status_code, response.text)
+            if not response.headers.get("content-type", "").startswith("image/"):
+                raise VideoHelperError(DraftError.video_helper_failed)
+            async for chunk in response.aiter_bytes(CHUNK):
+                data += chunk
+                if len(data) > limit:
+                    raise VideoHelperError(DraftError.video_helper_failed)
+    except httpx.TransportError as error:
+        raise VideoHelperError(DraftError.video_helper_unreachable) from error
+    return bytes(data)
 
 
 def has_full_recipe(text: str) -> bool:

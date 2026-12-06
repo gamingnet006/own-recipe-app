@@ -9,15 +9,23 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.amounts.parse import has_amount
 from mealie.kh.drafts import recognize, video_helper, whisper
 from mealie.kh.drafts.files import draft_dir
 from mealie.kh.drafts.recognize import error_code
 from mealie.kh.drafts.video import is_helper_link, is_video_link
-from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, has_full_recipe
+from mealie.kh.drafts.video_helper import (
+    VideoHelperError,
+    download_audio,
+    download_image,
+    fetch_post,
+    has_full_recipe,
+)
 from mealie.kh.features.settings import KhSettings, get_kh_settings
 from mealie.schema.recipe.recipe import RecipeDraft
-from tests.kh.drafts.helpers import get_draft, post_draft
+from mealie.services.recipe.recipe_data_service import RecipeDataService
+from tests.kh.drafts.helpers import DRAFTS, get_draft, png, post_draft
 from tests.utils.fixture_schemas import TestUser
 
 REEL = "https://www.instagram.com/reel/abc123/"
@@ -30,6 +38,7 @@ INGREDIENTS_ONLY = "Testkuchen\n\n200 g Mehl\n2 Eier\n100 ml Milch"
 NO_RECIPE_CAPTION = "Heute gibt's was Leckeres! #food"
 TRANSCRIPT = "Wir nehmen 200 g Mehl und 2 Eier."
 AUDIO_PATH = "/api/audio/one-time-id"
+IMAGE_PATH = "/api/image/one-time-id"
 
 Handler = Callable[[httpx.Request], httpx.Response]
 
@@ -392,3 +401,183 @@ def test_without_the_helper_a_pinterest_link_is_a_normal_page_link(
     draft = post_pin(api_client, unique_user)
     assert (draft["status"], draft["sourceType"], draft["sourceUrl"]) == ("ready", "link", PIN)
     assert calls == [{"url": PIN, "translate_language": None}]
+
+
+# --- the pin note ---
+
+
+def test_a_pin_with_a_recipe_page_keeps_the_pin_as_a_note(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+
+    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+        return None
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    helper(pin_handler(PIN_PAGE))
+    notes = post_pin(api_client, unique_user)["recipe"]["notes"]
+    assert [(note["title"], note["text"]) for note in notes][-1] == ("Gefunden auf Pinterest", PIN)
+
+
+def test_the_pin_note_is_in_the_language_of_the_person(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+
+    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+        return None
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    monkeypatch.setattr(recognize, "person_locale", lambda *args: "en-US")
+    helper(pin_handler(PIN_PAGE))
+    assert post_pin(api_client, unique_user)["recipe"]["notes"][-1]["title"] == "Found on Pinterest"
+
+
+def test_a_pin_without_a_recipe_page_gets_no_note(api_client: TestClient, unique_user: TestUser, fake_ai, helper):
+    fake_ai("recipe.json")
+    helper(pin_handler(None))
+    assert all(note["text"] != PIN for note in post_pin(api_client, unique_user)["recipe"]["notes"])
+
+
+# --- the cover image ---
+
+
+def with_cover(inner: Handler, image: httpx.Response | None = None, path: str = IMAGE_PATH) -> Handler:
+    """A helper that offers PATH as the cover image of every post and serves IMAGE (a small PNG by default)."""
+    served = image or httpx.Response(200, content=png(40, 30), headers={"content-type": "image/png"})
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if request.url.path == IMAGE_PATH:
+            return served
+        answer = inner(request)
+        if request.url.path == "/api/fetch":
+            return httpx.Response(200, json={**answer.json(), "image_url": path})
+        return answer
+
+    return handle
+
+
+def approved_image_exists(api_client: TestClient, user: TestUser, draft_id: str) -> bool:
+    """Approves the draft and tells whether the saved recipe has an image file."""
+    slug = api_client.post(f"{DRAFTS}/{draft_id}/approve", json={}, headers=user.token).json()["slug"]
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=user.token).json()
+    return bool(recipe["image"]) and (RecipeDataService(recipe["id"]).dir_image / "original.webp").exists()
+
+
+def test_the_helpers_cover_image_becomes_the_recipes_image(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper
+):
+    fake_ai("recipe.json")
+    seen = helper(with_cover(caption_handler(RECIPE_CAPTION)))
+    draft = post_reel(api_client, unique_user)
+    assert (draft["status"], draft["originalFiles"]) == ("ready", ["original-1.webp"])
+    assert seen[1].url.path == IMAGE_PATH
+    assert seen[1].headers["authorization"] == f"Bearer {TOKEN}"
+    assert approved_image_exists(api_client, unique_user, draft["id"])
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        httpx.Response(404),
+        httpx.Response(200, content=b"<html>", headers={"content-type": "text/html"}),
+        httpx.Response(200, content=b"not an image", headers={"content-type": "image/png"}),
+        httpx.Response(200, content=b"x" * (6 * 1024 * 1024), headers={"content-type": "image/png"}),
+    ],
+)
+def test_a_cover_image_that_fails_leaves_a_ready_draft_without_image(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, image: httpx.Response
+):
+    fake_ai("recipe.json")
+    helper(with_cover(caption_handler(RECIPE_CAPTION), image))
+    draft = post_reel(api_client, unique_user)
+    assert (draft["status"], draft["originalFiles"]) == ("ready", [])
+
+
+def test_a_cover_image_path_outside_the_image_path_is_never_asked_for(helper):
+    seen = helper(lambda request: httpx.Response(200, content=b"x"))
+    for path in ("https://evil.example/x.png", "/api/image/../fetch", "/other/path"):
+        with pytest.raises(VideoHelperError):
+            run(download_image(path, get_kh_settings()))
+    assert seen == []
+
+
+def test_a_pin_without_a_picture_on_its_page_takes_the_helpers_cover(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+
+    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+        return None
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    helper(with_cover(pin_handler(PIN_PAGE)))
+    draft = post_pin(api_client, unique_user)
+    assert (draft["sourceType"], draft["originalFiles"]) == ("link", ["original-1.webp"])
+
+
+def test_a_pin_whose_page_has_a_picture_keeps_that_one(
+    api_client: TestClient, unique_user: TestUser, helper, monkeypatch: pytest.MonkeyPatch
+):
+    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+        return RecipeDraft(name="Kuchen", image="pagekey")
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    helper(with_cover(pin_handler(PIN_PAGE)))
+    draft = post_pin(api_client, unique_user)
+    assert (draft["status"], draft["originalFiles"]) == ("ready", [])
+    assert not draft_dir(draft["id"]).exists()
+
+
+# --- the stages ---
+
+
+def test_a_video_with_sound_goes_through_the_stages_and_clears_them(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+    helper(caption_handler(NO_RECIPE_CAPTION))
+    steps: list[tuple[str, object]] = []
+    real = recognize.set_stage
+
+    def spy(session, draft_id, stage, until=None):
+        steps.append((stage, until, get_utc_now()))
+        real(session, draft_id, stage, until)
+
+    monkeypatch.setattr(recognize, "set_stage", spy)
+    draft = post_reel(api_client, unique_user)
+    assert [step[0] for step in steps] == ["fetching", "sound", "transcribing", "recipe"]
+    assert steps[0][1] is None and steps[1][1] is None and steps[3][1] is None
+    _, until, started = steps[2]
+    expected = 30 * get_kh_settings().whisper_seconds_per_minute / 60  # the helper says 30 seconds of sound
+    assert abs((until - started).total_seconds() - expected) < 5  # type: ignore[operator]
+    assert (draft["status"], draft["stage"], draft["stageSince"], draft["stageUntil"]) == ("ready", None, None, None)
+
+
+def test_a_link_to_a_page_goes_from_fetching_to_recipe(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_page, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+    fake_page(None)
+    stages: list[str] = []
+    real = recognize.set_stage
+    monkeypatch.setattr(
+        recognize, "set_stage", lambda s, d, stage, until=None: (stages.append(stage), real(s, d, stage, until))
+    )
+    response = post_draft(api_client, unique_user, data={"url": "https://example.org/kuchen"})
+    assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
+    assert stages == ["fetching", "recipe"]
+
+
+def test_a_failed_draft_has_no_stage_either(api_client: TestClient, unique_user: TestUser, fake_ai, helper):
+    fake_ai("recipe.json")
+    helper(lambda request: httpx.Response(503))
+    draft = post_reel(api_client, unique_user)
+    assert (draft["status"], draft["stage"], draft["stageUntil"]) == ("failed", None, None)
+
+
+def test_the_remaining_time_rests_on_the_setting_and_is_unknown_without_a_length():
+    settings = KhSettings(whisper_seconds_per_minute=60)
+    assert whisper.transcription_end(None, settings) is None
+    assert 119 < (whisper.transcription_end(120, settings) - get_utc_now()).total_seconds() <= 120  # type: ignore[operator]

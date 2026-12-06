@@ -47,6 +47,10 @@ class KhDraft(SqlAlchemyBase, BaseMixins):
     warnings: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     error: Mapped[str | None] = mapped_column(sa.String)
     retry_at: Mapped[datetime | None] = mapped_column(NaiveDateTime, index=True)  # a waiting draft goes on then (D98)
+    # What a working draft is doing now and when that stage began and probably ends, for the progress bar
+    stage: Mapped[str | None] = mapped_column(sa.String)
+    stage_since: Mapped[datetime | None] = mapped_column(NaiveDateTime)
+    stage_until: Mapped[datetime | None] = mapped_column(NaiveDateTime)
     ai_model: Mapped[str | None] = mapped_column(sa.String)
 
     recipe_id: Mapped[GUID | None] = mapped_column(

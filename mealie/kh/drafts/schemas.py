@@ -14,6 +14,15 @@ MAX_NAME = 200  # longest recipe name the review accepts
 MAX_LINE = 2000  # longest ingredient line or step the review accepts
 
 
+class DraftStage(StrEnum):
+    """The step of its recognition a working draft is in, in order; the progress bar weighs them."""
+
+    fetching = "fetching"  # asking the video helper or reading the page
+    sound = "sound"  # getting a video's sound
+    transcribing = "transcribing"  # Whisper turns sound into text
+    recipe = "recipe"  # the AI or the rules build the recipe
+
+
 class DraftStatus(StrEnum):
     """Where a draft stands: being recognized, waiting for AI quota, ready for review, failed, or saved as a recipe."""
 
@@ -93,6 +102,9 @@ class DraftOut(MealieModel):
     warnings: list[DraftWarning] = []
     error: DraftError | None = None
     retry_at: datetime | None = None  # a waiting draft is recognized again from then on (D98)
+    stage: DraftStage | None = None  # what a working draft does now; the progress bar starts from it
+    stage_since: datetime | None = None
+    stage_until: datetime | None = None  # the estimated end of the stage, only where it can be predicted
     ai_model: str | None = None
     recipe_id: UUID4 | None = None
     approved_by: UUID4 | None = None
