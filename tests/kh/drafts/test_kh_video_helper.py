@@ -10,17 +10,23 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.parse import has_amount
-from mealie.kh.drafts import video_helper, whisper
+from mealie.kh.drafts import recognize, video_helper, whisper
 from mealie.kh.drafts.files import draft_dir
 from mealie.kh.drafts.recognize import error_code
-from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, looks_like_recipe
+from mealie.kh.drafts.video import is_helper_link, is_video_link
+from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, has_full_recipe
 from mealie.kh.features.settings import KhSettings, get_kh_settings
+from mealie.schema.recipe.recipe import RecipeDraft
 from tests.kh.drafts.helpers import get_draft, post_draft
 from tests.utils.fixture_schemas import TestUser
 
 REEL = "https://www.instagram.com/reel/abc123/"
+PIN = "https://de.pinterest.com/pin/12345/"
+PIN_PAGE = "https://rezepte.example/omas-kuchen"
 TOKEN = "test-token"
-RECIPE_CAPTION = "Zutaten:\n200 g Mehl\n2 Eier\n1 Prise Salz\nAlles verrühren und backen."
+RECIPE_CAPTION = "Zutaten:\n200 g Mehl\n2 Eier\n1 Prise Salz\nZubereitung:\nAlles verrühren und backen."
+BULLET_CAPTION = "Testkuchen Zutaten: • 200g Mehl • 2 Eier • 100 ml Milch Zubereitung: alles verrühren."
+INGREDIENTS_ONLY = "Testkuchen\n\n200 g Mehl\n2 Eier\n100 ml Milch"
 NO_RECIPE_CAPTION = "Heute gibt's was Leckeres! #food"
 TRANSCRIPT = "Wir nehmen 200 g Mehl und 2 Eier."
 AUDIO_PATH = "/api/audio/one-time-id"
@@ -83,7 +89,7 @@ def caption_handler(description: str, audio_description: str | None = None) -> H
     return handle
 
 
-# --- looks_like_recipe and has_amount ---
+# --- has_full_recipe and has_amount ---
 
 
 @pytest.mark.parametrize(
@@ -95,11 +101,17 @@ def test_a_line_with_an_amount_and_a_food_is_an_ingredient_line(line: str, expec
     assert has_amount(line) is expected
 
 
-def test_two_ingredient_lines_make_a_recipe_one_does_not():
-    assert looks_like_recipe(RECIPE_CAPTION)
-    assert looks_like_recipe("Omas Kuchen\n\n200 g Mehl\n2 Eier")
-    assert not looks_like_recipe("Omas Kuchen\n200 g Mehl")
-    assert not looks_like_recipe(NO_RECIPE_CAPTION)
+def test_a_full_recipe_needs_two_ingredient_lines_and_visible_steps():
+    assert has_full_recipe(RECIPE_CAPTION)
+    assert not has_full_recipe("Omas Kuchen\n\n200 g Mehl\n2 Eier")
+    assert not has_full_recipe("Omas Kuchen\n200 g Mehl\nZubereitung: rühren")
+    assert not has_full_recipe(INGREDIENTS_ONLY)
+    assert has_full_recipe(f"{INGREDIENTS_ONLY}\n1. Alles verrühren.")
+    assert has_full_recipe(f"{INGREDIENTS_ONLY}\n2) Backen.")
+    assert has_full_recipe(f"{INGREDIENTS_ONLY}\nUnd so geht's: rühren")
+    assert not has_full_recipe(NO_RECIPE_CAPTION)
+    assert has_full_recipe(BULLET_CAPTION)
+    assert not has_full_recipe("Testkuchen Zubereitung: • 200g Mehl")
     assert video_helper.MIN_INGREDIENT_LINES == 2
 
 
@@ -164,6 +176,48 @@ def test_a_description_without_a_recipe_fetches_the_sound_and_adds_the_transcrip
     assert seen[2].headers["authorization"] == f"Bearer {TOKEN}"  # the one-time download is asked with the token too
     assert b'name="language"' not in seen[3].content  # no language given: Whisper detects German or English itself
     assert not (draft_dir(draft["id"]) / whisper.MEDIA_FILE).exists()  # the sound is gone once transcribed
+
+
+def test_a_one_line_bullet_caption_is_a_recipe_and_needs_no_sound(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper
+):
+    fake_ai("recipe.json")
+    seen = helper(caption_handler(BULLET_CAPTION))
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert [request.url.path for request in seen] == ["/api/fetch"]
+
+
+def test_ingredients_without_steps_still_fetch_the_sound(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper
+):
+    calls = fake_ai("recipe.json")
+    seen = helper(caption_handler(INGREDIENTS_ONLY))
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert [request.url.path for request in seen][-1] == "/v1/audio/transcriptions"
+    assert TRANSCRIPT in calls[0]["content"]
+
+
+def test_ingredients_with_numbered_steps_need_no_sound(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper
+):
+    fake_ai("recipe.json")
+    seen = helper(caption_handler(f"{INGREDIENTS_ONLY}\n1. Alles verrühren.\n2. Backen."))
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert [request.url.path for request in seen] == ["/api/fetch"]
+
+
+def test_an_empty_transcript_keeps_the_description(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper, monkeypatch: pytest.MonkeyPatch
+):
+    calls = fake_ai("recipe.json")
+    helper(caption_handler(INGREDIENTS_ONLY))
+
+    async def silent(*args, **kwargs) -> str:
+        return ""  # a video with music only
+
+    monkeypatch.setattr(recognize, "transcribe", silent)
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert calls == [{"content": f"Omas Kuchen\n\n{INGREDIENTS_ONLY}", "translate_language": None}]
 
 
 def test_without_whisper_only_the_description_is_read(api_client: TestClient, unique_user: TestUser, fake_ai, helper):
@@ -256,3 +310,85 @@ def test_the_helper_is_on_only_with_address_and_token():
     assert not KhSettings(video_helper_url="http://helper:8080").video_helper_on
     assert not KhSettings(video_helper_token=TOKEN).video_helper_on
     assert KhSettings(video_helper_url="http://helper:8080", video_helper_token=TOKEN).video_helper_on
+
+
+# --- Pinterest ---
+
+
+def pin_handler(recipe_url: str | None) -> Handler:
+    """A helper that answers a pin with a description without a recipe and, maybe, the page the pin links to."""
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        body = {"title": "Kuchen", "description": NO_RECIPE_CAPTION, "recipe_url": recipe_url}
+        return httpx.Response(200, json=body)
+
+    return handle
+
+
+def post_pin(api_client: TestClient, user: TestUser) -> dict:
+    """Shares the Pinterest link alone and returns the finished draft."""
+    response = post_draft(api_client, user, data={"url": PIN})
+    assert response.status_code == 201
+    return get_draft(api_client, user, response.json()["id"]).json()
+
+
+@pytest.mark.parametrize(
+    ("url", "helper_link", "video_link"),
+    [("https://pin.it/abc", True, False), ("https://de.pinterest.com/pin/1/", True, False),
+     ("https://pinterest.com.au/pin/1/", True, False), ("https://www.instagram.com/reel/a/", True, True),
+     ("https://pinterest.evil.com/pin/1/", False, False), ("https://evilpin.it/a", False, False)],
+)  # fmt: skip
+def test_helper_links_are_video_sites_and_pinterest_but_only_video_sites_are_video_links(
+    url: str, helper_link: bool, video_link: bool
+):
+    assert is_helper_link(url) is helper_link
+    assert is_video_link(url) is video_link
+
+
+def test_a_pin_with_a_recipe_page_is_read_from_that_page_and_it_becomes_the_source(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper, monkeypatch: pytest.MonkeyPatch
+):
+    calls = fake_ai("recipe.json")
+    pages: list[str] = []
+
+    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+        pages.append(url)
+        return None  # no structured data: the AI reads the page
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    seen = helper(pin_handler(PIN_PAGE))
+    draft = post_pin(api_client, unique_user)
+    assert draft["status"] == "ready"
+    assert (draft["sourceType"], draft["sourceUrl"]) == ("link", PIN_PAGE)
+    assert draft["recipe"]["orgURL"] == PIN_PAGE
+    assert pages == [PIN_PAGE]
+    assert calls == [{"url": PIN_PAGE, "translate_language": None}]
+    assert [request.url.path for request in seen] == ["/api/fetch"]  # no sound, Whisper or not
+
+
+@pytest.mark.parametrize("recipe_url", [None, "https://pin.it/xyz", "https://www.pinterest.com/pin/2/", "ftp://x/y"])
+def test_a_pin_without_a_usable_recipe_page_uses_its_description_and_never_asks_for_sound(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper, recipe_url: str | None
+):
+    calls = fake_ai("recipe.json")
+    seen = helper(pin_handler(recipe_url))
+    draft = post_pin(api_client, unique_user)
+    assert draft["status"] == "ready"
+    assert (draft["sourceType"], draft["sourceUrl"]) == ("text", PIN)
+    assert calls == [{"content": f"Kuchen\n\n{NO_RECIPE_CAPTION}", "translate_language": None}]
+    assert [request.url.path for request in seen] == ["/api/fetch"]
+
+
+def test_without_the_helper_a_pinterest_link_is_a_normal_page_link(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_page, monkeypatch: pytest.MonkeyPatch
+):
+    calls = fake_ai("recipe.json")
+    fake_page(None)
+
+    async def never(*args, **kwargs):
+        raise AssertionError("the helper must not be asked")
+
+    monkeypatch.setattr(recognize, "fetch_post", never)
+    draft = post_pin(api_client, unique_user)
+    assert (draft["status"], draft["sourceType"], draft["sourceUrl"]) == ("ready", "link", PIN)
+    assert calls == [{"url": PIN, "translate_language": None}]

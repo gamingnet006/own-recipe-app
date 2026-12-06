@@ -7,11 +7,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
 ## [Unreleased]
 
 **Kurz gesagt:**
-- **Video-Links:** Wer einen eigenen Video-Helfer betreibt (nicht Teil von Kochheft), kann TikTok-, Instagram- und YouTube-Links teilen: Beschreibung, bei Bedarf auch der Ton (mit Whisper), wird zum Entwurf; der Link bleibt die Quelle. Den Ton versteht Whisper auf Deutsch und Englisch. Standardmäßig aus, Einstellung und Schnittstelle in der README.
+- **Video-Links:** Wer einen eigenen Video-Helfer betreibt (nicht Teil von Kochheft), kann TikTok-, Instagram- und YouTube-Links teilen: Beschreibung, bei Bedarf auch der Ton (mit Whisper), wird zum Entwurf; der Link bleibt die Quelle. Auch Pinterest-Links gehen dann über den Helfer: Verweist ein Pin auf eine Rezeptseite, wird diese Originalseite gelesen und ist die Quelle. Den Ton versteht Whisper auf Deutsch und Englisch. Standardmäßig aus, Einstellung und Schnittstelle in der README.
 - **Whisper:** Der Spracherkennungs-Dienst braucht weniger Speicher (Standardgrenze 1,5 GB statt 2 GB, nach dem Entladen des Modells etwa 170 statt 860 MB).
 - **Zutaten:** Mehr Platz in der Zutatenliste: Menge und Einheit rechtsbündig in einer festen Spalte, die Zutat daneben, Hinweise klein darunter, dünne Linien zwischen den Zeilen.
 - **Einheiten:** Wer nichts eingestellt hat, sieht jetzt Kürzel (ml statt Milliliter, EL statt Esslöffel), auch auf der Einkaufsliste und im Druck. „Lang“ unter Einstellungen bleibt lang; die Wahl „Wie hinterlegt“ entfällt.
 
+- With the video helper, Pinterest links are read through it too: a pin that links to a recipe page is imported from that original page, which becomes the source; other pins use their description.
 - Video sound goes to Whisper without a language, so it detects German or English itself; own recordings stay "de".
 - Optional video helper (D103): `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` (both empty = off). A video link alone
   becomes a link draft; recognizing asks only that address for title and description (Bearer token, 150 s/330 s

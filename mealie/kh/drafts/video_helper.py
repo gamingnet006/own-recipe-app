@@ -2,6 +2,7 @@
 link's description and, when wanted, its sound. Kochheft downloads nothing from the platforms itself; the helper is
 the user's own project and its interface is in docs/kh/README.md."""
 
+import re
 from typing import Any
 
 import httpx
@@ -16,6 +17,9 @@ from mealie.kh.features.settings import KhSettings
 logger = get_logger()
 
 MIN_INGREDIENT_LINES = 2  # a description with this many ingredient lines is taken for a recipe
+INLINE_BULLETS = re.compile(r"[•·▪◦‣]")  # captions often put a whole list on one line, split by bullets
+STEP_LINE = re.compile(r"^\s*\d+\s*[.)]", re.MULTILINE)  # "1. Nudelwasser ...", "2) ..."
+STEP_HEADINGS = ("zubereitung", "anleitung", "so geht", "instructions", "method", "directions", "steps")
 AUDIO_PATH_PREFIX = "/api/audio/"  # the only place the helper may point the sound download to
 # The helper itself needs time to fetch the post; its answer with the sound takes longer (it cuts the audio)
 METADATA_TIMEOUT = httpx.Timeout(connect=10, read=150, write=30, pool=10)
@@ -40,6 +44,7 @@ class HelperAnswer(BaseModel):
     duration: float | None = None
     source_url: str | None = None
     audio_url: str | None = None
+    recipe_url: str | None = None  # the original recipe page a Pinterest pin links to
 
 
 def _client(settings: KhSettings, timeout: httpx.Timeout) -> httpx.AsyncClient:
@@ -97,6 +102,10 @@ async def download_audio(draft_id: UUID4 | str, audio_url: str, settings: KhSett
         raise VideoHelperError(DraftError.video_helper_failed) from error
 
 
-def looks_like_recipe(text: str) -> bool:
-    """Whether TEXT has at least MIN_INGREDIENT_LINES lines that start like an ingredient ("200 g Mehl")."""
-    return sum(has_amount(line.strip()) for line in text.splitlines()) >= MIN_INGREDIENT_LINES
+def has_full_recipe(text: str) -> bool:
+    """Whether TEXT has at least MIN_INGREDIENT_LINES lines (or bullet items) that start like an ingredient
+    ("200 g Mehl") and also visible steps; a description with only the ingredients leaves the steps to the sound."""
+    items = [item.strip() for line in text.splitlines() for item in INLINE_BULLETS.split(line)]
+    amounts = sum(has_amount(item) for item in items)
+    steps = STEP_LINE.search(text) or any(word in text.lower() for word in STEP_HEADINGS)
+    return amounts >= MIN_INGREDIENT_LINES and bool(steps)

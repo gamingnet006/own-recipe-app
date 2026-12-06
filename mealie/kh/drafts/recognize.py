@@ -27,8 +27,8 @@ from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStatus
 from mealie.kh.drafts.text_format import parse_kochheft_text
-from mealie.kh.drafts.video import is_video_link
-from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, looks_like_recipe
+from mealie.kh.drafts.video import is_helper_link, is_video_link
+from mealie.kh.drafts.video_helper import VideoHelperError, download_audio, fetch_post, has_full_recipe
 from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe
 from mealie.kh.features.settings import get_kh_settings
@@ -184,23 +184,28 @@ async def transcribe_recording(draft: DraftOut, session: Session) -> DraftOut:
 
 
 def video_helper_link(draft: DraftOut) -> bool:
-    """Whether the draft is a link to a video site that the video helper is set up to read."""
+    """Whether the draft is a link to a site (video or Pinterest) that the video helper is set up to read."""
     return (
         draft.source_type == DraftSource.link
         and get_kh_settings().video_helper_on
-        and is_video_link(draft.source_url or "")
+        and is_helper_link(draft.source_url or "")
     )
 
 
 async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
-    """A link draft with a video link becomes a text draft (D103): the helper's title and description are the text;
-    without a recipe in them and with Whisper set up, the sound is fetched, transcribed and appended. The link stays
-    the draft's source_url. Nothing at all to read counts as no recipe found."""
+    """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
+    link draft, now to that page (it becomes the source). Otherwise the draft becomes a text draft: the helper's
+    title and description are the text; for a video link without a recipe in them and with Whisper set up, the sound
+    is fetched, transcribed and appended. Nothing at all to read counts as no recipe found."""
     settings = get_kh_settings()
     url = draft.source_url or ""
     post = await fetch_post(url, settings)
+    page = post["recipe_url"] or ""
+    if page.startswith(("http://", "https://")) and not is_helper_link(page):  # never a loop through the helper
+        set_fields(session, draft.id, source_url=page)
+        return draft.model_copy(update={"source_url": page})
     text = "\n\n".join(part for part in (post["title"], post["description"]) if part)
-    if not looks_like_recipe(text) and settings.whisper_url:
+    if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
         post = await fetch_post(url, settings, audio=True)
         await download_audio(draft.id, post["audio_url"], settings)
         set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
@@ -274,7 +279,7 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
                 from_video = True
             recipe, used_ai = await build(draft, ai, repos, translator, heartbeat(session, draft_id))
             if from_video and not recipe.org_url:
-                recipe.org_url = draft.source_url  # the text came from the video link: it stays the recipe's source
+                recipe.org_url = draft.source_url  # what came from the helper's link stays the recipe's source
             add_rule_tags(recipe, repos.tags.get_all())  # tags from the rules, only the group's existing ones
             amounts = read_amounts(repos, recipe)  # German amounts, without AI (D39)
             recognized = recipe.model_dump(mode="json", by_alias=True)
