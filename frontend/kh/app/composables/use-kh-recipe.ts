@@ -42,11 +42,18 @@ export function scalesAmounts(recipe: { recipeIngredient?: { quantity?: number |
   return (recipe.recipeIngredient ?? []).some(ingredient => !!ingredient.quantity);
 }
 
-/** Mealie's scale for one whole piece or serving more (+1) or less (-1) than shown now, never below one. */
+/** The servings one step up or down from SHOWN: whole ones from one up, halves below one (1 → ½ → ¼ ...) and back
+ * (¼ → ½ → 1), with no limit either way. */
+export function stepServings(shown: number, delta: 1 | -1): number {
+  const value = Number(shown.toFixed(6)); // rounded like Mealie's display, so 6.9999… counts as 7
+  if (!(value > 0)) return 1; // an emptied or broken field starts again at one
+  if (delta > 0) return value < 1 ? Math.min(value * 2, 1) : Math.floor(value) + 1;
+  return value > 1 ? Math.ceil(value) - 1 : value / 2;
+}
+
+/** Mealie's scale for one more or one less serving or piece than shown now (see stepServings). */
 export function stepScale(base: number, scale: number, delta: 1 | -1): number {
-  const shown = Number((base * scale).toFixed(3)); // rounded like Mealie's display, so 6.9999… counts as 7
-  const next = delta > 0 ? Math.floor(shown) + 1 : Math.ceil(shown) - 1;
-  return Math.max(next, 1) / base;
+  return stepServings(base * scale, delta) / base;
 }
 
 /** The recipe's source as a link to open, only for a web address: a source is free text and may hold anything else. */

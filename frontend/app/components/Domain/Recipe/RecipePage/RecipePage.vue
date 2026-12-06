@@ -299,6 +299,7 @@ import { useKhCanEdit } from "~~/kh/app/composables/use-kh-can-edit"; // KH: D44
 import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on switches (D46)
 import { useKhAmounts } from "~~/kh/app/composables/use-kh-amounts"; // KH: explicit, vitest has no Nuxt auto-imports
 import { useKhCook } from "~~/kh/app/composables/use-kh-cook"; // KH: same
+import { useKhDraftRevert } from "~~/kh/app/composables/use-kh-draft-revert"; // KH: same
 import { useNavigationWarning } from "~/composables/use-navigation-warning";
 import { useUnitConversion, useUnitSystem } from "~/composables/recipes";
 
@@ -454,6 +455,8 @@ onUnmounted(() => {
   deactivateNavigationWarning();
   clearPageState(recipe.value.slug);
 });
+// KH: opened by "Save and edit" on a draft: leaving the editor unsaved turns the recipe back into the draft
+const khDraft = useKhDraftRevert(isEditMode, groupSlug);
 const hasLinkedIngredients = computed(() => {
   return recipe.value.recipeInstructions.some(
     step => step.ingredientReferences && step.ingredientReferences.length > 0,
@@ -525,6 +528,7 @@ async function saveRecipe() {
   }
   const { data, error } = await api.recipes.updateOne(route.params.slug as string, recipe.value);
   if (!error) {
+    khDraft.saved(); // KH: stays a recipe
     if (data?.slug && data.slug !== route.params.slug) {
       isNavigatingAfterRename.value = true;
     }

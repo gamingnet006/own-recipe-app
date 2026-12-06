@@ -13,20 +13,25 @@
       />
     </div>
     <!-- KH: kh-ingredient-rows draws the thin lines between the rows -->
-    <div class="kh-ingredient-rows">
+    <div class="kh-ingredient-rows" :class="{ 'kh-ingredient-rows--headed': firstGroupHeading || showTitleEditor[0] }">
       <div
         v-for="(ingredient, index) in value"
         :key="'ingredient' + index"
       >
-        <!-- KH: section headings bold ("Für den Boden"), class kh-ingredient-title -->
+        <!-- KH: section headings bold ("Für den Boden"), class kh-ingredient-title; the first group gets the recipe's name (firstTitle) once a later one has a title -->
+        <h3
+          v-if="index === 0 && firstGroupHeading"
+          class="mt-4 mb-1 kh-ingredient-title"
+        >
+          {{ firstTitle }}
+        </h3>
         <h3
           v-if="showTitleEditor[index]"
-          class="mt-4 mb-0 kh-ingredient-title"
+          class="mt-4 mb-1 kh-ingredient-title"
         >
           <!-- KH: "für 6 Portionen" in the title follows the chosen servings (v1.3) -->
           {{ scaleTitle(ingredient.title ?? "", scale, $i18n.locale) }}
         </h3>
-        <v-divider v-if="showTitleEditor[index]" class="my-2" />
         <v-list-item
           density="compact"
           class="px-0 py-1 ingredient-list-item"
@@ -72,6 +77,7 @@ interface Props {
   isCookMode?: boolean;
   storageKey?: string;
   highlightIds?: string[]; // KH: ingredients the current cook step uses (D74)
+  firstTitle?: string; // KH: heading of the untitled first group when later groups have titles (the recipe's name)
 }
 const props = withDefaults(defineProps<Props>(), {
   value: () => [],
@@ -79,6 +85,7 @@ const props = withDefaults(defineProps<Props>(), {
   isCookMode: false,
   storageKey: undefined,
   highlightIds: () => [],
+  firstTitle: "",
 });
 
 const { parseIngredientText } = useIngredientTextParser();
@@ -92,6 +99,11 @@ const sessionChecked = props.storageKey
   ? useSessionStorage<Record<string, boolean>>(props.storageKey, {})
   : null;
 const showTitleEditor = computed(() => props.value.map(x => validateTitle(x.title)));
+
+// KH: the ingredients before the first titled section would have no heading of their own
+const firstGroupHeading = computed(
+  () => !!props.firstTitle && !showTitleEditor.value[0] && showTitleEditor.value.some(Boolean),
+);
 
 const ingredientCopyText = computed(() => {
   const components: string[] = [];
@@ -168,12 +180,20 @@ function setChecked(index: number, value: boolean) {
   font-size: 1.05rem;
 }
 
-/* KH: roomy rows with a thin line between them, in the theme's divider colour */
+/* KH: roomy rows with a thin line between them, in the theme's divider colour. The container's top line is left out
+   when a heading opens the list, so heading and line never double up. */
 .kh-ingredient-rows {
   border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
+.kh-ingredient-rows--headed {
+  border-top: 0;
+}
+
+/* KH: equal space above and below the text: no minimum height from Vuetify, and a checkbox exactly one text line
+   high, so one-line and multi-line rows sit in the middle between their lines */
 .kh-ingredient-rows .ingredient-list-item {
+  min-height: 0 !important;
   padding-top: 12px !important;
   padding-bottom: 12px !important;
   border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -190,8 +210,11 @@ function setChecked(index: number, value: boolean) {
   align-self: flex-start;
 }
 
+/* KH: the checkbox is as high as one line of text (24px) and starts at the row's text */
+.ingredient-list-item .v-list-item__prepend .v-input,
 .ingredient-list-item .v-selection-control {
-  align-self: flex-start;
-  margin-top: -9px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
 }
 </style>

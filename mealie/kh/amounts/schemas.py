@@ -29,6 +29,15 @@ class StepAmountOut(MealieModel):
     fraction: float = 1
 
 
+class StepShareOut(MealieModel):
+    """The share of an ingredient line a step takes where it is not the whole line ("die Hälfte der Milch", and the
+    other half in "die restlichen Zutaten"); worked out from the recipe when it is read, not stored."""
+
+    step: int  # the step's place in the recipe, from 0
+    reference_id: UUID4
+    fraction: float
+
+
 class DraftStepAmount(StepAmountOut):
     """A link found in a draft; the review may unlink it before the approval."""
 
@@ -43,10 +52,12 @@ class DraftAmounts(MealieModel):
 
 
 class AmountsOut(MealieModel):
-    """A saved recipe's amounts for the views: range ends, fixed lines and the links in the steps."""
+    """A saved recipe's amounts for the views: range ends, fixed lines, the links in the steps and the shares of the
+    lines its steps take."""
 
     extras: list[IngredientExtraOut] = []
     step_amounts: list[StepAmountOut] = []
+    step_shares: list[StepShareOut] = []
 
 
 class ShoppingLineIn(MealieModel):

@@ -9,14 +9,27 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       {{ $t("kh.drafts.error.not_found") }}
     </p>
     <template v-else-if="draft">
+      <!-- no steps found: the banner comes first; the list below leaves that warning out -->
+      <KhDraftNoSteps
+        v-if="draft.status === 'ready'"
+        :warnings="draft.warnings"
+        :source-url="draft.sourceUrl ?? draft.recipe?.orgURL"
+        @add="review?.addStep()"
+      />
       <BasePageTitle divider>
         <template #title>
-          {{ draftTitle(draft) || $t(`kh.drafts.source.${draft.sourceType}`) }}
+          {{ draftTitle(draft) || $t(sourceKey(draft)) }}
         </template>
         {{ $t(`kh.drafts.status.${draft.status}`) }}
       </BasePageTitle>
 
-      <KhDraftWarnings v-if="draft.status === 'ready' && draft.warnings.length" :warnings="draft.warnings" class="mb-4" />
+      <KhDraftWarnings
+        v-if="draft.status === 'ready' && listedWarnings.length"
+        :warnings="listedWarnings"
+        :recipe="draft.recipe ?? undefined"
+        class="mb-4"
+        @jump="review?.jump($event)"
+      />
       <!-- D98: all AI quota used up: the draft goes on by itself -->
       <v-alert v-if="draft.status === 'waiting' && draft.retryAt" type="info" variant="tonal" class="mb-4">
         {{ $t("kh.drafts.waiting-text", { when: resumeWhen(draft.retryAt, new Date(), i18n.locale.value, i18n.t) }) }}
@@ -56,33 +69,39 @@ recognized (one below the other on a phone, side by side from iPad width), then 
           </template>
           <KhDraftReview
             v-else-if="draft.recipe"
+            ref="review"
             v-model:linked="linkedSteps"
             :recipe="{ ...draft.recipe, ...changes }"
+            :source-url="draft.sourceUrl"
             :editable="draft.status === 'ready'"
             :edit="edit"
-          />
-          <!-- D76: "Ergibt 12 Muffins"; the number is saved as servings and yield amount, the text as yield text -->
-          <div v-if="draft.status === 'ready' && changes" class="d-flex align-center ga-3 mt-2">
-            <span class="text-body-1">{{ $t("kh.drafts.yield") }}</span>
-            <v-number-input
-              v-model="yieldAmount"
-              :min="0"
-              :precision="null"
-              density="compact"
-              hide-details
-              variant="underlined"
-              control-variant="hidden"
-              :aria-label="$t('recipe.servings')"
-              style="max-width: 5rem"
-            />
-            <v-text-field
-              v-model="changes.recipeYield"
-              density="compact"
-              hide-details
-              variant="underlined"
-              :aria-label="$t('recipe.yield-text')"
-            />
-          </div>
+          >
+            <!-- D76: "Ergibt 12 Muffins"; the number is saved as servings and yield amount, the text as yield text.
+                 It stands where the review shows the yield, as the one place for servings while editing. -->
+            <template v-if="draft.status === 'ready' && changes" #yield>
+              <div class="d-flex align-center ga-3 mb-2">
+                <span class="text-body-1">{{ $t("kh.drafts.yield") }}</span>
+                <v-number-input
+                  v-model="yieldAmount"
+                  :min="0"
+                  :precision="null"
+                  density="compact"
+                  hide-details
+                  variant="underlined"
+                  control-variant="hidden"
+                  :aria-label="$t('recipe.servings')"
+                  style="max-width: 5rem"
+                />
+                <v-text-field
+                  v-model="changes.recipeYield"
+                  density="compact"
+                  hide-details
+                  variant="underlined"
+                  :aria-label="$t('recipe.yield-text')"
+                />
+              </div>
+            </template>
+          </KhDraftReview>
         </v-col>
       </v-row>
 
@@ -147,7 +166,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
 <script setup lang="ts">
 import type { KhCategoryRef, KhDraft, KhDraftWarning, KhRecipeChanges } from "~~/kh/app/lib/api/drafts";
 import type { KhTagRef } from "~~/kh/app/lib/api/tags";
-import { remapLinked, type KhDraftEdit } from "~~/kh/app/lib/draft-edit";
+import { remapLinked, type KhDraftEdit, type KhJump } from "~~/kh/app/lib/draft-edit";
 import {
   approveTarget,
   draftTitle,
@@ -160,6 +179,7 @@ import {
   requestError,
   reviewLayout,
   setYieldNumber,
+  sourceKey,
   useKhDraftsApi,
   useKhPolling,
   yieldNumber,
@@ -174,6 +194,8 @@ const i18n = useI18n();
 const { $globals } = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
+const review = ref<{ addStep: () => void; jump: (target: KhJump) => void } | null>(null);
+const listedWarnings = computed(() => draft.value?.warnings.filter(warning => warning.kind !== "no_steps") ?? []);
 const display = useDisplay();
 const api = useKhDraftsApi();
 
@@ -268,7 +290,7 @@ async function approve(edit: boolean, force = false) {
   const { data, error } = await api.approve(id, force, changes.value ?? undefined);
   busy.value = false;
   if (data) {
-    router.push(approveTarget(data.slug, groupSlug, edit));
+    router.push(approveTarget(data.slug, groupSlug, edit, id));
     return;
   }
   const answer = requestError(error);

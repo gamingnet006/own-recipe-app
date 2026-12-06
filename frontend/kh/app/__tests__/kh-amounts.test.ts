@@ -14,7 +14,7 @@ import {
   timeHint,
   type KhAmount,
 } from "../lib/amounts";
-import { khAmounts } from "../lib/amounts-store";
+import { khAmounts, khStepIngredients } from "../lib/amounts-store";
 import { khUnitStyle } from "../lib/unit-style";
 import { useKhAmounts } from "../composables/use-kh-amounts";
 
@@ -258,4 +258,17 @@ test("unit style long spells out kg and l by language, short and as stored keep 
   expect(fmt({ quantity: 1500, unit: g })).toMatchObject({ unit: "kg" });
   khUnitStyle.value = null;
   expect(fmt({ quantity: 1500, unit: ml })).toMatchObject({ unit: "l" });
+});
+
+test("a step's linked lines show the share it takes, a range and other steps the whole line", () => {
+  khAmounts.value = {
+    extras: [{ referenceId: "range", upper: 3, fixed: false }],
+    stepAmounts: [],
+    stepShares: [{ step: 1, referenceId: "milk", fraction: 0.5 }, { step: 1, referenceId: "range", fraction: 0.5 }],
+  };
+  const lines = [{ referenceId: "milk", quantity: 500 }, { referenceId: "flour", quantity: 250 }, { referenceId: "range", quantity: 2 }];
+  expect(khStepIngredients(1, lines).map(line => line.quantity)).toEqual([250, 250, 2]);
+  expect(khStepIngredients(0, lines).map(line => line.quantity)).toEqual([500, 250, 2]);
+  expect(lines[0]!.quantity).toBe(500); // the recipe's own line stays
+  khAmounts.value = { extras: [], stepAmounts: [] };
 });

@@ -29,7 +29,7 @@
                   variant="text"
                   size="small"
                   :aria-label="$t('kh.amounts.scale.fewer')"
-                  @click="servings = Math.max(1, Math.ceil(servings) - 1)"
+                  @click="servings = stepServings(Number(servings), -1)"
                 >
                   <v-icon :icon="$globals.icons.minus" />
                 </v-btn>
@@ -40,7 +40,7 @@
                   variant="text"
                   size="small"
                   :aria-label="$t('kh.amounts.scale.more')"
-                  @click="servings = Math.floor(servings) + 1"
+                  @click="servings = stepServings(Number(servings), 1)"
                 >
                   <v-icon :icon="$globals.icons.createAlt" />
                 </v-btn>
@@ -103,7 +103,7 @@
 
 <script setup lang="ts">
 import { haveOnlyFactor, panFactor, parsePan, servingsFactor, type KhPan } from "../lib/amounts";
-import { scaleBase } from "../composables/use-kh-recipe";
+import { scaleBase, stepServings } from "../composables/use-kh-recipe";
 import { khUnitName } from "../lib/unit-style";
 import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { RecipeOut } from "~/lib/api/types/recipe";
@@ -150,7 +150,7 @@ const factor = computed(() => {
 
 // each time the sheet opens, the servings start from what the page shows now
 watch(open, (isOpen) => {
-  if (isOpen) servings.value = Number((base.value * scale.value).toFixed(2));
+  if (isOpen) servings.value = Number((base.value * scale.value).toFixed(4));
 });
 
 function apply() {

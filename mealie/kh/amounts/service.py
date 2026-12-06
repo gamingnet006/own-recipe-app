@@ -11,11 +11,11 @@ from sqlalchemy.orm import Session
 from mealie.kh.amounts.models import KhIngredientExtra, KhStepAmount
 from mealie.kh.amounts.parse import ensure_extra_units, parse_ingredient, section_title
 from mealie.kh.amounts.schemas import AmountsOut, DraftAmounts, DraftStepAmount, IngredientExtraOut, StepAmountOut
-from mealie.kh.amounts.steps import link_quantities, link_steps, recheck_link, yield_from_steps
+from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps, recheck_link, yield_from_steps
 from mealie.kh.i18n.locale import DEFAULT_LOCALE, installation_locale
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
-from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
+from mealie.schema.recipe.recipe_ingredient import IngredientUnitOut, RecipeIngredient
 from mealie.schema.recipe.recipe_step import RecipeStep
 from mealie.services.parser_services._base import DataMatcher
 
@@ -89,7 +89,9 @@ def read_amounts(repos: AllRepositories, recipe: RecipeDraft | RecipeOut, locale
             ingredient.model_dump() | changes | {"original_text": line, "display": ""}
         )
     link_steps(recipe, matcher.units_by_alias)  # pages read without AI bring no links between steps and ingredients
-    return ReadAmounts(extras, unparsed, link_quantities(recipe, matcher.units_by_alias))
+    links = link_quantities(recipe, matcher.units_by_alias)
+    link_all_steps(recipe, links, matcher.units_by_alias)  # "alle Zutaten", "die restlichen Zutaten"
+    return ReadAmounts(extras, unparsed, links)
 
 
 def saved_ids(draft_recipe: dict[str, Any], saved: RecipeOut) -> dict[str, UUID4]:
@@ -122,17 +124,20 @@ def save_amounts(session: Session, draft_recipe: dict[str, Any], saved: RecipeOu
     session.commit()
 
 
-def load_amounts(session: Session, recipe_id: UUID4) -> AmountsOut:
-    """A saved recipe's amounts; the links by step and place."""
-    extras = session.execute(sa.select(KhIngredientExtra).where(KhIngredientExtra.recipe_id == recipe_id)).scalars()
-    steps = session.execute(
+def load_amounts(session: Session, recipe: RecipeOut, units: dict[str, IngredientUnitOut]) -> AmountsOut:
+    """A saved recipe's amounts; the links by step and place, and the shares of the lines its steps take, worked out
+    from the steps as they are now with the group's UNITS."""
+    extras = session.execute(sa.select(KhIngredientExtra).where(KhIngredientExtra.recipe_id == recipe.id)).scalars()
+    rows = session.execute(
         sa.select(KhStepAmount)
-        .where(KhStepAmount.recipe_id == recipe_id)
+        .where(KhStepAmount.recipe_id == recipe.id)
         .order_by(KhStepAmount.step, KhStepAmount.start)
     ).scalars()
+    steps = [StepAmountOut.model_validate(row) for row in rows]
     return AmountsOut(
         extras=[IngredientExtraOut.model_validate(row) for row in extras],
-        step_amounts=[StepAmountOut.model_validate(row) for row in steps],
+        step_amounts=steps,
+        step_shares=link_all_steps(recipe.model_copy(deep=True), steps, units),  # a copy: it may add links
     )
 
 

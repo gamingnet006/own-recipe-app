@@ -41,6 +41,7 @@ vi.mock("~/composables/recipes", () => ({
   useUnitConversion: () => ({ convertIngredient: vi.fn() }),
   useRecipePermissions: () => ({ canEditRecipe: ref(true) }), // KH: useKhCanEdit asks for edit rights
 }));
+vi.mock("~~/kh/app/composables/use-kh-draft-revert", () => ({ useKhDraftRevert: () => ({ saved: vi.fn() }) })); // KH: it asks the API
 vi.mock("~~/kh/app/composables/use-kh-amounts", () => ({ useKhAmounts: vi.fn() })); // KH: it loads the amounts over the real API client
 vi.mock("~/composables/use-households", () => ({
   useHouseholdSelf: () => ({ household: ref(null) }),

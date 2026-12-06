@@ -55,7 +55,7 @@ recognized, and a failed one can be tried again, or typed by hand when no AI is 
             </v-avatar>
           </template>
           <v-list-item-title>
-            {{ draftTitle(draft) || $t(`kh.drafts.source.${draft.sourceType}`) }}
+            {{ draftTitle(draft) || $t(sourceKey(draft)) }}
           </v-list-item-title>
           <v-list-item-subtitle>
             {{ byline(draft) }}
@@ -117,6 +117,7 @@ import {
   NO_AI_ERROR,
   pollingNeeded,
   requestError,
+  sourceKey,
   useKhDraftCount,
   useKhDraftsApi,
   useKhPolling,

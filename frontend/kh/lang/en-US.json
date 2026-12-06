@@ -53,7 +53,12 @@
       "origin": {
         "link": "From a link",
         "text": "From a text",
-        "image": "From a photo"
+        "image": "From a photo",
+        "youtube": "From a YouTube video",
+        "tiktok": "From a TikTok video",
+        "instagram": "From an Instagram post",
+        "facebook": "From a Facebook video",
+        "pinterest": "From Pinterest"
       },
       "warning": {
         "duplicate_link": "Same link as {name}",
@@ -64,7 +69,9 @@
         "time_unusual": "Time over 24 hours: {name}",
         "temperature_unusual": "Unusual temperature: {name}",
         "ingredient_unused": "Not used in any step: {name}",
-        "units_converted": "The source says {name}; the amounts were converted, please check."
+        "units_converted": "The source says {name}; the amounts were converted, please check.",
+        "no_steps": "No steps found – please add them.",
+        "servings_guessed": "No servings given – 4 assumed, please check."
       },
       "error": {
         "no_recipe_data": "No recipe found there.",
@@ -109,7 +116,19 @@
         "title": "Change the title",
         "ingredient": "Change this ingredient",
         "step": "Change this step",
-        "pencil": "Edit"
+        "pencil": "Edit",
+        "add-step": "Add step"
+      },
+      "source-link": "Source: {where}",
+      "no-steps-banner": {
+        "title": "No instructions found",
+        "body": "The video and its description contain no steps. Watch the video yourself and add the steps.",
+        "video": "Watch video"
+      },
+      "warning-group": {
+        "unused": "{n} ingredient is not used in any step | {n} ingredients are not used in any step",
+        "show": "Show",
+        "hide": "Hide"
       },
       "where": {
         "title": "Where does the recipe go?",

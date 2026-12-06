@@ -5,7 +5,8 @@
       :scale="scale"
       :is-cook-mode="isCookMode"
       :storage-key="ingredientStorageKey"
-    />
+      :first-title="recipe.name ?? ''"
+    /><!-- KH: first-title names the untitled first group after the recipe -->
     <div v-if="!isEditMode && recipe.tools && recipe.tools.length > 0">
       <h2 class="mt-4 text-h5 font-weight-medium opacity-80">
         {{ $t('tool.required-tools') }}

@@ -3,13 +3,15 @@
 as written. After an edit a link follows its text or goes."""
 
 import re
+from collections.abc import Sequence
 from itertools import dropwhile
+from uuid import UUID
 
 from mealie.kh.amounts.parse import QUANTITY, WORD, amount_of, stem, unit_at
-from mealie.kh.amounts.schemas import DraftStepAmount, StepAmountOut
+from mealie.kh.amounts.schemas import DraftStepAmount, StepAmountOut, StepShareOut
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientUnitOut, RecipeIngredient
-from mealie.schema.recipe.recipe_step import IngredientReferences
+from mealie.schema.recipe.recipe_step import IngredientReferences, RecipeStep
 
 PARTS = (1, 1 / 2, 1 / 3, 1 / 4, 2 / 3, 3 / 4)  # what a step may take of an ingredient
 PART_WORDS = ("gelb", "weiß", "dotter", "klar")  # a step names the part of an egg it uses: "2 Eigelbe"
@@ -18,6 +20,28 @@ LETTERS = re.compile(r"[^\W\d_]+")  # the words of a text, without numbers and p
 YIELD_STEP = re.compile(r"^\s*(?:für|ergibt)\s+(?:ca\.\s*)?(\d+)\s+([^\W\d_][\w-]*)\s*[.:]?\s*$", re.IGNORECASE)
 UNIT_WORD_MAX = 3  # a short lowercase word before a note's name is a unit (g, ml, kg)
 TOLERANCE = 0.02  # how far, relative, a step's amount may be from such a part (83 g of 250 g is ⅓)
+# a step that uses every ingredient not used yet, or all of them: "die restlichen Zutaten", "alle Zutaten verrühren"
+REST_STEP = re.compile(
+    r"\b(?:restlich|übrig)\w*\s+zutaten\b|\b(?:remaining|other|rest of the)\s+ingredients\b", re.IGNORECASE
+)
+ALL_STEP = re.compile(
+    r"\balle\s+zutaten\b|\ball\s+(?:the\s+)?ingredients\b"
+    r"|\balles\s+(?:gut\s+)?(?:zusammen\s*)?(?:ver)?(?:rühr|misch|meng|knet|mix)|\bmix\s+everything\b",
+    re.IGNORECASE,
+)
+# words that say a step takes only a part of a line, before its name ("die Hälfte der Milch", "etwas Mehl"), by stem:
+# the share they name, None for a part of unknown size
+PART_SHARES: dict[str, float | None] = {
+    stem(word): share
+    for word, share in (
+        *((word, 1 / 2) for word in ("Hälfte", "halb", "half")),
+        *((word, 1 / 3) for word in ("Drittel", "third")),
+        *((word, 1 / 4) for word in ("Viertel", "quarter")),
+        *((word, None) for word in ("Teil", "etwas", "some", "part")),
+    )
+}
+COUNTS = {stem(word): count for word, count in (("zwei", 2), ("drei", 3), ("two", 2), ("three", 3))}  # "zwei Drittel"
+PART_WINDOW = 3  # how many words before the name a part word may stand
 
 
 def readable(text: str) -> str:
@@ -111,6 +135,72 @@ def link_steps(recipe: RecipeDraft | RecipeOut, units: dict[str, IngredientUnitO
             for line in recipe.recipe_ingredient
             if line.reference_id and name_stems(line, units) & named
         ]
+
+
+def part_before(words: list[str], index: int) -> float | None:
+    """The share a part word up to PART_WINDOW words before WORDS[INDEX] names, with a count before it ("zwei
+    Drittel"); None for a part of unknown size, 1 without a part word. WORDS are stems."""
+    for at in range(index - 1, max(index - PART_WINDOW, 0) - 1, -1):
+        if words[at] in PART_SHARES:
+            share = PART_SHARES[words[at]]
+            return share * COUNTS.get(words[at - 1], 1) if share and at else share
+    return 1
+
+
+def share_in_step(
+    step: RecipeStep,
+    place: int,
+    line: RecipeIngredient,
+    links: Sequence[StepAmountOut],
+    units: dict[str, IngredientUnitOut],
+) -> float | None:
+    """How much of LINE STEP (at PLACE) takes: the fraction of an amount linked to it ("125 ml" of 250 ml Milch), else
+    the share of a part word shortly before its name ("die Hälfte der Milch"); None for a part of unknown size ("etwas
+    Mehl"), 1 for the whole line."""
+    linked = (link.fraction for link in links if link.step == place and link.reference_id == line.reference_id)
+    if (fraction := next(linked, None)) is not None:
+        return fraction
+    words = [stem(word) for word in LETTERS.findall(step.text)]
+    names = name_stems(line, units)
+    return next((part_before(words, index) for index, word in enumerate(words) if word in names), 1)
+
+
+def left_of(taken: dict[UUID | None, float | None], line: UUID | None) -> float | None:
+    """What the steps so far left of LINE, by the shares TAKEN of it; None when one of them was of unknown size."""
+    share = taken.get(line, 0.0)
+    return None if share is None else 1 - share
+
+
+def link_all_steps(
+    recipe: RecipeDraft | RecipeOut, links: Sequence[StepAmountOut], units: dict[str, IngredientUnitOut]
+) -> list[StepShareOut]:
+    """Links a step that says it uses all ingredients to every line, and one that names the remaining ones to the
+    lines earlier steps left something of (or a part of unknown size); a step keeps the links it has. Returns the
+    share of a line a step takes where it is not the whole line: its part ("die Hälfte der Milch"), or in a step for
+    the remaining ones what earlier steps left of it, when all their shares are known. Runs after the links by name
+    and the AI's, and on a copy of a saved recipe for its shares."""
+    lines: dict[UUID | None, RecipeIngredient] = {line.reference_id: line for line in recipe.recipe_ingredient}
+    taken: dict[UUID | None, float | None] = {}  # the share of each line the steps so far take
+    shares: list[StepShareOut] = []
+    for place, step in enumerate(recipe.recipe_instructions or []):
+        rest = REST_STEP.search(step.text)
+        own = [ref.reference_id for ref in step.ingredient_references]
+        if rest:
+            own += [line for line in lines if (left := left_of(taken, line)) is None or left > TOLERANCE]
+        elif ALL_STEP.search(step.text):
+            own += list(lines)
+        refs = list(dict.fromkeys(own))
+        if len(refs) > len(step.ingredient_references):
+            step.ingredient_references = [IngredientReferences(reference_id=ref) for ref in refs]
+        for ref in refs:
+            share = share_in_step(step, place, lines[ref], links, units) if ref in lines else 1
+            left = left_of(taken, ref)
+            if rest and share == 1 and left is not None and left > TOLERANCE:
+                share = left
+            if ref is not None and share is not None and share < 1:
+                shares.append(StepShareOut(step=place, reference_id=ref, fraction=share))
+            taken[ref] = None if share is None or left is None else 1 - left + share
+    return shares
 
 
 def yield_from_steps(recipe: RecipeDraft | RecipeOut) -> None:

@@ -19,9 +19,17 @@ export interface KhStepAmount {
   fraction: number;
 }
 
+/** The share of an ingredient line the step at place STEP takes where it is not the whole line ("die Hälfte der Milch"). */
+export interface KhStepShare {
+  step: number;
+  referenceId: string;
+  fraction: number;
+}
+
 export interface KhAmounts {
   extras: KhIngredientExtra[];
   stepAmounts: KhStepAmount[];
+  stepShares?: KhStepShare[]; // only a saved recipe's answer has them
 }
 
 /** What a draft carries under khAmounts in its recipe JSON; the review may unlink a step link before approving. */

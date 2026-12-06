@@ -6,7 +6,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.schemas import StepAmountOut
-from mealie.kh.amounts.steps import link_quantities, name_stems, recheck_link
+from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps, name_stems, recheck_link
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
 from mealie.services.parser_services._base import DataMatcher
 from tests.kh.amounts.helpers import amounts_of, approve, approved, build_recipe, recognized
@@ -17,6 +17,72 @@ def links(german: DataMatcher, lines: list[str], steps: list[str]) -> list[tuple
     """The links found in STEPS, as (start, end, text, fraction)."""
     found = link_quantities(build_recipe(german, lines, steps), german.units_by_alias)
     return [(link.start, link.end, link.text, round(link.fraction, 3)) for link in found]
+
+
+def shares(german: DataMatcher, lines: list[str], steps: list[str]) -> list[tuple[int, str, float]]:
+    """The shares STEPS take of LINES where not the whole line, as (step, line's name, fraction)."""
+    recipe = build_recipe(german, lines, steps)
+    link_steps(recipe, german.units_by_alias)
+    found = link_all_steps(recipe, link_quantities(recipe, german.units_by_alias), german.units_by_alias)
+    names = {line.reference_id: line.food.name if line.food else line.note for line in recipe.recipe_ingredient}
+    return [(share.step, names[share.reference_id], round(share.fraction, 3)) for share in found]
+
+
+PANCAKE = ["500 ml Milch", "3 Eier", "250 g Mehl"]
+REST = "Die restlichen Zutaten unterrühren."
+
+
+def test_a_part_and_the_rest_get_shares(german: DataMatcher):
+    for first in ("Die Hälfte der Milch mit den Eiern verquirlen.", "250 ml Milch mit den Eiern verquirlen."):
+        assert shares(german, PANCAKE, [first, REST]) == [(0, "Milch", 0.5), (1, "Milch", 0.5)], first
+    assert shares(german, PANCAKE, ["Ein Drittel des Mehls mit der Milch verrühren.", REST]) == [
+        (0, "Mehl", 0.333),
+        (1, "Mehl", 0.667),
+    ]
+    assert shares(german, PANCAKE, ["Zwei Drittel des Mehls unterheben.", REST])[0] == (0, "Mehl", 0.667)
+    english = ["500 ml milk", "250 g flour"]
+    assert shares(german, english, ["Whisk half of the milk.", "Add the remaining ingredients."]) == [
+        (0, "milk", 0.5),
+        (1, "milk", 0.5),
+    ]
+
+
+def test_no_share_for_a_whole_or_vague_part(german: DataMatcher):
+    # "etwas Milch" leaves an unknown rest: the remaining step takes the whole line, as before
+    assert shares(german, PANCAKE, ["Etwas Milch erwärmen.", REST]) == []
+    assert shares(german, PANCAKE, ["Die Milch mit den Eiern verquirlen.", REST]) == []
+
+
+def test_two_halves_use_up_a_line(german: DataMatcher):
+    steps = ["Die Hälfte der Milch erwärmen.", "Die andere Hälfte der Milch kalt lassen.", REST]
+    recipe = build_recipe(german, PANCAKE, steps)
+    link_steps(recipe, german.units_by_alias)
+    link_all_steps(recipe, [], german.units_by_alias)
+    milk = recipe.recipe_ingredient[0].reference_id
+    assert milk not in [ref.reference_id for ref in (recipe.recipe_instructions or [])[2].ingredient_references]
+
+
+def test_the_views_get_the_shares(api_client: TestClient, unique_user: TestUser):
+    # worked out from the steps as they are, so an edit that drops the part drops the share
+    slug = api_client.post("/api/recipes", json={"name": f"Pfannkuchen {uuid4()}"}, headers=unique_user.token).json()
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    milk, eggs, flour = (str(uuid4()) for _ in range(3))
+    recipe["recipeIngredient"] = [
+        {"note": note, "referenceId": ref} for note, ref in (("Milch", milk), ("Eier", eggs), ("Mehl", flour))
+    ]
+    recipe["recipeInstructions"] = [
+        {"text": "Die Hälfte der Milch mit den Eiern verquirlen.", "ingredientReferences": [{"referenceId": milk}]},
+        {"text": REST, "ingredientReferences": [{"referenceId": milk}, {"referenceId": flour}]},
+    ]
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    found = amounts_of(api_client, unique_user, recipe)["stepShares"]
+    assert [(share["step"], share["referenceId"], share["fraction"]) for share in found] == [
+        (0, milk, 0.5),
+        (1, milk, 0.5),
+    ]
+    recipe["recipeInstructions"][0]["text"] = "Die Milch mit den Eiern verquirlen."
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    assert amounts_of(api_client, unique_user, recipe)["stepShares"] == []
 
 
 def test_whole_amount_is_linked(german: DataMatcher):

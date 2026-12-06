@@ -51,7 +51,8 @@ class KhAmountsController(BaseUserController):
     @router.get("/{recipe_id}", response_model=AmountsOut)
     def amounts(self, recipe_id: UUID4) -> AmountsOut:
         """The amounts of a recipe of the user's group, any household; 404 for another group's or an unknown one."""
-        recipes = get_repositories(self.session, group_id=self.group_id, household_id=None).recipes
-        if recipes.get_one(recipe_id, "id") is None:
+        repos = get_repositories(self.session, group_id=self.group_id, household_id=None)
+        recipe = repos.recipes.get_one(recipe_id, "id")
+        if recipe is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, ErrorResponse.respond("Recipe not found"))
-        return load_amounts(self.session, recipe_id)
+        return load_amounts(self.session, recipe, DataMatcher(repos).units_by_alias)

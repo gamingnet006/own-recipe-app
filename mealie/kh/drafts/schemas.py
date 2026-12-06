@@ -74,6 +74,8 @@ class DraftWarning(MealieModel):
         "temperature_unusual",
         "ingredient_unused",
         "units_converted",
+        "no_steps",
+        "servings_guessed",
     ]
     name: str
     recipe_slug: str | None = None

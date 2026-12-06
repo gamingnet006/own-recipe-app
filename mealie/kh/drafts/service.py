@@ -407,8 +407,34 @@ class DraftService:
             self.session.rollback()
             set_fields(self.session, draft_id, status=DraftStatus.ready, approved_by=None, approved_at=None)
             raise
-        set_fields(self.session, draft_id, recipe_id=recipe.id)
+        # approved_at becomes the recipe's last change, so revert() can tell whether anyone edited it since
+        saved = self._all_repos().recipes.get_one(recipe.id, "id")
+        set_fields(self.session, draft_id, recipe_id=recipe.id, approved_at=saved.updated_at if saved else None)
         return ApproveOut(slug=recipe.slug)
+
+    def revert(self, draft_id: UUID4) -> DraftOut:
+        """Takes an approved draft back: deletes its just-saved recipe and makes the draft ready again. Refused when the
+        recipe was changed since the approval (approved_at is its last change then). The draft is released first,
+        because deleting the recipe would cascade to the draft row."""
+        draft = self.get(draft_id)
+        recipe = self._all_repos().recipes.get_one(draft.recipe_id, "id") if draft.recipe_id else None
+        if draft.status != DraftStatus.approved or recipe is None:
+            raise conflict("not_revertible")
+        if draft.approved_at is None or (recipe.updated_at and recipe.updated_at > draft.approved_at):
+            raise conflict("recipe_changed")
+        recipes = RecipeService(self._household_repos(), self.user, self.household, self.translator)
+        if not recipes.can_delete([recipe.slug]):  # checked before the claim, so a refusal leaves both as they are
+            raise conflict("not_revertible")
+        claim = self.session.execute(
+            sa.update(KhDraft)
+            .where(KhDraft.id == draft_id, KhDraft.status == DraftStatus.approved, KhDraft.recipe_id == recipe.id)
+            .values(status=DraftStatus.ready, recipe_id=None, approved_by=None, approved_at=None)
+        )
+        self.session.commit()
+        if claim.rowcount == 0:  # type: ignore[attr-defined]
+            raise conflict("not_revertible")
+        recipes.delete_one(recipe.slug)
+        return self.get(draft_id)
 
     def discard(self, draft_id: UUID4) -> None:
         """Deletes a ready or failed draft with its originals and the image folder its recognition left."""

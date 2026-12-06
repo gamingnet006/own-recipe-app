@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.service import ReadAmounts
+from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps
 from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.services.parser_services._base import DataMatcher
 from tests.kh.amounts.helpers import build_recipe, recognized
@@ -84,3 +85,39 @@ def test_converted_units(german: DataMatcher):
 def test_the_review_gets_them(api_client: TestClient, unique_user: TestUser, german: DataMatcher, fake_ai):
     draft = recognized(api_client, unique_user, fake_ai)
     assert ("amount_unparsed", "eine Handvoll Nüsse") in [(w["kind"], w["name"]) for w in draft["warnings"]]
+
+
+def test_all_and_remaining_ingredients_count_as_used(german: DataMatcher):
+    # "die restlichen Zutaten" takes the lines no earlier step names; "alle Zutaten" takes every line
+    lines = ["3 Eier", "250 g Mehl", "1 TL Zimt"]
+    rest = build_recipe(german, lines, ["Die Eier schlagen.", "Die restlichen Zutaten unterrühren."])
+    link_steps(rest, german.units_by_alias)
+    link_all_steps(rest, [], german.units_by_alias)
+    first, second = (step.ingredient_references for step in rest.recipe_instructions or [])
+    assert len(first) == 1 and len(second) == 2  # Mehl and Zimt, not the eggs again
+    assert of_kind(warnings(rest), "ingredient_unused") == []
+    for text in ("Alle Zutaten verrühren.", "Alles gut vermengen.", "Mix everything."):
+        every = build_recipe(german, lines, [text])
+        link_all_steps(every, [], german.units_by_alias)
+        assert len((every.recipe_instructions or [])[0].ingredient_references) == 3, text
+        assert of_kind(warnings(every), "ingredient_unused") == []
+    taste = build_recipe(german, lines, ["Alles abschmecken."])  # "alles" alone is no mixing step
+    link_all_steps(taste, [], german.units_by_alias)
+    assert (taste.recipe_instructions or [])[0].ingredient_references == []
+
+
+def test_a_line_used_in_part_stays_for_the_remaining_ones(german: DataMatcher):
+    # half the milk goes first, so the other half belongs to "die restlichen Zutaten"; the eggs are used up
+    lines = ["500 ml Milch", "3 Eier", "250 g Mehl"]
+    for first in ("Die Hälfte der Milch mit den Eiern verquirlen.", "250 ml Milch mit den Eiern verquirlen."):
+        recipe = build_recipe(german, lines, [first, "Die restlichen Zutaten unterrühren."])
+        link_steps(recipe, german.units_by_alias)
+        links = link_quantities(recipe, german.units_by_alias)
+        link_all_steps(recipe, links, german.units_by_alias)
+        rest = (recipe.recipe_instructions or [])[1].ingredient_references
+        names = {line.reference_id: line.food.name if line.food else line.note for line in recipe.recipe_ingredient}
+        assert sorted(names[ref.reference_id] for ref in rest) == ["Mehl", "Milch"], first
+
+
+def test_without_steps_no_ingredient_counts_as_unused(german: DataMatcher):
+    assert of_kind(warnings(build_recipe(german, ["3 Eier", "250 g Mehl"], [])), "ingredient_unused") == []

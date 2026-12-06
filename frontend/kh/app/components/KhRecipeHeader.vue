@@ -124,7 +124,6 @@ title with its origin, the times as tiles and the amount with − and +. -->
           icon
           :size="44"
           variant="outlined"
-          :disabled="shown <= 1"
           :aria-label="$t('kh.recipe.fewer')"
           @click="step(-1)"
         >

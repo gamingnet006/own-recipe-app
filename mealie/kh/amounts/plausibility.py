@@ -125,10 +125,17 @@ def bare_name(line: str) -> bool:
 
 def unused_ingredients(recipe: RecipeDraft | RecipeOut) -> list[DraftWarning]:
     """Lines whose name no step uses, compared by stem and compound parts either way ("Lachs" in the step,
-    "Lachsfilets TK" in the list); filler words such as "etwas" name nothing."""
-    used = {stem(word) for step in recipe.recipe_instructions or [] for word in LETTERS.findall(step.text)}
+    "Lachsfilets TK" in the list); filler words such as "etwas" name nothing. A line a step is linked to counts as
+    used ("alle Zutaten verrühren")."""
+    steps = recipe.recipe_instructions or []
+    if not any(step.text.strip() for step in steps):
+        return []  # without steps the review says so once ("no_steps"), not once per ingredient
+    used = {stem(word) for step in steps for word in LETTERS.findall(step.text)}
+    linked = {ref.reference_id for step in steps for ref in step.ingredient_references}
     found = []
     for ingredient in recipe.recipe_ingredient:
+        if ingredient.reference_id in linked:
+            continue
         name = ingredient.food.name if ingredient.food else ingredient.note or ""
         names = {stem(word) for word in LETTERS.findall(name)} - FILLERS
         if names and not any(_part_of(a, b) or _part_of(b, a) for a in names for b in used):

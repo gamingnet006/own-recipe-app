@@ -11,6 +11,7 @@ from mealie.kh.amounts.service import amount_key
 from mealie.kh.amounts.steps import recheck_link
 from mealie.kh.i18n.locale import DEFAULT_LOCALE
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
+from mealie.schema.recipe.recipe_step import RecipeStep
 from mealie.services.parser_services._base import DataMatcher
 
 
@@ -63,9 +64,13 @@ def edit_ingredient(
 
 
 def edit_step(recipe: dict[str, Any], index: int, text: str) -> None:
-    """Sets the text of the step at INDEX and re-checks its links to ingredients: a link whose amount is gone from the
-    text is dropped, the others follow their text."""
-    _line(recipe, "recipeInstructions", index)["text"] = text
+    """Sets the text of the step at INDEX (INDEX equal to the number of steps appends a new step) and re-checks its
+    links to ingredients: a link whose amount is gone from the text is dropped, the others follow their text."""
+    steps = recipe.get("recipeInstructions") or []
+    if index == len(steps):
+        recipe["recipeInstructions"] = [*steps, RecipeStep(text=text).model_dump(mode="json", by_alias=True)]
+    else:
+        _line(recipe, "recipeInstructions", index)["text"] = text
     amounts = _amounts(recipe)
     # recheck_link copies the link it gets, so a draft link keeps its "linked" mark
     rechecked = [link if link.step != index else recheck_link(text, link) for link in amounts.step_amounts]

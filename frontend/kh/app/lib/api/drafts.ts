@@ -23,7 +23,9 @@ export interface KhDraftWarning {
     | "time_unusual"
     | "temperature_unusual"
     | "ingredient_unused"
-    | "units_converted";
+    | "units_converted"
+    | "no_steps"
+    | "servings_guessed";
   name: string;
   recipeSlug: string | null;
   draftId: string | null;
@@ -150,6 +152,11 @@ export class KhDraftsApi extends BaseAPI {
       { force, ...(changes && forApproval(changes)) },
       OWN_ERRORS,
     );
+  }
+
+  /** Takes an approval back (the recipe was opened for editing and left unsaved): the recipe goes, the draft is ready again. */
+  async revert(id: string) {
+    return await this.requests.post<KhDraft, undefined>(`${drafts}/${id}/revert`, undefined, OWN_ERRORS);
   }
 
   async discard(id: string) {

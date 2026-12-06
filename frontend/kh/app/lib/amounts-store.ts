@@ -17,6 +17,23 @@ export function khExtra(referenceId: string | null | undefined): { upper: number
   return extra ? { upper: extra.upper, fixed: extra.fixed } : undefined;
 }
 
+const shares = computed(() => new Map((khAmounts.value.stepShares ?? []).map(share => [`${share.step}:${share.referenceId}`, share.fraction])));
+
+/** The share of ingredient line REFERENCEID the step at PLACE takes ("die Hälfte der Milch", the rest in "die
+ * restlichen Zutaten"); undefined when it takes the whole line or the share is unknown. */
+export function khStepShare(place: number, referenceId: string | null | undefined): number | undefined {
+  return shares.value.get(`${place}:${referenceId}`);
+}
+
+/** The ingredient LINES linked to the step at PLACE as that step uses them: a line it takes only a share of with that
+ * share of its amount. A range keeps its whole amount, since its end is kept by the line's referenceId. */
+export function khStepIngredients(place: number, lines: RecipeIngredient[]): RecipeIngredient[] {
+  return lines.map((line) => {
+    const share = khStepShare(place, line.referenceId);
+    return share && line.quantity && !khExtra(line.referenceId)?.upper ? { ...line, quantity: line.quantity * share } : line;
+  });
+}
+
 /** A step's text for the views at SCALE, its linked amounts scaled; PLACE is the step's place in the recipe, from 0.
  * Without links, or at scale 1, the text as saved. */
 export function khStepText(place: number, text: string, ingredients: RecipeIngredient[], scale: number): string {

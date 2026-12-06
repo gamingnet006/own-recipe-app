@@ -1,7 +1,7 @@
 // KH: tests for editing a draft in its preview and choosing where it goes (D55): the edit request's body, the step
 // links that follow an edit, which cookbooks count as one-category cookbooks, and the texts.
 import { describe, expect, test } from "vitest";
-import { cookbookFilter, editBody, findByName, forApproval, oneCategoryCookbooks, remapLinked, withFolderCategory } from "../lib/draft-edit";
+import { cookbookFilter, draftFlag, editBody, findByName, forApproval, oneCategoryCookbooks, remapLinked, shortSource, sourceHref, withFolderCategory } from "../lib/draft-edit";
 import de from "../../lang/de-DE.json";
 import en from "../../lang/en-US.json";
 
@@ -100,5 +100,34 @@ describe("forApproval", () => {
     const kuchen = { id: "c1", name: "Kuchen", slug: "kuchen" };
     const changes = { recipeCategory: [kuchen, { id: "new:Suppen", name: "Suppen", slug: "" }] } as never;
     expect(forApproval(changes).recipeCategory).toEqual([kuchen, { name: "Suppen" }]);
+  });
+});
+
+describe("draftFlag", () => {
+  const id = "0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0";
+
+  test("is the draft id only together with edit=true", () => {
+    expect(draftFlag({ edit: "true", khDraft: id })).toBe(id);
+    expect(draftFlag({ khDraft: id })).toBeNull(); // a reload after saving
+    expect(draftFlag({ edit: "true" })).toBeNull();
+  });
+
+  test("refuses anything that is not an id", () => {
+    expect(draftFlag({ edit: "true", khDraft: "../x" })).toBeNull();
+    expect(draftFlag({ edit: "true", khDraft: [id] })).toBeNull();
+  });
+});
+
+describe("source link", () => {
+  test("is shortened without scheme, www and closing slash", () => {
+    expect(shortSource("https://www.example.com/")).toBe("example.com");
+    expect(shortSource("https://example.com/rezepte/ein-sehr-langes-rezept-mit-langem-namen")).toHaveLength(40);
+    expect(shortSource("https://example.com/rezepte/ein-sehr-langes-rezept-mit-langem-namen").endsWith("…")).toBe(true);
+  });
+
+  test("opens only http and https", () => {
+    expect(sourceHref(" https://example.com/a ")).toBe("https://example.com/a");
+    expect(sourceHref("javascript:alert(1)")).toBeNull();
+    expect(sourceHref(null)).toBeNull();
   });
 });

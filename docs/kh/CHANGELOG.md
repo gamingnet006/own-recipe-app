@@ -4,6 +4,43 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Ton von Videos:** Whisper bekommt jetzt die Sprache (die der Beschreibung, sonst die Rezeptsprache, sonst Deutsch) und verwirft Erfindungen bei reiner Musik („Thanks for watching“); so landen keine erfundenen Sätze mehr im Rezept.
+- **Titel von Video-Links:** Platzhalter wie „Video by …“ oder der abgeschnittene Anfang der Beschreibung (TikTok) werden nicht mehr als Titel genommen; die erste Zeile der Beschreibung benennt das Rezept.
+- **Reihenfolge beim Lesen:** Ist eine KI eingerichtet, liest sie auch gut gegliederte Texte (sie teilt Fließtext in Schritte). Ohne KI, oder wenn ihr Kontingent aufgebraucht ist, liest Kochheft selbst.
+- **Portionen:** Fehlen Portionen und Ergebnis, nimmt Kochheft 4 an (damit die Nährwerte rechnen und man auf 1 herunterrechnen kann) und weist im Entwurf darauf hin.
+- **Keine Schritte:** Hat ein erkanntes Rezept keine Schritte, zeigt der Entwurf einen Hinweis.
+- **Prüfseite:** Die Quelle steht als anklickbarer Link („Quelle: …“) über dem Entwurf, auch bei Videos; Zutaten-Abschnitte erscheinen als kleine Überschrift; fehlen Schritte, hilft „Schritt hinzufügen“.
+- **Zutatenliste:** Der erste Abschnitt bekommt die Überschrift „Zutaten“, sobald ein späterer einen Titel hat; kein zusätzlicher Strich unter Überschriften; Text sitzt mittig zwischen den Linien.
+- **Übernehmen und bearbeiten:** Verlässt man den Editor ohne zu speichern, ist es wieder ein Entwurf (das Rezept wird gelöscht), solange es nicht geändert wurde.
+- **Herkunft:** Rezepte aus Videos nennen ihre Quelle („Aus einem YouTube-Video“, „Von Pinterest“ …) und verlinken sie.
+- **Portionen:** Herunter- und hochrechnen ohne Grenze: ab 1 in Halbierungen (1 → ½ → ¼), nach oben beliebig.
+- **Teilmengen in Schritten:** Nimmt ein Schritt nur einen Teil einer Zutat („die Hälfte der Milch“, „250 ml Milch“ von 500 ml), zeigen seine Zutaten im Kochmodus und beim Drucken diesen Teil, und „die restlichen Zutaten“ zeigen den Rest (250 ml statt 500 ml).
+
+- Video sound goes to Whisper with a language: the caption's headings, else `KH_RECIPE_LANGUAGE`, else German. A transcript
+  under 5 words or a well-known Whisper silence phrase ("Thank you", "Thanks for watching", ZDF subtitle credit, ...) counts as empty.
+- The helper's title is left out of the text when it is a stand-in ("Video/Photo/Post/Reel by ...", "... von ...") or the
+  description starts with it (TikTok, cut with "..."); the caption's first line names the recipe.
+- Text drafts: Kochheft's own format first, then the AI; the rule-based caption reader is the fallback when no AI is set up
+  or it is unavailable or out of quota (a structured caption is then finished instead of waiting).
+- A recognized recipe without servings and yield gets 4 (`DEFAULT_SERVINGS`) and the draft warning `servings_guessed`;
+  one without steps gets the warning `no_steps`.
+- Review page: the source is a clickable link above the draft (also for videos); ingredient sections show as small headings;
+  "Add step" appends a step (PATCH `step.index` equal to the number of steps appends).
+- Ingredient list: the first group gets the heading "Ingredients" once a later one has a title; no divider under headings;
+  row text is centred between its lines.
+- "Save and edit" opens the recipe with `?edit=true&khDraft=<id>`; leaving the editor unsaved calls
+  `POST /api/kh/drafts/{id}/revert` (deletes the recipe, the draft is ready again; 409 `recipe_changed` once it was
+  changed, `approved_at` is the recipe's last change after approval).
+- Origin: a recipe from a video link says its site (YouTube, TikTok, Instagram, Facebook, Pinterest) and links to it.
+- Servings scaler: halves below one serving (1 → ½ → ¼) and no upper limit.
+- Step shares: `GET /api/kh/amounts/{id}` also returns `stepShares` (step place, referenceId, fraction), worked out from the
+  steps as they are now: a part word before the name (half, third, quarter, "zwei Drittel"; vague ones like "etwas" give
+  none) or a linked step amount, and in a "remaining ingredients" step what earlier steps left. Cook mode's linked
+  ingredients, the print view and "Du brauchst:" show that share; a range keeps its whole amount.
+
 ## [v1.10] - 2026-12-06
 
 **Kurz gesagt:**
@@ -30,7 +67,6 @@ Notable changes per release. Every release is a git tag with the app image in GH
   list), cleared when they finish: fetching, sound, transcribing, recipe. The list and the review page show a progress bar;
   during transcribing of video sound the end is `duration` times the new `KH_WHISPER_SECONDS_PER_MINUTE` (default 45).
 - With the video helper, Pinterest links are read through it too: a pin that links to a recipe page is imported from that original page, which becomes the source; other pins use their description.
-- Video sound goes to Whisper without a language, so it detects German or English itself; own recordings stay "de".
 - Optional video helper (D103): `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` (both empty = off). A video link alone
   becomes a link draft; recognizing asks only that address for title and description (Bearer token, 150 s/330 s
   limits), turns them into the text, and with no recipe in it (fewer than two ingredient lines) and Whisper set up

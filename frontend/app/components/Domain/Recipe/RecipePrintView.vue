@@ -225,7 +225,7 @@ import { ImagePosition, useUserPrintPreferences } from "~/composables/use-users/
 import { ingredientSubstitutionSummary, useFoodPlurality, useIngredientTextParser, useNutritionLabels } from "~/composables/recipes";
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useScaledAmount } from "~/composables/recipes/use-scaled-amount";
-import { khStepText } from "~~/kh/app/lib/amounts-store"; // KH: scaled amounts in the steps (D39)
+import { khStepIngredients, khStepText } from "~~/kh/app/lib/amounts-store"; // KH: scaled amounts and shares in the steps (D39)
 
 type IngredientSection = {
   sectionName: string;
@@ -400,7 +400,8 @@ const stepLinkedIngredients = computed(() => {
       const referenceIds = new Set(step.ingredientReferences.map(ref => ref.referenceId));
       map.set(
         `${sectionIndex}-${stepIndex}`,
-        props.recipe.recipeIngredient.filter(ing => ing.referenceId && referenceIds.has(ing.referenceId)),
+        // KH: a line the step takes only a share of shows that share ("die Hälfte der Milch")
+        khStepIngredients(section.stepOffset + stepIndex, props.recipe.recipeIngredient.filter(ing => ing.referenceId && referenceIds.has(ing.referenceId))),
       );
     });
   });

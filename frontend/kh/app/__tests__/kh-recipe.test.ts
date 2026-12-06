@@ -2,7 +2,7 @@
 // when it is offered at all, how a step of one more or less turns into Mealie's scale, the amount's words, and which
 // sources open as the original.
 import { describe, expect, test } from "vitest";
-import { recipeTimes, scaleBase, scaleLabel, scalesAmounts, sourceLink, stepScale } from "../composables/use-kh-recipe";
+import { recipeTimes, scaleBase, scaleLabel, scalesAmounts, sourceLink, stepScale, stepServings } from "../composables/use-kh-recipe";
 import de from "../../lang/de-DE.json";
 import en from "../../lang/en-US.json";
 
@@ -34,9 +34,21 @@ describe("amount stepper", () => {
     expect(scalesAmounts({})).toBe(false);
   });
 
-  test("one more or one less is a whole piece or serving, never below one", () => {
+  test("below one serving the steps are halves, and there is no upper limit", () => {
+    expect(stepServings(1, -1)).toBe(0.5);
+    expect(stepServings(0.5, -1)).toBe(0.25);
+    expect(stepServings(0, 1)).toBe(1); // an emptied field starts again at one
+    expect(stepServings(-3, 1)).toBe(1);
+    expect(stepServings(0.25, 1)).toBe(0.5);
+    expect(stepServings(0.5, 1)).toBe(1);
+    expect(stepServings(0.6, 1)).toBe(1);
+    expect(stepServings(1000, 1)).toBe(1001);
+    expect(stepServings(1.5, -1)).toBe(1);
+  });
+
+  test("one more or one less is a whole piece or serving, halves below one", () => {
     expect(stepScale(12, 1, 1)).toBeCloseTo(13 / 12);
-    expect(stepScale(4, 0.25, -1)).toBeCloseTo(0.25);
+    expect(stepScale(4, 0.25, -1)).toBeCloseTo(0.125);
     expect(stepScale(4, 1.5, -1)).toBeCloseTo(5 / 4);
   });
 

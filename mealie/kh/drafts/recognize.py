@@ -2,6 +2,7 @@
 text, images and links without recipe data. Runs after the response, with its own database session."""
 
 import asyncio
+import re
 import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -28,7 +29,7 @@ from mealie.kh.drafts.duplicates import candidates, find_duplicates
 from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
-from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus
+from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus, DraftWarning
 from mealie.kh.drafts.text_format import parse_kochheft_text
 from mealie.kh.drafts.video import is_helper_link, is_video_link
 from mealie.kh.drafts.video_helper import (
@@ -65,6 +66,25 @@ logger = get_logger()
 
 NO_AI = (OpenAINotEnabledException, AIProviderNotEnabledError)
 TRUNCATED_NOTE = "\n[... transcript cut here: it was longer than the limit]"  # visible in the review
+DEFAULT_SERVINGS = 4  # a recipe without any yield still needs one (nutrition divides by it); 4 can be scaled down
+SOUND_LANGUAGES = {"German": "de", "English": "en"}  # KH_RECIPE_LANGUAGE names -> Whisper codes
+DEFAULT_SOUND_LANGUAGE = "de"
+MIN_TRANSCRIPT_WORDS = 5  # fewer words are what Whisper invents on music
+# what Whisper invents on silence or music, lowercase without end punctuation
+SILENCE_PHRASES = (
+    "you",
+    "thank you",
+    "thanks for watching",
+    "thanks for watching guys",
+    "thank you for watching",
+    "untertitel der amara.org-community",
+    "untertitel im auftrag des zdf",
+    "vielen dank fürs zuschauen",
+    "bis zum nächsten mal",
+)
+# the helper's stand-in titles: Instagram's "Video by <account>" and the like
+PLACEHOLDER_TITLE = re.compile(r"^(?:(?:video|photo|post|reel) by|(?:video|foto|beitrag|reel) von)\s+\S", re.IGNORECASE)
+CUT_MARK = re.compile(r"\s*(?:\.{3}|…)\s*$")  # TikTok cuts its title out of the description with this
 
 
 class VideoLinkError(Exception):
@@ -178,16 +198,24 @@ async def build(
             raise NoRecipeDataError() from ex  # no recipe data on the page and no AI to read it
     on_stage(DraftStage.recipe)
     if draft.source_type == DraftSource.text:
-        # Kochheft's own export format (D62) and a structured description (headings, amounts, numbered steps) need no AI
+        # Kochheft's own export format (D62) needs no AI; a structured description (headings, amounts, steps) is the
+        # fallback when the AI is not set up or cannot answer
         text = draft.source_text or ""
         # read without AI only when no translation is wanted, or the caption already is in the recipe language
         same_language = not language or caption_language(text) == language
-        own = parse_kochheft_text(text) or (parse_caption(text) if same_language else None)
+        own = parse_kochheft_text(text)
         if own:
             return await finalize_scraped_recipe(own, translator), False
-        return await ai.build_recipe(
-            content=draft.source_text, translate_language=language, on_progress=on_progress
-        ), True
+        # the AI reads text first (it splits prose into steps); the rule-based reader is the fallback
+        fallback = parse_caption(text) if same_language else None
+        try:
+            return await ai.build_recipe(
+                content=draft.source_text, translate_language=language, on_progress=on_progress
+            ), True
+        except Exception as ex:
+            if fallback and error_code(ex) in (DraftError.ai_not_configured, *WAIT_CODES):
+                return await finalize_scraped_recipe(fallback, translator), False  # no AI now: do not wait for it
+            raise
     images = [original_path(draft.id, name) for name in draft.original_files]
     # the text that came with the photos (a shared note) is read together with them
     return await ai.build_recipe(
@@ -245,15 +273,36 @@ def drop_cover(draft_id: UUID4, session: Session) -> None:
     set_fields(session, draft_id, original_files=[])
 
 
-async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings, url: str) -> str:
-    """The transcript of the video's sound: fetched from the helper, then turned into text by Whisper."""
+def sound_language(caption: str, settings: KhSettings) -> str:
+    """The language Whisper is told: the caption's, else the recipe language setting, else German. Without one,
+    Whisper invents English phrases on music."""
+    names = (caption_language(caption), settings.recipe_language)
+    return next((SOUND_LANGUAGES[name] for name in names if name in SOUND_LANGUAGES), DEFAULT_SOUND_LANGUAGE)
+
+
+def is_silence(transcript: str) -> bool:
+    """Whether TRANSCRIPT is what Whisper makes of music or silence: too short, or a well-known phrase."""
+    return len(transcript.split()) < MIN_TRANSCRIPT_WORDS or transcript.lower().strip(" .!?,;:\"'…-") in SILENCE_PHRASES
+
+
+def useful_title(title: str, description: str) -> str:
+    """The helper's TITLE, or "" when it only stands in for one ("Video by account", or the start of the description
+    cut short), so the caption's first line can name the recipe."""
+    cut = CUT_MARK.sub("", title).strip()
+    return "" if PLACEHOLDER_TITLE.match(title) or (cut and description.startswith(cut)) else title
+
+
+async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings, url: str, language: str) -> str:
+    """The transcript of the video's sound: fetched from the helper, then turned into text by Whisper in LANGUAGE;
+    empty when it is only what Whisper invents on music."""
     set_stage(session, draft.id, DraftStage.sound)
     post = await fetch_post(url, settings, audio=True)
     await download_audio(draft.id, post["audio_url"], settings)
     set_stage(session, draft.id, DraftStage.transcribing, transcription_end(post["duration"], settings))
     set_fields(session, draft.id, update_at=get_utc_now())  # restarts the interruption clock for the wait
     try:
-        return (await transcribe(draft.id, "video.m4a", settings, language=None)).strip()
+        transcript = (await transcribe(draft.id, "video.m4a", settings, language=language)).strip()
+        return "" if is_silence(transcript) else transcript
     finally:
         media_path(draft.id).unlink(missing_ok=True)
 
@@ -261,9 +310,9 @@ async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings,
 async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
     link draft, now to that page (it becomes the source). Otherwise the draft becomes a text draft: the helper's
-    title and description are the text; for a video link without a recipe in them and with Whisper set up, the sound
-    is fetched, transcribed and appended. Nothing at all to read counts as no recipe found. The post's cover image
-    is kept as the draft's first original."""
+    title (unless it is a stand-in) and description are the text; for a video link without a recipe in them and with
+    Whisper set up, the sound is fetched, transcribed and appended. Nothing at all to read counts as no recipe
+    found. The post's cover image is kept as the draft's first original."""
     settings = get_kh_settings()
     url = draft.source_url or ""
     set_stage(session, draft.id, DraftStage.fetching)
@@ -273,9 +322,14 @@ async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     if page.startswith(("http://", "https://")) and not is_helper_link(page):  # never a loop through the helper
         set_fields(session, draft.id, source_url=page)
         return draft.model_copy(update={"source_url": page})
-    text = "\n\n".join(part for part in (post["title"], post["description"]) if part)
+    description = post["description"] or ""
+    title = useful_title(post["title"] or "", description)
+    text = "\n\n".join(part for part in (title, description) if part)
     if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
-        text = "\n\n".join(part for part in (text, await sound_to_text(draft, session, settings, url)) if part)
+        sound = await sound_to_text(draft, session, settings, url, sound_language(text, settings))
+        if sound:  # a section of its own, so the AI keeps the description apart and leaves music out
+            sound = f"{say('sound_heading', person_locale(session, draft.user_id, None))}\n{sound}"
+        text = "\n\n".join(part for part in (text, sound) if part)
     if not text:
         raise NoRecipeDataError()
     text = cap_text(text)
@@ -352,13 +406,20 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
                 if recipe.image:  # the page has its own picture
                     drop_cover(draft_id, session)
             add_rule_tags(recipe, repos.tags.get_all())  # tags from the rules, only the group's existing ones
-            amounts = read_amounts(repos, recipe)  # German amounts, without AI (D39)
+            amounts = read_amounts(repos, recipe)  # German amounts, without AI (D39); "Für 12 Muffins." sets servings
+            servings_guessed = not recipe.recipe_servings and not recipe.recipe_yield_quantity
+            if servings_guessed:
+                recipe.recipe_servings = recipe.recipe_yield_quantity = DEFAULT_SERVINGS
             recognized = recipe.model_dump(mode="json", by_alias=True)
             found = DraftAmounts(extras=amounts.extras, step_amounts=amounts.links)
             recognized["khAmounts"] = found.model_dump(mode="json", by_alias=True)
             warnings = find_duplicates(recognized, draft.source_url, candidates(repos, draft_id), get_kh_settings())
             source = draft.source_text if draft.source_type == DraftSource.text else None
             warnings += plausibility_warnings(recipe, amounts, source)  # what looks wrong (D39)
+            if not any(step.text.strip() for step in recipe.recipe_instructions or []):
+                warnings.append(DraftWarning(kind="no_steps", name=""))
+            if servings_guessed:
+                warnings.append(DraftWarning(kind="servings_guessed", name=""))
         except Exception as ex:
             session.rollback()  # on Postgres a failed statement aborts the transaction the failure is written in
             code = error_code(ex)

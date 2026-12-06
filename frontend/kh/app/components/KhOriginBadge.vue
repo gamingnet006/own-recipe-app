@@ -2,7 +2,14 @@
 back to the original; recipes without a draft, older or typed in, show nothing. -->
 <template>
   <div v-if="origin" class="d-flex flex-wrap align-center ga-2 px-4 pt-3">
-    <v-chip size="small" variant="tonal" :prepend-icon="icon">
+    <v-chip
+      size="small"
+      variant="tonal"
+      :prepend-icon="icon"
+      :href="href ?? undefined"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {{ label }}
     </v-chip>
     <v-btn size="small" variant="text" :to="`/g/${groupSlug}/drafts/${origin.draftId}`">
@@ -13,6 +20,7 @@ back to the original; recipes without a draft, older or typed in, show nothing. 
 
 <script setup lang="ts">
 import type { KhOrigin } from "../lib/api/drafts";
+import { sourceHref } from "../lib/draft-edit";
 import { originLabel, useKhDraftsApi } from "../composables/use-kh-drafts";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
 
@@ -28,6 +36,7 @@ const api = useKhDraftsApi();
 const origin = ref<KhOrigin | null>(null);
 const groupSlug = computed(() => route.params.groupSlug as string || auth.user.value?.groupSlug || "");
 const label = computed(() => origin.value ? originLabel(origin.value, i18n.t, value => i18n.d(value)) : "");
+const href = computed(() => sourceHref(origin.value?.sourceUrl)); // the way back to the page, clickable
 const icon = computed(() => {
   const icons = { link: $globals.icons.link, text: $globals.icons.textBox, image: $globals.icons.fileImage };
   return origin.value ? icons[origin.value.sourceType] : undefined;

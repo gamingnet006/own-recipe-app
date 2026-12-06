@@ -1,6 +1,7 @@
 // KH: tests for the step display text (D41, D42): amount parentheses behind ingredient names under the four
 // conditions of the spec, and the highlighted times, also inside Markdown.
 import { describe, expect, test } from "vitest";
+import { khAmounts } from "../lib/amounts-store";
 import { onlyStepOf, stepDisplay, stepIngredientIds, stepNeeds, timeIndex, timerLabel, type KhNeed, type KhStepIngredient } from "../lib/step-text";
 
 const butter: KhStepIngredient = { referenceId: "b", names: ["Butter"], amount: "200 g" };
@@ -192,6 +193,12 @@ describe("stepNeeds", () => {
     expect(stepNeeds(0, steps[0]!, needs, steps)).toEqual(["150 g Mehl"]);
     expect(stepNeeds(1, steps[1]!, needs, steps)).toEqual(["150 g Mehl"]);
     expect(stepNeeds(1, refText("Mehl", "m"), needs, [steps[0]!, refText("Mehl", "m")])).toEqual(["Mehl"]);
+  });
+  test("the share the server worked out, also for \"die restlichen Zutaten\"", () => {
+    khAmounts.value = { extras: [], stepAmounts: [], stepShares: [{ step: 1, referenceId: "m", fraction: 0.5 }] };
+    const steps = [refText("die Hälfte vom Mehl", "m"), refText("Die restlichen Zutaten unterrühren.", "m")];
+    expect(stepNeeds(1, steps[1]!, needs, steps)).toEqual(["150 g Mehl"]);
+    khAmounts.value = { extras: [], stepAmounts: [] };
   });
   test("nothing without references", () => {
     expect(stepNeeds(0, ref(), needs, [ref()])).toEqual([]);

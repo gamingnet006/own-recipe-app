@@ -53,7 +53,12 @@
       "origin": {
         "link": "Aus Link",
         "text": "Aus Text",
-        "image": "Aus Foto"
+        "image": "Aus Foto",
+        "youtube": "Aus einem YouTube-Video",
+        "tiktok": "Aus einem TikTok-Video",
+        "instagram": "Aus einem Instagram-Beitrag",
+        "facebook": "Aus einem Facebook-Video",
+        "pinterest": "Von Pinterest"
       },
       "warning": {
         "duplicate_link": "Gleicher Link wie {name}",
@@ -64,7 +69,9 @@
         "time_unusual": "Zeit über 24 Stunden: {name}",
         "temperature_unusual": "Ungewöhnliche Temperatur: {name}",
         "ingredient_unused": "In keinem Schritt verwendet: {name}",
-        "units_converted": "Die Quelle nennt {name}; die Mengen wurden umgerechnet, bitte prüfen."
+        "units_converted": "Die Quelle nennt {name}; die Mengen wurden umgerechnet, bitte prüfen.",
+        "no_steps": "Keine Schritte erkannt – bitte ergänzen.",
+        "servings_guessed": "Keine Portionen angegeben – 4 angenommen, bitte prüfen."
       },
       "error": {
         "no_recipe_data": "Dort wurde kein Rezept gefunden.",
@@ -109,7 +116,19 @@
         "title": "Titel ändern",
         "ingredient": "Diese Zutat ändern",
         "step": "Diesen Schritt ändern",
-        "pencil": "Ändern"
+        "pencil": "Ändern",
+        "add-step": "Schritt hinzufügen"
+      },
+      "source-link": "Quelle: {where}",
+      "no-steps-banner": {
+        "title": "Keine Anleitung gefunden",
+        "body": "Im Video und in der Beschreibung stehen keine Arbeitsschritte. Schau dir das Video selbst an und trag die Schritte ein.",
+        "video": "Video ansehen"
+      },
+      "warning-group": {
+        "unused": "{n} Zutat kommt in keinem Schritt vor | {n} Zutaten kommen in keinem Schritt vor",
+        "show": "Anzeigen",
+        "hide": "Verbergen"
       },
       "where": {
         "title": "Wohin kommt das Rezept?",

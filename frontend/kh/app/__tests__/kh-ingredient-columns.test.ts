@@ -43,26 +43,39 @@ describe("two-column ingredient line", () => {
   });
 });
 
+// Vuetify pieces are stubbed to plain elements that still render their slots
+const passthrough = { template: "<div><slot name=\"prepend\" /><slot /></div>" };
+
+function mountList(value: object[], firstTitle = "") {
+  return mount(RecipeIngredients, {
+    props: { value: value as never, firstTitle },
+    global: {
+      stubs: {
+        VListItem: passthrough,
+        VListItemTitle: passthrough,
+        VCheckbox: true,
+        VDivider: true,
+        AppButtonCopy: true,
+        RecipeIngredientListItem: true,
+      },
+    },
+  });
+}
+
 describe("ingredient list layout", () => {
   test("rows sit inside .kh-ingredient-rows and the section heading shows", () => {
-    // Vuetify pieces are stubbed to plain elements that still render their slots
-    const passthrough = { template: "<div><slot name=\"prepend\" /><slot /></div>" };
-    const wrapper = mount(RecipeIngredients, {
-      props: { value: [{ title: "Für den Teig", quantity: 200, note: "Mehl" }, { title: "", quantity: 0, note: "Salz" }] as never },
-      global: {
-        stubs: {
-          VListItem: passthrough,
-          VListItemTitle: passthrough,
-          VCheckbox: true,
-          VDivider: true,
-          AppButtonCopy: true,
-          RecipeIngredientListItem: true,
-        },
-      },
-    });
+    const wrapper = mountList([{ title: "Für den Teig", quantity: 200, note: "Mehl" }, { title: "", quantity: 0, note: "Salz" }]);
     const rows = wrapper.find(".kh-ingredient-rows");
     expect(rows.findAll(".ingredient-list-item")).toHaveLength(2);
     expect(wrapper.find(".kh-ingredient-title").text()).toBe("Für den Teig");
     expect(wrapper.findAll(".kh-ingredient-title")).toHaveLength(1);
+  });
+
+  test("an untitled first group is named after the recipe once a later group has a title", () => {
+    const lines = [{ title: "", note: "Kartoffeln" }, { title: "Für die Soße", note: "Sahne" }];
+    const titles = (wrapper: ReturnType<typeof mountList>) => wrapper.findAll(".kh-ingredient-title").map(t => t.text());
+    expect(titles(mountList(lines, "Ofenkartoffeln"))).toEqual(["Ofenkartoffeln", "Für die Soße"]);
+    expect(titles(mountList(lines))).toEqual(["Für die Soße"]); // without a name (cook steps) no extra heading
+    expect(titles(mountList([{ title: "", note: "Salz" }], "Ofenkartoffeln"))).toEqual([]); // no sections, no heading
   });
 });

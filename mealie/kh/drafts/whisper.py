@@ -18,7 +18,7 @@ from mealie.kh.drafts.schemas import DraftError
 from mealie.kh.features.settings import KhSettings
 
 MEDIA_FILE = "media"  # the recording inside the draft's folder, deleted once it is transcribed
-LANGUAGE = "de"  # own recordings; video sound passes None so Whisper detects the language (English posts)
+LANGUAGE = "de"  # own recordings; video sound passes the caption's or the recipe language
 # A long recording on a small host takes minutes; only the wait for the answer is long
 READ_TIMEOUT_SECONDS = 1800
 TIMEOUT = httpx.Timeout(connect=10, read=READ_TIMEOUT_SECONDS, write=600, pool=10)
@@ -101,7 +101,7 @@ async def transcribe(
     draft_id: UUID4 | str, filename: str, settings: KhSettings, language: str | None = LANGUAGE
 ) -> str:
     """The text of the draft's recording. A server that does not know the model yet (404) is told to download it
-    once and asked again. LANGUAGE None lets Whisper detect it (video posts may be English). Raises WhisperError with
+    once and asked again. LANGUAGE None lets Whisper detect it. Raises WhisperError with
     the code to show."""
     model = whisper_model(settings)
     try:

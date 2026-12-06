@@ -4,8 +4,10 @@ AI reads it. All captions are invented for these tests; the AI is a recorded ans
 import pytest
 from fastapi.testclient import TestClient
 
+from mealie.core.exceptions import RateLimitError
 from mealie.kh.drafts.caption import caption_language, parse_caption
 from mealie.kh.features.settings import get_kh_settings
+from mealie.services.openai.openai import OpenAINotEnabledException
 from tests.kh.drafts.helpers import get_draft, post_draft
 from tests.utils.fixture_schemas import TestUser
 
@@ -143,15 +145,37 @@ def test_a_time_line_is_no_ingredient_or_title():
 # --- through the draft intake ---
 
 
-def test_a_structured_text_draft_needs_no_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
-    calls = fake_ai(Exception("the AI must not be called"))
+def test_a_structured_text_draft_is_read_by_the_ai_when_there_is_one(
+    api_client: TestClient, unique_user: TestUser, fake_ai
+):
+    calls = fake_ai("recipe.json")
+    response = post_draft(api_client, unique_user, data={"text": GERMAN})
+    draft = get_draft(api_client, unique_user, response.json()["id"]).json()
+    assert draft["status"] == "ready"
+    assert [call["content"] for call in calls] == [GERMAN.strip()]
+
+
+@pytest.mark.parametrize("error", [OpenAINotEnabledException(), RateLimitError("quota")])
+def test_a_structured_text_draft_falls_back_to_the_parser_without_a_usable_ai(
+    api_client: TestClient, unique_user: TestUser, fake_ai, error: Exception
+):
+    calls = fake_ai(error)
     response = post_draft(api_client, unique_user, data={"text": GERMAN})
     draft = get_draft(api_client, unique_user, response.json()["id"]).json()
     assert draft["status"] == "ready"
     assert draft["aiModel"] is None
-    assert calls == []
+    assert len(calls) == 1  # the AI was asked first
     assert draft["recipe"]["name"] == "KÄSE-SCHINKEN-NUDELN"
     assert draft["recipe"]["recipeIngredient"][0]["quantity"] == 250  # the amount reading of D39 ran afterwards
+
+
+def test_an_unstructured_text_draft_without_ai_is_not_configured(
+    api_client: TestClient, unique_user: TestUser, fake_ai
+):
+    fake_ai(OpenAINotEnabledException())
+    response = post_draft(api_client, unique_user, data={"text": "Heute gab es Kuchen, ihr braucht Mehl und Eier."})
+    draft = get_draft(api_client, unique_user, response.json()["id"]).json()
+    assert (draft["status"], draft["error"]) == ("failed", "ai_not_configured")
 
 
 def test_an_unstructured_text_draft_still_asks_the_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
@@ -180,11 +204,48 @@ def test_a_caption_in_another_language_than_the_recipe_language_goes_to_the_ai(
     assert [call["translate_language"] for call in calls] == ["English"]
 
 
-def test_a_caption_already_in_the_recipe_language_needs_no_ai(
+def test_a_caption_already_in_the_recipe_language_is_read_by_the_parser_without_ai(
     api_client: TestClient, unique_user: TestUser, fake_ai, monkeypatch: pytest.MonkeyPatch
 ):
     monkeypatch.setattr(get_kh_settings(), "recipe_language", "German")
-    calls = fake_ai(Exception("the AI must not be called"))
+    fake_ai(OpenAINotEnabledException())  # not translated, so the parser can stand in for the missing AI
     response = post_draft(api_client, unique_user, data={"text": GERMAN})
     assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
-    assert calls == []
+
+
+def test_a_recipe_without_yield_gets_four_servings_and_a_warning(
+    api_client: TestClient, unique_user: TestUser, fake_ai
+):
+    fake_ai(OpenAINotEnabledException())
+    text = "Omas Kuchen\n\nZutaten:\n200 g Mehl\n2 Eier\n\nZubereitung:\n1. Alles verrühren."
+    draft = get_draft(
+        api_client, unique_user, post_draft(api_client, unique_user, data={"text": text}).json()["id"]
+    ).json()
+    assert (draft["recipe"]["recipeServings"], draft["recipe"]["recipeYieldQuantity"]) == (4, 4)
+    kinds = [w["kind"] for w in draft["warnings"]]
+    assert "servings_guessed" in kinds
+    assert "no_steps" not in kinds
+
+
+def test_a_recipe_with_a_yield_keeps_it_and_one_without_steps_is_warned_about(
+    api_client: TestClient, unique_user: TestUser, fake_ai
+):
+    fake_ai("recipe-no-steps.json")
+    draft = get_draft(
+        api_client, unique_user, post_draft(api_client, unique_user, data={"text": "Salat"}).json()["id"]
+    ).json()
+    assert draft["recipe"]["recipeServings"] == 4
+    kinds = [w["kind"] for w in draft["warnings"]]
+    assert "no_steps" in kinds
+    assert "servings_guessed" not in kinds
+
+
+def test_a_yield_in_the_first_step_beats_the_default_servings(api_client: TestClient, unique_user: TestUser, fake_ai):
+    # "Für 12 Muffins." as the first step names the yield, so no 4 is guessed
+    fake_ai(OpenAINotEnabledException())
+    text = "Muffins\n\nZutaten:\n200 g Mehl\n2 Eier\n\nZubereitung:\n1. Für 12 Muffins.\n2. Mehl und Eier verrühren."
+    draft = get_draft(
+        api_client, unique_user, post_draft(api_client, unique_user, data={"text": text}).json()["id"]
+    ).json()
+    assert draft["recipe"]["recipeServings"] == 12
+    assert "servings_guessed" not in [w["kind"] for w in draft["warnings"]]

@@ -102,15 +102,43 @@ export function reviewLayout(width: number): "stacked" | "side" {
   return width >= SIDE_BY_SIDE_FROM ? "side" : "stacked";
 }
 
-/** Whether a link points at a video site, so the intake asks for the description or a screenshot instead. */
-export function isVideoLink(url: string): boolean {
+function hostOf(url: string): string {
   try {
-    const host = new URL(url.includes("//") ? url : `//${url}`, "https://x.invalid").hostname.toLowerCase();
-    return VIDEO_HOSTS.some(video => host === video || host.endsWith(`.${video}`));
+    return new URL(url.includes("//") ? url : `//${url}`, "https://x.invalid").hostname.toLowerCase();
   }
   catch {
-    return false;
+    return "";
   }
+}
+
+const onHost = (host: string, name: string) => host === name || host.endsWith(`.${name}`);
+
+/** Whether a link points at a video site, so the intake asks for the description or a screenshot instead. */
+export function isVideoLink(url: string): boolean {
+  const host = hostOf(url);
+  return VIDEO_HOSTS.some(video => onHost(host, video));
+}
+
+const SOURCE_KINDS: Record<string, string[]> = {
+  youtube: ["youtube.com", "youtu.be"],
+  tiktok: ["tiktok.com"],
+  instagram: ["instagram.com"],
+  facebook: ["facebook.com", "fb.watch"],
+  pinterest: ["pin.it"],
+};
+
+/** Which site a link is from (youtube, tiktok, instagram, facebook, pinterest), or null: a video becomes a text draft
+ * inside, but its origin must still say where it came from. */
+export function sourceKind(url: string | null | undefined): string | null {
+  const host = hostOf(url ?? "");
+  if (/(^|\.)pinterest\.[a-z.]+$/.test(host)) return "pinterest";
+  return Object.keys(SOURCE_KINDS).find(kind => SOURCE_KINDS[kind]!.some(name => onHost(host, name))) ?? null;
+}
+
+/** The translation key naming a draft's source: the site of its link, else its kind (link, text, image, ...). */
+export function sourceKey(draft: { sourceType: string; sourceUrl?: string | null }): string {
+  const kind = sourceKind(draft.sourceUrl);
+  return kind ? `kh.drafts.origin.${kind}` : `kh.drafts.source.${draft.sourceType}`;
 }
 
 /** Whether the intake must ask for the description or a screenshot instead of the link: a video link, unless the
@@ -196,9 +224,10 @@ export function bulkChanges(draft: KhDraft, categories: KhCategoryRef[], canCrea
   return { ...changes, recipeCategory: withFolderCategory(changes.recipeCategory ?? [], categories, draft.folder, canCreate) };
 }
 
-/** Where approving leads: the saved recipe, in Mealie's edit mode for "Save and edit". */
-export function approveTarget(slug: string, groupSlug: string, edit: boolean): string {
-  return `/g/${groupSlug}/r/${slug}${edit ? "?edit=true" : ""}`;
+/** Where approving leads: the saved recipe, in Mealie's edit mode for "Save and edit"; khDraft lets the recipe page
+ * take the approval back when the editor is left without saving. */
+export function approveTarget(slug: string, groupSlug: string, edit: boolean, draftId = ""): string {
+  return `/g/${groupSlug}/r/${slug}${edit ? `?edit=true${draftId ? `&khDraft=${draftId}` : ""}` : ""}`;
 }
 
 /** Where a hint on a possible duplicate leads: the saved recipe, else the other draft; nowhere for a hint on what
@@ -222,7 +251,8 @@ export function requestError(error: unknown): KhRequestError {
 
 /** "From a photo · 31.10.2026 · Alex"; the name is left out when the user no longer exists. */
 export function originLabel(origin: KhOrigin, t: Translate, day: (value: Date) => string): string {
-  return [t(`kh.drafts.origin.${origin.sourceType}`), day(new Date(origin.createdAt)), origin.userName]
+  const kind = sourceKind(origin.sourceUrl) ?? origin.sourceType;
+  return [t(`kh.drafts.origin.${kind}`), day(new Date(origin.createdAt)), origin.userName]
     .filter(Boolean)
     .join(" · ");
 }

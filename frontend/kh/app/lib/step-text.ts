@@ -3,7 +3,7 @@
 import { parseTimes, type KhTime } from "./times";
 import { ovenBrackets, type Oven } from "./oven";
 import { splitUnitWord } from "./shopping-items";
-import { khAmounts, khStepText } from "./amounts-store";
+import { khAmounts, khStepShare, khStepText } from "./amounts-store";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
 import type { RecipeOut, RecipeIngredient, RecipeStep } from "~/lib/api/types/recipe";
 
@@ -168,16 +168,16 @@ export interface KhNeed {
 }
 
 /** The entries of the "Du brauchst:" line of step PLACE ("200 g Butter", amount first like the ingredient list): the
- * ingredients the step references, with the amount for those no other step uses, or the share the step text names
- * ("125 g Mehl"); else the name alone (the whole amount would not fit one of several steps). */
+ * ingredients the step references, with the amount for those no other step uses, or the share the step takes (from
+ * the server, else as the step text names it: "125 g Mehl"); else the name alone (the whole amount would not fit one of several steps). */
 export function stepNeeds(place: number, step: StepReferences, needs: KhNeed[], steps: StepReferences[]): string[] {
   const referenced = new Set(step.ingredientReferences?.map(r => r.referenceId));
   return needs
     .filter(need => referenced.has(need.referenceId))
     .map((need) => {
       if (onlyStepOf(need.referenceId, steps) === place) return need.amount ? `${need.amount} ${need.name}` : need.name;
-      const share = namedShare(need.referenceId, need.names, place, step.text ?? "", steps);
-      const amount = share && need.shareAmount?.(share.fraction);
+      const share = khStepShare(place, need.referenceId) ?? namedShare(need.referenceId, need.names, place, step.text ?? "", steps)?.fraction;
+      const amount = share && need.shareAmount?.(share);
       return amount ? `${amount} ${need.name}` : need.name;
     });
 }

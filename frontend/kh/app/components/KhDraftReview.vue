@@ -2,7 +2,7 @@
 Steps go through Mealie's SafeMarkdown and the yield through Mealie's RecipeYield, which let no markup from a
 draft run; nothing else from a draft is put into the page as HTML. -->
 <template>
-  <div>
+  <div ref="root">
     <v-img
       v-if="image"
       :src="image"
@@ -24,12 +24,18 @@ draft run; nothing else from a draft is put into the page as HTML. -->
         {{ recipe.name }}
       </h3>
     </KhEditableLine>
-    <RecipeYield
-      v-if="recipe.recipeYieldQuantity || recipe.recipeYield"
-      :yield-quantity="recipe.recipeYieldQuantity ?? 0"
-      :yield-text="recipe.recipeYield ?? ''"
-      class="mb-2"
-    />
+    <!-- the page puts its servings field in the yield slot while the draft is editable; then no second display -->
+    <slot name="yield">
+      <RecipeYield
+        v-if="recipe.recipeYieldQuantity || recipe.recipeYield"
+        :yield-quantity="recipe.recipeYieldQuantity ?? 0"
+        :yield-text="recipe.recipeYield ?? ''"
+        class="mb-2"
+      />
+    </slot>
+    <p v-if="href" class="text-body-2 mb-2">
+      <a :href="href" target="_blank" rel="noopener noreferrer" class="kh-source">{{ $t("kh.drafts.source-link", { where: shortSource(href) }) }}</a>
+    </p>
     <div v-if="facts.length" class="d-flex flex-wrap ga-2 mb-4">
       <v-chip v-for="fact in facts" :key="fact.label" size="small" variant="tonal">
         {{ fact.label }}: {{ fact.value }}
@@ -40,21 +46,27 @@ draft run; nothing else from a draft is put into the page as HTML. -->
     </h4>
     <ul class="mb-4 ml-5">
       <!-- Mealie's display with Kochheft's amounts, so a range reads "2–3 EL" as recognized (D39) -->
-      <li v-for="(ingredient, index) in recipe.recipeIngredient" :key="index">
-        <KhEditableLine
-          :editable="!!editable"
-          :active="isActive('ingredient', index)"
-          :text="ingredient.originalText || ingredient.display || ingredient.note || ''"
-          :label="$t('kh.drafts.edit.ingredient')"
-          :save="text => save({ kind: 'ingredient', index }, text)"
-          @start="open('ingredient', index)"
-          @cancel="active = null"
-        >
-          <RecipeIngredientHtml :ingredient="ingredient" />
-        </KhEditableLine>
-      </li>
+      <template v-for="(ingredient, index) in recipe.recipeIngredient" :key="index">
+        <!-- a title starts a section (as in the recipe), shown as a small bold heading -->
+        <li v-if="ingredient.title" class="kh-section font-weight-bold text-body-2">
+          {{ ingredient.title }}
+        </li>
+        <li :data-kh-line="index" tabindex="-1">
+          <KhEditableLine
+            :editable="!!editable"
+            :active="isActive('ingredient', index)"
+            :text="ingredient.originalText || ingredient.display || ingredient.note || ''"
+            :label="$t('kh.drafts.edit.ingredient')"
+            :save="text => save({ kind: 'ingredient', index }, text)"
+            @start="open('ingredient', index)"
+            @cancel="active = null"
+          >
+            <RecipeIngredientHtml :ingredient="ingredient" />
+          </KhEditableLine>
+        </li>
+      </template>
     </ul>
-    <h4 class="text-subtitle-1 font-weight-bold">
+    <h4 class="text-subtitle-1 font-weight-bold" data-kh-steps tabindex="-1">
       {{ $t("recipe.instructions") }}
     </h4>
     <ol class="ml-5">
@@ -91,7 +103,22 @@ draft run; nothing else from a draft is put into the page as HTML. -->
           <SafeMarkdown v-else :source="step.text" />
         </KhEditableLine>
       </li>
+      <!-- a new step goes after the last one: the server appends when the index is one past the end -->
+      <li v-if="editable && isActive('step', stepCount)" ref="newStepRow">
+        <KhEditableLine
+          editable
+          active
+          text=""
+          :label="$t('kh.drafts.edit.step')"
+          multiline
+          :save="text => save({ kind: 'step', index: stepCount }, text)"
+          @cancel="active = null"
+        />
+      </li>
     </ol>
+    <v-btn v-if="editable && !isActive('step', stepCount)" variant="text" size="small" class="mt-1" @click="open('step', stepCount)">
+      {{ $t("kh.drafts.edit.add-step") }}
+    </v-btn>
   </div>
 </template>
 
@@ -102,11 +129,11 @@ import { useStaticRoutes } from "~/composables/api";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 import { draftAmounts } from "../composables/use-kh-drafts";
 import { stepSegments } from "../lib/amounts";
-import { editBody, type KhDraftEdit, type KhEditTarget } from "../lib/draft-edit";
+import { editBody, shortSource, sourceHref, type KhDraftEdit, type KhJump, type KhEditTarget } from "../lib/draft-edit";
 import { khAmounts } from "../lib/amounts-store";
 
 // edit: the page sends a line changed in the preview (D55) to the server and says whether it worked
-const props = defineProps<{ recipe: RecipeOut; editable?: boolean; edit?: (body: KhDraftEdit) => Promise<boolean> }>();
+const props = defineProps<{ recipe: RecipeOut; sourceUrl?: string | null; editable?: boolean; edit?: (body: KhDraftEdit) => Promise<boolean> }>();
 // the indices of the step links that stay linked; without it the review only shows them
 const linked = defineModel<number[]>("linked");
 
@@ -117,6 +144,26 @@ function isActive(kind: KhEditTarget["kind"], index?: number): boolean {
   const open = active.value;
   return open?.kind === kind && (open.kind === "name" || open.index === index);
 }
+
+/** Opens the field for a new step after the last one (the banner on a draft without steps uses it). */
+const newStepRow = ref<HTMLElement | null>(null);
+const root = ref<HTMLElement | null>(null);
+defineExpose({
+  /** Scrolls to the ingredient line or the steps a hint is about and focuses it. */
+  jump(target: KhJump) {
+    const place = target.kind === "steps" ? "[data-kh-steps]" : `[data-kh-line="${target.index}"]`;
+    const row = root.value?.querySelector<HTMLElement>(place);
+    row?.scrollIntoView({ block: "center" });
+    (row?.querySelector<HTMLElement>("button") ?? row)?.focus();
+  },
+  async addStep() {
+    open("step", stepCount.value);
+    await nextTick();
+    const field = newStepRow.value?.querySelector("textarea");
+    field?.focus();
+    field?.scrollIntoView({ block: "center" });
+  },
+});
 
 function open(kind: KhEditTarget["kind"], index = 0) {
   active.value = kind === "name" ? { kind } : { kind, index };
@@ -131,13 +178,17 @@ async function save(target: KhEditTarget, text: string): Promise<boolean> {
 }
 
 const i18n = useI18n();
+// the page the recipe came from: the draft's link, else the one the recognition found in the recipe
+const href = computed(() => sourceHref(props.sourceUrl) ?? sourceHref(props.recipe.orgURL));
+const stepCount = computed(() => props.recipe.recipeInstructions?.length ?? 0);
 const { recipeImage } = useStaticRoutes();
 
 // The picture the recognition took from a page; a photo draft shows its own photo as the original instead
 const image = computed(() => (props.recipe.id && props.recipe.image ? recipeImage(props.recipe.id, props.recipe.image) : undefined));
 
+const slots = useSlots();
 const facts = computed(() => [
-  { label: i18n.t("recipe.servings"), value: props.recipe.recipeServings },
+  { label: i18n.t("recipe.servings"), value: slots.yield ? undefined : props.recipe.recipeServings }, // field in the slot
   { label: i18n.t("recipe.total-time"), value: props.recipe.totalTime },
   { label: i18n.t("recipe.prep-time"), value: props.recipe.prepTime },
   { label: i18n.t("recipe.perform-time"), value: props.recipe.performTime },
@@ -185,6 +236,14 @@ function toggle(index: number) {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+.kh-section {
+  list-style: none;
+  margin-left: -20px;
+  margin-top: 8px;
+}
+.kh-source {
+  overflow-wrap: anywhere;
 }
 .kh-amount--on {
   background: rgba(var(--v-theme-primary), 0.16);

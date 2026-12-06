@@ -23,6 +23,7 @@ from mealie.kh.drafts.video_helper import (
     has_full_recipe,
 )
 from mealie.kh.features.settings import KhSettings, get_kh_settings
+from mealie.kh.i18n.messages import say
 from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.services.recipe.recipe_data_service import RecipeDataService
 from tests.kh.drafts.helpers import DRAFTS, get_draft, png, post_draft
@@ -165,7 +166,7 @@ def test_a_description_with_a_recipe_makes_a_text_draft_and_the_link_stays_the_s
     assert draft["sourceType"] == "text"
     assert draft["sourceUrl"] == REEL
     assert draft["recipe"]["orgURL"] == REEL
-    assert calls == []  # a structured description is read without AI
+    assert [call["content"] for call in calls] == [f"Omas Kuchen\n\n{RECIPE_CAPTION}"]  # the AI reads it first
     assert [request.url.path for request in seen] == ["/api/fetch"]  # no sound needed
     assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
     assert b'"audio":false' in seen[0].content.replace(b" ", b"")
@@ -178,11 +179,14 @@ def test_a_description_without_a_recipe_fetches_the_sound_and_adds_the_transcrip
     seen = helper(caption_handler(NO_RECIPE_CAPTION))
     draft = post_reel(api_client, unique_user)
     assert draft["status"] == "ready"
-    assert calls == [{"content": f"Omas Kuchen\n\n{NO_RECIPE_CAPTION}\n\n{TRANSCRIPT}", "translate_language": None}]
+    # the transcript is a section of its own under a heading that tells the AI what it is
+    heading = say("sound_heading")
+    content = f"Omas Kuchen\n\n{NO_RECIPE_CAPTION}\n\n{heading}\n{TRANSCRIPT}"
+    assert calls == [{"content": content, "translate_language": None}]
     paths = [request.url.path for request in seen]
     assert paths == ["/api/fetch", "/api/fetch", AUDIO_PATH, "/v1/audio/transcriptions"]
     assert seen[2].headers["authorization"] == f"Bearer {TOKEN}"  # the one-time download is asked with the token too
-    assert b'name="language"' not in seen[3].content  # no language given: Whisper detects German or English itself
+    assert b"\r\nde\r\n" in seen[3].content  # no language in the caption or the settings: German
     assert not (draft_dir(draft["id"]) / whisper.MEDIA_FILE).exists()  # the sound is gone once transcribed
 
 
@@ -583,3 +587,70 @@ def test_the_remaining_time_rests_on_the_setting_and_is_unknown_without_a_length
     settings = KhSettings(whisper_seconds_per_minute=60)
     assert whisper.transcription_end(None, settings) is None
     assert 119 < (whisper.transcription_end(120, settings) - get_utc_now()).total_seconds() <= 120  # type: ignore[operator]
+
+
+# --- the language of the sound, silence, stand-in titles ---
+
+
+def test_the_sound_language_is_the_captions_then_the_settings_then_german():
+    settings = get_kh_settings()
+    english = "Ingredients:\n- 2 eggs\nMethod:\n1. Mix."
+    assert recognize.sound_language(english, settings) == "en"
+    assert recognize.sound_language("Zutaten:\n200 g Mehl", settings) == "de"
+    assert recognize.sound_language("Kuchen", settings) == "de"
+    settings = settings.model_copy(update={"recipe_language": "English"})
+    assert recognize.sound_language("Kuchen", settings) == "en"
+    assert recognize.sound_language("Zutaten:\n200 g Mehl", settings) == "de"  # the caption wins
+    assert recognize.sound_language("Kuchen", settings.model_copy(update={"recipe_language": "French"})) == "de"
+
+
+@pytest.mark.parametrize(
+    ("transcript", "silence"),
+    [("You", True), ("Thanks for watching guys!", True), ("Thank you.", True), ("", True),
+     ("Untertitel im Auftrag des ZDF, 2020", False), ("Untertitel im Auftrag des ZDF", True),
+     ("eins zwei drei vier", True), (TRANSCRIPT, False)],
+)  # fmt: skip
+def test_music_phrases_and_very_short_transcripts_are_silence(transcript: str, silence: bool):
+    assert recognize.is_silence(transcript) is silence
+
+
+def test_an_invented_transcript_is_dropped_and_the_language_is_passed(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper, monkeypatch: pytest.MonkeyPatch
+):
+    calls = fake_ai("recipe.json")
+    helper(caption_handler(INGREDIENTS_ONLY))
+    languages: list[str | None] = []
+
+    async def music(*args, language=None, **kwargs) -> str:
+        languages.append(language)
+        return "Thanks for watching guys!"
+
+    monkeypatch.setattr(recognize, "transcribe", music)
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert languages == ["de"]
+    assert calls == [{"content": f"Omas Kuchen\n\n{INGREDIENTS_ONLY}", "translate_language": None}]
+
+
+@pytest.mark.parametrize(
+    ("title", "description", "kept"),
+    [("Video by ankerkraut", "Kuchen", False), ("Photo by x", "Kuchen", False), ("Post by x", "Kuchen", False),
+     ("Reel by x", "Kuchen", False), ("Video von ankerkraut", "Kuchen", False), ("Beitrag von x", "Kuchen", False),
+     ("Omas Kuchen", "Mehl", True), ("Backe Kuchen mit...", "Backe Kuchen mit Mehl und Eiern", False),
+     ("Backe Kuchen mit…", "Backe Kuchen mit Mehl und Eiern", False), ("Kuchen", "Backe Kuchen mit Mehl", True),
+     ("Videobearbeitung", "Kuchen", True)],
+)  # fmt: skip
+def test_a_stand_in_title_is_left_out(title: str, description: str, kept: bool):
+    assert recognize.useful_title(title, description) == (title if kept else "")
+
+
+def test_a_stand_in_title_does_not_become_the_recipe_name(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper
+):
+    calls = fake_ai("recipe.json")
+    helper(
+        lambda request: httpx.Response(
+            200, json={"title": "Video by ankerkraut", "description": NO_RECIPE_CAPTION, "uploader": "a"}
+        )
+    )
+    assert post_reel(api_client, unique_user)["status"] == "ready"
+    assert calls == [{"content": NO_RECIPE_CAPTION, "translate_language": None}]

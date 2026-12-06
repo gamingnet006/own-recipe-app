@@ -168,6 +168,11 @@ class KhDraftsController(_DraftsBase):
         possible duplicates that are new."""
         return self.service.approve(draft_id, data or ApproveIn())
 
+    @router.post("/{draft_id}/revert", response_model=DraftOut)
+    def revert(self, draft_id: UUID4) -> DraftOut:
+        """Undoes an approval whose recipe nobody changed: deletes the recipe, the draft is ready again."""
+        return self.service.revert(draft_id)
+
     @router.delete("/{draft_id}", status_code=status.HTTP_204_NO_CONTENT)
     def discard(self, draft_id: UUID4) -> None:
         """Deletes a ready or failed draft and its files."""

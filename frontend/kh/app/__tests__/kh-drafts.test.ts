@@ -17,6 +17,8 @@ import {
   isVideoLink,
   NO_AI_ERROR,
   originLabel,
+  sourceKey,
+  sourceKind,
   pollingNeeded,
   recipeChanges,
   requestError,
@@ -155,6 +157,21 @@ describe("texts", () => {
     expect(originLabel({ ...origin, userName: "" }, t, day)).toBe("kh.drafts.origin.image · 31.10.2026");
   });
 
+  test("a video link says its site although the draft is a text inside", () => {
+    const origin = { sourceType: "text", sourceUrl: "https://www.youtube.com/watch?v=x", createdAt: "2026-10-31T09:30:00", userName: "" };
+    expect(originLabel(origin as KhOrigin, t, () => "31.10.2026")).toBe("kh.drafts.origin.youtube · 31.10.2026");
+    expect(sourceKind("https://vm.tiktok.com/abc")).toBe("tiktok");
+    expect(sourceKind("https://youtu.be/abc")).toBe("youtube");
+    expect(sourceKind("https://www.instagram.com/reel/x")).toBe("instagram");
+    expect(sourceKind("https://fb.watch/x")).toBe("facebook");
+    expect(sourceKind("https://www.pinterest.de/pin/1")).toBe("pinterest");
+    expect(sourceKind("https://pin.it/x")).toBe("pinterest");
+    expect(sourceKind("https://chefkoch.de/rezepte/1")).toBeNull();
+    expect(sourceKind(null)).toBeNull();
+    expect(sourceKey({ sourceType: "text", sourceUrl: "https://youtu.be/a" })).toBe("kh.drafts.origin.youtube");
+    expect(sourceKey({ sourceType: "text", sourceUrl: null })).toBe("kh.drafts.source.text");
+  });
+
   test("German and English have the same texts", () => {
     expect(keys(de)).toEqual(keys(en));
   });
@@ -262,6 +279,9 @@ describe("drafts list and review", () => {
   test("approving opens the recipe, in edit mode if asked", () => {
     expect(approveTarget("testkuchen", "familie", false)).toBe("/g/familie/r/testkuchen");
     expect(approveTarget("testkuchen", "familie", true)).toBe("/g/familie/r/testkuchen?edit=true");
+    const id = "0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0";
+    expect(approveTarget("testkuchen", "familie", true, id)).toBe(`/g/familie/r/testkuchen?edit=true&khDraft=${id}`);
+    expect(approveTarget("testkuchen", "familie", false, id)).toBe("/g/familie/r/testkuchen");
   });
 
   test("amount warnings link nowhere", () => {

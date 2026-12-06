@@ -84,7 +84,7 @@ def test_bad_index_and_empty_text(api_client: TestClient, unique_user: TestUser,
     for body in [
         {"ingredient": {"index": 99, "text": "1 g Salz"}},
         {"ingredient": {"index": -1, "text": "1 g Salz"}},
-        {"step": {"index": 3, "text": "Text"}},
+        {"step": {"index": 99, "text": "Text"}},
         {"step": {"index": 0, "text": "  "}},
     ]:
         assert edit(api_client, unique_user, draft["id"], body).status_code == 422
@@ -175,3 +175,12 @@ def test_approve_makes_a_category_that_only_has_a_name(api_client: TestClient, u
     assert [c["name"] for c in recipe["recipeCategory"]] == ["Folder D-notes"]
     names = [c["name"] for c in api_client.get("/api/organizers/categories", headers=unique_user.token).json()["items"]]
     assert names.count("Folder D-notes") == 1
+
+
+def test_step_edit_one_past_the_end_appends(api_client: TestClient, unique_user: TestUser, ready: dict[str, Any]):
+    before = len(ready["recipe"]["recipeInstructions"])
+    response = edit(api_client, unique_user, ready["id"], {"step": {"index": before, "text": "Abkühlen lassen."}})
+    assert response.status_code == 200
+    steps = response.json()["recipe"]["recipeInstructions"]
+    assert len(steps) == before + 1
+    assert steps[-1]["text"] == "Abkühlen lassen."

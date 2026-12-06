@@ -475,6 +475,8 @@ Optional und standardmäßig aus (P7.3): Eigene Aufnahmen, zum Beispiel ein Spra
 
 Das Modell hängt vom Profil ab (siehe „Profile und Hardware-Test“): `tiny`, `base` oder `small`; mit `KH_WHISPER_MODEL` kannst du es festlegen. Größte Datei: `KH_DRAFT_MAX_MEDIA_MB` (Standard 95, weil Cloudflare Tunnel im Gratis-Tarif bei 100 MB abschneidet). Die Umwandlung läuft im Hintergrund und kann auf einem Pi Minuten dauern; die Aufnahme wird danach gelöscht, der Dateiname bleibt als Hinweis am Entwurf. Ohne `KH_WHISPER_URL` gibt es kein Dateifeld. Videos aus dem Netz (Instagram, TikTok, YouTube) lädt Kochheft nie; es geht nur um deine eigenen Dateien.
 
+**Prüfseite und Herkunft:** Die Quelle eines Entwurfs ist ein Link über dem Ergebnis. „Übernehmen und bearbeiten“ ohne zu speichern zu verlassen macht das Rezept wieder zum Entwurf (solange es nicht geändert wurde). Rezepte aus Videos nennen ihre Quelle (YouTube, TikTok, Instagram, Facebook, Pinterest).
+
 ### Video-Links mit eigenem Helfer (D103)
 
 Optional und standardmäßig aus. Kochheft lädt selbst keine Videos und liefert dafür nichts mit. Wer möchte, dass geteilte TikTok-, Instagram- und YouTube-Links zu Entwürfen werden, baut sich einen eigenen, privaten Helfer (irgendein kleiner Dienst, der die Schnittstelle unten spricht, zum Beispiel mit yt-dlp in einem Container) und trägt ihn in `kh/ops/.env` ein:
@@ -1043,6 +1045,8 @@ Optional and off by default (P7.3): a Whisper service turns your own recordings,
 3. Restart Cookbook (`docker compose -f kh/ops/docker-compose.yml up -d`). The intake then offers **Audio or video file (own recording)**.
 
 The model depends on the profile (see "Profiles and hardware test"): `tiny`, `base` or `small`; `KH_WHISPER_MODEL` overrides it. Largest file: `KH_DRAFT_MAX_MEDIA_MB` (default 95, because the free Cloudflare tunnel cuts uploads at 100 MB). The conversion runs in the background and can take minutes on a Pi; the recording is deleted afterwards, its file name stays as a note on the draft. Without `KH_WHISPER_URL` there is no file field. Cookbook never downloads videos from the internet (Instagram, TikTok, YouTube); this is about your own files only.
+
+**Review page and origin:** a draft's source is a link above the result. Leaving "Approve and edit" without saving turns the recipe back into a draft (as long as it was not changed). Recipes from videos name their source (YouTube, TikTok, Instagram, Facebook, Pinterest).
 
 ### Video links with your own helper (D103)
 
