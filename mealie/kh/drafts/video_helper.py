@@ -2,24 +2,19 @@
 link's description and, when wanted, its sound. Kochheft downloads nothing from the platforms itself; the helper is
 the user's own project and its interface is in docs/kh/README.md."""
 
-import re
 from typing import Any
 
 import httpx
 from pydantic import UUID4, BaseModel
 
 from mealie.core.root_logger import get_logger
-from mealie.kh.amounts.parse import has_amount
+from mealie.kh.drafts.caption import parse_caption
 from mealie.kh.drafts.schemas import DraftError
 from mealie.kh.drafts.whisper import CHUNK, media_writer
 from mealie.kh.features.settings import KhSettings
 
 logger = get_logger()
 
-MIN_INGREDIENT_LINES = 2  # a description with this many ingredient lines is taken for a recipe
-INLINE_BULLETS = re.compile(r"[•·▪◦‣]")  # captions often put a whole list on one line, split by bullets
-STEP_LINE = re.compile(r"^\s*\d+\s*[.)]", re.MULTILINE)  # "1. Nudelwasser ...", "2) ..."
-STEP_HEADINGS = ("zubereitung", "anleitung", "so geht", "instructions", "method", "directions", "steps")
 AUDIO_PATH_PREFIX = "/api/audio/"  # the only place the helper may point the sound download to
 IMAGE_PATH_PREFIX = "/api/image/"  # the only place it may point the cover image download to
 MAX_COVER_MB = 5  # a post's cover image is a thumbnail; anything larger is not taken
@@ -128,9 +123,6 @@ async def download_image(image_url: str, settings: KhSettings) -> bytes:
 
 
 def has_full_recipe(text: str) -> bool:
-    """Whether TEXT has at least MIN_INGREDIENT_LINES lines (or bullet items) that start like an ingredient
-    ("200 g Mehl") and also visible steps; a description with only the ingredients leaves the steps to the sound."""
-    items = [item.strip() for line in text.splitlines() for item in INLINE_BULLETS.split(line)]
-    amounts = sum(has_amount(item) for item in items)
-    steps = STEP_LINE.search(text) or any(word in text.lower() for word in STEP_HEADINGS)
-    return amounts >= MIN_INGREDIENT_LINES and bool(steps)
+    """Whether the caption TEXT is a recipe with ingredients and steps that Kochheft reads without AI; a description
+    with only the ingredients leaves the steps to the sound."""
+    return parse_caption(text) is not None

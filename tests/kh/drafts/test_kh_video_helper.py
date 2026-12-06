@@ -111,7 +111,7 @@ def test_a_line_with_an_amount_and_a_food_is_an_ingredient_line(line: str, expec
 
 
 def test_a_full_recipe_needs_two_ingredient_lines_and_visible_steps():
-    assert has_full_recipe(RECIPE_CAPTION)
+    assert has_full_recipe(f"Omas Kuchen\n\n{RECIPE_CAPTION}")  # the helper's title comes first
     assert not has_full_recipe("Omas Kuchen\n\n200 g Mehl\n2 Eier")
     assert not has_full_recipe("Omas Kuchen\n200 g Mehl\nZubereitung: rühren")
     assert not has_full_recipe(INGREDIENTS_ONLY)
@@ -121,7 +121,6 @@ def test_a_full_recipe_needs_two_ingredient_lines_and_visible_steps():
     assert not has_full_recipe(NO_RECIPE_CAPTION)
     assert has_full_recipe(BULLET_CAPTION)
     assert not has_full_recipe("Testkuchen Zubereitung: • 200g Mehl")
-    assert video_helper.MIN_INGREDIENT_LINES == 2
 
 
 # --- accepting the link ---
@@ -166,7 +165,7 @@ def test_a_description_with_a_recipe_makes_a_text_draft_and_the_link_stays_the_s
     assert draft["sourceType"] == "text"
     assert draft["sourceUrl"] == REEL
     assert draft["recipe"]["orgURL"] == REEL
-    assert calls == [{"content": f"Omas Kuchen\n\n{RECIPE_CAPTION}", "translate_language": None}]
+    assert calls == []  # a structured description is read without AI
     assert [request.url.path for request in seen] == ["/api/fetch"]  # no sound needed
     assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
     assert b'"audio":false' in seen[0].content.replace(b" ", b"")

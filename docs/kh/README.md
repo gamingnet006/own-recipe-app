@@ -163,7 +163,7 @@ Oben steht das Foto mit **Zurück**, dem Herz für die Favoriten und dem Menü *
 Neue Rezepte kommen über den **Eingang**; auch Mealies Import-Seiten führen dorthin. Selbst eintippen geht über **Rezept selbst eintippen** im Eingang oder über **Erstellen** im Seitenmenü.
 
 - **Link:** Adresse einfügen. Hat die Seite Rezeptdaten, liest Kochheft sie ohne KI, sonst liest die KI die Seite.
-- **Text:** Rezepttext einfügen, zum Beispiel aus einer Nachricht.
+- **Text:** Rezepttext einfügen, zum Beispiel aus einer Nachricht. Ist der Text gut gegliedert (Überschriften wie „Zutaten“ und „Zubereitung“, Zutaten mit Mengen, nummerierte Schritte), liest Kochheft ihn ohne KI, auch die Beschreibung eines Videos oder Pins über den Video-Helfer; sonst liest ihn die KI wie bisher.
 - **Foto oder Screenshot:** Kamera oder Mediathek. Ein Rezept auf mehreren Seiten bekommt alle Fotos zusammen, bis zu fünf. Mit den Pfeilen am Foto änderst du die Reihenfolge, auch später in der Prüfansicht; das erste Foto wird das Rezeptfoto.
 - **Datei:** eine Textdatei (`.txt`, `.md`) oder ein ZIP-Ordner, auf dem iPhone aus der Dateien-App. Jede Textdatei wird ein Entwurf; im ZIP wird jedes Foto (jpg, png, webp, heic) ohne Textdatei gleichen Namens ein Foto-Entwurf, und ein Foto mit dem Namen einer Textdatei wird deren Titelbild. Ordner und versteckte Dateien (`__MACOSX`, `._*`) sind egal. Grenzen: höchstens 100 Entwürfe pro ZIP und 50 MB entpackt (`KH_IMPORT_MAX_DRAFTS`, `KH_IMPORT_MAX_UNZIPPED_MB`); was nicht passt, nennt die Antwort mit Grund („3 Entwürfe angelegt, 1 übersprungen“). PDF geht nicht. Texte im Kochheft-Format (siehe unten) liest Kochheft ohne KI.
 
@@ -739,7 +739,7 @@ At the top is the photo with **Back**, the heart for favorites and the **⋯** m
 New recipes come in through the **Intake**; Mealie's import pages lead there too. To type a recipe in yourself, use **Type a recipe in yourself** in the intake or **Create** in the side menu.
 
 - **Link:** paste the address. If the page has recipe data, Cookbook reads it without AI, otherwise the AI reads the page.
-- **Text:** paste the recipe text, for example from a message.
+- **Text:** paste the recipe text, for example from a message. If it is well structured (headings such as "Ingredients" and "Method", ingredients with amounts, numbered steps), Cookbook reads it without AI, including a video or pin description from the video helper; otherwise the AI reads it as before.
 - **Photo or screenshot:** camera or photo library. A recipe on several pages gets all its photos together, up to five. The arrows on a photo change the order, later in the review too; the first photo becomes the recipe photo.
 - **File:** a text file (`.txt`, `.md`) or a ZIP folder, on the iPhone from the Files app. Each text file becomes a draft; in a ZIP each photo (jpg, png, webp, heic) without a text file of the same name becomes a photo draft, and a photo with a text file's name becomes its cover. Folders and hidden files (`__MACOSX`, `._*`) do not matter. Limits: at most 100 drafts per ZIP and 50 MB unpacked (`KH_IMPORT_MAX_DRAFTS`, `KH_IMPORT_MAX_UNZIPPED_MB`); what does not fit is named with its reason ("3 drafts created, 1 skipped"). No PDF. Texts in Cookbook's own format (see below) are read without AI.
 

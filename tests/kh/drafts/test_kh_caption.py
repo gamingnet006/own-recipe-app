@@ -1,0 +1,190 @@
+"""KH: the rule-based caption reader: structured descriptions are read without AI, anything else returns None and the
+AI reads it. All captions are invented for these tests; the AI is a recorded answer (D23)."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from mealie.kh.drafts.caption import caption_language, parse_caption
+from mealie.kh.features.settings import get_kh_settings
+from tests.kh.drafts.helpers import get_draft, post_draft
+from tests.utils.fixture_schemas import TestUser
+
+GERMAN = """🍝 | KÄSE-SCHINKEN-NUDELN | 🍝
+Schnell, einfach, lecker!
+
+🛒 IHR BRAUCHT:
+• 250 g Nudeln
+• 150 g Schinken
+• 1 Becher Sahne
+etwas Salz
+
+👩‍🍳 UND SO GEHTS:
+1️⃣ Nudeln in Salzwasser kochen.
+Abgießen und beiseitestellen.
+2️⃣ Schinken anbraten, Sahne dazugeben.
+3. Alles mischen.
+
+Für 4 Portionen, Backzeit 25 Minuten
+#nudeln #schnellundlecker @oma_kocht
+https://example.org/rezept
+"""
+TIKTOK = (
+    "Pfannkuchen Zutaten: • 250g Mehl • 2 Eier • 500 ml Milch Zubereitung: 1. Alles verrühren. "
+    "2. In der Pfanne ausbacken. #pfannkuchen"
+)
+ENGLISH = """Quick pancakes
+Ingredients:
+- 1 cup flour
+- 2 eggs
+- 1 cup milk
+Method:
+1) Whisk everything.
+2) Fry in a pan.
+Serves 4"""
+SECTIONS = """Lasagne
+Für den Teig:
+250 g Mehl
+2 Eier
+Für die Soße:
+400 g Tomaten
+1 Zwiebel
+Zubereitung:
+Teig kneten.
+Soße kochen."""
+
+
+def test_a_german_caption_is_read_with_title_ingredients_steps_and_info():
+    recipe = parse_caption(GERMAN)
+    assert recipe
+    assert recipe.name == "KÄSE-SCHINKEN-NUDELN"
+    assert [i.note for i in recipe.recipe_ingredient] == [
+        "250 g Nudeln",
+        "150 g Schinken",
+        "1 Becher Sahne",
+        "etwas Salz",
+    ]
+    assert [s.text for s in recipe.recipe_instructions] == [
+        "Nudeln in Salzwasser kochen. Abgießen und beiseitestellen.",
+        "Schinken anbraten, Sahne dazugeben.",
+        "Alles mischen.",
+    ]
+    assert recipe.recipe_servings == 4
+    assert recipe.perform_time == "25 Minuten"
+    everything = recipe.model_dump_json()
+    assert not any(junk in everything for junk in ("#", "@", "http", "🍝", "UND SO GEHTS", "IHR BRAUCHT"))
+
+
+def test_a_one_line_caption_with_inline_bullets_and_numbers_is_read():
+    recipe = parse_caption(TIKTOK)
+    assert recipe
+    assert recipe.name == "Pfannkuchen"
+    assert [i.note for i in recipe.recipe_ingredient] == ["250g Mehl", "2 Eier", "500 ml Milch"]
+    assert [s.text for s in recipe.recipe_instructions] == ["Alles verrühren.", "In der Pfanne ausbacken."]
+
+
+def test_an_english_caption_is_read():
+    recipe = parse_caption(ENGLISH)
+    assert recipe
+    assert recipe.name == "Quick pancakes"
+    assert [i.note for i in recipe.recipe_ingredient] == ["1 cup flour", "2 eggs", "1 cup milk"]
+    assert [s.text for s in recipe.recipe_instructions] == ["Whisk everything.", "Fry in a pan."]
+    assert recipe.recipe_servings == 4
+
+
+def test_sub_headings_become_ingredient_section_titles():
+    recipe = parse_caption(SECTIONS)
+    assert recipe
+    assert [(i.title, i.note) for i in recipe.recipe_ingredient] == [
+        ("Für den Teig", "250 g Mehl"),
+        (None, "2 Eier"),
+        ("Für die Soße", "400 g Tomaten"),
+        (None, "1 Zwiebel"),
+    ]
+    assert [s.text for s in recipe.recipe_instructions] == ["Teig kneten.", "Soße kochen."]
+
+
+def test_a_heading_with_a_qualifier_is_a_section_title():
+    recipe = parse_caption("Kuchen\nZutaten:\n200 g Mehl\nZutaten für die Soße:\n100 ml Sahne\nAnleitung:\nBacken.")
+    assert recipe
+    assert [i.title for i in recipe.recipe_ingredient] == [None, "Zutaten für die Soße"]
+
+
+def test_ingredients_without_headings_need_an_amount_or_bullet_run_and_numbered_steps():
+    recipe = parse_caption("Omas Brot\n500 g Mehl\n1 Würfel Hefe\n1. Teig kneten.\n2. Backen.")
+    assert recipe
+    assert [i.note for i in recipe.recipe_ingredient] == ["500 g Mehl", "1 Würfel Hefe"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Omas Brot\nZutaten:\n500 g Mehl\n1 Würfel Hefe",  # ingredients only: the sound or the AI reads the steps
+        "Omas Brot\nZutaten:\n500 g Mehl\nZubereitung:\nKneten.",  # one ingredient is no list
+        "Heute gibt's was Leckeres! Ich liebe Kuchen, ihr auch? #food",  # chatty, no structure
+        "Omas Brot\n500 g Mehl\n1 Würfel Hefe\nKneten und backen.",  # no steps heading, no numbers
+        "Zutaten:\n500 g Mehl\n1 Ei\nZubereitung:\nKneten.",  # no title
+        "",
+    ],
+)
+def test_text_that_is_not_structured_enough_is_left_to_the_ai(text: str):
+    assert parse_caption(text) is None
+
+
+def test_a_time_line_is_no_ingredient_or_title():
+    recipe = parse_caption(
+        "Zubereitungszeit 30 Min\nZitronenkuchen\nZutaten:\n3 Eier\n200 g Zucker\nZubereitung:\nRühren."
+    )
+    assert recipe
+    assert recipe.name == "Zitronenkuchen"
+    assert recipe.prep_time == "30 Min"
+    assert len(recipe.recipe_ingredient) == 2
+
+
+# --- through the draft intake ---
+
+
+def test_a_structured_text_draft_needs_no_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
+    calls = fake_ai(Exception("the AI must not be called"))
+    response = post_draft(api_client, unique_user, data={"text": GERMAN})
+    draft = get_draft(api_client, unique_user, response.json()["id"]).json()
+    assert draft["status"] == "ready"
+    assert draft["aiModel"] is None
+    assert calls == []
+    assert draft["recipe"]["name"] == "KÄSE-SCHINKEN-NUDELN"
+    assert draft["recipe"]["recipeIngredient"][0]["quantity"] == 250  # the amount reading of D39 ran afterwards
+
+
+def test_an_unstructured_text_draft_still_asks_the_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
+    calls = fake_ai("recipe.json")
+    text = "Heute gab es Kuchen, ihr braucht Mehl und Eier, dann backen."
+    response = post_draft(api_client, unique_user, data={"text": text})
+    assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
+    assert [call["content"] for call in calls] == [text]
+
+
+@pytest.mark.parametrize(
+    ("text", "language"),
+    [(GERMAN, "German"), ("Ingredients:\n- 2 eggs\nMethod:\n1. Mix.", "English"), ("Kuchen mit 2 Eiern", None)],
+)
+def test_the_headings_tell_the_language(text: str, language: str | None):
+    assert caption_language(text) == language
+
+
+def test_a_caption_in_another_language_than_the_recipe_language_goes_to_the_ai(
+    api_client: TestClient, unique_user: TestUser, fake_ai, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(get_kh_settings(), "recipe_language", "English")  # the AI translates the German caption
+    calls = fake_ai("recipe.json")
+    response = post_draft(api_client, unique_user, data={"text": GERMAN})
+    assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
+    assert [call["translate_language"] for call in calls] == ["English"]
+
+
+def test_a_caption_already_in_the_recipe_language_needs_no_ai(
+    api_client: TestClient, unique_user: TestUser, fake_ai, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(get_kh_settings(), "recipe_language", "German")
+    calls = fake_ai(Exception("the AI must not be called"))
+    response = post_draft(api_client, unique_user, data={"text": GERMAN})
+    assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
+    assert calls == []

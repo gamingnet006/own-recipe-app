@@ -23,6 +23,7 @@ from mealie.kh.ai.errors import AIUnavailableError
 from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
+from mealie.kh.drafts.caption import caption_language, parse_caption
 from mealie.kh.drafts.duplicates import candidates, find_duplicates
 from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
@@ -177,7 +178,11 @@ async def build(
             raise NoRecipeDataError() from ex  # no recipe data on the page and no AI to read it
     on_stage(DraftStage.recipe)
     if draft.source_type == DraftSource.text:
-        own = parse_kochheft_text(draft.source_text or "")  # Kochheft's own export format needs no AI (D62)
+        # Kochheft's own export format (D62) and a structured description (headings, amounts, numbered steps) need no AI
+        text = draft.source_text or ""
+        # read without AI only when no translation is wanted, or the caption already is in the recipe language
+        same_language = not language or caption_language(text) == language
+        own = parse_kochheft_text(text) or (parse_caption(text) if same_language else None)
         if own:
             return await finalize_scraped_recipe(own, translator), False
         return await ai.build_recipe(

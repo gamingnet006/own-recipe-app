@@ -14,7 +14,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Saubere Quelle:** Geteilte Links verlieren Tracking-Anhängsel (`?utm_source=…`, `?igsh=…`, `?si=…`), damit die Quelle des Rezepts kurz bleibt; bei Pins steht der Pin-Link zusätzlich als Notiz „Gefunden auf Pinterest“ im Rezept.
 - **Titelbild vom Video-Helfer:** Bietet der Helfer das Titelbild des Beitrags an, wird es das Bild des Rezepts (ohne Bild bleibt der Entwurf wie bisher).
 - **Fortschrittsbalken:** Beim Erkennen eines Entwurfs zeigt ein Balken den Schritt und, beim Umwandeln von Ton in Text, die ungefähre Restzeit (`KH_WHISPER_SECONDS_PER_MINUTE`, Standard 45).
+- **Ohne KI lesen:** Gut gegliederte Texte (Überschriften wie „Zutaten“ und „Zubereitung“, Zutaten mit Mengen, nummerierte Schritte) liest Kochheft jetzt selbst, auch Beschreibungen von Videos und Pins; die KI liest nur, was nicht passt.
 
+- Rule-based caption reader (`mealie/kh/drafts/caption.py`): a text draft that has a title, at least 2 ingredient lines and
+  1 step (German or English headings, amount lines, numbered steps) is read without AI, after Kochheft's own format and
+  before the AI; the video helper's "full recipe" check uses the same reader, so such captions need no sound either. With `KH_RECIPE_LANGUAGE` set, a caption whose
+  headings are in another language (or don't tell) still goes to the AI, so it is translated as before.
 - Shared links are stored without tracking parameters (`clean_link`): helper hosts keep only the post (YouTube and Facebook
   watch links their `v`), other sites lose `utm_*`, `fbclid`, `gclid`, `igsh`, `igshid`, `si`, `share_id` and the like.
   A pin read from its recipe page gets the recipe note "Gefunden auf Pinterest" / "Found on Pinterest" with the pin link.

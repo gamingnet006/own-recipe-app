@@ -398,12 +398,15 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] 23. Bot-Schutz: allgemeine Bremse je Absender-IP für alle Anfragen in der App; dazu Cloudflare-Regeln (KI-Crawler sperren, Rate-Limit auf die Anmeldung; kein „Bot Fight Mode“, er bräche die Kurzbefehle) als Schritte für den Nutzer.
 - [x] **Entschieden (Nutzer, 05.12.2026): Gemini bleibt wie bisher.** Frühere offene Frage Gemini in der EU: Googles Gemini-Bedingungen (gültig seit 23.03.2026) erlauben für API-Clients mit Nutzern im EWR nur bezahlte Dienste. Wege: weiter wie bisher, Gemini bezahlt (wenige Cent im Monat, bricht „Kosten 0 €“) oder andere freie Anbieter bzw. lokale KI prüfen. Unabhängig davon: Der Hinweis „im Gratis-Angebot darf Google die Daten nutzen“ stimmt für Nutzer im EWR nicht (dort gelten die Datenregeln der bezahlten Dienste) und wird in App und README korrigiert.
 
-**v1.10: Videolinks und Schriftarten**
+**v1.10: Videolinks**
+- [ ] **Regelbasierter Rezept-Leser für Beschreibungen** (Nutzer 06.12.2026): Beschreibungen von Videos und geteilter Text werden zuerst ohne KI gelesen (Überschriften, Mengenzeilen mit `mealie/kh/amounts/parse.py`, nummerierte Schritte); nur wenn daraus kein brauchbares Rezept wird, fragt Kochheft die KI.
 - [ ] **YouTube:** Titel und Beschreibung über die offizielle YouTube Data API v3 (`videos.list`, eigener kostenloser Google-Cloud-Schlüssel, 1 Einheit je Abruf, 10.000 am Tag; Daten höchstens 30 Tage zwischenspeichern). Steht das Rezept in der Beschreibung, wird es ein Entwurf.
 - [x] **Eigener Video-Helfer (D103):** Anschluss in Kochheft, standardmäßig aus (`KH_VIDEO_HELPER_URL`, `KH_VIDEO_HELPER_TOKEN`); Beschreibung als Text in den Entwurf, ohne Rezept darin und mit Whisper auch der Ton. Der Helfer selbst ist nicht Teil von Kochheft. Gebaut 06.12.2026, noch nicht veröffentlicht.
 - [ ] **TikTok, Instagram, Facebook (ohne eigenen Helfer):** keine erlaubte automatische Quelle (oEmbed liefert keinen Beschreibungstext, Meta erlaubt es nur zum Anzeigen, Auslesen der Seiten verbieten die Bedingungen). Der Entwurf erklärt, wie es geht: Beschreibung kopieren und als Text teilen oder Screenshot; der Link bleibt als Quelle.
-- [ ] **Schriftarten im Kochbuch-Editor:** Auswahl aus einigen freien Schriften (OFL oder Apache), mitgeliefert in App und Image, im Browser und im Server-PDF gleich; nie von Google Fonts nachladen.
 - Später möglich: Gemini liest das Gesprochene eines öffentlichen YouTube-Videos (Vorschau-Funktion, nur über Geminis eigene Schnittstelle, 8 Stunden Video am Tag frei); hängt an der Gemini-Entscheidung oben.
+
+**v1.11: Schriftarten** (aus v1.10 verschoben, Nutzer 06.12.2026)
+- [ ] **Schriftarten im Kochbuch-Editor:** Auswahl aus einigen freien Schriften (OFL oder Apache), mitgeliefert in App und Image, im Browser und im Server-PDF gleich; nie von Google Fonts nachladen.
 
 **v1.11: Kochmodus auf zwei Geräten** (Idee vom 19.11.2026): iPad zeigt die Schritte, das Handy läuft mit denselben Timern mit.
 
