@@ -4,6 +4,24 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.10.3] - 2026-12-12
+**Kurz gesagt:**
+- Kochheft baut jetzt auf der neuen Mealie-Version 3.32 auf, mit vielen Fehlerbehebungen.
+- **Rezept-Finder:** Filter stehen als kleine Felder über den Rezepten und lassen sich antippen, ändern und entfernen; die Favoriten sind jetzt ein Filter im Finder. In der einfachen Ansicht bleibt es beim Suchfeld.
+- **Bild einfügen:** Ein kopiertes Bild lässt sich in ein Rezept einfügen und wird zum Titelbild.
+- **Essensplan:** Mehrere Gerichte an einem Tag lassen sich in eine Reihenfolge bringen.
+- **Für Admins:** In den KI-Einstellungen kann die KI auch normal importierte Rezepte ergänzen (aus, bis man es einschaltet).
+- **Sicherheit:** neuere Bibliotheken für die Übersetzungen der App und für Hilfsprogramme.
+
+- Based on Mealie v3.32.0 (was v3.31.0). No new Mealie security advisories since 3.31; its pypdf fix was already in.
+  Two Mealie migrations (meal plan position, "enrich non-AI imports") run on Mealie's head beside Kochheft's (D24).
+- Kept out on purpose: Mealie's yt-dlp dependency (D5, the guardrail test still checks it). Mealie's document import
+  (PDF, Word, ODT, RTF via AI) comes along with python-docx, odfpy and striprtf.
+- AI settings keep Kochheft's provider priority list (D39) and gain Mealie's opt-in "enrich non-AI imports" checkbox;
+  the side menu keeps opening by screen width (D38); the simple finder view still hides the new filter chips (D79).
+- Frontend security overrides: vue-i18n and @intlify/* 11.4.26 (sanitizer bypasses), cross-spawn 7.1.2 (Windows-only
+  command injection), minimatch 11.0.10. Dependabot alerts of 2026-12-06.
+
 ## [v1.10.2] - 2026-12-06
 
 **Kurz gesagt:**

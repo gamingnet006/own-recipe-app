@@ -410,7 +410,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 **v1.11: Schriftarten** (aus v1.10 verschoben, Nutzer 06.12.2026)
 - [ ] **Schriftarten im Kochbuch-Editor:** Auswahl aus einigen freien Schriften (OFL oder Apache), mitgeliefert in App und Image, im Browser und im Server-PDF gleich; nie von Google Fonts nachladen.
 
-**Nach v1.10.1: Mealie 3.32 übernehmen** (Nutzer 06.12.2026: „als eigenen Schritt“). 143 Änderungen seit 3.31: neue Filter im Rezept-Finder und Essensplan, gemerkte Filter, Favoriten als Filter, Bilder aus der Zwischenablage, Deziliter, Essensplan-Reihenfolge per Ziehen, Import aus PDF/Word (überschneidet sich mit unseren Entwürfen), viele Fehlerbehebungen. Sicherheitsupdates bis auf filelock und vue-i18n waren schon drin; diese zwei kommen mit v1.10.1. Eigener Merge mit Tests und Release.
+- [x] **Nach v1.10.1: Mealie 3.32 übernehmen** (Nutzer 06.12.2026: „als eigenen Schritt“). Erledigt mit v1.10.3 (12.12.2026), yt-dlp bleibt draußen (D5). 143 Änderungen seit 3.31: neue Filter im Rezept-Finder und Essensplan, gemerkte Filter, Favoriten als Filter, Bilder aus der Zwischenablage, Deziliter, Essensplan-Reihenfolge per Ziehen, Import aus PDF/Word (überschneidet sich mit unseren Entwürfen), viele Fehlerbehebungen. Sicherheitsupdates bis auf filelock und vue-i18n waren schon drin; diese zwei kommen mit v1.10.1. Eigener Merge mit Tests und Release.
 
 **Später: mehrere Rezepte aus einem Link** (Idee vom 06.12.2026, Nutzer: „überleg dir was, machen wir wann anders“). Vorschlag:
 - *Abschnitt oder eigenes Gericht?* Ein Rezept mit Abschnitten („Für den Teig“, „Für die Füllung“) hat EINE Zubereitung; ein eigenes Gericht hat einen eigenen Namen, eigene Zutaten UND eigene Schritte. Nur das zweite wird ein eigener Entwurf.
