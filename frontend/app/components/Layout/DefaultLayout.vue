@@ -8,7 +8,7 @@
       <v-btn
         v-if="khWide && !khCookScreen"
         icon
-        @click.stop="sidebar = !sidebar"
+        @click.stop="toggleSidebar"
       >
         <v-icon> {{ $globals.icons.menu }}</v-icon>
       </v-btn>
@@ -124,7 +124,6 @@ import {
 
 const i18n = useI18n();
 const { $globals } = useNuxtApp();
-const display = useDisplay();
 const auth = useMealieAuth();
 const { isOwnGroup } = useLoggedInState();
 
@@ -161,8 +160,13 @@ const cookbooks = computed(() => {
 
 // KH: from 840 px (iPad landscape, computer) Mealie's side menu stands open beside the page, below it the bar at the
 // bottom (D38); mobile-breakpoint="md" above keeps the menu from covering the page up to Vuetify's 1145 px
+const display = useDisplay(); // KH: khWide needs it
 const khWide = computed(() => display.mdAndUp.value);
 const sidebar = useKhSidebar(khWide);
+// KH: Kochheft opens and closes the side menu by screen width (D38), not with Mealie's useSidebarState
+function toggleSidebar() {
+  sidebar.value = !sidebar.value;
+}
 const khCookScreen = useKhCookScreen(); // KH: cook mode hides bar, side menu and sign-out (D76)
 useKhAddonsLoader(); // KH: D46
 useKhConnectionMonitor(); // KH: is the server reachable? (D63)

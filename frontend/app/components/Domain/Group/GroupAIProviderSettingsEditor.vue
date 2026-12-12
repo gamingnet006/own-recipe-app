@@ -26,6 +26,22 @@
     <!-- KH: step-by-step guide for a first provider, open while the list is empty -->
     <KhAiSetupGuide v-if="khList" :start-open="!khProviders.length" @preset="openPreset" />
 
+    <v-row class="mb-4">
+      <v-col cols="12">
+        <v-checkbox
+          v-model="local.enrichNonAiImports"
+          :disabled="!local.defaultProviderId"
+          :label="$t('group.ai-provider-settings.enrich-non-ai-imports')"
+          hide-details
+          density="compact"
+          color="primary"
+        />
+        <v-card-subtitle class="ml-3">
+          {{ $t("group.ai-provider-settings.enrich-non-ai-imports-description") }}
+        </v-card-subtitle>
+      </v-col>
+    </v-row>
+
     <GroupAIProviderDialog
       v-model="dialogOpen"
       :provider-id="editingProviderId ?? undefined"

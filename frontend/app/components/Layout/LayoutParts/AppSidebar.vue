@@ -13,7 +13,14 @@
               {{ sessionUser.fullName }}
             </v-list-item-title>
             <v-list-item-subtitle class="opacity-100">
-              <v-btn v-if="isOwnGroup" class="px-2 pa-0" variant="text" :to="userFavoritesLink" size="small">
+              <v-btn
+                v-if="isOwnGroup"
+                class="px-2 pa-0"
+                variant="text"
+                :to="userFavoritesLink"
+                :active="userFavoritesActive"
+                size="small"
+              >
                 <v-icon start size="small">
                   {{ $globals.icons.heart }}
                 </v-icon>
@@ -160,6 +167,7 @@
 
 <script setup lang="ts">
 import { useLoggedInState } from "~/composables/use-logged-in-state";
+import { getFavoritesRoute } from "~/composables/use-recipe-explorer-search";
 import type { SidebarLinks } from "~/types/application-types";
 import AnnouncementDialog from "~/components/Domain/Announcement/AnnouncementDialog.vue";
 import UserAvatar from "~/components/Domain/User/UserAvatar.vue";
@@ -190,7 +198,13 @@ const { loggedIn, isOwnGroup } = useLoggedInState();
 const isAdmin = computed(() => auth.user.value?.admin);
 const canOrganize = computed(() => auth.user.value?.canOrganize);
 
-const userFavoritesLink = computed(() => auth.user.value ? `/user/${auth.user.value.id}/favorites` : undefined);
+const userFavoritesLink = computed(() => auth.user.value ? getFavoritesRoute(auth.user.value.groupSlug, auth.user.value.id) : undefined);
+
+// The router ignores the query when it marks links as active, so the plain explorer would count as favorites
+const route = useRoute();
+const userFavoritesActive = computed(() => !!userFavoritesLink.value
+  && route.path === userFavoritesLink.value.path
+  && route.query.queryFilter === userFavoritesLink.value.query.queryFilter);
 // KH: the person's name at the top and the "Einstellungen" entry lead to Kochheft's settings page (wave 2)
 const userProfileLink = computed(() => auth.user.value ? `/g/${auth.user.value.groupSlug}/einstellungen` : undefined);
 

@@ -6,7 +6,7 @@
       <KhBackButton /> <!-- KH: the installed app has no browser back -->
       <v-btn
         icon
-        @click.stop="sidebar = !sidebar"
+        @click.stop="toggleSidebar"
       >
         <v-icon> {{ $globals.icons.menu }}</v-icon>
       </v-btn>
@@ -38,13 +38,9 @@ import type { SidebarLinks } from "~/types/application-types";
 import { useGlobalI18n } from "~/composables/use-global-i18n";
 
 const i18n = useGlobalI18n();
-const display = useDisplay();
 const { $globals } = useNuxtApp();
 
-const sidebar = ref<boolean>(false);
-onMounted(() => {
-  sidebar.value = display.lgAndUp.value;
-});
+const { sidebar, toggleSidebar } = useSidebarState();
 
 const topLinks: SidebarLinks = [
   {
