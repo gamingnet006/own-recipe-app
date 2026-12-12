@@ -121,13 +121,15 @@ def _delete_personal(session: Session, user_id: UUID4) -> None:
     delete_user_notifications(session, user_id)
 
 
-def _hand_over(session: Session, columns: tuple, user_id: UUID4, heir_id: UUID4) -> None:
-    """Points every row of COLUMNS that belongs to USER_ID at HEIR_ID, in one commit."""
+def _hand_over(session: Session, columns: tuple, user_id: UUID4, heir_id: UUID4, group_id: UUID4 | None = None) -> None:
+    """Points every row of COLUMNS that belongs to USER_ID at HEIR_ID, in one commit. With GROUP_ID, recipes of other
+    groups (left behind by a user moved between groups) stay: Mealie's user delete gives them to someone there."""
     for column in columns:
-        session.execute(
-            sa.update(column.class_).where(column == user_id).values({column.key: heir_id}),
-            execution_options={"synchronize_session": False},
-        )
+        stmt = sa.update(column.class_).where(column == user_id)
+        if group_id is not None and column.class_ is RecipeModel:
+            # ponytail: only recipes; comments and timeline events on such recipes still go to the heir
+            stmt = stmt.where(RecipeModel.group_id == group_id)
+        session.execute(stmt.values({column.key: heir_id}), execution_options={"synchronize_session": False})
     session.commit()
 
 
@@ -152,7 +154,7 @@ def transfer_and_delete(session: Session, user_id: UUID4, heir_id: UUID4 | None)
         heir = session.get(User, heir_id)
         if heir is None or heir.id == user_id or heir.household_id != user.household_id:
             raise ValueError("The heir must be another person of the same household")
-        _hand_over(session, _HANDED_OVER, user_id, heir_id)
+        _hand_over(session, _HANDED_OVER, user_id, heir_id, heir.group_id)
     session.expire_all()
     _delete_personal(session, user_id)
     get_repositories(session, group_id=None, household_id=None).users.delete(user_id)  # tokens, directory, the row

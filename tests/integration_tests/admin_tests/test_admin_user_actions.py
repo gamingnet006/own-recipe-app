@@ -272,9 +272,7 @@ def test_delete_user_prefers_admin(api_client: TestClient, admin_token):
 def test_delete_last_household_user_hands_recipes_to_group_member(api_client: TestClient, admin_token):
     """https://github.com/mealie-recipes/mealie/issues/3171"""
     group = _create_group(api_client, admin_token, ["Other"])
-    other_household_user_id, other_household_user_token = _create_household_user(
-        api_client, admin_token, group, "Other"
-    )
+    _create_household_user(api_client, admin_token, group, "Other")
     deleted_user_id, deleted_user_token = _create_household_user(api_client, admin_token, group, "Family")
 
     response = api_client.post(api_routes.recipes, json={"name": random_string()}, headers=deleted_user_token)
@@ -282,11 +280,12 @@ def test_delete_last_household_user_hands_recipes_to_group_member(api_client: Te
     slug = response.json()
 
     response = api_client.delete(api_routes.admin_users_item_id(deleted_user_id), headers=admin_token)
-    assert response.status_code == 200
+    # KH: without an heir in the household the deletion is refused, so nothing moves to another household (D78)
+    assert response.status_code == 409
 
-    response = api_client.get(api_routes.recipes_slug(slug), headers=other_household_user_token)
+    response = api_client.get(api_routes.recipes_slug(slug), headers=deleted_user_token)
     assert response.status_code == 200
-    assert response.json()["userId"] == other_household_user_id
+    assert response.json()["userId"] == deleted_user_id
 
 
 def test_delete_moved_user_hands_recipes_to_member_of_recipe_group(api_client: TestClient, admin_token):

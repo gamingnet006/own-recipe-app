@@ -389,8 +389,9 @@ def test_update_settings_enrich_non_ai_imports(api_client: TestClient, unique_us
         assert settings["enrichNonAiImportsEnabled"] is True
 
         # the setting is kept without a default provider, but has no effect
-        update["defaultProviderId"] = None
-        response = api_client.put(api_routes.groups_ai_providers_settings, json=update, headers=unique_user.token)
+        # KH: a group with providers keeps the priority list's first as its default (D39), so remove the provider
+        api_client.delete(api_routes.groups_ai_providers_providers_provider_id(provider.id), headers=unique_user.token)
+        response = api_client.get(api_routes.groups_ai_providers_settings, headers=unique_user.token)
         assert response.status_code == 200
 
         settings = response.json()
