@@ -6,6 +6,7 @@ set -eu
 
 SRC=/backups-src    # Mealie's data/backups folder
 DEST=/backups-dest  # second storage location
+BUSY_MARK=.backup-running  # in DEST while a backup is written; the nightly host jobs wait for it (nightly_job.sh)
 GUIDE_DIR=/usr/local/share/kuechenhelfer  # the restore guide inside the backup image
 # The restore guide for people and for Claude, as file here:name next to the backups. Claude's part has another
 # name in the repo, so Claude Code working on the repo never takes it for its own instructions.
@@ -69,6 +70,8 @@ create_backup() {
 
 main() {
   [ -n "${KH_BACKUP_API_TOKEN:-}" ] || fail "KH_BACKUP_API_TOKEN fehlt in kh/ops/.env"
+  touch "$DEST/$BUSY_MARK" 2>/dev/null || true  # without it the copy at 3:45 cannot wait, the backup still runs
+  trap 'rm -f "$DEST/$BUSY_MARK"' EXIT
   before=$(newest_zip "$SRC")
   create_backup || fail "Mealie hat kein Backup erstellt (läuft Mealie, stimmt der Token?)"
   created=$(newest_zip "$SRC")

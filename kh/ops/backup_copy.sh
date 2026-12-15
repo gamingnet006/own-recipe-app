@@ -180,12 +180,14 @@ run_cmd() {  # [--scheduled]
   # plain copies need only the folder, encrypted ones also the public and the locked private key
   [ -n "$dir" ] && { [ -z "$suffix" ] || { valid_key "$key" && [ -f "$src/$KEY_FILE" ]; }; } \
     || stop_run "nicht eingerichtet, zuerst: kh/ops/backup_copy.sh on <ordner>"
+  trap 'night_release' EXIT
+  [ "$SCHEDULED" = 0 ] || night_turn "$src" || stop_run "wartet seit $((NIGHT_WAIT / 60)) Minuten auf das Backup oder eine andere nächtliche Aufgabe, heute ausgelassen"
   drive_ready "$dir" "$src" || stop_run "Laufwerk fehlt: $(dirname "$dir") ist nicht da oder liegt auf der eigenen Platte"
   [ -d "$dir" ] || mkdir "$dir" 2>/dev/null || stop_run "$(no_access "$dir")"
   [ -z "$suffix" ] || put_key "$src/$KEY_FILE" "$dir"
   put_guide "$dir" backup || stop_run "$(no_access "$dir")"
   WORK=$(mktemp -d ./.backup_copy.XXXXXX) || stop_run "Arbeitsordner fehlt"
-  trap 'rm -rf "$WORK"' EXIT
+  trap 'rm -rf "$WORK"; night_release' EXIT
   pending "$src" "$dir" "$keep" "$suffix" > "$WORK/list"
   # One slot ahead of the copying: on a full stick the new copy would otherwise never fit, as the
   # final prune below only runs after it. Skipped without news, and for KEEP below 2 (prune refuses 0).

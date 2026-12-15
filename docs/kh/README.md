@@ -544,6 +544,7 @@ Mit einer eigenen Aufnahme von etwa 1 Minute misst es auch die Spracherkennung: 
   - Zurückholen: Das neueste `….zip.age` und `kuechenhelfer-schluessel.age` aus dem Drive in einen Ordner laden, dann `kh/ops/backup_copy.sh decrypt <Ordner>/<backup>.zip.age` (fragt nach dem Passwort der Kopien) und `restore.sh <backup>.zip` wie unter „Alltag“. `LIESMICH.txt` mit allen Schritten liegt ebenfalls im Drive.
   - Ausschalten: `kh/ops/cloud_backup.sh off`. Anmeldung und Kopien in der Cloud bleiben.
   - Andere Anbieter (OneDrive, Dropbox, pCloud …) gehen genauso: Mit rclones eigenem `rclone config` auf deinem Rechner einen Zugang einrichten, die entstandene `rclone.conf` nach `kh/ops/rclone/` legen und `kh/ops/cloud_backup.sh on <name>:<ordner>` aufrufen.
+- **Reihenfolge in der Nacht:** Backup (3:30), Kopie auf den Stick (3:45), Cloud (3:50) und automatisches Update (4:00) warten aufeinander. Dauert eins länger, fängt das nächste erst danach an; nach einer Stunde Warten lässt es diese Nacht aus und meldet das.
 
 ### Alltag
 
@@ -1116,6 +1117,7 @@ With your own recording of about 1 minute it also measures speech recognition: `
   - Bring one back: download the newest `….zip.age` and `kuechenhelfer-schluessel.age` from Drive into one folder, then `kh/ops/backup_copy.sh decrypt <folder>/<backup>.zip.age` (asks for the copies' password) and `restore.sh <backup>.zip` as under "Day to day". `LIESMICH.txt` with every step is in Drive too.
   - Switch off: `kh/ops/cloud_backup.sh off`. The login and the copies in the cloud stay.
   - Other providers (OneDrive, Dropbox, pCloud ...) work the same way: set up an account with rclone's own `rclone config` on your computer, put the resulting `rclone.conf` into `kh/ops/rclone/` and call `kh/ops/cloud_backup.sh on <name>:<folder>`.
+- **Order at night:** backup (3:30), copy to the stick (3:45), cloud (3:50) and automatic update (4:00) wait for each other. If one takes longer, the next starts only after it; after an hour of waiting it skips that night and reports it.
 
 ### Day to day
 

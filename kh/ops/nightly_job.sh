@@ -1,11 +1,16 @@
 #!/bin/sh
-# KH: nightly host jobs of the ops scripts (auto_update.sh, backup_copy.sh): schedules
-# "<script> run --scheduled" with launchd on macOS and cron elsewhere, and logs and reports results.
+# KH: nightly host jobs of the ops scripts (auto_update.sh, backup_copy.sh, cloud_backup.sh): schedules
+# "<script> run --scheduled" with launchd on macOS and cron elsewhere, lets the jobs run one after the other
+# (night_turn), and logs and reports results.
 # The loading script also loads update.sh (setting) and backup/backup.sh (push), then sets JOB_SCRIPT,
 # JOB_LABEL, JOB_MARK, JOB_HOUR, JOB_MINUTE, JOB_PUSH_SETTING and LOG.
 
 JOB_SHELL=/bin/sh  # program launchd starts the script with
 SCHEDULED=0  # 1 for the nightly run, whose whole output already goes to the log
+NIGHT_LOCK=.nightly.lock  # one nightly job at a time: backup copy (3:45), cloud backup (3:50), update (4:00)
+NIGHT_WAIT=3600  # seconds a nightly job waits for the backup or the job before it; then it skips this night
+NIGHT_POLL=30  # seconds between two looks
+BUSY_STALE=120  # minutes after which backup.sh's busy mark counts as left behind by a killed container
 
 # Prints the crontab line for the nightly run.
 cron_line() {  # ops_dir (absolute)
@@ -105,4 +110,42 @@ report() {  # up|down message
   LAST_RESULT=$1
   note "$2"
   (KH_BACKUP_PUSH_URL=$(setting "$JOB_PUSH_SETTING" "" | sed 's/host\.docker\.internal/localhost/'); push "$1" "$2")
+}
+
+# Takes the run lock (a directory, created atomically). A lock whose process is gone (crash,
+# power cut) is taken over, so one bad night never stops all later ones.
+# ponytail: a lock without pid file counts as stale; two runs in the same instant could both start.
+take_lock() {  # dir
+  if ! mkdir "$1" 2>/dev/null; then
+    holder=$(cat "$1/pid" 2>/dev/null || true)
+    if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then return 1; fi
+    rm -rf "$1" && mkdir "$1" 2>/dev/null || return 1
+  fi
+  echo $$ > "$1/pid" || return 1
+}
+
+release_lock() {  # dir
+  rm -rf "$1"
+}
+
+# True while backup.sh writes a backup into the backup folder FOLDER (its BUSY_MARK); a mark older than BUSY_STALE
+# minutes was left by a killed container and does not count.
+backup_running() {  # folder
+  [ -e "$1/$BUSY_MARK" ] && [ -z "$(find "$1/$BUSY_MARK" -mmin +"$BUSY_STALE" 2>/dev/null)" ]
+}
+
+# Waits until no backup is written into FOLDER and no other nightly job runs, then takes the night lock, so the
+# jobs after the backup at 3:30 run one after the other even when one takes longer. False after NIGHT_WAIT seconds.
+night_turn() {  # backup_folder
+  waited=0
+  while backup_running "$1" || ! take_lock "$NIGHT_LOCK"; do
+    [ "$waited" -lt "$NIGHT_WAIT" ] || return 1
+    sleep "$NIGHT_POLL"
+    waited=$((waited + NIGHT_POLL))
+  done
+}
+
+# Gives the night lock back when this run holds it (a manual run never does); for the script's EXIT trap.
+night_release() {
+  [ "$(cat "$NIGHT_LOCK/pid" 2>/dev/null)" != "$$" ] || release_lock "$NIGHT_LOCK"
 }

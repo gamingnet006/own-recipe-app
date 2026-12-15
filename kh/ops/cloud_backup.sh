@@ -163,6 +163,8 @@ run_cmd() {  # [--scheduled]
   src=$(setting KH_BACKUP_DIR ./backups)
   problem=$(key_problem "$(setting KH_BACKUP_COPY_KEY "")" "$src")
   [ -z "$problem" ] || stop_run "$problem"
+  trap 'night_release' EXIT
+  [ "$SCHEDULED" = 0 ] || night_turn "$src" || stop_run "wartet seit $((NIGHT_WAIT / 60)) Minuten auf das Backup oder eine andere nächtliche Aufgabe, heute ausgelassen"
   every=$(setting KH_CLOUD_EVERY_DAYS 7)
   keep=$(setting KH_CLOUD_KEEP 8)
   positive_int "$every" && positive_int "$keep" || stop_run "KH_CLOUD_EVERY_DAYS und KH_CLOUD_KEEP brauchen Zahlen ab 1"
@@ -181,7 +183,7 @@ run_cmd() {  # [--scheduled]
     report up "Cloud-Backup OK: übersprungen, die letzte Kopie ist jünger als $every Tage"; return 0
   fi
   WORK=$(mktemp -d "$(pwd)/.cloud_backup.XXXXXX") || stop_run "Arbeitsordner fehlt"
-  trap 'rm -rf "$WORK"' EXIT
+  trap 'rm -rf "$WORK"; night_release' EXIT
   encrypt "$(setting KH_BACKUP_COPY_KEY "")" < "$zip" > "$WORK/$copy_name" && is_age_file "$WORK/$copy_name" \
     || stop_run "$(basename "$zip") ließ sich nicht verschlüsseln (Backup beschädigt? Fehlt age im Backup-Image: docker compose build backup)"
   touch -r "$zip" "$WORK/$copy_name"  # the cloud shows the backup's time, which "older than" counts from

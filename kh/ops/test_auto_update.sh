@@ -209,6 +209,26 @@ check "stale lock taken over" "$(yes_no take_lock "$lock")" "yes"
 release_lock "$lock"
 check "lock released" "$(yes_no test -e "$lock")" "no"
 
+# --- night turn: the jobs after the backup wait for it and for each other ---
+NIGHT_LOCK="$tmp/night" NIGHT_WAIT=0 NIGHT_POLL=1
+busy="$tmp/busy"
+mkdir -p "$busy"
+check "night turn when nothing runs" "$(yes_no night_turn "$busy")" "yes"
+check "night turn while another job runs" "$(yes_no night_turn "$busy")" "no"
+night_release
+check "night lock released" "$(yes_no test -e "$NIGHT_LOCK")" "no"
+touch "$busy/$BUSY_MARK"
+check "night turn while a backup is written" "$(yes_no night_turn "$busy")" "no"
+(sleep 1; rm -f "$busy/$BUSY_MARK") &
+check "night turn after waiting for the backup" "$(NIGHT_WAIT=10 yes_no night_turn "$busy")" "yes"
+night_release
+touch -t 200001010000 "$busy/$BUSY_MARK"
+check "a left-behind backup mark does not block" "$(yes_no night_turn "$busy")" "yes"
+echo 1 > "$NIGHT_LOCK/pid"
+night_release
+check "a run releases only its own night lock" "$(yes_no test -e "$NIGHT_LOCK")" "yes"
+release_lock "$NIGHT_LOCK"
+
 # --- installing the unpacked ops files (.env and data stay) ---
 root="$tmp/Mein Server"; mkdir -p "$root/kh/ops/data" "$tmp/stage/kh/ops"
 echo secret-placeholder > "$root/kh/ops/.env"; echo db > "$root/kh/ops/data/mealie.db"; echo old > "$root/kh/ops/update.sh"

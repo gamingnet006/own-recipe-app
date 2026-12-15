@@ -98,22 +98,6 @@ show_status() {
   [ ! -f "$LOG" ] || { echo "Letzte Einträge im Log:"; tail -n 5 "$LOG"; }
 }
 
-# Takes the run lock (a directory, created atomically). A lock whose process is gone (crash,
-# power cut) is taken over, so one bad night never stops all later ones.
-# ponytail: a lock without pid file counts as stale; two runs in the same instant could both start.
-take_lock() {  # dir
-  if ! mkdir "$1" 2>/dev/null; then
-    holder=$(cat "$1/pid" 2>/dev/null || true)
-    if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then return 1; fi
-    rm -rf "$1" && mkdir "$1" 2>/dev/null || return 1
-  fi
-  echo $$ > "$1/pid" || return 1
-}
-
-release_lock() {  # dir
-  rm -rf "$1"
-}
-
 # Copies the unpacked ops files over the install (the folder above kh/); everything the bundle
 # does not contain (.env, data, backups, logs) stays as it is.
 install_bundle() {  # staging root
@@ -215,8 +199,10 @@ run_cmd() {  # [--scheduled]
   case "${1:-}" in "") ;; --scheduled) SCHEDULED=1 ;; *) usage ;; esac
   take_lock "$LOCK" || { note "Ein anderer Lauf ist noch aktiv, dieser endet."; return 0; }
   WORK=""
-  trap 'write_status; release_lock "$LOCK"; [ -z "$WORK" ] || rm -rf "$WORK"' EXIT
+  trap 'write_status; release_lock "$LOCK"; night_release; [ -z "$WORK" ] || rm -rf "$WORK"' EXIT
   auto_update_enabled || { note "Automatische Updates sind aus (KH_AUTO_UPDATE), nichts zu tun."; return 0; }
+  [ "$SCHEDULED" = 0 ] || night_turn "$(setting KH_BACKUP_DIR ./backups)" \
+    || { report down "Update wartet seit $((NIGHT_WAIT / 60)) Minuten auf das Backup oder eine andere nächtliche Aufgabe, heute ausgelassen"; return 1; }
   ref=$(setting KH_IMAGE kuechenhelfer:dev)
   parts=$(parse_image "$ref") || { note "Entwicklungs-Image $ref, keine automatischen Updates."; return 0; }
   set -- $parts  # registry repo version arch
