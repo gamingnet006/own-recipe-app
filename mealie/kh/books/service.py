@@ -4,6 +4,8 @@ book's own pictures for cover, back and chapters (D99) in Mealie's data folder, 
 import re
 import shutil
 from pathlib import Path
+from typing import get_args
+from urllib.parse import urlsplit
 
 import sqlalchemy as sa
 from pydantic import UUID4
@@ -12,11 +14,14 @@ from sqlalchemy.orm import Session
 from mealie.core.config import get_app_dirs
 from mealie.db.models.recipe.recipe import RecipeModel
 from mealie.kh.books.models import KhCookbookPrint, KhRecipeFlags
-from mealie.kh.books.schemas import BookSettings
+from mealie.kh.books.schemas import BookSettings, Font
 from mealie.kh.drafts.files import WEBP_QUALITY, prepare_original
 from mealie.kh.features.settings import get_kh_settings
 
 IMAGE_NAME = re.compile(r"^(cover|back|chapter-[a-z0-9-]{1,40})$")  # the only names a book picture can have
+_FONT_PATH = "/api/kh/print/fonts/"
+_FONT_FILE = re.compile(rf"(?:{'|'.join(get_args(Font))})-(?:400|700)\.woff2")  # regular and bold of each font
+FONTS_DIR = Path(__file__).parent / "fonts"
 
 
 def book_dir(cookbook_id: UUID4 | str) -> Path:
@@ -29,6 +34,18 @@ def image_path(cookbook_id: UUID4 | str, name: str) -> Path:
     if not IMAGE_NAME.fullmatch(name):
         raise ValueError("name")
     return book_dir(cookbook_id) / f"{name}.webp"
+
+
+def font_file(name: str) -> Path | None:
+    """The file of the book font NAME ("lora-700.woff2", D105), or None for any other name."""
+    return FONTS_DIR / name if _FONT_FILE.fullmatch(name) else None
+
+
+def local_font(url: str) -> Path | None:
+    """The book font behind a URL of the print CSS, or None; host and query are ignored, so a link never leaves the
+    server."""
+    path = urlsplit(url).path
+    return font_file(path.removeprefix(_FONT_PATH)) if path.startswith(_FONT_PATH) else None
 
 
 def store_image(cookbook_id: UUID4 | str, name: str, data: bytes) -> None:

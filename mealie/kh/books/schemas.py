@@ -15,6 +15,7 @@ PAGE_MM_MIN, PAGE_MM_MAX = 80, 420  # an own page size: from a postcard to A3
 CHAPTERS_MAX = 50
 PDF_HTML_MAX = 5_000_000  # the pages of a book sent for its PDF; a book of a few hundred recipes stays well below
 Layout = Literal["spread", "top", "text"]  # photo left and recipe right, photo above the recipe, text only
+Font = Literal["roboto", "lora", "nunito", "kalam"]  # the book's type (D105): shipped in mealie/kh/books/fonts
 
 
 class BookRecipeSettings(MealieModel):
@@ -58,6 +59,7 @@ class BookSettings(MealieModel):
     back_text: Annotated[str, StringConstraints(max_length=600)] = ""
     back_image: bool = False
     chapters: list[BookChapter] | None = Field(None, max_length=CHAPTERS_MAX)  # None: one chapter per first category
+    font: Font = "roboto"  # as books printed before D105
 
     @field_validator("chapters")
     @classmethod

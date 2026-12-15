@@ -256,6 +256,7 @@ Kochheft legt beim ersten Mal 24 Start-Schlagworte an (Frühstück, Suppe, veget
 
 1. Öffne ein Kochbuch und tippe oben im Menü **⋮** auf **PDF**. Es öffnet sich der Editor: links die Einstellungen, rechts die Vorschau als Doppelseiten (am Handy untereinander).
 2. **Format:** A4, A5, Quadrat (21 × 21 cm) oder eigene Maße in Millimetern, hoch oder quer. Schrift und Bilder passen sich der Seite an.
+   **Schrift:** **Modern**, **Klassisch**, **Rund** oder **Handschrift**. Die Schriften kommen mit Kochheft; Vorschau und PDF sehen damit auf jedem Gerät gleich aus, nichts wird aus dem Internet geladen.
 3. **Aufbau der Rezepte:** **Foto links, Rezept rechts**, **Foto oben** oder **Nur Text**; jedes Rezept kann einen eigenen Aufbau bekommen. Ein Foto kommt nur ins Buch, wenn es beim Rezept eingeschaltet und als **Foto ist von uns** markiert ist, sonst steht das Rezept als Text.
 4. **Deckblatt:** Titel, Untertitel, ein Rezeptfoto oder ein eigenes hochgeladenes Bild, dazu ein **Vorwort**. **Rückseite:** eigenes Bild und Text.
 5. **Kapitel und Rezepte:** Am Anfang ist jede Kategorie ein Kapitel. Kapitel lassen sich umbenennen, neu anlegen, mit einem eigenen Bild für die Kapitelseite versehen und (leer) entfernen; jedes Rezept wechselt mit **Kapitel** in ein anderes. **+ Rezept hinzufügen** sucht nach dem Titel in allen Rezepten; das Rezept bekommt die Kategorie des Kochbuchs und steht danach auch im Kochbuch (bei Kochbüchern mit genau einer Kategorie). Mit der Reihenfolge **A–Z, ohne Kapitel** ist das Buch eine Liste wie früher.
@@ -835,6 +836,7 @@ On first start Cookbook creates 24 starter tags (Breakfast, Soup, Vegetarian, Qu
 
 1. Open a cookbook and tap **PDF** in the **⋮** menu at the top. The editor opens: settings on the left, the preview as spreads on the right (one below the other on a phone).
 2. **Format:** A4, A5, square (21 × 21 cm) or an own size in millimetres, portrait or landscape. Type and pictures fit the page.
+   **Font:** **Modern**, **Classic**, **Rounded** or **Handwriting**. The fonts come with Cookbook, so preview and PDF look the same on every device; nothing is loaded from the internet.
 3. **Recipe layout:** **Photo left, recipe right**, **Photo on top** or **Text only**; each recipe can get its own. A photo only goes into the book when it is switched on for the recipe and marked **photo is ours**, otherwise the recipe is text.
 4. **Cover:** title, subtitle, a recipe photo or an own uploaded picture, plus a **foreword**. **Back cover:** own picture and text.
 5. **Chapters and recipes:** at first each category is a chapter. Chapters can be renamed, added, given an own picture for the chapter page and (when empty) removed; each recipe moves to another with **Chapter**. **+ Add recipe** searches the titles of all recipes; the recipe gets the cookbook's category and is then in the cookbook too (for cookbooks of exactly one category). With the order **A–Z, without chapters** the book is a list as before.

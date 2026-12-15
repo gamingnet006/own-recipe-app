@@ -4,14 +4,70 @@
 /* The page size comes from KhPrintBook, as an @page rule only while the book is open: a named page here would force
    a page break, and so an empty page, where the print enters and leaves the book */
 
+/* The book's fonts (D105): shipped with Kochheft (mealie/kh/books/fonts), never from a font service; the server's PDF
+   reads the same files. Regular and bold; a weight of 600 takes the bold. A sign a font lacks (⅓) comes from DejaVu. */
+@font-face {
+  font-family: "KH Roboto";
+  font-weight: 400;
+  src: url("/api/kh/print/fonts/roboto-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Roboto";
+  font-weight: 700;
+  src: url("/api/kh/print/fonts/roboto-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Lora";
+  font-weight: 400;
+  src: url("/api/kh/print/fonts/lora-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Lora";
+  font-weight: 700;
+  src: url("/api/kh/print/fonts/lora-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Nunito";
+  font-weight: 400;
+  src: url("/api/kh/print/fonts/nunito-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Nunito";
+  font-weight: 700;
+  src: url("/api/kh/print/fonts/nunito-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Kalam";
+  font-weight: 400;
+  src: url("/api/kh/print/fonts/kalam-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "KH Kalam";
+  font-weight: 700;
+  src: url("/api/kh/print/fonts/kalam-700.woff2") format("woff2");
+}
+
 .kh-print {
-  font-family: Roboto, "DejaVu Sans", sans-serif; /* the app's type; the server's PDF has both (D100) */
   --mm: 1mm;
   --pw: 210;
   --ph: 297;
   --scale: 1;
   background: #fff;
   color: #000;
+}
+
+/* the chosen font on the book, and on its chip in the editor */
+[data-font="roboto"] {
+  font-family: "KH Roboto", "DejaVu Sans", sans-serif;
+}
+[data-font="lora"] {
+  font-family: "KH Lora", "DejaVu Serif", serif;
+}
+[data-font="nunito"] {
+  font-family: "KH Nunito", "DejaVu Sans", sans-serif;
+}
+[data-font="kalam"] {
+  font-family: "KH Kalam", "DejaVu Sans", sans-serif;
 }
 
 /* The base size sits on the sheets, not on .kh-print: in the preview a spread is the size container, and an element

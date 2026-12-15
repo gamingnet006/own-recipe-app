@@ -4,6 +4,21 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.11] - 2026-12-15
+**Kurz gesagt:**
+- **Schriften im Kochbuch:** Im Kochbuch-Editor wählst du die Schrift: Modern, Klassisch, Rund oder Handschrift. Vorschau und PDF sehen auf jedem Gerät gleich aus.
+- **Kochmodus:** „1 Würfel Hefe“ steht jetzt beim Schritt „Die Hefe in der Milch auflösen“ unter „Du brauchst“.
+- **Backup-Dienst:** Sein Grundsystem bekommt beim Bauen die aktuellen Sicherheitsupdates (unter anderem OpenSSL).
+
+- Book fonts (D105): Roboto, Lora, Nunito and Kalam (OFL-1.1, Fontsource 5.3.1, Latin subset, regular and bold) in
+  mealie/kh/books/fonts. The preview loads them from GET /api/kh/print/fonts/{name}; the server's PDF reads the same
+  files through WeasyPrint's fetcher. New print setting `font` (default "roboto", JSON, no migration), also on the
+  recipe card. Debian's fonts-roboto-unhinted left the image; DejaVu stays for signs the fonts lack.
+- Steps link "1 Würfel Hefe" and "2 EL Öl" by their name when the group lacks the unit: unit_words() now also knows
+  the units Kochheft adds to a group (Würfel, Msp., Blatt, ...).
+- Backup image: `apk upgrade` on build, so the digest-pinned alpine:3.22 gets Alpine's package fixes (libssl3
+  3.5.10, zlib 1.4, busybox 1.37.0-r21); update.sh rebuilds it on the next update.
+
 ## [v1.10.4] - 2026-12-15
 **Kurz gesagt:**
 - **Sicherheitsupdate:** Kochheft baut jetzt auf Mealie 3.33 auf. Der Baustein orjson mit bekannten Lücken ist durch eine reparierte Fassung ersetzt, dazu kommen neuere Fassungen von DOMPurify, filelock und lxml-html-clean.

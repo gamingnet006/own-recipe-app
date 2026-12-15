@@ -8,6 +8,7 @@ from pydantic import UUID4
 from mealie.core.root_logger import get_logger
 from mealie.kh.books.schemas import BookPdf, BookSettings, RecipeFlags
 from mealie.kh.books.service import (
+    font_file,
     image_path,
     load_settings,
     own_photo_slugs,
@@ -113,6 +114,14 @@ class KhBooksController(BaseUserController):
             store_image(cookbook_id, name, data)
         except ValueError as error:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": str(error)}) from error
+
+    @router.get("/print/fonts/{name}")
+    def get_font(self, name: str) -> FileResponse:
+        """A book font for the preview (D105); the server's PDF reads the same file, so both look alike."""
+        file = font_file(name)
+        if file is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        return FileResponse(file, media_type="font/woff2", headers={"Cache-Control": "max-age=604800"})
 
     @router.get("/cookbooks/{cookbook_id}/print/images/{name}")
     def get_image(self, cookbook_id: UUID4, name: str) -> FileResponse:

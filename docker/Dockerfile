@@ -157,11 +157,11 @@ RUN apt-get update \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# KH: text layout and type for the server-side PDF of a cookbook (D100, WeasyPrint)
+# KH: text layout for the server-side PDF of a cookbook (D100, WeasyPrint); the book's fonts come with the app
+# (mealie/kh/books/fonts, D105), DejaVu only for signs they lack
 RUN apt-get update \
     && apt-get install --no-install-recommends -y \
     fonts-dejavu-core \
-    fonts-roboto-unhinted \
     libharfbuzz-subset0 \
     libpango-1.0-0 \
     libpangoft2-1.0-0 \

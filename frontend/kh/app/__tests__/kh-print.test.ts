@@ -61,6 +61,11 @@ describe("KhPrintBook", () => {
     expect(wrapper.findAll(".kh-recipe")[1]!.find("h2").text()).toContain("Nr. 2");
   });
 
+  test("the book carries its font, so the preview and the server's PDF use it (D105)", () => {
+    expect(render().find(".kh-print").attributes("data-font")).toBe("roboto");
+    expect(render(book({ font: "kalam" })).find(".kh-print").attributes("data-font")).toBe("kalam");
+  });
+
   test("a single recipe has no number, title page or table of contents", () => {
     const wrapper = render(book({ title: "Karte", titlePage: false, toc: false }), [entry(1, "Apfelkuchen")]);
     expect(wrapper.find(".kh-page-cover").exists()).toBe(false);

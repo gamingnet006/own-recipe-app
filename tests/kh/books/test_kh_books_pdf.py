@@ -9,7 +9,7 @@ from pypdf import PdfReader
 
 from mealie.kh.books.pdf import local_image
 from mealie.kh.books.schemas import PDF_HTML_MAX
-from mealie.kh.books.service import image_path
+from mealie.kh.books.service import image_path, local_font
 from mealie.schema.recipe.recipe import RecipeOut
 from tests.kh.books.test_kh_books_design import image_url, put_image
 from tests.kh.books.test_kh_books_routes import KH, new_cookbook
@@ -36,6 +36,37 @@ def test_recipe_photos_and_visible_book_pictures_only():
     assert local_image(f"/api/kh/cookbooks/{cookbook_id}/print/images/other", lambda _: True) is None
     assert local_image("file:///etc/passwd", lambda _: True) is None
     assert local_image("http://169.254.169.254/latest/meta-data", lambda _: True) is None
+
+
+def test_only_kochhefts_fonts():
+    assert local_font("http://kochheft.invalid/api/kh/print/fonts/lora-700.woff2").name == "lora-700.woff2"
+    assert local_font("/api/kh/print/fonts/lora-700.woff2").is_file()
+    assert local_font("/api/kh/print/fonts/lora-500.woff2") is None
+    assert local_font("/api/kh/print/fonts/../pdf.py") is None
+    assert local_font("/api/kh/print/fonts/OFL-lora.txt") is None
+
+
+def test_the_font_files_are_served(api_client: TestClient, unique_user: TestUser):
+    response = api_client.get(f"{KH}/print/fonts/kalam-400.woff2", headers=unique_user.token)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "font/woff2"
+    assert response.content[:4] == b"wOF2"
+    assert api_client.get(f"{KH}/print/fonts/kalam-500.woff2", headers=unique_user.token).status_code == 404
+
+
+def test_the_pdf_embeds_the_chosen_font(api_client: TestClient, unique_user: TestUser):
+    face = '@font-face {{ font-family: "KH Lora"; font-weight: {0}; src: url("/api/kh/print/fonts/lora-{0}.woff2") }}'
+    faces = face.format(400) + face.format(700)
+    html = document(
+        "<h1 style=\"font-family: 'KH Lora'\">Omas Kuchen</h1><p style=\"font-family: 'KH Lora'\">Grüße</p>"
+    )
+    html = html.replace("<style>", f"<style>{faces}")
+    response = api_client.post(PDF_URL, json={"html": html}, headers=unique_user.token)
+    assert response.status_code == 200, response.text
+    fonts = PdfReader(io.BytesIO(response.content)).pages[0]["/Resources"]["/Font"]
+    names = {str(font.get_object()["/BaseFont"]) for font in fonts.values()}
+    # WeasyPrint names an embedded font after its @font-face family: only the shipped files can be "KH Lora"
+    assert {name.split("+")[-1] for name in names} == {"KH-Lora", "KH-Lora-Bold"}, names
 
 
 def test_the_pdf_has_the_chosen_page_size_and_the_book_picture(api_client: TestClient, unique_user: TestUser):

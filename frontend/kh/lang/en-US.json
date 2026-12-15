@@ -469,6 +469,11 @@
       "height-mm": "Height (mm)",
       "portrait": "Portrait",
       "landscape": "Landscape",
+      "font": "Font",
+      "font-roboto": "Modern",
+      "font-lora": "Classic",
+      "font-nunito": "Rounded",
+      "font-kalam": "Handwriting",
       "layout-book": "Recipe layout",
       "layout": "Layout",
       "layout-spread": "Photo left, recipe right",
@@ -1351,6 +1356,12 @@
         "github": {
           "title": "To the developers",
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
+        }
+      },
+      "v1-11": {
+        "fonts": {
+          "title": "Fonts in the cookbook",
+          "text": "In the cookbook editor you now choose the font: Modern, Classic, Rounded or Handwriting. Preview and PDF look the same on every device; the fonts come with Cookbook and are never loaded from elsewhere."
         }
       },
       "v1-10-2": {

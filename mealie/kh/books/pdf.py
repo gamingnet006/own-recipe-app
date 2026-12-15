@@ -1,6 +1,7 @@
 """KH: the book as a PDF from the server (D100), so every device gets the chosen page size, iPad and Safari too. The
 browser sends the book's pages as the preview renders them; WeasyPrint lays them out with the same print CSS. Only
-recipe photos and the book's own pictures are read, straight from the data folder; nothing else is fetched."""
+recipe photos and the book's own pictures (straight from the data folder) and Kochheft's book fonts are read; nothing
+else is fetched."""
 
 import re
 import threading
@@ -12,7 +13,7 @@ from uuid import UUID
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
-from mealie.kh.books.service import image_path
+from mealie.kh.books.service import image_path, local_font
 from mealie.routes.media.media_recipe import ImageType
 from mealie.schema.recipe.recipe import RecipeOut
 
@@ -41,18 +42,21 @@ def local_image(url: str, cookbook_visible: Callable[[UUID], bool]) -> Path | No
 
 
 class _LocalImages(URLFetcher):
-    """WeasyPrint's fetcher limited to local_image; anything else fails, and WeasyPrint leaves it out with a warning."""
+    """WeasyPrint's fetcher limited to local_image and local_font; anything else fails, and WeasyPrint leaves it out
+    with a warning."""
 
     def __init__(self, cookbook_visible: Callable[[UUID], bool]):
         super().__init__()
         self._cookbook_visible = cookbook_visible
 
     def fetch(self, url, headers=None):
-        """The image's bytes; a refused or missing one raises, as WeasyPrint expects."""
-        file = local_image(url, self._cookbook_visible)
+        """The image's or font's bytes; a refused or missing one raises, as WeasyPrint expects."""
+        font = local_font(url)
+        file = font or local_image(url, self._cookbook_visible)
         if file is None or not file.is_file():
-            raise PermissionError(f"not a picture of this book: {url[:200]}")
-        return URLFetcherResponse(url, body=file.read_bytes(), headers={"Content-Type": "image/webp"})
+            raise PermissionError(f"not a picture or font of this book: {url[:200]}")
+        content_type = "font/woff2" if font else "image/webp"
+        return URLFetcherResponse(url, body=file.read_bytes(), headers={"Content-Type": content_type})
 
 
 def render_pdf(html: str, cookbook_visible: Callable[[UUID], bool]) -> bytes:

@@ -7,6 +7,8 @@ const base = "/api/kh";
 /** How a recipe sits on the pages (D99): photo left and recipe right, photo above the recipe, text only. */
 export type KhBookLayout = "spread" | "top" | "text";
 export type KhBookFormat = "a4" | "a5" | "square" | "custom";
+/** The book's type (D105), shipped with Kochheft: the same files in the preview and in the server's PDF. */
+export type KhBookFont = "roboto" | "lora" | "nunito" | "kalam";
 
 /** What one recipe contributes to a book. */
 export interface KhBookRecipeSettings {
@@ -50,6 +52,7 @@ export interface KhBookSettings {
   backImage: boolean;
   /** Null: one chapter per first category. */
   chapters: KhBookChapter[] | null;
+  font: KhBookFont;
 }
 
 /** The names of a book's own pictures (D99). */

@@ -1,7 +1,7 @@
 <!-- KH: the book's pages (D43, designer D99): on screen the spreads side by side at the chosen page size, in print
 the same pages one after the other at that size. What the preview shows is what the print dialog prints. -->
 <template>
-  <div v-if="chapters.some(chapter => chapter.entries.length)" class="kh-print" :class="{ 'kh-preview': preview }" :style="pageVars">
+  <div v-if="chapters.some(chapter => chapter.entries.length)" class="kh-print" :class="{ 'kh-preview': preview }" :style="pageVars" :data-font="settings.font">
     <div
       v-for="(spread, s) in spreads"
       :key="s"

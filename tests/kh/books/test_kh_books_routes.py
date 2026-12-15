@@ -53,6 +53,7 @@ def test_defaults_when_nothing_is_stored(api_client: TestClient, unique_user: Te
         "backText": "",
         "backImage": False,
         "chapters": None,
+        "font": "roboto",  # the type every book had before the choice
     }
 
 
@@ -122,6 +123,7 @@ def test_invalid_settings_are_refused(api_client: TestClient, unique_user: TestU
         {"subtitle": "x" * 121},
         {"order": "random"},
         {"recipes": {"a": {"servings": 0}}},
+        {"font": "comic-sans"},
     ):
         assert api_client.put(print_url(cookbook), json=body, headers=unique_user.token).status_code == 422
     assert api_client.put(print_url(cookbook), json={"title": "x" * 120}, headers=unique_user.token).status_code == 200

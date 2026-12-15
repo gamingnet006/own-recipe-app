@@ -73,6 +73,24 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         </v-btn-toggle>
       </section>
 
+      <section class="kh-section">
+        <h2 class="text-subtitle-1 font-weight-bold">
+          {{ $t("kh.book.font") }}
+        </h2>
+        <v-chip-group v-model="settings.font" mandatory column selected-class="kh-chosen">
+          <v-chip
+            v-for="font in FONT_KEYS"
+            :key="font"
+            :value="font"
+            :data-font="font"
+            variant="outlined"
+            filter
+          >
+            {{ $t(`kh.book.font-${font}`) }}
+          </v-chip>
+        </v-chip-group>
+      </section>
+
       <template v-if="mode === 'book'">
         <section class="kh-section">
           <h2 class="text-subtitle-1 font-weight-bold">
@@ -231,7 +249,7 @@ import KhBookImageField from "./KhBookImageField.vue";
 import KhBookRecipeRow from "./KhBookRecipeRow.vue";
 import KhPrintBook from "./KhPrintBook.vue";
 import { useBookSaving } from "../composables/use-kh-book";
-import type { KhBookSettings, KhRecipeFlags } from "../lib/api/books";
+import type { KhBookFont, KhBookSettings, KhRecipeFlags } from "../lib/api/books";
 import { KhBooksApi } from "../lib/api/books";
 import { editorState } from "../lib/book";
 import { bookDocument, pdfFileName, saveFile } from "../lib/book-pdf";
@@ -248,6 +266,7 @@ const FOREWORD_MAX = 2000;
 const BACK_TEXT_MAX = 600;
 const FORMAT_KEYS = ["a4", "a5", "square", "custom"] as const;
 const LAYOUT_KEYS = ["spread", "top", "text"] as const;
+const FONT_KEYS: KhBookFont[] = ["roboto", "lora", "nunito", "kalam"];
 
 const props = defineProps<{
   mode: "book" | "recipe";
