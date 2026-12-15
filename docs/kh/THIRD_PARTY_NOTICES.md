@@ -35,7 +35,7 @@ All licenses below were checked at the source on 2026-10-31, from the license da
 
 ### Packages in the backup image
 
-The backup image is built on each machine from `alpine:3.22` with `apk add --no-cache curl unzip tzdata age`. It needs curl for Mealie's API and Uptime Kuma, unzip to check backups, tzdata for the backup time, and age to encrypt the copies on a removable drive (`kh/ops/backup_copy.sh`, D32). The other packages come with Alpine or with these four.
+The backup image is built on each machine from `alpine:3.22` with `apk upgrade --no-cache` (the security fixes of Alpine's packages) and `apk add --no-cache curl unzip tzdata age`. It needs curl for Mealie's API and Uptime Kuma, unzip to check backups, tzdata for the backup time, and age to encrypt the copies on a removable drive (`kh/ops/backup_copy.sh`, D32). The other packages come with Alpine or with these four.
 
 Patch versions can differ a little between builds. The list below is from the build on 2026-10-31. To see the exact list on your machine:
 
