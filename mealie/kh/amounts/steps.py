@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from itertools import dropwhile
 from uuid import UUID
 
+from mealie.kh.amounts.line import key, unit_words
 from mealie.kh.amounts.parse import PURPOSE_LINE, QUANTITY, WORD, amount_of, stem, unit_at
 from mealie.kh.amounts.schemas import DraftStepAmount, LineAmountOut, StepAmountOut, StepShareOut
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
@@ -59,13 +60,14 @@ def readable(text: str) -> str:
 
 def name_stems(ingredient: RecipeIngredient, units: dict[str, IngredientUnitOut] | None = None) -> set[str]:
     """The stems a step names the ingredient by: its food, else the first word of its note after a unit left there
-    ("ml Milch" names Milch; UNITS are the group's) and after lowercase words before a capitalized one ("g Mehl",
-    "frische Petersilie"), and that word joined with a part of it ("Eigelb" for "Ei"); empty without a name."""
+    ("ml Milch" names Milch; UNITS are the group's) and after lowercase words and unit words the group lacks before
+    the name ("g Mehl", "frische Petersilie", "Würfel Hefe"), and that word joined with a part of it ("Eigelb" for
+    "Ei"); empty without a name."""
     text = ingredient.food.name if ingredient.food else ingredient.note or ""
     found = unit_at(text, units) if units and not ingredient.food else None
     words = LETTERS.findall(text[found[1] :] if found else text)
     if not ingredient.food:  # German nouns start with a capital: a unit the group lacks or an adjective comes first
-        words = list(dropwhile(str.islower, words)) or words
+        words = list(dropwhile(lambda word: word.islower() or key(word) in unit_words(), words)) or words
     if not words:
         return set()
     base = stem(words[0])

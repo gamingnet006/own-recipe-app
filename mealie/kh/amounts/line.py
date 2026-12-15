@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from mealie.db.models.recipe.ingredient import IngredientFoodModel, IngredientUnitModel
-from mealie.kh.amounts.parse import parse_ingredient, stem
+from mealie.kh.amounts.parse import ENGLISH_UNITS, GERMAN_UNITS, PACK_ALIASES, parse_ingredient, stem
 from mealie.kh.i18n.locale import DEFAULT_LOCALE
 from mealie.repos.seed._abstract_seeder import AbstractSeeder
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut
@@ -51,8 +51,9 @@ def key(word: str) -> str:
 
 @lru_cache(maxsize=1)
 def unit_words() -> frozenset[str]:
-    """Every unit word of Mealie's German and English seed (names, plurals, abbreviations) and of the shopping list."""
-    words = list(SHOPPING_WORDS)
+    """Every unit word of Mealie's German and English seed (names, plurals, abbreviations), of the units Kochheft adds
+    to a group ("Würfel", "Msp.") and of the shopping list."""
+    words = [*SHOPPING_WORDS, *PACK_ALIASES, *(word for unit in (*GERMAN_UNITS, *ENGLISH_UNITS) for word in unit)]
     for locale in ("de-DE", "en-US"):
         path = AbstractSeeder.resources / "units" / "locales" / f"{locale}.json"
         for unit in json.loads(path.read_text(encoding="utf-8")).values():

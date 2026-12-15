@@ -85,3 +85,12 @@ def test_a_unit_word_without_known_units_is_no_name():
         RecipeIngredient(note="Zucker")
     )
     assert "ei" in name_stems(RecipeIngredient(quantity=2, note="Ei"), {})
+
+
+def test_a_capitalized_unit_word_without_known_units_is_no_name():
+    # no units in the group: "1 Würfel Hefe" names Hefe (a step says "die Hefe auflösen"), "2 EL Öl" names Öl
+    assert name_stems(RecipeIngredient(quantity=1, note="Würfel Hefe"), {}) == name_stems(RecipeIngredient(note="Hefe"))
+    assert name_stems(RecipeIngredient(quantity=2, note="EL Öl"), {}) == name_stems(RecipeIngredient(note="Öl"))
+    assert name_stems(RecipeIngredient(quantity=1, note="Prise Salz"), {}) == name_stems(RecipeIngredient(note="Salz"))
+    # a unit word alone stays the name
+    assert name_stems(RecipeIngredient(quantity=2, note="Würfel"), {}) == name_stems(RecipeIngredient(note="Würfel"))
