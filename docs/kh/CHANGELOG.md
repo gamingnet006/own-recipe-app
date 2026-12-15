@@ -7,7 +7,6 @@ Notable changes per release. Every release is a git tag with the app image in GH
 ## [v1.10.4] - 2026-12-15
 **Kurz gesagt:**
 - **Sicherheitsupdate:** Kochheft baut jetzt auf Mealie 3.33 auf. Der Baustein orjson mit bekannten Lücken ist durch eine reparierte Fassung ersetzt, dazu kommen neuere Fassungen von DOMPurify, filelock und lxml-html-clean.
-- **Zuletzt gekocht:** Im Bearbeiten-Modus lässt sich das Datum ändern oder löschen.
 - **Rezept-Finder:** Ohne ausgewählte Zutat oder Gerät sucht er mit den Lebensmitteln, die als vorrätig markiert sind.
 - **Zugang von unterwegs:** neuere Version des Cloudflare-Tunnels.
 
@@ -16,7 +15,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
   GHSA-x24x-6cph-g679). Also dompurify 3.5.0 (GHSA-hrxw-jjj6-2g2j), filelock 4.3.0, lxml-html-clean 0.4.7, authlib
   1.9.11, pypdf 7.3.0 (now a Mealie dependency as well). Closes the open Dependabot alerts of 2026-12-03 and 2026-12-12.
 - Kept out on purpose: Mealie's yt-dlp dependency and its downloader fixes (D5).
-- "Zuletzt gekocht" keeps opening from the recipe menu (D38) and gains Mealie's edit and clear in the edit form.
+- "Als gekocht markieren" keeps opening from the recipe menu (D38). Mealie's new edit of the last-made date lives in
+  the part Kochheft's recipe header hides, so it does not show; only its API (PATCH /api/recipes/{slug}/last-made) is new.
 - Tunnel image cloudflare/cloudflared 2026.10.1 -> 2026.12.0. pnpm 12.27.0 as pinned by Mealie.
 
 ## [v1.10.3] - 2026-12-12
