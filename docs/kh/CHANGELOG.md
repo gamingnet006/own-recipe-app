@@ -4,6 +4,21 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.10.4] - 2026-12-15
+**Kurz gesagt:**
+- **Sicherheitsupdate:** Kochheft baut jetzt auf Mealie 3.33 auf. Der Baustein orjson mit bekannten Lücken ist durch eine reparierte Fassung ersetzt, dazu kommen neuere Fassungen von DOMPurify, filelock und lxml-html-clean.
+- **Zuletzt gekocht:** Im Bearbeiten-Modus lässt sich das Datum ändern oder löschen.
+- **Rezept-Finder:** Ohne ausgewählte Zutat oder Gerät sucht er mit den Lebensmitteln, die als vorrätig markiert sind.
+- **Zugang von unterwegs:** neuere Version des Cloudflare-Tunnels.
+
+- Based on Mealie v3.33.0 (was v3.32.0). Mealie's own security update: orjson 3.13.0 is redirected to meteorjson, a
+  patched fork, through the meteorjson-orjson import hook (GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p, GHSA-xx49-6mph-j9xm,
+  GHSA-x24x-6cph-g679). Also dompurify 3.5.0 (GHSA-hrxw-jjj6-2g2j), filelock 4.3.0, lxml-html-clean 0.4.7, authlib
+  1.9.11, pypdf 7.3.0 (now a Mealie dependency as well). Closes the open Dependabot alerts of 2026-12-03 and 2026-12-12.
+- Kept out on purpose: Mealie's yt-dlp dependency and its downloader fixes (D5).
+- "Zuletzt gekocht" keeps opening from the recipe menu (D38) and gains Mealie's edit and clear in the edit form.
+- Tunnel image cloudflare/cloudflared 2026.10.1 -> 2026.12.0. pnpm 12.27.0 as pinned by Mealie.
+
 ## [v1.10.3] - 2026-12-12
 **Kurz gesagt:**
 - Kochheft baut jetzt auf der neuen Mealie-Version 3.32 auf, mit vielen Fehlerbehebungen.
