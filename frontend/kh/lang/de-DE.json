@@ -1363,6 +1363,12 @@
           "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
         }
       },
+      "v1-12": {
+        "reader": {
+          "title": "Rezepte ohne KI",
+          "text": "Gut gegliederte Texte und Video-Beschreibungen mit „Zutaten“, Mengen und kurzen Schritten liest @:{'kh.app.name'} jetzt selbst: schneller, und das KI-Kontingent bleibt frei. Sieht etwas falsch aus, tippst du auf der Prüfseite „Mit KI neu lesen“."
+        }
+      },
       "v1-11": {
         "fonts": {
           "title": "Schriften im Kochbuch",

@@ -413,6 +413,9 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **Schriftarten im Kochbuch-Editor (D105):** Auswahl aus einigen freien Schriften (OFL oder Apache), mitgeliefert in App und Image, im Browser und im Server-PDF gleich; nie von Google Fonts nachladen. Erledigt 15.12.2026: Modern, Klassisch, Rund, Handschrift.
 - [x] **Kochmodus: Einheit ohne Gruppen-Einheit** (Nutzer 15.12.2026): „1 Würfel Hefe“ hieß „Würfel“, darum fehlte die Hefe bei „Die Hefe in der Milch auflösen“ unter „Du brauchst“. Einheitswörter, die Kochheft einer Gruppe hinzufügt, gelten jetzt auch ohne die Einheit in der Gruppe.
 - [x] **Backup-Dienst: Sicherheitsupdates des Grundsystems** (Nutzer 15.12.2026): `apk upgrade` beim Bauen, damit das festgelegte Alpine-Abbild seine Paket-Fixes bekommt (OpenSSL, zlib, busybox).
+
+**v1.12: Rezept-Leser ohne KI** (Nutzer 15.12.2026)
+- [x] **Regel-Leser zuerst (D106):** sauber gegliederte Texte ohne KI, „Mit KI neu lesen“ auf der Prüfseite.
 - [x] **Nächtliche Aufgaben warten aufeinander** (Nutzer 15.12.2026, Rest aus dem Audit 2026-11): gemeinsame Nachtsperre in `kh/ops/nightly_job.sh` für USB-Kopie (3:45), Cloud-Backup (3:50) und Auto-Update (4:00); jede wartet außerdem auf ein laufendes Backup (Markierung `.backup-running` von `backup.sh`). Nach 60 Minuten Warten fällt die Aufgabe diese Nacht aus und meldet es. Allergen-Hinweise: seit v1.6 nur Zutatenzeilen und Regeln je Zeile zwischengespeichert; ein Ergebnis-Cache erst ab etwa 5.000 Rezepten, bewusst nicht gebaut.
 
 - [x] **Mealie 3.33 übernehmen (Sicherheitsupdate orjson)** (Nutzer 15.12.2026: „alles einmal patchen“). Erledigt mit v1.10.4 (15.12.2026): orjson über meteorjson ersetzt, dompurify, filelock, lxml-html-clean neu, cloudflared 2026.12.0; yt-dlp bleibt draußen (D5).

@@ -1363,6 +1363,12 @@
           "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
         }
       },
+      "v1-12": {
+        "reader": {
+          "title": "Recipes without AI",
+          "text": "@:{'kh.app.name'} now reads well-structured texts and video descriptions with \"Ingredients\", amounts and short steps itself: faster, and the AI quota stays free. If something looks wrong, tap \"Read again with AI\" on the review page."
+        }
+      },
       "v1-11": {
         "fonts": {
           "title": "Fonts in the cookbook",

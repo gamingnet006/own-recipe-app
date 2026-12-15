@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.12] - 2026-12-16
 **Kurz gesagt:**
 - **Rezepte ohne KI:** Gut gegliederte Texte und Video-Beschreibungen (Überschriften, Mengen, kurze Schritte) liest Kochheft jetzt selbst. Das geht schneller und spart das Gemini-Kontingent. Auf der Prüfseite steht dann „Ohne KI gelesen“; „Mit KI neu lesen“ lässt die KI noch einmal ran.
 - **Nachts:** Kopie auf den Stick, Cloud-Backup und automatisches Update warten auf das Backup und aufeinander.
