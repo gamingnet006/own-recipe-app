@@ -166,7 +166,8 @@ def test_a_description_with_a_recipe_makes_a_text_draft_and_the_link_stays_the_s
     assert draft["sourceType"] == "text"
     assert draft["sourceUrl"] == REEL
     assert draft["recipe"]["orgURL"] == REEL
-    assert [call["content"] for call in calls] == [f"Omas Kuchen\n\n{RECIPE_CAPTION}"]  # the AI reads it first
+    assert calls == []  # D106: a clean description needs no AI
+    assert draft["recipe"]["name"] == "Omas Kuchen"
     assert [request.url.path for request in seen] == ["/api/fetch"]  # no sound needed
     assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
     assert b'"audio":false' in seen[0].content.replace(b" ", b"")

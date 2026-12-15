@@ -16,6 +16,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
         :source-url="draft.sourceUrl ?? draft.recipe?.orgURL"
         @add="approve(true, false, 'steps')"
       />
+      <KhDraftNoAi v-if="draft.status === 'ready'" :warnings="draft.warnings" @ai="retry(true)" />
       <BasePageTitle divider>
         <template #title>
           {{ draftTitle(draft) || $t(sourceKey(draft)) }}
@@ -34,7 +35,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       <v-alert v-if="draft.status === 'waiting' && draft.retryAt" type="info" variant="tonal" class="mb-4">
         {{ $t("kh.drafts.waiting-text", { when: resumeWhen(draft.retryAt, new Date(), i18n.locale.value, i18n.t) }) }}
         <template #append>
-          <v-btn variant="text" @click="retry">
+          <v-btn variant="text" @click="retry()">
             {{ $t("kh.drafts.try-now") }}
           </v-btn>
         </template>
@@ -46,7 +47,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
           <v-btn v-if="draft.error === NO_AI_ERROR" variant="text" :to="`/g/${groupSlug}/r/create/new`">
             {{ $t("kh.drafts.type-yourself-short") }}
           </v-btn>
-          <v-btn variant="text" @click="retry">
+          <v-btn variant="text" @click="retry()">
             {{ $t("kh.drafts.retry") }}
           </v-btn>
         </template>
@@ -200,7 +201,10 @@ const { $globals } = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
 const review = ref<{ jump: (target: KhJump) => void } | null>(null);
-const listedWarnings = computed(() => draft.value?.warnings.filter(warning => warning.kind !== "no_steps") ?? []);
+// the banners above show these two
+const listedWarnings = computed(
+  () => draft.value?.warnings.filter(warning => !["no_steps", "read_without_ai"].includes(warning.kind)) ?? [],
+);
 const display = useDisplay();
 const api = useKhDraftsApi();
 
@@ -311,8 +315,9 @@ async function approve(edit: boolean, force = false, focus = "") {
   }
 }
 
-async function retry() {
-  const { error } = await api.retry(id);
+/** Starts the recognition again; WITH_AI lets the AI read a draft read without it (D106). */
+async function retry(withAi = false) {
+  const { error } = await api.retry(id, withAi);
   if (error) showError(error);
   await reload();
 }

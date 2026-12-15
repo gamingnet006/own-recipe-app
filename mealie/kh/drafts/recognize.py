@@ -24,7 +24,7 @@ from mealie.kh.ai.errors import AIUnavailableError
 from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
-from mealie.kh.drafts.caption import caption_language, parse_caption
+from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption
 from mealie.kh.drafts.duplicates import candidates, find_duplicates
 from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
@@ -44,7 +44,7 @@ from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe, transcription_end
 from mealie.kh.features.settings import KhSettings, get_kh_settings
 from mealie.kh.i18n.locale import person_locale
-from mealie.kh.i18n.messages import say
+from mealie.kh.i18n.messages import MESSAGES, say
 from mealie.kh.notifications.events import notify_draft_ready
 from mealie.kh.tags.suggest import add_rule_tags
 from mealie.lang.providers import Translator
@@ -154,6 +154,12 @@ def ai_model_used(repos: AllRepositories, *, images: bool) -> str | None:
     return f"{provider.name} ({provider.model})" if provider else None
 
 
+def read_by_rules(draft: DraftOut, used_ai: bool) -> bool:
+    """Whether the caption reader made the draft's recipe: a text read without AI that is not Kochheft's own format."""
+    text = draft.source_text if draft.source_type == DraftSource.text else None
+    return not used_ai and bool(text) and parse_kochheft_text(text or "") is None
+
+
 def heartbeat(session: Session, draft_id: UUID4) -> Callable[[str], Awaitable[None]]:
     """A progress callback for the AI workflow that refreshes the draft's update time before every step, so a
     recognition of several slow AI calls is not taken for an interrupted one by the stale check."""
@@ -179,9 +185,12 @@ async def build(
     translator: Translator,
     on_progress: Callable[[str], Awaitable[None]] | None = None,
     on_stage: Callable[[DraftStage], None] = lambda stage: None,
+    *,
+    rules_first: bool = True,
 ) -> tuple[RecipeDraft, bool]:
     """Recognizes the draft's source without saving a recipe; returns the recipe and whether the AI was used.
-    What the AI reads comes out in the recipe language; a page's own recipe data stays as the page wrote it."""
+    What the AI reads comes out in the recipe language; a page's own recipe data stays as the page wrote it.
+    RULES_FIRST: a cleanly structured text needs no AI (D106); off for "Mit KI neu lesen"."""
     language = get_kh_settings().recipe_language or None
     if draft.source_type == DraftSource.link:
         url = draft.source_url or ""  # always set for links: create() refuses a link draft without one
@@ -206,8 +215,11 @@ async def build(
         own = parse_kochheft_text(text)
         if own:
             return await finalize_scraped_recipe(own, translator), False
-        # the AI reads text first (it splits prose into steps); the rule-based reader is the fallback
-        fallback = parse_caption(text) if same_language else None
+        # D106: a clean caption needs no AI; prose, spoken words and anything less clean go to the AI first
+        clean = read_clean_caption(text) if rules_first and same_language and not has_sound(text) else None
+        if clean:
+            return await finalize_scraped_recipe(clean, translator), False
+        fallback = parse_caption(text) if same_language else None  # stands in when no AI answers
         try:
             return await ai.build_recipe(
                 content=draft.source_text, translate_language=language, on_progress=on_progress
@@ -278,6 +290,11 @@ def sound_language(caption: str, settings: KhSettings) -> str:
     Whisper invents English phrases on music."""
     names = (caption_language(caption), settings.recipe_language)
     return next((SOUND_LANGUAGES[name] for name in names if name in SOUND_LANGUAGES), DEFAULT_SOUND_LANGUAGE)
+
+
+def has_sound(text: str) -> bool:
+    """Whether TEXT holds a video's transcript (its heading in any language): Whisper's lines are no recipe lines."""
+    return any(heading in text for heading in MESSAGES["sound_heading"].values())
 
 
 def is_silence(transcript: str) -> bool:
@@ -370,14 +387,18 @@ async def recognition_slot(draft_id: UUID4) -> AsyncIterator[None]:
         semaphore.release()
 
 
-async def recognize(draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator) -> None:
+async def recognize(
+    draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator, with_ai: bool = False
+) -> None:
     """Runs after the response: recognizes a working draft (when a slot is free) and stores the result as ready,
-    with hints on possible duplicates, or the reason as failed."""
+    with hints on possible duplicates, or the reason as failed. WITH_AI asks the AI before the rules (D106)."""
     async with recognition_slot(draft_id):
-        await _recognize(draft_id, user=user, household=household, translator=translator)
+        await _recognize(draft_id, user=user, household=household, translator=translator, with_ai=with_ai)
 
 
-async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator) -> None:
+async def _recognize(
+    draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator, with_ai: bool
+) -> None:
     """The recognition itself, run inside a slot."""
     with session_context() as session:
         repos = get_repositories(session, group_id=user.group_id, household_id=user.household_id)
@@ -397,7 +418,9 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
                 from_video = True
                 pin_link = before if draft.source_url != before else None
             stage = partial(set_stage, session, draft_id)
-            recipe, used_ai = await build(draft, ai, repos, translator, heartbeat(session, draft_id), stage)
+            recipe, used_ai = await build(
+                draft, ai, repos, translator, heartbeat(session, draft_id), stage, rules_first=not with_ai
+            )
             if from_video and not recipe.org_url:
                 recipe.org_url = draft.source_url  # what came from the helper's link stays the recipe's source
             if pin_link:
@@ -420,6 +443,8 @@ async def _recognize(draft_id: UUID4, *, user: PrivateUser, household: Household
                 warnings.append(DraftWarning(kind="no_steps", name=""))
             if servings_guessed:
                 warnings.append(DraftWarning(kind="servings_guessed", name=""))
+            if read_by_rules(draft, used_ai) and ai_model_used(repos, images=False):  # D106: offer the AI's reading
+                warnings.append(DraftWarning(kind="read_without_ai", name=""))
         except Exception as ex:
             session.rollback()  # on Postgres a failed statement aborts the transaction the failure is written in
             code = error_code(ex)

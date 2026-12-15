@@ -5,10 +5,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mealie.core.exceptions import RateLimitError
-from mealie.kh.drafts.caption import caption_language, parse_caption
+from mealie.kh.drafts import recognize
+from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption
 from mealie.kh.features.settings import get_kh_settings
+from mealie.kh.i18n.messages import say
 from mealie.services.openai.openai import OpenAINotEnabledException
-from tests.kh.drafts.helpers import get_draft, post_draft
+from tests.kh.drafts.helpers import DRAFTS, get_draft, post_draft
+from tests.kh.drafts.test_kh_drafts_text_format import EXPORT
 from tests.utils.fixture_schemas import TestUser
 
 GERMAN = """🍝 | KÄSE-SCHINKEN-NUDELN | 🍝
@@ -142,17 +145,75 @@ def test_a_time_line_is_no_ingredient_or_title():
     assert len(recipe.recipe_ingredient) == 2
 
 
+# --- the clean reading that saves the AI (D106) ---
+
+
+@pytest.mark.parametrize("text", [GERMAN, ENGLISH, SECTIONS])
+def test_a_clean_caption_is_read_like_parse_caption(text: str):
+    clean, loose = read_clean_caption(text), parse_caption(text)
+    assert clean and loose
+    assert [i.note for i in clean.recipe_ingredient] == [i.note for i in loose.recipe_ingredient]
+    assert [s.text for s in clean.recipe_instructions] == [s.text for s in loose.recipe_instructions]
+
+
+def test_the_intro_of_a_clean_caption_becomes_the_description():
+    recipe = read_clean_caption(GERMAN)
+    assert recipe
+    assert recipe.description == "Schnell, einfach, lecker!"
+    assert read_clean_caption(SECTIONS).description == ""  # type: ignore[union-attr]
+
+
+HEADLESS = "Omas Brot\n500 g Mehl\n1 Würfel Hefe\n1. Teig kneten.\n2. Backen."  # readable, but not cleanly
+LONG_STEP = " ".join(["Rühren"] * 61) + "."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        HEADLESS,  # ingredients without a heading are a guess
+        "Omas Brot\n1 Prise Salz\nZutaten:\n500 g Mehl\n1 Würfel Hefe\nZubereitung:\nKneten.",  # an amount before it
+        "Omas Brot\nZutaten:\n500 g Mehl\nich nehme das Mehl vom Bäcker nebenan\nZubereitung:\nKneten.",  # a sentence
+        f"Omas Brot\nZutaten:\n500 g Mehl\n1 Würfel Hefe\nZubereitung:\n{LONG_STEP}",  # prose the AI splits better
+    ],
+)
+def test_text_the_parser_reads_but_not_cleanly_goes_to_the_ai_first(text: str):
+    assert parse_caption(text)
+    assert read_clean_caption(text) is None
+
+
 # --- through the draft intake ---
 
 
-def test_a_structured_text_draft_is_read_by_the_ai_when_there_is_one(
-    api_client: TestClient, unique_user: TestUser, fake_ai
-):
+AI_MODEL = "Testanbieter (test-model)"
+
+
+def kinds(draft: dict) -> list[str]:
+    """The kinds of a draft's warnings."""
+    return [warning["kind"] for warning in draft["warnings"]]
+
+
+def test_a_clean_text_draft_is_read_without_asking_the_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
     calls = fake_ai("recipe.json")
     response = post_draft(api_client, unique_user, data={"text": GERMAN})
     draft = get_draft(api_client, unique_user, response.json()["id"]).json()
-    assert draft["status"] == "ready"
-    assert [call["content"] for call in calls] == [GERMAN.strip()]
+    assert (draft["status"], draft["aiModel"], calls) == ("ready", None, [])
+    assert draft["recipe"]["name"] == "KÄSE-SCHINKEN-NUDELN"
+    assert draft["recipe"]["recipeIngredient"][0]["quantity"] == 250  # the amount reading of D39 ran afterwards
+    assert "read_without_ai" not in kinds(draft)  # no AI is set up, so there is nothing to read it again with
+
+
+def test_a_text_read_but_not_cleanly_asks_the_ai_first(api_client: TestClient, unique_user: TestUser, fake_ai):
+    calls = fake_ai("recipe.json")
+    response = post_draft(api_client, unique_user, data={"text": HEADLESS})
+    assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
+    assert [call["content"] for call in calls] == [HEADLESS]
+
+
+def test_a_video_text_with_spoken_words_asks_the_ai(api_client: TestClient, unique_user: TestUser, fake_ai):
+    calls = fake_ai("recipe.json")
+    text = f"{GERMAN}\n\n{say('sound_heading', 'de-DE')}\nDas schmeckt richtig gut."
+    post_draft(api_client, unique_user, data={"text": text})
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize("error", [OpenAINotEnabledException(), RateLimitError("quota")])
@@ -160,13 +221,34 @@ def test_a_structured_text_draft_falls_back_to_the_parser_without_a_usable_ai(
     api_client: TestClient, unique_user: TestUser, fake_ai, error: Exception
 ):
     calls = fake_ai(error)
-    response = post_draft(api_client, unique_user, data={"text": GERMAN})
+    response = post_draft(api_client, unique_user, data={"text": HEADLESS})
     draft = get_draft(api_client, unique_user, response.json()["id"]).json()
     assert draft["status"] == "ready"
     assert draft["aiModel"] is None
     assert len(calls) == 1  # the AI was asked first
-    assert draft["recipe"]["name"] == "KÄSE-SCHINKEN-NUDELN"
-    assert draft["recipe"]["recipeIngredient"][0]["quantity"] == 250  # the amount reading of D39 ran afterwards
+    assert draft["recipe"]["name"] == "Omas Brot"
+
+
+def test_read_without_ai_is_noted_when_an_ai_could_read_it_again(
+    api_client: TestClient, unique_user: TestUser, fake_ai, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(recognize, "ai_model_used", lambda repos, images: AI_MODEL)
+    calls = fake_ai("recipe.json")
+    clean = post_draft(api_client, unique_user, data={"text": GERMAN}).json()["id"]
+    assert "read_without_ai" in kinds(get_draft(api_client, unique_user, clean).json())
+    own = post_draft(api_client, unique_user, data={"text": EXPORT}).json()["id"]
+    assert "read_without_ai" not in kinds(get_draft(api_client, unique_user, own).json())  # Kochheft's own format
+    assert calls == []
+
+    response = api_client.post(f"{DRAFTS}/{clean}/retry", params={"with_ai": True}, headers=unique_user.token)
+    assert response.status_code == 200
+    draft = get_draft(api_client, unique_user, clean).json()
+    assert (draft["status"], draft["aiModel"]) == ("ready", AI_MODEL)
+    assert "read_without_ai" not in kinds(draft)
+    assert [call["content"] for call in calls] == [GERMAN.strip()]
+    # read by the AI now: a second try has nothing to improve on
+    again = api_client.post(f"{DRAFTS}/{clean}/retry", params={"with_ai": True}, headers=unique_user.token)
+    assert again.status_code == 409
 
 
 def test_an_unstructured_text_draft_without_ai_is_not_configured(

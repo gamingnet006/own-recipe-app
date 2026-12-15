@@ -277,11 +277,14 @@ class DraftService:
             raise self._not_found()
         return draft
 
-    def retry(self, draft_id: UUID4) -> DraftOut:
-        """Sets a failed or waiting draft back to working; the route starts the recognition again. The switch is one
-        conditional UPDATE, so of two retries at once exactly one wins and starts the recognition."""
+    def retry(self, draft_id: UUID4, *, with_ai: bool = False) -> DraftOut:
+        """Sets a failed or waiting draft back to working; the route starts the recognition again. WITH_AI: a ready
+        draft the caption reader read, for the AI to read again (D106). The switch is one conditional UPDATE, so of two
+        retries at once exactly one wins and starts the recognition."""
         draft = self.get(draft_id)
-        again = (DraftStatus.failed, DraftStatus.waiting)
+        again: tuple[DraftStatus, ...] = (DraftStatus.failed, DraftStatus.waiting)
+        if with_ai:
+            again = (DraftStatus.ready,) if any(w.kind == "read_without_ai" for w in draft.warnings) else ()
         if draft.status not in again:
             raise conflict("not_failed")
         claim = self.session.execute(

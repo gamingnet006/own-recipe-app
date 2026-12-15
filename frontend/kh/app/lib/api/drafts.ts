@@ -25,7 +25,8 @@ export interface KhDraftWarning {
     | "ingredient_unused"
     | "units_converted"
     | "no_steps"
-    | "servings_guessed";
+    | "servings_guessed"
+    | "read_without_ai"; // D106: a note, the caption reader read it and an AI could read it again
   name: string;
   recipeSlug: string | null;
   draftId: string | null;
@@ -139,9 +140,10 @@ export class KhDraftsApi extends BaseAPI {
     return await this.requests.put<KhDraft, { order: number[] }>(`${drafts}/${id}/originals/order`, { order }, OWN_ERRORS);
   }
 
-  /** Starts the recognition of a failed draft again. */
-  async retry(id: string) {
-    return await this.requests.post<KhDraft, undefined>(`${drafts}/${id}/retry`, undefined, OWN_ERRORS);
+  /** Starts the recognition of a failed draft again; WITH_AI: of a draft read without AI, by the AI (D106). */
+  async retry(id: string, withAi = false) {
+    const query = withAi ? "?with_ai=true" : "";
+    return await this.requests.post<KhDraft, undefined>(`${drafts}/${id}/retry${query}`, undefined, OWN_ERRORS);
   }
 
   /** Saves the draft as a recipe with the review's changes; FORCE saves it despite possible duplicates that

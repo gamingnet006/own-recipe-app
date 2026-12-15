@@ -4,6 +4,20 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+**Kurz gesagt:**
+- **Rezepte ohne KI:** Gut gegliederte Texte und Video-Beschreibungen (Überschriften, Mengen, kurze Schritte) liest Kochheft jetzt selbst. Das geht schneller und spart das Gemini-Kontingent. Auf der Prüfseite steht dann „Ohne KI gelesen“; „Mit KI neu lesen“ lässt die KI noch einmal ran.
+- **Nachts:** Kopie auf den Stick, Cloud-Backup und automatisches Update warten auf das Backup und aufeinander.
+
+- Recognition (D106): a text draft the caption reader reads cleanly (an ingredient heading, nothing with an amount before
+  it, ingredient lines with an amount, a section title or at most 6 words, no step over 60 words, the recipe language,
+  no video transcript) is read without asking the AI; the intro after the title becomes the description. Anything less
+  clean goes to the AI first as before, with the reader as the fallback without one. With an AI set up, such drafts get
+  the note `read_without_ai`; `POST /api/kh/drafts/{id}/retry?with_ai=true` lets the AI read them again. "Alle ohne
+  Hinweise übernehmen" still takes them.
+- Ops: the nightly backup copy, cloud backup and automatic update share a night lock in `kh/ops/nightly_job.sh` and wait
+  while `backup.sh` writes a backup; after an hour of waiting a job skips the night and reports it.
+
 ## [v1.11] - 2026-12-15
 **Kurz gesagt:**
 - **Schriften im Kochbuch:** Im Kochbuch-Editor wählst du die Schrift: Modern, Klassisch, Rund oder Handschrift. Vorschau und PDF sehen auf jedem Gerät gleich aus.

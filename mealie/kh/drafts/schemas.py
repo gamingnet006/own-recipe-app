@@ -76,6 +76,7 @@ class DraftWarning(MealieModel):
         "units_converted",
         "no_steps",
         "servings_guessed",
+        "read_without_ai",  # D106: the caption reader read it, an AI could read it again
     ]
     name: str
     recipe_slug: str | None = None

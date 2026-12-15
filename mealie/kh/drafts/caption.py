@@ -1,8 +1,10 @@
 """KH: reads a structured description (shared text, video or Pinterest caption) without AI: headings, ingredient lines
-with amounts, numbered steps, German and English. Returns None unless the result is usable, so the AI reads the rest."""
+with amounts, numbered steps, German and English. Returns None unless the result is usable, so the AI reads the rest;
+read_clean_caption() is the strict reading that comes before the AI (D106), parse_caption() the fallback without one."""
 
 import re
 import unicodedata
+from typing import Any
 
 from mealie.kh.amounts.parse import LIST_MARK, SECTION_START, has_amount, section_title
 from mealie.schema.recipe.recipe import RecipeDraft
@@ -13,6 +15,8 @@ MIN_INGREDIENTS = 2  # fewer ingredient lines are no recipe
 MIN_STEPS = 1
 MAX_TITLE_CHARS = 100  # a longer first line is a sentence, not a title
 MAX_INFO_WORDS = 6  # a servings or time line ("Backzeit: 25 Minuten") is short
+MAX_PLAIN_INGREDIENT_WORDS = 6  # without amount an ingredient is short ("Salz und Pfeffer nach Geschmack")
+MAX_STEP_WORDS = 60  # a longer step is prose the AI splits into steps better
 
 INLINE_BULLETS = re.compile(r"[•·▪◦‣]")  # captions often put a whole list on one line, split by bullets
 LINKS_AND_TAGS = re.compile(r"(?:https?://|www\.)\S+|(?<!\S)[#@]\w+", re.IGNORECASE)
@@ -176,10 +180,10 @@ def _headless_ingredients(head: list[str]) -> list[str]:
     ]
 
 
-def parse_caption(text: str) -> RecipeDraft | None:
+def _read(text: str) -> tuple[RecipeDraft | None, bool]:
     """The recipe in TEXT if it is structured enough (a title, at least MIN_INGREDIENTS ingredient lines and MIN_STEPS
-    steps), else None, and the AI reads it. The language of the headings does not matter, German and English both work;
-    the recipe stays in the language it was written in."""
+    steps), and whether it is clean (D106): an ingredient heading, nothing with an amount before it, every ingredient
+    line an amount, a section title or short, no step of prose. The intro after the title becomes the description."""
     lines = caption_lines(text)
     info = _info(lines)
     head, ingredient_part, step_part, headed = _split([line for line in lines if not _is_info(line)])
@@ -187,10 +191,32 @@ def parse_caption(text: str) -> RecipeDraft | None:
     steps = _steps(step_part)
     title = _title(head)
     if not title or len(ingredients) < MIN_INGREDIENTS or len(steps) < MIN_STEPS:
-        return None
-    return RecipeDraft.model_validate(
-        {"name": title, "recipe_ingredient": ingredients, "recipe_instructions": steps, **info}
+        return None, False
+    clean = (
+        headed
+        and not any(_ingredient_like(line) for line in head)
+        and all(
+            has_amount(line) or section_title(line) or len(line.split()) <= MAX_PLAIN_INGREDIENT_WORDS
+            for line in (LIST_MARK.sub("", line) for line in ingredient_part)
+        )
+        and all(len(step.text.split()) <= MAX_STEP_WORDS for step in steps)
     )
+    found: dict[str, Any] = {"name": title, "recipe_ingredient": ingredients, "recipe_instructions": steps, **info}
+    if clean and head[1:]:  # clean: the head is the title and an intro, nothing of the recipe
+        found["description"] = " ".join(head[1:])
+    return RecipeDraft.model_validate(found), clean
+
+
+def parse_caption(text: str) -> RecipeDraft | None:
+    """The recipe in TEXT if it is structured enough, else None and the AI reads it. The language of the headings does
+    not matter, German and English both work; the recipe stays in the language it was written in."""
+    return _read(text)[0]
+
+
+def read_clean_caption(text: str) -> RecipeDraft | None:
+    """The recipe in TEXT only if it is clean enough to need no AI at all (D106), else None."""
+    recipe, clean = _read(text)
+    return recipe if clean else None
 
 
 def caption_language(text: str) -> str | None:

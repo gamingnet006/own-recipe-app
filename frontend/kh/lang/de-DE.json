@@ -120,6 +120,11 @@
         "add-step": "Schritt hinzufügen"
       },
       "source-link": "Quelle: {where}",
+      "no-ai-banner": {
+        "title": "Ohne KI gelesen",
+        "body": "@:{'kh.app.name'} hat das Rezept selbst aus dem Text gelesen, ohne die KI zu fragen. Sieht etwas falsch aus, kann die KI es noch einmal lesen.",
+        "read": "Mit KI neu lesen"
+      },
       "no-steps-banner": {
         "title": "Keine Anleitung gefunden",
         "body": "Im Video und in der Beschreibung stehen keine Arbeitsschritte. Schau dir das Video selbst an und trag die Schritte ein.",

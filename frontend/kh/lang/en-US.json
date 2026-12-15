@@ -120,6 +120,11 @@
         "add-step": "Add step"
       },
       "source-link": "Source: {where}",
+      "no-ai-banner": {
+        "title": "Read without AI",
+        "body": "@:{'kh.app.name'} read the recipe from the text itself, without asking the AI. If something looks wrong, the AI can read it again.",
+        "read": "Read again with AI"
+      },
       "no-steps-banner": {
         "title": "No instructions found",
         "body": "The video and its description contain no steps. Watch the video yourself and add the steps.",

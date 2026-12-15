@@ -45,9 +45,11 @@ class _DraftsBase(BaseUserController):
 class KhDraftsController(_DraftsBase):
     """Intake, list, review, retry, approval and discarding of the household's drafts."""
 
-    def _recognize_later(self, tasks: BackgroundTasks, draft: DraftOut) -> None:
+    def _recognize_later(self, tasks: BackgroundTasks, draft: DraftOut, *, with_ai: bool = False) -> None:
         """Queues the recognition to run once the response is sent."""
-        tasks.add_task(recognize, draft.id, user=self.user, household=self.household, translator=self.translator)
+        tasks.add_task(
+            recognize, draft.id, user=self.user, household=self.household, translator=self.translator, with_ai=with_ai
+        )
 
     @router.post("", status_code=status.HTTP_201_CREATED, response_model=DraftOut)
     def create(
@@ -150,10 +152,10 @@ class KhDraftsController(_DraftsBase):
         return self.service.get(draft_id)
 
     @router.post("/{draft_id}/retry", response_model=DraftOut)
-    def retry(self, draft_id: UUID4, tasks: BackgroundTasks) -> DraftOut:
-        """Starts the recognition of a failed draft again."""
-        draft = self.service.retry(draft_id)
-        self._recognize_later(tasks, draft)
+    def retry(self, draft_id: UUID4, tasks: BackgroundTasks, with_ai: bool = False) -> DraftOut:
+        """Starts the recognition of a failed draft again; WITH_AI: of a draft read without AI, by the AI (D106)."""
+        draft = self.service.retry(draft_id, with_ai=with_ai)
+        self._recognize_later(tasks, draft, with_ai=with_ai)
         return draft
 
     @router.patch("/{draft_id}/recipe", response_model=DraftOut)

@@ -209,8 +209,9 @@ describe("useKhDraftCount", () => {
       { id: "c", status: "working", warnings: [] },
       { id: "d", status: "waiting", warnings: [] },
       { id: "e", status: "ready", warnings: [] },
+      { id: "f", status: "ready", warnings: [{ kind: "read_without_ai", name: "" }] }, // a note, not a hint (D106)
     ] as KhDraft[];
-    expect(bulkApprovable(list).map(draft => draft.id)).toEqual(["a", "e"]);
+    expect(bulkApprovable(list).map(draft => draft.id)).toEqual(["a", "e", "f"]);
   });
 
   test("a draft saved without opening it keeps what was recognized and gets its folder's category", () => {
