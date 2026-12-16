@@ -66,6 +66,7 @@ EXPECTED_ROUTE_PERMISSIONS: dict[Perm, set[str]] = {
         "PUT     /api/households/permissions",
         "GET     /api/kh/ai/providers",  # KH: the AI priority list (D39)
         "PUT     /api/kh/ai/providers/order",  # KH
+        "POST    /api/kh/ai/local-models",  # KH: a local AI's models (D107)
         "GET     /api/kh/notices",  # KH: the bell for update notices
         "POST    /api/kh/notices/read",  # KH
     },
