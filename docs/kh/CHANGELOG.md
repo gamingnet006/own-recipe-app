@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.13] - 2026-12-16
 **Kurz gesagt:**
 - **Wer hat gelesen?** Auf der Prüfseite steht bei jedem Entwurf, welche KI ihn gelesen hat und ob sie im Heimnetz oder im Internet lief.
 - **Lokale KI:** In den KI-Einstellungen gibt es „Lokale KI hinzufügen (z. B. Ollama)“: Adresse, Verbindung prüfen, Modell wählen. Sie wird zuerst gefragt, die anderen bleiben Reserve. Mit echter lokaler KI noch nicht ausprobiert.
@@ -15,8 +15,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
   review page shows "Gelesen von KI im Heimnetz / aus dem Internet: <model>".
 - AI settings (D107): section "Lokale KI hinzufügen" under the Gemini guide. `POST /api/kh/ai/local-models {baseUrl}`
   (group managers) lists the model names at an OpenAI-like address (at most 200, 10 s, 502 with the code `unreachable`
-  and no message, so no second toast, without passing on the other side's text). The chosen model is created through Mealie's provider route with the key `local`,
-  moved to the top of the priority list and tested like the Gemini preset. The old hint "Lokale KI geht grundsätzlich
+  and no message, so no second toast, without passing on the other side's text). The chosen model is created through
+  Mealie's provider route with the key `local`, moved to the top of the priority list and tested like the Gemini preset.
+- "Neu in Kochheft" 1.13: a card on the review page's line for everyone and one on the local AI for admins. The old hint "Lokale KI geht grundsätzlich
   auch" in the list moved into the section.
 
 ## [v1.12] - 2026-12-16

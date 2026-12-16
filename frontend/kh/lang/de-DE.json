@@ -1457,6 +1457,16 @@
           "title": "Alle auf einmal übernehmen",
           "text": "Im Eingang speichert „Alle ohne Hinweise übernehmen“ alle fertigen Entwürfe ohne Hinweis auf einmal, praktisch nach einem großen Import."
         }
+      },
+      "v1-13": {
+        "readby": {
+          "title": "Wer hat gelesen?",
+          "text": "Auf der Prüfseite steht jetzt, welche KI ein Rezept gelesen hat und ob der Text dabei im Heimnetz blieb oder ins Internet ging."
+        },
+        "local": {
+          "title": "Lokale KI einrichten",
+          "text": "Läuft bei euch zu Hause eine KI wie Ollama, richtest du sie unter Gruppe → KI-Anbieter mit „Lokale KI hinzufügen“ ein. @:{'kh.app.name'} fragt sie dann zuerst, die anderen bleiben Reserve. Noch nicht mit echter lokaler KI ausprobiert."
+        }
       }
     },
     "notifications": {

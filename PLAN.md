@@ -419,7 +419,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **Regel-Leser zuerst (D106):** sauber gegliederte Texte ohne KI, „Mit KI neu lesen“ auf der Prüfseite.
 - [x] **Nächtliche Aufgaben warten aufeinander** (Nutzer 15.12.2026, Rest aus dem Audit 2026-11): gemeinsame Nachtsperre in `kh/ops/nightly_job.sh` für USB-Kopie (3:45), Cloud-Backup (3:50) und Auto-Update (4:00); jede wartet außerdem auf ein laufendes Backup (Markierung `.backup-running` von `backup.sh`). Nach 60 Minuten Warten fällt die Aufgabe diese Nacht aus und meldet es. Allergen-Hinweise: seit v1.6 nur Zutatenzeilen und Regeln je Zeile zwischengespeichert; ein Ergebnis-Cache erst ab etwa 5.000 Rezepten, bewusst nicht gebaut.
 
-**Nach v1.12: KI-Herkunft und lokale KI** (Nutzer 16.12.2026)
+**v1.13: KI-Herkunft und lokale KI** (Nutzer 16.12.2026)
 - [x] **Wer hat gelesen? und „Lokale KI hinzufügen“ (D107):** Zeile auf der Prüfseite, Abschnitt in den KI-Einstellungen.
 
 - [x] **Mealie 3.33 übernehmen (Sicherheitsupdate orjson)** (Nutzer 15.12.2026: „alles einmal patchen“). Erledigt mit v1.10.4 (15.12.2026): orjson über meteorjson ersetzt, dompurify, filelock, lxml-html-clean neu, cloudflared 2026.12.0; yt-dlp bleibt draußen (D5).

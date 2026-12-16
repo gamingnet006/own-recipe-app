@@ -1457,6 +1457,16 @@
           "title": "Save them all at once",
           "text": "In the intake, “Save all without hints” saves every finished draft without a hint at once, handy after a big import."
         }
+      },
+      "v1-13": {
+        "readby": {
+          "title": "Who read it?",
+          "text": "The review page now shows which AI read a recipe and whether the text stayed in your home network or went to the internet."
+        },
+        "local": {
+          "title": "Set up a local AI",
+          "text": "If an AI such as Ollama runs in your home, add it under Group → AI providers with \"Add a local AI\". @:{'kh.app.name'} then asks it first; the others stay as reserve. Not yet tried with a real local AI."
+        }
       }
     },
     "notifications": {
