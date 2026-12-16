@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import UUID4
+from pydantic import UUID4, Field
 
 from mealie.schema._mealie import MealieModel
 
@@ -32,3 +32,15 @@ class AiStatusOut(MealieModel):
 
     available: bool
     configured: bool
+
+
+class LocalModelsIn(MealieModel):
+    """The address of a local AI whose models to list (D107); only web addresses."""
+
+    base_url: str = Field(max_length=500, pattern=r"^https?://[^/\s]+")
+
+
+class LocalModelsOut(MealieModel):
+    """The model names the local AI offers."""
+
+    models: list[str]

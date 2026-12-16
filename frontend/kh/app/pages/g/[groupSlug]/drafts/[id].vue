@@ -17,6 +17,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
         @add="approve(true, false, 'steps')"
       />
       <KhDraftNoAi v-if="draft.status === 'ready'" :warnings="draft.warnings" @ai="retry(true)" />
+      <KhDraftReadBy v-if="draft.status === 'ready'" :ai-model="draft.aiModel" :ai-local="draft.aiLocal" />
       <BasePageTitle divider>
         <template #title>
           {{ draftTitle(draft) || $t(sourceKey(draft)) }}

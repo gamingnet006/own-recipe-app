@@ -1,5 +1,5 @@
-"""KH: the AI list's routes under /api/kh/ai (D39): managers read and set the providers' order, every member of the
-group may ask whether any AI is available."""
+"""KH: the AI list's routes under /api/kh/ai (D39): managers read and set the providers' order and list a local AI's
+models (D107), every member of the group may ask whether any AI is available."""
 
 from dataclasses import asdict
 
@@ -7,7 +7,8 @@ from fastapi import HTTPException, status
 
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.ai.chain import candidates
-from mealie.kh.ai.schemas import AiStatusOut, OrderIn, ProviderStateOut
+from mealie.kh.ai.local import LocalAiUnreachable, list_models
+from mealie.kh.ai.schemas import AiStatusOut, LocalModelsIn, LocalModelsOut, OrderIn, ProviderStateOut
 from mealie.kh.ai.state import in_order, load_states, save_state, sync_mealie_roles
 from mealie.routes._base import BaseUserController, controller
 from mealie.routes._base.permissions import Perm, require  # the route declares who may call it (Mealie 3.31)
@@ -57,3 +58,12 @@ class KhAiController(BaseUserController):
         states = load_states(self.session, [p.id for p in providers])
         available = bool(candidates(providers, states, images=False, now=get_utc_now()))
         return AiStatusOut(available=available, configured=bool(providers))
+
+    @router.post("/local-models", response_model=LocalModelsOut, dependencies=[require(Perm.GROUP_MANAGE)])
+    async def local_models(self, data: LocalModelsIn) -> LocalModelsOut:
+        """The models a local AI at the address offers (D107), so setting one up needs no guessed model name. Only
+        the names come back, like Mealie's provider test never passes on what the other side wrote."""
+        try:
+            return LocalModelsOut(models=await list_models(data.base_url))
+        except LocalAiUnreachable:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, ErrorResponse.respond("unreachable")) from None

@@ -129,6 +129,8 @@ Im Gratis-Angebot darf Google eingereichte Texte, Fotos und Screenshots nutzen (
    - Fotos gehen zuerst an Anbieter, deren Test „liest Bilder“ ergab, dann an ungetestete. Standard- und Bildanbieter stellt Kochheft dafür selbst auf den ersten passenden der Liste.
    - **Glocke:** Wer KI-Anbieter verwalten darf, sieht oben neben der Suche eine Glocke mit der Zahl neuer Meldungen, etwa „Gemini: Kontingent aufgebraucht bis 9:00. Ich nehme jetzt Groq.“ Meldungen bleiben 30 Tage. Die übrige Familie sieht nur im Eingang einen Hinweis, wenn gar kein Anbieter frei oder noch keiner eingerichtet ist.
    - **Kostenlose Schlüssel:** Unter der Liste steht ein Infofeld mit diesen Stellen (Stand 29.11.2026). Kostenlose Stufen ändern sich oft; ob ein Modell passt, zeigt **Test Connection**. Jeder weitere Anbieter sieht die Rezepte, die er liest (siehe „Was geht wohin“).
+   - **Lokale KI (D107, ungetestet):** Läuft zu Hause eine KI wie Ollama, richtest du sie in denselben Einstellungen unter „Lokale KI hinzufügen“ ein: Adresse, „Verbindung prüfen“, Modell wählen. Sie kommt an die erste Stelle, die anderen bleiben Reserve. Anleitung: [LOKALE-KI.md](LOKALE-KI.md).
+   - **Wer hat gelesen? (D107):** Auf der Prüfseite steht bei jedem Entwurf, den eine KI gelesen hat, welche es war und ob sie im Heimnetz oder im Internet lief.
 
 | Anbieter, Schlüssel holen | Basis-URL | Gut zu wissen |
 |---|---|---|
@@ -709,6 +711,8 @@ On the free tier Google may use the texts, photos and screenshots handed in (see
    - Photos go first to providers whose test read an image, then to untested ones. For this Cookbook sets the default and image provider to the first fitting one of the list.
    - **Bell:** whoever may manage AI providers sees a bell next to the search with the number of new messages, such as "Gemini: quota used up until 9:00. Now using Groq." Messages are kept 30 days. The rest of the family only sees a hint in the intake when no provider is free at all or none is set up yet.
    - **Free keys:** under the list an info box names these places (as of 2026-11-29). Free tiers change often; **Test Connection** shows whether a model fits. Every further provider sees the recipes it reads (see "What goes where").
+   - **Local AI (D107, untested):** if an AI such as Ollama runs in your home, set it up in the same settings under "Add a local AI": address, "Check connection", pick a model. It goes first, the others stay as the reserve. Guide: [LOKALE-KI.md](LOKALE-KI.md).
+   - **Who read it? (D107):** the review page names the AI that read each draft and whether it ran in your home network or on the internet.
 
 | Provider, get a key | Base URL | Good to know |
 |---|---|---|

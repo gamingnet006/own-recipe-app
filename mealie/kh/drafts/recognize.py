@@ -21,6 +21,7 @@ from mealie.db.db_setup import session_context
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.ai.chain import used_providers
 from mealie.kh.ai.errors import AIUnavailableError
+from mealie.kh.ai.local import stays_home
 from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
@@ -51,6 +52,7 @@ from mealie.lang.providers import Translator
 from mealie.pkgs.safehttp.transport import InvalidDomainError
 from mealie.repos.all_repositories import get_repositories
 from mealie.repos.repository_factory import AllRepositories
+from mealie.schema.group.ai_providers import AIProviderOut
 from mealie.schema.household.household import HouseholdOut
 from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.schema.recipe.recipe_notes import RecipeNote
@@ -147,11 +149,20 @@ def finish(session: Session, draft_id: UUID4, **values: Any) -> None:
     session.commit()
 
 
-def ai_model_used(repos: AllRepositories, *, images: bool) -> str | None:
-    """Name and model of the provider Mealie's AI picks for this draft, as "<name> (<model>)"."""
+def ai_providers_used(repos: AllRepositories, *, images: bool) -> list[AIProviderOut]:
+    """The providers that read the draft: those of the priority list that answered, in order (D39), else the one
+    Mealie's AI picks for it."""
+    answered = used_providers.get() or []
+    if answered:
+        return answered
     ai = OpenAIService(repos)
     provider = ai.image_provider if images else ai.default_provider
-    return f"{provider.name} ({provider.model})" if provider else None
+    return [provider] if provider else []
+
+
+def ai_model_used(repos: AllRepositories, *, images: bool) -> str | None:
+    """Name and model of the providers that read the draft, as "<name> (<model>)", several joined by commas."""
+    return ", ".join(f"{p.name} ({p.model})" for p in ai_providers_used(repos, images=images)) or None
 
 
 def read_by_rules(draft: DraftOut, used_ai: bool) -> bool:
@@ -456,12 +467,12 @@ async def _recognize(
                 retry_at = resume_time(session, draft.group_id, get_utc_now())
                 finish(session, draft_id, status=DraftStatus.waiting, error=code, retry_at=retry_at, recipe=None)
                 return
-            finish(session, draft_id, status=DraftStatus.failed, error=code, recipe=None, ai_model=None)
+            finish(session, draft_id, status=DraftStatus.failed, error=code, recipe=None, ai_model=None, ai_local=None)
             return
-        # the providers of the priority list that answered, in order (D39), else the one Mealie's settings name
         images = draft.source_type == DraftSource.image
-        answered = ", ".join(used_providers.get() or [])
-        ai_model = (answered or ai_model_used(repos, images=images)) if used_ai else None
+        ai_model = ai_model_used(repos, images=images) if used_ai else None
+        readers = ai_providers_used(repos, images=images) if used_ai else []
+        ai_local = await stays_home([reader.base_url for reader in readers])  # D107: did the text stay home?
         finish(
             session,
             draft_id,
@@ -470,6 +481,7 @@ async def _recognize(
             retry_at=None,
             recipe=recognized,
             ai_model=ai_model,
+            ai_local=ai_local,
             warnings=[warning.model_dump(mode="json", by_alias=True) for warning in warnings],
         )
         notify_draft_ready(draft.household_id, recipe.name or "")  # D75: the household's people who asked for it

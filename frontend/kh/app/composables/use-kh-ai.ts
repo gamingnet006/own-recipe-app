@@ -25,6 +25,16 @@ export function moveProvider(ids: string[], index: number, delta: -1 | 1): strin
   return moved;
 }
 
+/** The ids with ID first and the others in their order, e.g. for a local AI asked before the rest (D107). */
+export function firstOrder(ids: string[], id: string): string[] {
+  return [id, ...ids.filter(other => other !== id)];
+}
+
+/** The id of the provider called NAME that was not in the list before (BEFORE), once the list shows it. */
+export function newProvider(providers: KhProviderState[], name: string, before: string[]): string | undefined {
+  return providers.find(provider => provider.name === name && !before.includes(provider.providerId))?.providerId;
+}
+
 /** Whether Mealie's settings page shows the user's own group: its providers are exactly the list's. Mealie's
  * settings do not name their group, and admins can open other groups there too. */
 export function sameProviders(khIds: string[], mealieIds: string[]): boolean {
@@ -84,7 +94,7 @@ export function aiHintKey(status: KhAiStatus | null | undefined): string | null 
   return status.configured ? "kh.ai.unavailable-hint" : "kh.ai.missing-hint";
 }
 
-/** The group's list: loads it, and moves a provider up or down, saving the new order. */
+/** The group's list: loads it, and moves a provider up or down or to the top, saving the new order. */
 export function useKhAiProviders() {
   const api = useKhAiApi();
   const i18n = useI18n();
@@ -95,12 +105,19 @@ export function useKhAiProviders() {
     providers.value = data ?? [];
   }
 
-  async function move(index: number, delta: -1 | 1) {
-    const ids = moveProvider(providers.value.map(p => p.providerId), index, delta);
+  async function save(ids: string[]) {
     providers.value = await saveOrder(api, ids, () => alert.error(i18n.t("kh.ai.order-failed")));
   }
 
-  return { providers, load, move };
+  async function move(index: number, delta: -1 | 1) {
+    await save(moveProvider(providers.value.map(p => p.providerId), index, delta));
+  }
+
+  async function putFirst(id: string) {
+    await save(firstOrder(providers.value.map(p => p.providerId), id));
+  }
+
+  return { providers, load, move, putFirst };
 }
 
 /** Tests the saved providers named in WAITING that have no result yet, each once, so providers made from the Gemini

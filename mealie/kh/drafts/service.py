@@ -290,7 +290,15 @@ class DraftService:
         claim = self.session.execute(
             sa.update(KhDraft)
             .where(KhDraft.id == draft_id, KhDraft.status.in_(again))
-            .values(status=DraftStatus.working, error=None, retry_at=None, recipe=None, ai_model=None, warnings=[])
+            .values(
+                status=DraftStatus.working,
+                error=None,
+                retry_at=None,
+                recipe=None,
+                ai_model=None,
+                ai_local=None,
+                warnings=[],
+            )
         )
         self.session.commit()
         if claim.rowcount == 0:  # type: ignore[attr-defined]

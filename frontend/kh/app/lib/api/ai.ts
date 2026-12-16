@@ -38,4 +38,9 @@ export class KhAiApi extends BaseAPI {
   async status() {
     return await this.requests.get<KhAiStatus>(`${ai}/status`);
   }
+
+  /** The models a local AI at BASE_URL offers (D107); fails (502) when no AI answers there. */
+  async localModels(baseUrl: string) {
+    return await this.requests.post<{ models: string[] }, { baseUrl: string }>(`${ai}/local-models`, { baseUrl });
+  }
 }

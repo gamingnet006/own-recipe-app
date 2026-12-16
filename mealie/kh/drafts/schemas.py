@@ -109,6 +109,7 @@ class DraftOut(MealieModel):
     stage_since: datetime | None = None
     stage_until: datetime | None = None  # the estimated end of the stage, only where it can be predicted
     ai_model: str | None = None
+    ai_local: bool | None = None  # whether the AI that read it is in the home network; unknown for older drafts (D107)
     recipe_id: UUID4 | None = None
     approved_by: UUID4 | None = None
     approved_at: datetime | None = None

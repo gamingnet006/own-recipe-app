@@ -249,7 +249,8 @@ def test_draft_names_every_provider_that_answered(
 
     monkeypatch.setattr(AIRecipeService, "build_recipe", build_recipe)
     draft = post_draft(api_client, unique_user, data={"text": "Testkuchen: 200 g Mehl, 2 Eier."}).json()
-    assert get_draft(api_client, unique_user, draft["id"]).json()["aiModel"] == "A (model-a), B (model-b)"
+    found = get_draft(api_client, unique_user, draft["id"]).json()
+    assert (found["aiModel"], found["aiLocal"]) == ("A (model-a), B (model-b)", False)  # no address: OpenAI (D107)
 
 
 def test_mealies_import_page_names_an_outage(

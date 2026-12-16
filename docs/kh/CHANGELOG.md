@@ -4,6 +4,21 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+**Kurz gesagt:**
+- **Wer hat gelesen?** Auf der Prüfseite steht bei jedem Entwurf, welche KI ihn gelesen hat und ob sie im Heimnetz oder im Internet lief.
+- **Lokale KI:** In den KI-Einstellungen gibt es „Lokale KI hinzufügen (z. B. Ollama)“: Adresse, Verbindung prüfen, Modell wählen. Sie wird zuerst gefragt, die anderen bleiben Reserve. Mit echter lokaler KI noch nicht ausprobiert.
+
+- Drafts (D107): new column `kh_drafts.ai_local` (migration kh0022, nullable). Set when an AI read the draft: true when
+  every provider that answered resolves only to addresses Mealie's fetcher blocks (private, loopback, link-local,
+  CGNAT), false for an internet address or none (OpenAI), empty when a name does not resolve. `DraftOut.aiLocal`; the
+  review page shows "Gelesen von KI im Heimnetz / aus dem Internet: <model>".
+- AI settings (D107): section "Lokale KI hinzufügen" under the Gemini guide. `POST /api/kh/ai/local-models {baseUrl}`
+  (group managers) lists the model names at an OpenAI-like address (at most 200, 10 s, 502 `unreachable` without
+  passing on the other side's text). The chosen model is created through Mealie's provider route with the key `local`,
+  moved to the top of the priority list and tested like the Gemini preset. The old hint "Lokale KI geht grundsätzlich
+  auch" in the list moved into the section.
+
 ## [v1.12] - 2026-12-16
 **Kurz gesagt:**
 - **Rezepte ohne KI:** Gut gegliederte Texte und Video-Beschreibungen (Überschriften, Mengen, kurze Schritte) liest Kochheft jetzt selbst. Das geht schneller und spart das Gemini-Kontingent. Auf der Prüfseite steht dann „Ohne KI gelesen“; „Mit KI neu lesen“ lässt die KI noch einmal ran.

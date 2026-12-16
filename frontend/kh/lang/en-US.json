@@ -190,7 +190,12 @@
       "bulk-text": "{n} drafts without hints are saved as recipes as they were recognized, with the categories of the AI and the Notes folder. Drafts with hints stay in the inbox for a check.",
       "bulk-progress": "{done} of {n} saved …",
       "bulk-done": "{n} recipes saved.",
-      "bulk-some-failed": "{saved} recipes saved, {failed} not – they stay in the inbox."
+      "bulk-some-failed": "{saved} recipes saved, {failed} not – they stay in the inbox.",
+      "read-by": {
+        "local": "Read by AI in your home network: {model}. The text did not go to the internet.",
+        "internet": "Read by AI on the internet: {model}.",
+        "unknown": "Read by AI: {model}."
+      }
     },
     "theme": {
       "title": "Appearance",
@@ -302,6 +307,20 @@
         "test": "Tap \"Create\". @:{'kh.app.name'} then tests the new providers itself; after a few seconds the list shows whether they work and read photos. If it shows an error, the key is usually wrong: tap the pencil icon next to the provider, paste the key again and tap \"Update\".",
         "mistakes": "Common mistakes: when pasting the key, no space may come before or after it. The Model field takes the ID such as \"gemini-3.5-flash-lite\", not the name \"Gemini 3.5 Flash Lite\" from Google; the preset fills it in correctly.",
         "also-reserve": "Also add {name} (same key, its own daily quota)"
+      },
+      "local": {
+        "title": "Add a local AI (e.g. Ollama)",
+        "intro": "If an AI such as Ollama or LM Studio runs in your home, @:{'kh.app.name'} asks it first. Recipes then stay in your home network; the other AIs only step in when it does not answer. Not yet tried with a real local AI.",
+        "guide": "Guide: setting up Ollama",
+        "address": "Address",
+        "address-hint": "Ollama on this machine: leave as is. On another machine: its name or IP instead of host.docker.internal.",
+        "check": "Check connection",
+        "model": "Model",
+        "photos": "It reads photos only if the model understands images; otherwise the next AI in the list does.",
+        "add": "Add and ask it first",
+        "name": "Local AI",
+        "unreachable": "No AI answers at this address. Is Ollama running, and open to the home network (OLLAMA_HOST=0.0.0.0)? The address usually ends in /v1.",
+        "no-models": "The AI answers but has no model yet. Download one, e.g. with \"ollama pull\", and check again."
       }
     },
     "notices": {
@@ -859,9 +878,7 @@
         "whisper": "Audio and video",
         "voice": "Voice commands",
         "season": "Season"
-      },
-      "local-ai": "Local AI (e.g. Ollama) works in principle too – see the guide. Untested.",
-      "local-ai-link": "Guide"
+      }
     },
     "account-delete": {
       "admin-heir": "Recipes and lists go to:",

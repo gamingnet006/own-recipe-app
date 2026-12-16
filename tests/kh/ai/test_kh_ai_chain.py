@@ -64,7 +64,7 @@ async def test_second_answers_when_first_has_no_quota(unique_user: TestUser, pro
     assert a.status == "quota"
     assert before + timedelta(minutes=59) < a.paused_until < get_utc_now() + timedelta(minutes=61)
     assert notices(unique_user) == [("ai_quota", "A", "B")]
-    assert used_providers.get() == ["B (model-b)"]
+    assert [provider.name for provider in used_providers.get() or []] == ["B"]
 
 
 @pytest.mark.asyncio

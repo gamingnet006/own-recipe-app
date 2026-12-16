@@ -52,6 +52,7 @@ class KhDraft(SqlAlchemyBase, BaseMixins):
     stage_since: Mapped[datetime | None] = mapped_column(NaiveDateTime)
     stage_until: Mapped[datetime | None] = mapped_column(NaiveDateTime)
     ai_model: Mapped[str | None] = mapped_column(sa.String)
+    ai_local: Mapped[bool | None] = mapped_column(sa.Boolean)  # the AI that read it is in the home network (D107)
 
     recipe_id: Mapped[GUID | None] = mapped_column(
         GUID, sa.ForeignKey("recipes.id", ondelete="CASCADE"), unique=True, index=True

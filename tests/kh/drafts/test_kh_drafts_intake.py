@@ -264,17 +264,24 @@ def test_other_household_and_group_see_nothing(
     assert get_draft(api_client, g2_user, draft_id).status_code == 404
 
 
-def test_ai_model_is_recorded(api_client: TestClient, unique_user: TestUser, fake_ai):
+@pytest.mark.parametrize(
+    ("base_url", "local"),
+    [(None, False), ("http://127.0.0.1:11434/v1", True)],  # OpenAI itself, a local AI (D107)
+)
+def test_ai_model_is_recorded(
+    api_client: TestClient, unique_user: TestUser, fake_ai, base_url: str | None, local: bool
+):
     fake_ai("recipe.json")
     provider = unique_user.repos.group_ai_providers.create(
-        AIProviderCreate(name="Testanbieter", model="test-model", api_key="test-key")
+        AIProviderCreate(name="Testanbieter", model="test-model", api_key="test-key", base_url=base_url)
     )
     settings_url = "/api/groups/ai-providers/settings"
     choose = {"defaultProviderId": str(provider.id), "audioProviderId": None, "imageProviderId": None}
     assert api_client.put(settings_url, json=choose, headers=unique_user.token).status_code == 200
     try:
         draft_id = post_draft(api_client, unique_user, data={"text": TEXT}).json()["id"]
-        assert get_draft(api_client, unique_user, draft_id).json()["aiModel"] == "Testanbieter (test-model)"
+        draft = get_draft(api_client, unique_user, draft_id).json()
+        assert (draft["aiModel"], draft["aiLocal"]) == ("Testanbieter (test-model)", local)
     finally:
         reset = {"defaultProviderId": None, "audioProviderId": None, "imageProviderId": None}
         api_client.put(settings_url, json=reset, headers=unique_user.token)

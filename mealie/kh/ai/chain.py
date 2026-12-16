@@ -31,9 +31,9 @@ NOTICE_FOR: dict[str, NoticeKind] = {
 # An outage runs from "no AI reachable" to the next "ready again", so each outage gets one notice
 OUTAGE_MARKS: tuple[NoticeKind, ...] = ("ai_none", "ai_ready")
 
-# "<name> (<model>)" of each provider that answered, in order, e.g. for a draft's AI model; collected into a list the
-# caller sets (recognize), nothing without one
-used_providers: ContextVar[list[str] | None] = ContextVar("kh_used_providers", default=None)
+# Each provider that answered, in order, e.g. for a draft's AI model and whether it stayed home (D107); collected into
+# a list the caller sets (recognize), nothing without one
+used_providers: ContextVar[list[AIProviderOut] | None] = ContextVar("kh_used_providers", default=None)
 
 
 def fits(state: ProviderState, *, images: bool) -> bool:
@@ -160,7 +160,6 @@ def record_answer(repos: AllRepositories, provider: AIProviderOut, state: Provid
 
 def note_answer(provider: AIProviderOut) -> None:
     """Adds the provider that answered to the request's list of them, once, if the caller keeps one."""
-    names = used_providers.get()
-    name = f"{provider.name} ({provider.model})"
-    if names is not None and name not in names:
-        names.append(name)
+    answered = used_providers.get()
+    if answered is not None and provider.id not in {p.id for p in answered}:
+        answered.append(provider)

@@ -190,7 +190,12 @@
       "bulk-text": "{n} Entwürfe ohne Hinweise werden als Rezepte gespeichert, so wie sie erkannt wurden, mit den Kategorien der KI und des Notizen-Ordners. Entwürfe mit Hinweisen bleiben zum Prüfen im Eingang.",
       "bulk-progress": "{done} von {n} gespeichert …",
       "bulk-done": "{n} Rezepte gespeichert.",
-      "bulk-some-failed": "{saved} Rezepte gespeichert, {failed} nicht – sie bleiben im Eingang."
+      "bulk-some-failed": "{saved} Rezepte gespeichert, {failed} nicht – sie bleiben im Eingang.",
+      "read-by": {
+        "local": "Gelesen von KI im Heimnetz: {model}. Der Text ging nicht ins Internet.",
+        "internet": "Gelesen von KI aus dem Internet: {model}.",
+        "unknown": "Gelesen von KI: {model}."
+      }
     },
     "theme": {
       "title": "Darstellung",
@@ -302,6 +307,20 @@
         "test": "Auf „Erstellen“ tippen. Kochheft prüft die neuen Anbieter dann selbst; nach ein paar Sekunden steht in der Liste, ob sie gehen und Fotos lesen. Steht dort ein Fehler, stimmt meist der Schlüssel nicht: beim Anbieter auf das Stift-Symbol tippen, den Schlüssel neu einfügen und „Aktualisieren“ tippen.",
         "mistakes": "Häufige Fehler: Beim Einfügen des Schlüssels darf kein Leerzeichen davor oder dahinter stehen. Ins Feld Modell gehört die Kennung wie „gemini-3.5-flash-lite“, nicht der Name „Gemini 3.5 Flash Lite“ aus Google; die Vorlage trägt das schon richtig ein.",
         "also-reserve": "{name} gleich mit anlegen (gleicher Schlüssel, eigenes Tageskontingent)"
+      },
+      "local": {
+        "title": "Lokale KI hinzufügen (z. B. Ollama)",
+        "intro": "Läuft bei dir zu Hause eine KI wie Ollama oder LM Studio, fragt @:{'kh.app.name'} sie zuerst. Rezepte bleiben dann im Heimnetz; die anderen KIs springen nur ein, wenn sie nicht antwortet. Noch nicht mit echter lokaler KI ausprobiert.",
+        "guide": "Anleitung: Ollama einrichten",
+        "address": "Adresse",
+        "address-hint": "Ollama auf diesem Rechner: so lassen. Auf einem anderen Rechner: dessen Name oder IP statt host.docker.internal.",
+        "check": "Verbindung prüfen",
+        "model": "Modell",
+        "photos": "Fotos liest sie nur, wenn das Modell Bilder versteht; sonst übernimmt das die nächste KI der Liste.",
+        "add": "Hinzufügen und zuerst fragen",
+        "name": "Lokale KI",
+        "unreachable": "Unter dieser Adresse antwortet keine KI. Läuft Ollama, und ist es fürs Heimnetz freigegeben (OLLAMA_HOST=0.0.0.0)? Die Adresse endet meist auf /v1.",
+        "no-models": "Die KI antwortet, hat aber noch kein Modell. Lade eins, z. B. mit „ollama pull“, und prüfe noch einmal."
       }
     },
     "notices": {
@@ -859,9 +878,7 @@
         "whisper": "Audio und Video",
         "voice": "Sprachbefehle",
         "season": "Die Saison"
-      },
-      "local-ai": "Lokale KI (z. B. Ollama) geht grundsätzlich auch – siehe Anleitung. Ungetestet.",
-      "local-ai-link": "Anleitung"
+      }
     },
     "account-delete": {
       "admin-heir": "Rezepte und Listen übernimmt:",

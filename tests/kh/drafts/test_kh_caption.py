@@ -196,7 +196,7 @@ def test_a_clean_text_draft_is_read_without_asking_the_ai(api_client: TestClient
     calls = fake_ai("recipe.json")
     response = post_draft(api_client, unique_user, data={"text": GERMAN})
     draft = get_draft(api_client, unique_user, response.json()["id"]).json()
-    assert (draft["status"], draft["aiModel"], calls) == ("ready", None, [])
+    assert (draft["status"], draft["aiModel"], draft["aiLocal"], calls) == ("ready", None, None, [])
     assert draft["recipe"]["name"] == "KÄSE-SCHINKEN-NUDELN"
     assert draft["recipe"]["recipeIngredient"][0]["quantity"] == 250  # the amount reading of D39 ran afterwards
     assert "read_without_ai" not in kinds(draft)  # no AI is set up, so there is nothing to read it again with

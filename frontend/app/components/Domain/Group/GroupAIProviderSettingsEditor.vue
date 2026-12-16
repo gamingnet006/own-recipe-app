@@ -24,7 +24,7 @@
     </v-alert>
 
     <!-- KH: step-by-step guide for a first provider, open while the list is empty -->
-    <KhAiSetupGuide v-if="khList" :start-open="!khProviders.length" @preset="openPreset" />
+    <KhAiSetupGuide v-if="khList" :start-open="!khProviders.length" @preset="openPreset" @local="addLocal" />
 
     <v-row class="mb-4">
       <v-col cols="12">
@@ -118,7 +118,7 @@
 import type { AIProviderCreate, AIProviderUpdate } from "~/lib/api/types/group";
 import type { AIProviderSettingsOut } from "~/lib/api/types/user";
 import { useAIProviders } from "~/composables/use-ai-providers";
-import { testWaiting } from "~~/kh/app/composables/use-kh-ai"; // KH: D39 guide
+import { newProvider, testWaiting } from "~~/kh/app/composables/use-kh-ai"; // KH: D39 guide, D107 local AI
 import type { ProviderPreset } from "~~/kh/app/lib/free-ai-keys"; // KH: D39 guide
 
 const providerSettings = defineModel<AIProviderSettingsOut>({ required: true });
@@ -143,11 +143,11 @@ const noDefaultProviderWarning = computed(
 
 // KH: the own group's priority list (D39), reloaded whenever the page loads the settings anew, not for this editor's
 // own changes; shown only when its providers are the page's, since admins may open other groups here too
-const { providers: khProviders, load: loadKhProviders, move: moveKhProvider } = useKhAiProviders();
+const { providers: khProviders, load: loadKhProviders, move: moveKhProvider, putFirst: putKhFirst } = useKhAiProviders();
 const khList = computed(() => sameProviders(khProviders.value.map(p => p.providerId), local.providers.map(p => p.id)));
 watch(providerSettings, (settings) => { if (khRefresh.isRefresh(settings)) loadKhProviders(); }, { immediate: true });
 
-defineEmits<{
+const emit = defineEmits<{ // KH: named, the local AI is made from the script (D107)
   (e: "create", data: AIProviderCreate): void;
   (e: "update", id: string, data: AIProviderUpdate): void;
   (e: "delete", id: string): void;
@@ -168,7 +168,20 @@ function openPreset(preset: ProviderPreset) {
   dialogOpen.value = true;
 }
 const { testSavedOne: khTestSaved } = useAIProviders();
+// KH: a local AI from the guide (D107) is made through the page like the preset, goes first once it shows up, then is
+// tested like the preset's providers
+const khLocal = ref<{ name: string; before: string[] }>();
+function addLocal(provider: AIProviderCreate) {
+  khLocal.value = { name: provider.name, before: khProviders.value.map(p => p.providerId) };
+  khWaiting.add(provider.name);
+  emit("create", provider);
+}
 watch(khProviders, async (list) => {
+  const local = khLocal.value && newProvider(list, khLocal.value.name, khLocal.value.before);
+  if (local) {
+    khLocal.value = undefined;
+    return putKhFirst(local); // the new order comes back to this watch, which then tests it
+  }
   if (await testWaiting(list, khWaiting, khTestSaved)) loadKhProviders();
 });
 

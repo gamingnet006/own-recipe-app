@@ -1,7 +1,7 @@
 // KH: tests for the AI list in the settings (D39): moving a provider up or down, when the own list shows instead of
 // Mealie's, the words for each state, and the free keys with their date.
 import { expect, test, vi } from "vitest";
-import { aiHintKey, moveProvider, refreshWatch, sameProviders, saveOrder, statusLabel, testWaiting } from "../composables/use-kh-ai";
+import { aiHintKey, firstOrder, moveProvider, newProvider, refreshWatch, sameProviders, saveOrder, statusLabel, testWaiting } from "../composables/use-kh-ai";
 import type { KhProviderState } from "../lib/api/ai";
 import { FREE_AI_KEYS, FREE_AI_KEYS_DATE, freePlace, GEMINI_MODELS, GEMINI_PRESET, setUpPlaces } from "../lib/free-ai-keys";
 import de from "../../lang/de-DE.json";
@@ -155,4 +155,16 @@ test("providers made from the preset are tested once, untested ones only", async
   expect([...waiting]).toEqual(["Gemini Reserve"]);
   expect(await testWaiting(list, waiting, test)).toBe(false);
   expect(test).toHaveBeenCalledTimes(1);
+});
+
+test("a local AI goes first, the others keep their order (D107)", () => {
+  expect(firstOrder(["a", "b", "c"], "c")).toEqual(["c", "a", "b"]);
+  expect(firstOrder(["a", "b"], "a")).toEqual(["a", "b"]);
+});
+
+test("the new provider is found by name, not an older one of the same name (D107)", () => {
+  const listed = (id: string, name: string) => ({ providerId: id, name } as KhProviderState);
+  const list = [listed("old", "Lokale KI"), listed("g", "Gemini")];
+  expect(newProvider(list, "Lokale KI", ["old", "g"])).toBeUndefined();
+  expect(newProvider([...list, listed("new", "Lokale KI")], "Lokale KI", ["old", "g"])).toBe("new");
 });
