@@ -92,7 +92,8 @@ def test_route_says_unreachable(api_client: TestClient, unique_user: TestUser, m
 
     monkeypatch.setattr("mealie.kh.ai.routes.list_models", down)
     response = api_client.post(LOCAL_MODELS, json={"baseUrl": OLLAMA}, headers=unique_user.token)
-    assert (response.status_code, response.json()["detail"]["message"]) == (502, "unreachable")
+    # A code without a message: the frontend would show a message as a second, raw toast
+    assert (response.status_code, response.json()["detail"]) == (502, {"code": "unreachable"})
 
 
 def test_route_takes_only_web_addresses(api_client: TestClient, unique_user: TestUser):

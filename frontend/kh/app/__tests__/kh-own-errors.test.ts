@@ -1,5 +1,6 @@
-// KH: the drafts and first-steps calls show their own error text, so they ask Mealie's axios plugin for no second toast.
+// KH: the drafts, first-steps and local AI calls show their own error text, so they ask Mealie's axios plugin for no second toast.
 import { expect, test, vi } from "vitest";
+import { KhAiApi } from "../lib/api/ai";
 import { KhDraftsApi } from "../lib/api/drafts";
 import { KhOnboardingApi } from "../lib/api/onboarding";
 
@@ -19,5 +20,11 @@ test("approve and edit of a draft suppress the generic toast", async () => {
 test("first-steps calls suppress the generic toast", async () => {
   const { call, requests } = fakeRequests();
   await new KhOnboardingApi(requests as never).setPassword("long-enough");
+  expect((call.mock.calls[0] as unknown[]).at(-1)).toEqual({ suppressAlert: true });
+});
+
+test("checking a local AI suppresses the generic toast", async () => {
+  const { call, requests } = fakeRequests();
+  await new KhAiApi(requests as never).localModels("http://ollama:11434/v1");
   expect((call.mock.calls[0] as unknown[]).at(-1)).toEqual({ suppressAlert: true });
 });

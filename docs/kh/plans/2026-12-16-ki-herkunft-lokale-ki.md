@@ -27,7 +27,7 @@ Code (grün).
 
 - `POST /api/kh/ai/local-models` mit `{baseUrl}` antwortet `{models: [...]}`; nur wer die Gruppe verwaltet.
   - 422 bei einer Adresse ohne http(s) oder länger als 500 Zeichen.
-  - 502 `unreachable`, wenn die KI nicht antwortet.
+  - 502 mit dem Code `unreachable` (ohne Text, sonst zeigt Mealie ihn zusätzlich als Meldung), wenn die KI nicht antwortet.
 - Tests: Modelle kommen zurück (list_models ersetzt), 502, 422, 403 für ein Konto ohne Verwaltungsrecht.
 
 ## 3. Frontend

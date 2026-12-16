@@ -1,6 +1,7 @@
 // KH: the AI list's API (D39) as a Mealie API class: the providers' order and state for managers, and whether any
 // AI is available for everyone. The types are written by hand like the drafts' (mealie/kh/ai/schemas.py).
 import { BaseAPI } from "~/lib/api/base/base-clients";
+import { OWN_ERRORS } from "./own-errors";
 
 const ai = "/api/kh/ai";
 
@@ -41,6 +42,11 @@ export class KhAiApi extends BaseAPI {
 
   /** The models a local AI at BASE_URL offers (D107); fails (502) when no AI answers there. */
   async localModels(baseUrl: string) {
-    return await this.requests.post<{ models: string[] }, { baseUrl: string }>(`${ai}/local-models`, { baseUrl });
+    // The setup section shows its own text when no AI answers
+    return await this.requests.post<{ models: string[] }, { baseUrl: string }>(
+      `${ai}/local-models`,
+      { baseUrl },
+      OWN_ERRORS,
+    );
   }
 }

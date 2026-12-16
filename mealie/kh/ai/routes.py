@@ -66,4 +66,5 @@ class KhAiController(BaseUserController):
         try:
             return LocalModelsOut(models=await list_models(data.base_url))
         except LocalAiUnreachable:
-            raise HTTPException(status.HTTP_502_BAD_GATEWAY, ErrorResponse.respond("unreachable")) from None
+            # A code, no message: the setup section shows its own text, a message would also pop up as a toast
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail={"code": "unreachable"}) from None

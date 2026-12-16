@@ -14,8 +14,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
   CGNAT), false for an internet address or none (OpenAI), empty when a name does not resolve. `DraftOut.aiLocal`; the
   review page shows "Gelesen von KI im Heimnetz / aus dem Internet: <model>".
 - AI settings (D107): section "Lokale KI hinzufügen" under the Gemini guide. `POST /api/kh/ai/local-models {baseUrl}`
-  (group managers) lists the model names at an OpenAI-like address (at most 200, 10 s, 502 `unreachable` without
-  passing on the other side's text). The chosen model is created through Mealie's provider route with the key `local`,
+  (group managers) lists the model names at an OpenAI-like address (at most 200, 10 s, 502 with the code `unreachable`
+  and no message, so no second toast, without passing on the other side's text). The chosen model is created through Mealie's provider route with the key `local`,
   moved to the top of the priority list and tested like the Gemini preset. The old hint "Lokale KI geht grundsätzlich
   auch" in the list moved into the section.
 
