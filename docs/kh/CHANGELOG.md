@@ -17,8 +17,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
   (group managers) lists the model names at an OpenAI-like address (at most 200, 10 s, 502 with the code `unreachable`
   and no message, so no second toast, without passing on the other side's text). The chosen model is created through
   Mealie's provider route with the key `local`, moved to the top of the priority list and tested like the Gemini preset.
-- "Neu in Kochheft" 1.13: a card on the review page's line for everyone and one on the local AI for admins. The old hint "Lokale KI geht grundsätzlich
-  auch" in the list moved into the section.
+  The old hint "Lokale KI geht grundsätzlich auch" in the list moved into the section.
+- "Neu in Kochheft" 1.13: a card on the review page's reader line for everyone and one on the local AI for admins.
+- Build and CI (D108): base and test images (node, python, alpine, postgres, test-openldap) come from mirror.gcr.io,
+  Google's copy of Docker Hub, with the same sha256 digests; `setup-buildx` uses the runner's Docker
+  (`driver: docker`) instead of pulling BuildKit. On release day Docker Hub refused GitHub's shared runners (429).
+  On a server, the backup service's Alpine base image now also comes from mirror.gcr.io.
 
 ## [v1.12] - 2026-12-16
 **Kurz gesagt:**

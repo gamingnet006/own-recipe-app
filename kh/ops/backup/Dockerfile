@@ -1,7 +1,7 @@
 # KH: small backup container (D21): cron, curl for Mealie's API, unzip to verify archives,
 # age to encrypt the copies on a removable drive (backup_copy.sh, D32).
-# KH: digest pinned like docker/Dockerfile (alpine:3.22)
-FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+# KH: digest pinned like docker/Dockerfile (alpine:3.22), from mirror.gcr.io like there (D108)
+FROM mirror.gcr.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 
 # the pinned base keeps its packages of release day: upgrade them to Alpine's security fixes (OpenSSL, zlib, busybox)
 RUN apk upgrade --no-cache && apk add --no-cache curl unzip tzdata age
