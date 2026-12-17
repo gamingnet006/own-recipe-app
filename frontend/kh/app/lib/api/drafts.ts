@@ -26,7 +26,8 @@ export interface KhDraftWarning {
     | "units_converted"
     | "no_steps"
     | "servings_guessed"
-    | "read_without_ai"; // D106: a note, the caption reader read it and an AI could read it again
+    | "read_without_ai" // D106: a note, the caption reader read it and an AI could read it again
+    | "several_dishes"; // D110: one dish of a source with several; name is how many
   name: string;
   recipeSlug: string | null;
   draftId: string | null;

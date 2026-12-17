@@ -96,6 +96,12 @@ def test_an_english_caption_is_read():
     assert recipe.recipe_servings == 4
 
 
+@pytest.mark.parametrize("line", ["Für 1 Portion", "für 1 Person", "Für 2 Personen", "Serves 1"])
+def test_singular_servings_are_read_too(line: str):
+    recipe = parse_caption(f"Porridge\n{line}\nZutaten:\n- 50 g Haferflocken\n- 150 ml Milch\nZubereitung:\n1. Kochen.")
+    assert recipe and recipe.recipe_servings == float(line.split()[1])
+
+
 def test_sub_headings_become_ingredient_section_titles():
     recipe = parse_caption(SECTIONS)
     assert recipe

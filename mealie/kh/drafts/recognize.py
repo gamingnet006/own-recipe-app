@@ -26,6 +26,7 @@ from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
 from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption
+from mealie.kh.drafts.dishes import SPLIT_HINT, ask_dishes, capped, is_split, split_by_rules, split_draft
 from mealie.kh.drafts.duplicates import candidates, find_duplicates
 from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
@@ -189,6 +190,30 @@ async def read_page_recipe(url: str, repos: AllRepositories, translator: Transla
     return await finalize_scraped_recipe(recipe, translator) if recipe else None
 
 
+def same_language(text: str) -> bool:
+    """Whether TEXT needs no translation: no recipe language is set, or the text is already in it."""
+    language = get_kh_settings().recipe_language or None
+    return not language or caption_language(text) == language
+
+
+def rule_recipe(text: str, rules_first: bool) -> RecipeDraft | None:
+    """TEXT read without AI, or None: Kochheft's own export format (D62), or a clean caption (D106) when RULES_FIRST and
+    no translation is wanted; prose, spoken words and anything less clean go to the AI."""
+    own = parse_kochheft_text(text)
+    if own:
+        return own
+    return read_clean_caption(text) if rules_first and same_language(text) and not has_sound(text) else None
+
+
+async def dish_texts(text: str, repos: AllRepositories, *, rules_first: bool) -> list[str]:
+    """The texts of the separate dishes in TEXT (D110), [] for one dish: repeated blocks by rule, else the AI's answer
+    when the text goes to the AI anyway."""
+    parts = split_by_rules(text)
+    if not parts and not rule_recipe(text, rules_first):
+        parts = await ask_dishes(text, OpenAIService(repos))
+    return capped(parts, get_kh_settings().draft_max_dishes) if parts else []
+
+
 async def build(
     draft: DraftOut,
     ai: AIRecipeService,
@@ -218,19 +243,13 @@ async def build(
             raise NoRecipeDataError() from ex  # no recipe data on the page and no AI to read it
     on_stage(DraftStage.recipe)
     if draft.source_type == DraftSource.text:
-        # Kochheft's own export format (D62) needs no AI; a structured description (headings, amounts, steps) is the
-        # fallback when the AI is not set up or cannot answer
+        # Kochheft's own export format and a clean caption need no AI; a structured description (headings, amounts,
+        # steps) is the fallback when the AI is not set up or cannot answer
         text = draft.source_text or ""
-        # read without AI only when no translation is wanted, or the caption already is in the recipe language
-        same_language = not language or caption_language(text) == language
-        own = parse_kochheft_text(text)
-        if own:
-            return await finalize_scraped_recipe(own, translator), False
-        # D106: a clean caption needs no AI; prose, spoken words and anything less clean go to the AI first
-        clean = read_clean_caption(text) if rules_first and same_language and not has_sound(text) else None
-        if clean:
-            return await finalize_scraped_recipe(clean, translator), False
-        fallback = parse_caption(text) if same_language else None  # stands in when no AI answers
+        found = rule_recipe(text, rules_first)
+        if found:
+            return await finalize_scraped_recipe(found, translator), False
+        fallback = parse_caption(text) if same_language(text) else None  # stands in when no AI answers
         try:
             return await ai.build_recipe(
                 content=draft.source_text, translate_language=language, on_progress=on_progress
@@ -404,19 +423,22 @@ async def recognize(
     """Runs after the response: recognizes a working draft (when a slot is free) and stores the result as ready,
     with hints on possible duplicates, or the reason as failed. WITH_AI asks the AI before the rules (D106)."""
     async with recognition_slot(draft_id):
-        await _recognize(draft_id, user=user, household=household, translator=translator, with_ai=with_ai)
+        others = await _recognize(draft_id, user=user, household=household, translator=translator, with_ai=with_ai)
+    for other in others:  # the other dishes of the same source (D110), one after the other, each in its own slot
+        await recognize(other, user=user, household=household, translator=translator)
 
 
 async def _recognize(
     draft_id: UUID4, *, user: PrivateUser, household: HouseholdOut, translator: Translator, with_ai: bool
-) -> None:
-    """The recognition itself, run inside a slot."""
+) -> list[UUID4]:
+    """The recognition itself, run inside a slot. Returns the drafts split off for the other dishes of the source."""
     with session_context() as session:
         repos = get_repositories(session, group_id=user.group_id, household_id=user.household_id)
         draft = drafts_repo(session, user.group_id, user.household_id).get_one(draft_id)
         if draft is None or draft.status != DraftStatus.working:
-            return
+            return []
         ai = AIRecipeService(repos, user, household, translator=translator)
+        others: list[UUID4] = []
         used_providers.set([])  # the priority list notes each provider that answers (D39)
         from_video = False
         pin_link = None  # the pin's own link, when the pin led to its recipe page
@@ -428,6 +450,10 @@ async def _recognize(
                 draft = await video_to_text(draft, session)
                 from_video = True
                 pin_link = before if draft.source_url != before else None
+            if draft.source_type == DraftSource.text and draft.source_text and not is_split(draft):
+                dishes = await dish_texts(draft.source_text, repos, rules_first=not with_ai)
+                if dishes:
+                    draft, others = split_draft(session, draft, dishes)
             stage = partial(set_stage, session, draft_id)
             recipe, used_ai = await build(
                 draft, ai, repos, translator, heartbeat(session, draft_id), stage, rules_first=not with_ai
@@ -447,7 +473,10 @@ async def _recognize(
             recognized = recipe.model_dump(mode="json", by_alias=True)
             found = DraftAmounts(extras=amounts.extras, step_amounts=amounts.links)
             recognized["khAmounts"] = found.model_dump(mode="json", by_alias=True)
-            warnings = find_duplicates(recognized, draft.source_url, candidates(repos, draft_id), get_kh_settings())
+            # the dishes of one source share its link, so only title and ingredients tell a duplicate (D110)
+            link = None if is_split(draft) else draft.source_url
+            warnings = [warning for warning in draft.warnings if warning.kind == SPLIT_HINT]
+            warnings += find_duplicates(recognized, link, candidates(repos, draft_id), get_kh_settings())
             source = draft.source_text if draft.source_type == DraftSource.text else None
             warnings += plausibility_warnings(recipe, amounts, source)  # what looks wrong (D39)
             if not any(step.text.strip() for step in recipe.recipe_instructions or []):
@@ -466,9 +495,9 @@ async def _recognize(
             if code in WAIT_CODES:  # D98: no quota left anywhere, so it goes on by itself once a provider is free
                 retry_at = resume_time(session, draft.group_id, get_utc_now())
                 finish(session, draft_id, status=DraftStatus.waiting, error=code, retry_at=retry_at, recipe=None)
-                return
+                return others
             finish(session, draft_id, status=DraftStatus.failed, error=code, recipe=None, ai_model=None, ai_local=None)
-            return
+            return others
         images = draft.source_type == DraftSource.image
         ai_model = ai_model_used(repos, images=images) if used_ai else None
         readers = ai_providers_used(repos, images=images) if used_ai else []
@@ -485,6 +514,7 @@ async def _recognize(
             warnings=[warning.model_dump(mode="json", by_alias=True) for warning in warnings],
         )
         notify_draft_ready(draft.household_id, recipe.name or "")  # D75: the household's people who asked for it
+        return others
 
 
 async def recognize_all(

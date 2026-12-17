@@ -35,6 +35,7 @@ def test_never_more_recognitions_than_the_limit_and_all_finish(limit_one, monkey
         await asyncio.sleep(0.05)
         running -= 1
         done.append(draft_id)
+        return []  # no other dishes split off (D110)
 
     monkeypatch.setattr(recognize, "_recognize", fake)
     asyncio.run(run_two(fake))
@@ -48,6 +49,7 @@ def test_a_failing_recognition_frees_its_slot(limit_one, monkeypatch):
         if draft_id == 1:
             raise RuntimeError("boom")
         done.append(draft_id)
+        return []
 
     monkeypatch.setattr(recognize, "_recognize", fake)
 
@@ -83,6 +85,7 @@ def test_a_queued_draft_is_refreshed_so_it_is_not_interrupted(limit_one, session
     async def fake(draft_id, **kwargs):
         session.expire_all()
         seen.append(session.get(KhDraft, draft_id).update_at)
+        return []
 
     monkeypatch.setattr(recognize, "_recognize", fake)
 

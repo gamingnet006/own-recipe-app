@@ -18,6 +18,10 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       />
       <KhDraftNoAi v-if="draft.status === 'ready'" :warnings="draft.warnings" @ai="retry(true)" />
       <KhDraftReadBy v-if="draft.status === 'ready'" :ai-model="draft.aiModel" :ai-local="draft.aiLocal" />
+      <!-- D110: one dish of a source with several; the others wait as drafts of their own -->
+      <v-alert v-if="dishes" type="info" variant="tonal" density="compact" class="mb-3">
+        {{ $t("kh.drafts.several-dishes", { n: dishes }) }}
+      </v-alert>
       <BasePageTitle divider>
         <template #title>
           {{ draftTitle(draft) || $t(sourceKey(draft)) }}
@@ -202,10 +206,11 @@ const { $globals } = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
 const review = ref<{ jump: (target: KhJump) => void } | null>(null);
-// the banners above show these two
+// the banners above show these three
 const listedWarnings = computed(
-  () => draft.value?.warnings.filter(warning => !["no_steps", "read_without_ai"].includes(warning.kind)) ?? [],
+  () => draft.value?.warnings.filter(warning => !["no_steps", "read_without_ai", "several_dishes"].includes(warning.kind)) ?? [],
 );
+const dishes = computed(() => draft.value?.warnings.find(warning => warning.kind === "several_dishes")?.name);
 const display = useDisplay();
 const api = useKhDraftsApi();
 

@@ -210,10 +210,13 @@ export function recipeChanges(recipe: RecipeOut | null): KhRecipeChanges {
   };
 }
 
+// notes, no hints: "read without AI" (D106) and "one dish of several" (D110)
+const NOTE_KINDS = ["read_without_ai", "several_dishes"];
+
 /** The drafts "Alle ohne Hinweise übernehmen" saves: ready for review and without any hint (no possible double, nothing
- * that looks wrong), so there is nothing a person would have to decide. "Read without AI" is a note, no hint (D106). */
+ * that looks wrong), so there is nothing a person would have to decide. */
 export function bulkApprovable(list: KhDraft[]): KhDraft[] {
-  return list.filter(draft => draft.status === "ready" && draft.warnings.every(w => w.kind === "read_without_ai"));
+  return list.filter(draft => draft.status === "ready" && draft.warnings.every(w => NOTE_KINDS.includes(w.kind)));
 }
 
 /** What a draft is saved with when nobody opened it: what the review starts with (the recognized values and the

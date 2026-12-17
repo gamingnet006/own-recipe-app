@@ -11,6 +11,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Aufgeräumt:** Die alten „Neu in Kochheft“-Karten bis 1.12 sind aus der App verschwunden; sie stehen weiter hier im Changelog.
 - **Größere Schrift beim Kochen:** Unter Einstellungen → Schrift im Kochmodus wählst du für jedes Gerät Normal, Groß oder Sehr groß.
 - **Kochbuch für die Druckerei:** Im Kochbuch-Editor macht das Häkchen „Für die Druckerei“ das PDF mit 3 mm Beschnitt und Schnittmarken.
+- **Mehrere Rezepte aus einem Link:** Zeigt ein Video oder Text mehrere Gerichte, wird jedes ein eigener Entwurf.
+- **Repariert:** „Für 1 Portion“ und „für 1 Person“ werden jetzt als Portionen erkannt.
 
 - Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
   `share` and `more` are gone, the last card opens the new page `/g/<group>/anleitung` (More → Help, first entry). The guide
@@ -25,6 +27,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Print-shop PDF: a checkbox under "Als PDF herunterladen" adds `bleed: 3mm; marks: crop` to the book's `@page` rule
   (`pageRule(settings, printShop)` in `book-pages.ts`); WeasyPrint keeps the trim size and puts the bleed and the
   crop marks around it. Not stored; the print dialog never gets it.
+- Several dishes from one source (D110): `mealie/kh/drafts/dishes.py` splits a text draft at repeated "title,
+  ingredient heading, step heading" blocks, else asks the AI (fixed schema `DishList`) when the text goes to the AI
+  anyway. The draft keeps the first dish; the others become new working drafts with the same link, owner and cover,
+  recognized one after the other. All carry the note `several_dishes` (kept on "read again", counted as a note in
+  "save all"); their duplicate check leaves the shared link out. New setting `KH_DRAFT_MAX_DISHES` (default 6).
+- Fix: the caption reader's servings pattern missed the singular "1 Portion" and "1 Person".
 
 ## [v1.13] - 2026-12-16
 **Kurz gesagt:**

@@ -195,7 +195,8 @@
         "local": "Read by AI in your home network: {model}. The text did not go to the internet.",
         "internet": "Read by AI on the internet: {model}.",
         "unknown": "Read by AI: {model}."
-      }
+      },
+      "several-dishes": "This source held {n} recipes. Each one is a draft of its own in the intake."
     },
     "theme": {
       "title": "Appearance",
@@ -1286,6 +1287,10 @@
         "printshop": {
           "title": "Cookbook for a print shop",
           "text": "In the cookbook editor the “For a print shop” checkbox makes the PDF with 3 mm bleed and crop marks."
+        },
+        "dishes": {
+          "title": "Several recipes from one link",
+          "text": "If a video or a text shows several dishes, each one becomes a draft of its own in the intake."
         }
       }
     },

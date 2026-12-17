@@ -58,6 +58,7 @@ class KhSettings(BaseSettings):
     draft_max_images: int = 5
     draft_max_image_mb: int = 20
     draft_max_text: int = 20000
+    draft_max_dishes: int = Field(6, ge=2)  # D110: drafts one source with several dishes may become
     draft_stale_minutes: int = 15
     draft_retry_minutes: int = Field(
         30, ge=1

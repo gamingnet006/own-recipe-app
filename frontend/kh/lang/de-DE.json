@@ -195,7 +195,8 @@
         "local": "Gelesen von KI im Heimnetz: {model}. Der Text ging nicht ins Internet.",
         "internet": "Gelesen von KI aus dem Internet: {model}.",
         "unknown": "Gelesen von KI: {model}."
-      }
+      },
+      "several-dishes": "Aus dieser Quelle kamen {n} Rezepte. Jedes ist ein eigener Entwurf im Eingang."
     },
     "theme": {
       "title": "Darstellung",
@@ -1286,6 +1287,10 @@
         "printshop": {
           "title": "Kochbuch für die Druckerei",
           "text": "Im Kochbuch-Editor macht das Häkchen „Für die Druckerei“ das PDF mit 3 mm Beschnitt und Schnittmarken."
+        },
+        "dishes": {
+          "title": "Mehrere Rezepte aus einem Link",
+          "text": "Zeigt ein Video oder ein Text mehrere Gerichte, wird jedes ein eigener Entwurf im Eingang."
         }
       }
     },

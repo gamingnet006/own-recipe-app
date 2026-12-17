@@ -77,6 +77,7 @@ class DraftWarning(MealieModel):
         "no_steps",
         "servings_guessed",
         "read_without_ai",  # D106: the caption reader read it, an AI could read it again
+        "several_dishes",  # D110: one dish of a source with several; NAME is how many
     ]
     name: str
     recipe_slug: str | None = None

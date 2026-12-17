@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import save_amounts
+from mealie.kh.drafts.dishes import SPLIT_HINT, is_split
 from mealie.kh.drafts.duplicates import candidates, find_duplicates, normalize_url
 from mealie.kh.drafts.edit import edit_ingredient, edit_name, edit_step
 from mealie.kh.drafts.file_import import read_file
@@ -297,7 +298,8 @@ class DraftService:
                 recipe=None,
                 ai_model=None,
                 ai_local=None,
-                warnings=[],
+                # the hint that the draft is one dish of several stays (D110)
+                warnings=[w.model_dump(mode="json", by_alias=True) for w in draft.warnings if w.kind == SPLIT_HINT],
             )
         )
         self.session.commit()
@@ -367,9 +369,8 @@ class DraftService:
     def _new_duplicates(self, draft: DraftOut) -> list[DraftWarning]:
         """Possible duplicates that turned up after the recognition, e.g. a recipe saved meanwhile."""
         known = {(warning.recipe_slug, warning.draft_id) for warning in draft.warnings}
-        found = find_duplicates(
-            draft.recipe or {}, draft.source_url, candidates(self._household_repos(), draft.id), self.settings
-        )
+        link = None if is_split(draft) else draft.source_url  # the dishes of one source share its link (D110)
+        found = find_duplicates(draft.recipe or {}, link, candidates(self._household_repos(), draft.id), self.settings)
         return [warning for warning in found if (warning.recipe_slug, warning.draft_id) not in known]
 
     def _save_recipe(self, draft: DraftOut, changes: dict[str, Any], linked: list[int] | None) -> RecipeOut:

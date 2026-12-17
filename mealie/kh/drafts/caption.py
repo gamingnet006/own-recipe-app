@@ -44,8 +44,9 @@ INLINE_HEADING = re.compile(rf"\s*\b({ING_WORDS}|{STEP_WORDS})\s*:\s*", re.IGNOR
 STEP_NUMBER = re.compile(r"^(?:(?:schritt|step)\s+)?\d{1,2}\s*(?:[.):]\s+|[–-]\s+(?!\d))", re.IGNORECASE)
 INLINE_STEP = re.compile(r"\s+(?=\d{1,2}[.)]\s+[^\W\d])")  # "1. Mischen 2. Backen" on one line
 
+# "1 Portion" and "1 Person" are singular: "portionen?" alone missed them
 SERVINGS = re.compile(
-    r"\b(\d{1,3})\s*(?:portionen?|personen?|servings?|people)\b|\b(?:serves|portionen|servings)\s*:?\s*(\d{1,3})\b",
+    r"\b(\d{1,3})\s*(?:portion(?:en)?|person(?:en)?|servings?|people)\b|\b(?:serves|portionen|servings)\s*:?\s*(\d{1,3})\b",
     re.IGNORECASE,
 )
 TIME_VALUE = r"(\d+(?:[.,]\d+)?\s*(?:minuten|minutes|minute|min|stunden|stunde|std|hours|hour|hrs|hr|h)\b\.?)"
