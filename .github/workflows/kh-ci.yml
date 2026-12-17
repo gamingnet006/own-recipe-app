@@ -79,7 +79,8 @@ jobs:
           node-version: 24
       - name: Install Playwright with Chromium
         working-directory: tests/e2e
-        run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+        # like Mealie's e2e.yml: the folder's devEngines make pnpm 11 refuse --frozen-lockfile
+        run: pnpm install && pnpm exec playwright install --with-deps chromium
       - name: Run the click test
         working-directory: tests/e2e
         run: pnpm exec playwright test kh-main-flows.spec.ts --project chromium
