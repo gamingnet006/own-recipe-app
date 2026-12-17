@@ -55,6 +55,46 @@ jobs:
         run: sh kh/ops/test_hardware_test.sh
       - name: License scan tests
         run: sh kh/ops/test_license_scan.sh
+  # Click test of the main flows (v1.14): the production image with a fresh database, driven by Playwright
+  # (tests/e2e/kh-main-flows.spec.ts). Only Chromium: the flows are the same in every browser.
+  e2e:
+    name: KH click test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -f docker/Dockerfile --target production -t kh:e2e .
+      - name: Start Kochheft
+        run: |
+          docker run -d --name kh-e2e -p 9000:9000 kh:e2e
+          curl -sf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:9000/api/app/about
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Install Playwright with Chromium
+        working-directory: tests/e2e
+        run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - name: Run the click test
+        working-directory: tests/e2e
+        run: pnpm exec playwright test kh-main-flows.spec.ts --project chromium
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: kh-click-test-report
+          path: |
+            tests/e2e/playwright-report
+            tests/e2e/test-results
+          retention-days: 5
+      - name: Server log
+        if: failure()
+        run: docker logs kh-e2e
   # Licenses of everything that ships in the image: Python runtime packages (with the pgsql
   # extra, as the Dockerfile exports them) and the frontend's production packages.
   licenses:

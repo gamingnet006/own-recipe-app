@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 import sqlalchemy as sa
 from fastapi import HTTPException, status
 from pydantic import UUID4
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from mealie.core.config import get_app_dirs, get_app_settings
@@ -67,6 +68,22 @@ def _row_for(session: Session, user_id: UUID4) -> KhUserOnboarding:
         row = KhUserOnboarding(session=session, user_id=user_id, must_change_password=False)
         session.add(row)
     return row
+
+
+def _save_row(session: Session, user_id: UUID4, **values: object) -> None:
+    """Sets VALUES on the user's onboarding row and commits. Two requests at once (skipping the tour also marks the
+    news as seen, D109) may both create a missing row; the one that loses tries again on the winner's row."""
+    for attempt in range(2):
+        row = _row_for(session, user_id)
+        for name, value in values.items():
+            setattr(row, name, value)
+        try:
+            session.commit()
+            return
+        except IntegrityError:
+            session.rollback()
+            if attempt:
+                raise
 
 
 def mark_new_user(session: Session, user_id: UUID4) -> None:
@@ -264,20 +281,17 @@ def set_tour(session: Session, user_id: UUID4, tour: bool) -> None:
     """Sets or clears the first-sign-in tour of a user (D59); 404 for an unknown user. Commits."""
     if session.get(User, user_id) is None:
         raise _fail(status.HTTP_404_NOT_FOUND, "User not found")
-    _row_for(session, user_id).tour = tour
-    session.commit()
+    _save_row(session, user_id, tour=tour)
 
 
 def set_news_seen(session: Session, user_id: UUID4, version: str) -> None:
     """Remembers the newest "Neu in Kochheft" version the person has seen (D69). Commits."""
-    _row_for(session, user_id).news_seen = version
-    session.commit()
+    _save_row(session, user_id, news_seen=version)
 
 
 def set_intolerances_asked(session: Session, user_id: UUID4) -> None:
     """Remembers that the person answered or skipped "Verträgst du etwas nicht?". Commits."""
-    _row_for(session, user_id).intolerances_asked = True
-    session.commit()
+    _save_row(session, user_id, intolerances_asked=True)
 
 
 def set_intolerances_for(session: Session, user_id: UUID4, allergens: list[str]) -> None:

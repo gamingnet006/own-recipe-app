@@ -1,0 +1,157 @@
+// KH: click test of Kochheft's main flows (v1.14) against a fresh installation: the first sign-in with its dialogs, a
+// pasted text with two dishes becoming two drafts and a recipe without AI (D106, D110), cook mode, the shopping list and
+// the cookbook PDF.
+// Runs in CI (kh-ci.yml, job e2e); the recipes are self-written. Labels match English or German, the installation's
+// language decides.
+import { readFile } from 'node:fs/promises';
+import { test, expect, Page } from '@playwright/test';
+
+// a failing step leaves a picture in the CI report
+test.use({ screenshot: 'only-on-failure' });
+
+const username = "changeme@example.com";
+const password = "MyPassword";
+
+const TWO_DISHES = `Zwei schnelle Gerichte:
+
+Testpfannkuchen
+Für 2 Personen
+Zutaten:
+200 g Mehl
+2 Eier
+300 ml Milch
+Zubereitung:
+1. Mehl, Eier und Milch glatt rühren.
+2. In einer heißen Pfanne goldbraun backen.
+
+Testsalat
+Für 1 Portion
+Zutaten:
+1 Gurke
+2 EL Joghurt
+Zubereitung:
+1. Gurke in Scheiben schneiden.
+2. Mit Joghurt mischen.`;
+
+/** Signs in through the API; the session cookie counts for the page too. */
+async function signIn(page: Page) {
+    const login = await page.request.post('/api/auth/token', { form: { username, password } });
+    expect(login.ok()).toBeTruthy();
+}
+
+/** A recipe made through the API with three ingredients and two steps. */
+async function makeRecipe(page: Page, name: string): Promise<string> {
+    const slug = await (await page.request.post('/api/recipes', { data: { name } })).json();
+    const recipe = await (await page.request.get(`/api/recipes/${slug}`)).json();
+    const changed = await page.request.put(`/api/recipes/${slug}`, {
+        data: {
+            ...recipe,
+            recipeIngredient: [{ note: '200 g Mehl' }, { note: '2 Eier' }, { note: '300 ml Milch' }],
+            recipeInstructions: [{ text: 'Mehl, Eier und Milch glatt rühren.' }, { text: 'In der Pfanne backen.' }],
+        },
+    });
+    expect(changed.ok()).toBeTruthy();
+    return slug;
+}
+
+test('the first sign-in leads through setup, tour and questions to the start page', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel(/^(Email or Username|E-Mail oder Benutzername)$/).fill(username);
+    await page.getByLabel(/^(Password|Passwort)$/).fill(password);
+    await page.getByRole('button', { name: /^(Login|Anmeldung)$/ }).click();
+    await page.getByText(/already set up|schon alles eingerichtet/).click();
+
+    const tour = page.getByText(/^(Welcome to|Willkommen bei) /);
+    await expect(tour).toBeVisible();
+    await page.getByRole('button', { name: /^(Skip|Überspringen)$/ }).click();
+    await expect(tour).toBeHidden();
+
+    // the tour is followed by the question about intolerances, and on some devices by the setup question
+    await expect(page.getByText(/^(Is there anything you cannot eat\?|Verträgst du etwas nicht\?)$/)).toBeVisible();
+    await page.getByRole('button', { name: /^(Skip|Überspringen)$/ }).click();
+    const noThanks = page.getByRole('button', { name: /^(No, thanks|Nein, danke)$/ });
+    if (await noThanks.isVisible({ timeout: 3000 }).catch(() => false)) await noThanks.click();
+
+    await expect(page).toHaveURL(/\/g\/home/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // the skipped tour stays skipped (it used to fail when the news were marked at the same time)
+    const status = await (await page.request.get('/api/kh/onboarding/me')).json();
+    expect(status.tour).toBe(false);
+});
+
+test('a pasted text with two dishes becomes two drafts, and one becomes a recipe', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/g/home/drafts');
+    await page.getByRole('button', { name: /^Text$/ }).click();
+    await page.getByLabel(/^(Recipe text|Rezepttext)$/).fill(TWO_DISHES);
+    await page.getByRole('button', { name: /^(Submit|Absenden)$/ }).click();
+
+    await expect(page.getByText(/^(Ready for review|Bereit zur Prüfung)$/)).toHaveCount(2, { timeout: 20000 });
+    await expect(page.getByText('Testsalat').first()).toBeVisible();
+    await page.getByText('Testpfannkuchen').first().click();
+    await expect(page.getByText(/(held|kamen) 2 (recipes|Rezepte)/)).toBeVisible();
+    await page.getByRole('button', { name: /^(Save|Übernehmen)$/ }).click();
+
+    await expect(page).toHaveURL(/\/g\/home\/r\/testpfannkuchen/);
+    await expect(page.getByText('In einer heißen Pfanne goldbraun backen.').first()).toBeVisible();
+});
+
+test('cook mode walks through the steps', async ({ page }) => {
+    await signIn(page);
+    const slug = await makeRecipe(page, `Kochtest ${Date.now()}`);
+    try {
+        await page.goto(`/g/home/r/${slug}`);
+        await page.getByRole('button', { name: /^(Start cooking|Kochen starten)$/ }).click();
+        await expect(page.getByText(/^(Step 1 of 2|Schritt 1 von 2)$/)).toBeVisible();
+        await page.getByRole('button', { name: /^(Next|Weiter)$/ }).click();
+        await expect(page.getByText(/^(Step 2 of 2|Schritt 2 von 2)$/)).toBeVisible();
+    }
+    finally {
+        await page.request.delete(`/api/recipes/${slug}`);
+    }
+});
+
+test('a recipe goes onto the shopping list', async ({ page }) => {
+    await signIn(page);
+    const slug = await makeRecipe(page, `Einkaufstest ${Date.now()}`);
+    const list = await (await page.request.post('/api/households/shopping/lists', { data: { name: 'Testliste' } })).json();
+    try {
+        await page.goto(`/g/home/r/${slug}`);
+        await page.getByRole('button', { name: /^(Add to shopping list|Auf die Einkaufsliste)$/ }).click();
+        // with one list the dialog goes straight to the ingredients
+        await page.getByRole('button', { name: /^(Add to List|Zur Einkaufsliste hinzufügen)$/ }).click();
+        await page.goto('/einkauf');
+        // a tile per line: the name (with the unit while the installation has no units yet) and the amount below
+        await expect(page.getByText(/Mehl$/).first()).toBeVisible();
+        await expect(page.getByText('200', { exact: true })).toBeVisible();
+    }
+    finally {
+        await page.request.delete(`/api/households/shopping/lists/${list.id}`);
+        await page.request.delete(`/api/recipes/${slug}`);
+    }
+});
+
+test('a cookbook becomes a PDF, also with bleed for a print shop', async ({ page }) => {
+    test.setTimeout(90000); // the server renders the PDF
+    await signIn(page);
+    const { flags } = await (await page.request.get('/api/kh/addons')).json();
+    await page.request.put('/api/kh/addons', { data: { ...flags, books: true } });
+    const slug = await makeRecipe(page, `Buchtest ${Date.now()}`);
+    const book = await (await page.request.post('/api/households/cookbooks', {
+        data: { name: `Testbuch ${Date.now()}`, queryFilterString: '' },
+    })).json();
+    try {
+        await page.goto(`/g/home/kochbuch/${book.slug}`);
+        await page.getByLabel(/print shop|Druckerei/).check();
+        const download = page.waitForEvent('download', { timeout: 60000 });
+        await page.getByRole('button', { name: /^(Download as PDF|Als PDF herunterladen)$/ }).click();
+        const file = await download;
+        expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+        expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe('%PDF-');
+    }
+    finally {
+        await page.request.delete(`/api/households/cookbooks/${book.id}`);
+        await page.request.delete(`/api/recipes/${slug}`);
+        await page.request.put('/api/kh/addons', { data: flags });
+    }
+});

@@ -296,10 +296,10 @@
         "free": "free",
         "trial": "trial credits"
       },
-      "unavailable-hint": "AI not reachable: only links work.",
+      "unavailable-hint": "AI not reachable: links and well structured texts work, photos do not.",
       "no-images": "reads no images",
       "order-failed": "The order could not be saved; the list has been reloaded.",
-      "missing-hint": "No AI set up: only links work.",
+      "missing-hint": "No AI set up: links and well structured texts work, photos do not.",
       "guide": {
         "title": "Step by step: set up Gemini (free)",
         "key": "Get a key: open the page below, sign in with your Google account, tap \"Create API key\" and copy the key. Do not add a billing account there; then it costs nothing.",

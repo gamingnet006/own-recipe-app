@@ -296,10 +296,10 @@
         "free": "kostenlos",
         "trial": "Probe-Guthaben"
       },
-      "unavailable-hint": "KI nicht erreichbar: nur Links gehen.",
+      "unavailable-hint": "KI nicht erreichbar: Links und gut gegliederte Texte gehen, Fotos nicht.",
       "no-images": "liest keine Bilder",
       "order-failed": "Die Reihenfolge ließ sich nicht speichern; die Liste ist neu geladen.",
-      "missing-hint": "Keine KI eingerichtet: nur Links gehen.",
+      "missing-hint": "Keine KI eingerichtet: Links und gut gegliederte Texte gehen, Fotos nicht.",
       "guide": {
         "title": "Schritt für Schritt: Gemini einrichten (kostenlos)",
         "key": "Schlüssel holen: Öffne die Seite unten, melde dich mit deinem Google-Konto an, tippe auf „API-Schlüssel erstellen“ und kopiere den Schlüssel. Hinterleg dort kein Bezahlkonto, dann kostet es nichts.",

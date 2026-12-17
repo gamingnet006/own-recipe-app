@@ -122,3 +122,31 @@ def test_news_seen_refuses_an_overlong_version(api_client: TestClient, unique_us
 
 def test_an_admin_created_user_has_the_newest_news_as_seen(api_client: TestClient, make_user):
     assert api_client.get(ME, headers=make_user()["headers"]).json()["newsSeen"] == NEWS_VERSION
+
+
+def test_tour_and_news_finished_at_once_both_count(session, unique_user: TestUser, monkeypatch):
+    """Skipping the tour also marks the news as seen (D109): two requests at once. A person without an onboarding row
+    gets it from whichever request is first; the other one must still save its value instead of failing (500)."""
+    from mealie.db.db_setup import session_context
+    from mealie.kh.onboarding import service
+    from mealie.kh.onboarding.models import KhUserOnboarding
+
+    user_id = unique_user.user_id
+    session.query(KhUserOnboarding).filter(KhUserOnboarding.user_id == user_id).delete()
+    session.commit()
+    real = service._onboarding_row
+    looked: list[bool] = []
+
+    def other_request_wins(s, uid):
+        """The first look finds nothing, and right then the other request creates and commits the row."""
+        if looked:
+            return real(s, uid)
+        looked.append(True)
+        with session_context() as other:
+            other.add(KhUserOnboarding(session=other, user_id=uid, must_change_password=False))
+            other.commit()
+        return None
+
+    monkeypatch.setattr(service, "_onboarding_row", other_request_wins)
+    service.set_news_seen(session, user_id, NEWS_VERSION)
+    assert real(session, user_id).news_seen == NEWS_VERSION

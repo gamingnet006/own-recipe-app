@@ -13,6 +13,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Kochbuch für die Druckerei:** Im Kochbuch-Editor macht das Häkchen „Für die Druckerei“ das PDF mit 3 mm Beschnitt und Schnittmarken.
 - **Mehrere Rezepte aus einem Link:** Zeigt ein Video oder Text mehrere Gerichte, wird jedes ein eigener Entwurf.
 - **Repariert:** „Für 1 Portion“ und „für 1 Person“ werden jetzt als Portionen erkannt.
+- **Hinweis ohne KI:** Ist keine KI eingerichtet, sagt der Eingang jetzt richtig, dass Links und gut gegliederte Texte gehen, nur Fotos nicht.
+- **Geprüft bei jedem Update:** Ein automatischer Klicktest geht die wichtigsten Wege durch, bevor eine Version erscheint.
 
 - Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
   `share` and `more` are gone, the last card opens the new page `/g/<group>/anleitung` (More → Help, first entry). The guide
@@ -33,6 +35,15 @@ Notable changes per release. Every release is a git tag with the app image in GH
   recognized one after the other. All carry the note `several_dishes` (kept on "read again", counted as a note in
   "save all"); their duplicate check leaves the shared link out. New setting `KH_DRAFT_MAX_DISHES` (default 6).
 - Fix: the caption reader's servings pattern missed the singular "1 Portion" and "1 Person".
+- Click test in CI (job `e2e` in `kh-ci.yml`): builds the production image, starts it with a fresh database and runs
+  `tests/e2e/kh-main-flows.spec.ts` with Playwright in Chromium: first sign-in (setup, tour, intolerances, device
+  question), a text with two dishes becoming two drafts and a recipe, cook mode, shopping list, cookbook PDF with
+  bleed. A failing step uploads its screenshot.
+- Fix (found by the click test): skipping the tour also marks the news as seen (D109), two requests at once; for a
+  person without an onboarding row both created it and one failed with 500, so the tour came back. Writes to the row
+  now try again once on the winner's row (`_save_row` in `mealie/kh/onboarding/service.py`).
+- The intake's hint without AI (or with an unreachable one) said only links work; since D106 well structured texts
+  work too.
 
 ## [v1.13] - 2026-12-16
 **Kurz gesagt:**

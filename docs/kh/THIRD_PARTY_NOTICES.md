@@ -77,6 +77,10 @@ docker run --rm --entrypoint apk kuechenhelfer-backup:dev list --installed
 | docker/setup-buildx-action | v4 | Apache-2.0 | `kh-release.yml` | Sets up the image build. |
 | docker/build-push-action | v7 | Apache-2.0 | `kh-release.yml` | Builds the amd64 and arm64 images. |
 | docker/login-action | v4 | Apache-2.0 | `kh-release.yml` | Logs in to the GitHub Container Registry to push the image. |
+| actions/setup-node | v6 | MIT | `kh-ci.yml` | Node for the licence scan and the click test. |
+| pnpm/action-setup | v6 | MIT | `kh-ci.yml` | pnpm for the licence scan and the click test. |
+| actions/upload-artifact | v7 | MIT | `kh-ci.yml` | Keeps the click test's screenshots when a step fails. |
+| @playwright/test (with Chromium) | 1.64 | Apache-2.0 | `tests/e2e` (Mealie's), job `e2e` in `kh-ci.yml` | Drives the browser in the click test. |
 
 ## Not part of Kochheft
 
