@@ -424,8 +424,8 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 **v1.13: KI-Herkunft und lokale KI** (Nutzer 16.12.2026)
 - [x] **Wer hat gelesen? und „Lokale KI hinzufügen“ (D107):** Zeile auf der Prüfseite, Abschnitt in den KI-Einstellungen.
 **v1.14: Erklären, Kochmodus, Druck, mehrere Rezepte, YouTube** (Nutzer 17.12.2026; eine Version, vor dem Release fragen)
-- [ ] **Einführung neu, Kurzanleitung, alte Karten weg (D109).**
-- [ ] **Größere Schrift im Kochmodus** als eigene Einstellung.
+- [x] **Einführung neu, Kurzanleitung, alte Karten weg (D109).**
+- [x] **Größere Schrift im Kochmodus** als eigene Einstellung.
 - [ ] **Druckerei-PDF:** 3 mm Beschnitt und Schnittmarken für Fotobuch- und Druckdienste.
 - [ ] **Mehrere Rezepte aus einem Link** (Vorschlag unten unter „Später“).
 - [ ] **YouTube:** Titel und Beschreibung über die offizielle YouTube Data API v3 (Punkt unter v1.10).

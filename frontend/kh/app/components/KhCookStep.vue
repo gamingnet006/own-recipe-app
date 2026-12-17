@@ -1,7 +1,12 @@
 <!-- KH: cook mode shows one step at a time (D42): progress, what the step needs, its text in big type, the running
 timers and two big buttons. Swiping, the arrow keys and the space bar move between steps; the screen stays on. -->
 <template>
-  <div ref="area" class="kh-cook mx-auto px-4" :class="{ 'kh-cook-wide': wide, 'kh-cook-extra': asksMade }">
+  <div
+    ref="area"
+    class="kh-cook mx-auto px-4"
+    :class="{ 'kh-cook-wide': wide, 'kh-cook-extra': asksMade }"
+    :style="{ '--kh-cook-scale': COOK_SIZE_SCALE[cookSize] }"
+  >
     <!-- wide landscape screens (D74): the ingredients stay in view at the left, the step is at the right -->
     <aside v-if="wide" class="kh-cook-ingredients">
       <RecipeIngredients
@@ -50,10 +55,10 @@ timers and two big buttons. Swiping, the arrow keys and the space bar move betwe
           {{ $t("kh.cook.step-of", { n: cook.step.value + 1, total }) }}
         </p>
 
-        <h2 v-if="current?.title" class="text-h6 mt-3">
+        <h2 v-if="current?.title" class="text-h6 kh-cook-title mt-3">
           {{ current.title }}
         </h2>
-        <p v-if="needs.length" class="text-body-1 text-medium-emphasis mt-3">
+        <p v-if="needs.length" class="text-body-1 kh-cook-needs text-medium-emphasis mt-3">
           {{ $t("kh.cook.you-need") }} {{ needs.join(" · ") }}
         </p>
         <KhStepPhotos v-if="current" class="mt-3">
@@ -112,6 +117,7 @@ import KhStepPhotos from "./KhStepPhotos.vue";
 import { useKhTimeTap } from "../composables/use-kh-time-tap";
 import { timersListedInStep } from "../composables/use-kh-timers";
 import { useKhOn } from "../composables/use-kh-addons";
+import { COOK_SIZE_SCALE, useKhCookSize } from "../lib/cook-size";
 import { useKhOven } from "../lib/oven";
 import { khStepDisplay, khStepNeeds } from "../lib/step-text";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
@@ -133,6 +139,7 @@ const wide = useMediaQuery("(min-width: 1024px) and (orientation: landscape)");
 const onStepTextClick = useKhTimeTap();
 // Read while rendering (khStepDisplay needs the render context), never from a click handler.
 const oven = useKhOven();
+const cookSize = useKhCookSize();
 const khOn = useKhOn();
 const area = ref<HTMLElement | null>(null);
 
@@ -233,9 +240,19 @@ onBeforeUnmount(() => {
   padding-inline-end: max(16px, calc((100% - 1360px) / 2 + 16px));
 }
 
+/* the device's "Schrift im Kochmodus" (v1.14) scales text, title and needed ingredients; Vuetify's type classes need the
+   !important */
 .kh-cook-text {
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--kh-cook-scale, 1));
   line-height: 1.55;
+}
+
+.kh-cook .kh-cook-title {
+  font-size: calc(1.25rem * var(--kh-cook-scale, 1)) !important;
+}
+
+.kh-cook .kh-cook-needs {
+  font-size: calc(1rem * var(--kh-cook-scale, 1)) !important;
 }
 
 .kh-cook-text :deep(.kh-time) {

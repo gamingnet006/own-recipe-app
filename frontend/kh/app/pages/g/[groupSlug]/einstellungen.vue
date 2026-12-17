@@ -78,6 +78,20 @@ look), "Auf diesem Gerät" (setup, oven, nutrition, timer), "Familie & Verwaltun
         </v-list>
       </section>
 
+      <!-- v1.14: larger type in cook mode, per device -->
+      <section class="mb-4">
+        <h3 class="text-subtitle-1 font-weight-bold text-medium-emphasis mb-1">
+          {{ $t("kh.cook-size.title") }}
+        </h3>
+        <v-list rounded="lg" class="py-2 px-4">
+          <v-radio-group v-model="cookSize" color="primary" :hint="$t('kh.cook-size.hint')" persistent-hint>
+            <v-radio value="normal" :label="$t('kh.cook-size.normal')" />
+            <v-radio value="large" :label="$t('kh.cook-size.large')" />
+            <v-radio value="xlarge" :label="$t('kh.cook-size.xlarge')" />
+          </v-radio-group>
+        </v-list>
+      </section>
+
       <section v-if="khOn.nutrition" class="mb-4">
         <h3 class="text-subtitle-1 font-weight-bold text-medium-emphasis mb-1">
           {{ $t("kh.nutrition.title") }}
@@ -194,6 +208,7 @@ import { useKhNutritionSetting } from "~~/kh/app/lib/nutrition";
 import { useKhOn } from "~~/kh/app/composables/use-kh-addons";
 import { useKhAccounts } from "~~/kh/app/composables/use-kh-accounts";
 import { khSidebar, saveKhSimple } from "~~/kh/app/composables/use-kh-sidebar";
+import { useKhCookSize } from "~~/kh/app/lib/cook-size";
 import { useKhOven } from "~~/kh/app/lib/oven";
 
 definePageMeta({
@@ -206,6 +221,7 @@ const clockShortcutUrl = computed(() => shortcutUrlsFor($khFeatures.shortcutUrls
 const route = useRoute();
 const auth = useMealieAuth();
 const oven = useKhOven();
+const cookSize = useKhCookSize();
 const khOn = useKhOn();
 const showNutrition = useKhNutritionSetting();
 const { enabled: clockEnabled, name: clockName, offered: clockOffered } = useKhClockSetting(() => i18n.locale.value); // KH: the default shortcut name follows the language

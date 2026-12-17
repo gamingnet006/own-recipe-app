@@ -9,6 +9,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Kurzanleitung:** Unter Mehr → Hilfe steht jetzt eine Kurzanleitung: wie man Rezepte hinzufügt, findet, kocht, einkauft, die Woche plant, Kochbücher druckt und teilt. Zum Nachlesen und Ausdrucken.
 - **Neue Einführung:** Die Karten zum Durchklicken zeigen Kochheft so, wie es heute ist. Nach dem Update sieht sie jede Person einmal.
 - **Aufgeräumt:** Die alten „Neu in Kochheft“-Karten bis 1.12 sind aus der App verschwunden; sie stehen weiter hier im Changelog.
+- **Größere Schrift beim Kochen:** Unter Einstellungen → Schrift im Kochmodus wählst du für jedes Gerät Normal, Groß oder Sehr groß.
 
 - Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
   `share` and `more` are gone, the last card opens the new page `/g/<group>/anleitung` (More → Help, first entry). The guide
@@ -17,6 +18,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - News (D109): a `WHATS_NEW` entry with `tour: true` brings the tour as its news; who has not seen that version gets the
   tour once instead of the cards, and finishing it marks the version seen. 1.14 is such a version (`NEWS_VERSION = "1.14"`).
   The cards 1.3 to 1.12 and their texts are removed; with them the card buttons (`action`) and `kh.wizard.open`.
+- Cook mode type size: `frontend/kh/app/lib/cook-size.ts` keeps Normal, Large or Very large per device (localStorage
+  `kh-cook-size`); `KhCookStep` scales the step text, its title and the "Du brauchst" line by 1, 1.3 or 1.6 through
+  `--kh-cook-scale`. The choice sits under Settings → On this device.
 
 ## [v1.13] - 2026-12-16
 **Kurz gesagt:**

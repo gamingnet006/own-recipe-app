@@ -980,7 +980,7 @@
         },
         "cook": {
           "title": "Cooking",
-          "text": "“Start cooking” shows one step after the other in large type. Tap a time such as “10 min” and a timer runs."
+          "text": "“Start cooking” shows one step after the other in large type. Tap a time such as “10 min” and a timer runs. You make the type larger in the settings."
         },
         "shopping": {
           "title": "Shopping list",
@@ -1276,6 +1276,10 @@
         "tour": {
           "title": "New introduction and short guide",
           "text": "The introduction shows @:{'kh.app.name'} as it is today. Under More → Help → Short guide everything is there once more to read and print."
+        },
+        "cooksize": {
+          "title": "Larger type while cooking",
+          "text": "Under Settings → Type in cooking mode you choose Normal, Large or Very large for each device."
         }
       }
     },
@@ -1518,7 +1522,7 @@
         },
         "cook": {
           "title": "Cooking",
-          "text": "“Start cooking” at the bottom of a recipe shows one step after the other in large type. Go on with “Next” or by swiping.\nTap a time such as “10 min” and a timer runs. It rings as long as the app is open.\nAt the end tap “Done – cooked”. That way the family knows what you had last."
+          "text": "“Start cooking” at the bottom of a recipe shows one step after the other in large type. Go on with “Next” or by swiping.\nTap a time such as “10 min” and a timer runs. It rings as long as the app is open.\nAt the end tap “Done – cooked”. That way the family knows what you had last.\nIf the type is too small, make it larger under More → Settings → Type in cooking mode."
         },
         "shopping": {
           "title": "Shopping",
@@ -1541,6 +1545,13 @@
           "text": "Under More → Help → Report a problem you write briefly what happened, with a screenshot if you like. The admins are told.\nWith a red error message at the top, the “Report” button leads straight there.\nYou can watch the introduction again at any time under More → Help → View the introduction."
         }
       }
+    },
+    "cook-size": {
+      "title": "Type in cooking mode",
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Very large",
+      "hint": "Applies to this device, for example larger for the iPad on the worktop."
     }
   }
 }

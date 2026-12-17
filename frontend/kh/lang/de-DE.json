@@ -980,7 +980,7 @@
         },
         "cook": {
           "title": "Kochen",
-          "text": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift. Tippst du eine Zeit wie „10 Min.“ an, läuft ein Timer."
+          "text": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift. Tippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Die Schrift stellst du in den Einstellungen größer."
         },
         "shopping": {
           "title": "Einkaufsliste",
@@ -1276,6 +1276,10 @@
         "tour": {
           "title": "Neue Einführung und Kurzanleitung",
           "text": "Die Einführung zeigt @:{'kh.app.name'} so, wie es heute ist. Unter Mehr → Hilfe → Kurzanleitung steht alles noch einmal zum Nachlesen und Ausdrucken."
+        },
+        "cooksize": {
+          "title": "Größere Schrift beim Kochen",
+          "text": "Unter Einstellungen → Schrift im Kochmodus wählst du für jedes Gerät Normal, Groß oder Sehr groß."
         }
       }
     },
@@ -1518,7 +1522,7 @@
         },
         "cook": {
           "title": "Kochen",
-          "text": "„Kochen starten“ unten am Rezept zeigt einen Schritt nach dem anderen in großer Schrift. Weiter geht es mit „Weiter“ oder durch Wischen.\nTippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Er klingelt, solange die App offen ist.\nAm Ende tippst du „Fertig – gekocht“. So weiß die Familie, was es zuletzt gab."
+          "text": "„Kochen starten“ unten am Rezept zeigt einen Schritt nach dem anderen in großer Schrift. Weiter geht es mit „Weiter“ oder durch Wischen.\nTippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Er klingelt, solange die App offen ist.\nAm Ende tippst du „Fertig – gekocht“. So weiß die Familie, was es zuletzt gab.\nIst die Schrift zu klein, stellst du sie unter Mehr → Einstellungen → Schrift im Kochmodus größer."
         },
         "shopping": {
           "title": "Einkaufen",
@@ -1541,6 +1545,13 @@
           "text": "Unter Mehr → Hilfe → Fehler melden schreibst du kurz, was passiert ist, gern mit Bildschirmfoto. Die Admins bekommen Bescheid.\nBei einer roten Fehlermeldung oben führt der Knopf „Melden“ direkt dorthin.\nDie Einführung siehst du unter Mehr → Hilfe → Einführung ansehen jederzeit wieder."
         }
       }
+    },
+    "cook-size": {
+      "title": "Schrift im Kochmodus",
+      "normal": "Normal",
+      "large": "Groß",
+      "xlarge": "Sehr groß",
+      "hint": "Gilt für dieses Gerät, zum Beispiel größer fürs iPad auf der Arbeitsfläche."
     }
   }
 }

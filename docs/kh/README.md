@@ -205,7 +205,7 @@ Am gespeicherten Rezept zeigt ein Abzeichen, woher es kam, mit **Original ansehe
 
 ### Kochen
 
-**Kochen starten** unten auf dem Rezept zeigt jeweils einen Schritt in großer Schrift (D42):
+**Kochen starten** unten auf dem Rezept zeigt jeweils einen Schritt in großer Schrift (D42). Ist sie zu klein, wählst du unter **Mehr → Einstellungen → Schrift im Kochmodus** für dieses Gerät **Groß** oder **Sehr groß**; das vergrößert Schritt, Überschrift und „Du brauchst“:
 
 - **Weiter** und **Zurück** unten, oder nach links und rechts wischen (am Computer die Pfeiltasten und die Leertaste). Der Balken oben zeigt, wo du stehst; bis 12 Schritte ist er in Abschnitte geteilt, auf die du tippen kannst. Die Adresse merkt sich den Schritt, ein Neuladen bleibt also beim Schritt.
 - **Du brauchst:** nennt die Zutaten dieses Schritts. Steht eine Zutat nur in diesem Schritt, steht ihre Menge dabei, sonst nur der Name. In Zutaten und Schritten stehen die Mengen mit, auch umgerechnet.
@@ -414,7 +414,7 @@ Nach einem Update zeigt die Startseite einmal ein paar Karten mit den Neuerungen
 Alles, was du einstellen kannst, steht auf **einer** Seite: **Mehr → Einstellungen** (auch über deinen Namen oben in der Seitenleiste und den Eintrag **Einstellungen** unten dort). Sie hat vier Teile:
 
 - **Ich:** Name, Foto, Passwort, E-Mail; Sprache; Design (System/Hell/Dunkel); Einfache Ansicht; „Ich vertrage nicht“; Mitteilungen; ab 840 Pixeln die Seitenleiste.
-- **Auf diesem Gerät:** Kochheft einrichten, Ofen, Nährwerte zeigen, Timer.
+- **Auf diesem Gerät:** Kochheft einrichten, Ofen, Schrift im Kochmodus, Nährwerte zeigen, Timer.
 - **Familie & Verwaltung** (für Admins; wer einladen darf, sieht „Familie einladen“): Personen und Kontoarten, Haushalt verwalten (wer ihn verwalten darf), Familie einladen, Zusatzfunktionen, Haushalte freigeben, Systemprüfung, Einrichtungs-Assistent.
 - **Erweitert:** Daten verwalten (wer ordnen darf); die Mealie-Einstellungen (Mitglieder, Gruppe, API-Schlüssel) für Admins und Konten mit „Verwalten“ oder „Erweitert“; für Admins außerdem die Administration.
 
@@ -791,7 +791,7 @@ A badge on the saved recipe shows where it came from, with **View original**.
 
 ### Cooking
 
-**Start cooking** at the bottom of a recipe shows one step at a time in large type (D42):
+**Start cooking** at the bottom of a recipe shows one step at a time in large type (D42). If it is too small, choose **Large** or **Very large** for this device under **More → Settings → Type in cooking mode**; it enlarges the step, its title and "You need":
 
 - **Next** and **Back** at the bottom, or swipe left and right (on a computer the arrow keys and the space bar). The bar at the top shows where you are; up to 12 steps it is split into segments you can tap. The address remembers the step, so a reload stays on it.
 - **You need:** lists the ingredients of this step. An ingredient that appears only in this step shows its amount, otherwise just the name. Ingredients and steps show the amounts, scaled too.
@@ -993,7 +993,7 @@ After an update the start page shows a few cards with the news once (full screen
 Everything you can set lives on **one** page: **More → Settings** (also via your name at the top of the side menu and the **Settings** entry at its bottom). It has four parts:
 
 - **Me:** name, photo, password, e-mail; language; design (System/Light/Dark); simple view; "I do not tolerate"; notifications; from 840 pixels the side menu.
-- **On this device:** set up Cookbook, oven, show nutrition, timer.
+- **On this device:** set up Cookbook, oven, type in cooking mode, show nutrition, timer.
 - **Family & administration** (for admins; whoever may invite also sees "Invite family"): people and account types, manage household (whoever may manage it), invite family, add-ons, share households, system check, setup assistant.
 - **Advanced:** manage data (for those who organize); the Mealie settings (members, group, API tokens) for admins and accounts that manage the group or have "advanced"; for admins also the administration.
 
