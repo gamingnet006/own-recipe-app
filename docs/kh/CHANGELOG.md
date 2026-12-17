@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.16] - 2026-12-17
 
 **Kurz gesagt:**
 - **Neu:** Steht in der Beschreibung eines Videos ein Link zum Rezept („Hier geht's zum Rezept: …“), liest Kochheft das Rezept von dieser Seite, mit den Mengen des Originals und in Sekunden statt nach minutenlangem Abhören. Das Video bleibt als Notiz im Rezept.
@@ -17,6 +17,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Intake: paste buttons for link (the address out of a short share message) and text (added below), a copied picture
   for photos, and recording in the browser for audio (MediaRecorder, only over https, stops at 10 minutes). Copied
   files never reach a web page, so files keep the file choice only.
+- Tour for new people: whether it comes is asked of every unseen version, not only the two newest shown (with 1.16 the
+  1.14 tour fell out and a new person got cards instead).
 - Three "Neu in Kochheft" cards (paste, recording for those with Whisper, the recipe link for admins), `NEWS_VERSION` 1.16.
 
 ## [v1.15] - 2026-12-17

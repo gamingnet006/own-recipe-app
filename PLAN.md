@@ -434,7 +434,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **YouTube:** Titel und Beschreibung über die offizielle YouTube Data API v3 (D111).
 - [x] **Automatischer Klicktest** der wichtigsten Wege in der CI: Job `e2e` in `kh-ci.yml` baut das Image, startet es frisch und klickt mit Playwright (Chromium) durch `tests/e2e/kh-main-flows.spec.ts`: erste Anmeldung mit Einrichtung, Einführung und Fragen; Text mit zwei Gerichten → zwei Entwürfe → Rezept; Kochmodus; Einkaufsliste; Kochbuch-PDF mit Beschnitt. Fand gleich einen Fehler: Einführung überspringen schickte zwei Anfragen gleichzeitig, eine scheiterte (behoben).
 
-**Nach v1.15** (Nutzer 17.12.2026: „Erst den Rezept-Link, dann die Einfügen-Knöpfe“; kommt mit dem nächsten Update, vor dem Release fragen)
+**Nach v1.15** (Nutzer 17.12.2026: „Erst den Rezept-Link, dann die Einfügen-Knöpfe“; veröffentlicht mit v1.16 am 17.12.2026)
 - [x] **Rezept-Link aus der Videobeschreibung** (D112).
 - [x] **Einfügen-Knöpfe und Aufnahme im Eingang:** „Einfügen“ bei Link und Text, Foto aus der Zwischenablage, bei Audio/Video direkt aufnehmen (Dateien aus der Zwischenablage gibt der Browser nicht her).
 
