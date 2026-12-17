@@ -142,9 +142,9 @@ export function sourceKey(draft: { sourceType: string; sourceUrl?: string | null
 }
 
 /** Whether the intake must ask for the description or a screenshot instead of the link: a video link, unless the
- * own video helper reads it (D103). */
-export function asksForTextInstead(url: string, videoHelper: boolean): boolean {
-  return isVideoLink(url) && !videoHelper;
+ * own video helper reads it (D103) or, for a YouTube link, the YouTube API (D111). */
+export function asksForTextInstead(url: string, videoHelper: boolean, youtube = false): boolean {
+  return isVideoLink(url) && !videoHelper && !(youtube && sourceKind(url) === "youtube");
 }
 
 /** The error code of a draft that failed because no AI provider is set up (D76): trying again cannot help, typing can. */

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.amounts.parse import has_amount
-from mealie.kh.drafts import recognize, video_helper, whisper
+from mealie.kh.drafts import recognize, video_helper, whisper, youtube
 from mealie.kh.drafts.files import draft_dir
 from mealie.kh.drafts.recognize import error_code
 from mealie.kh.drafts.video import is_helper_link, is_video_link
@@ -655,3 +655,29 @@ def test_a_stand_in_title_does_not_become_the_recipe_name(
     )
     assert post_reel(api_client, unique_user)["status"] == "ready"
     assert calls == [{"content": NO_RECIPE_CAPTION, "translate_language": None}]
+
+
+# --- together with the YouTube API (D111) ---
+
+
+@pytest.mark.parametrize(("api_description", "helper_asked"), [(NO_RECIPE_CAPTION, True), (RECIPE_CAPTION, False)])
+def test_a_youtube_description_without_recipe_goes_on_to_the_helper_and_its_sound(
+    api_client: TestClient,
+    unique_user: TestUser,
+    fake_ai,
+    helper,
+    with_whisper,
+    monkeypatch,
+    api_description: str,
+    helper_asked: bool,
+):
+    fake_ai("recipe.json")
+    seen = helper(caption_handler(RECIPE_CAPTION))
+    snippet = {"title": "Omas Kuchen", "description": api_description}
+    answer = httpx.Response(200, json={"items": [{"snippet": snippet}]})
+    monkeypatch.setattr(get_kh_settings(), "youtube_api_key", "test-youtube-key")
+    monkeypatch.setattr(youtube, "TRANSPORT", httpx.MockTransport(lambda request: answer))
+    response = post_draft(api_client, unique_user, data={"url": "https://youtu.be/abcdefghijk"})
+    draft = get_draft(api_client, unique_user, response.json()["id"]).json()
+    assert draft["status"] == "ready"
+    assert ("/api/fetch" in [request.url.path for request in seen]) is helper_asked

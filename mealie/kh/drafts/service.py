@@ -46,6 +46,7 @@ from mealie.kh.drafts.schemas import (
 from mealie.kh.drafts.share import ShareDecision, ShareKind
 from mealie.kh.drafts.video import clean_link, is_video_link
 from mealie.kh.drafts.whisper import RECORDING_STALE_AFTER, media_path, store_media
+from mealie.kh.drafts.youtube import video_id, youtube_on
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.locale import DEFAULT_LOCALE
 from mealie.lang.providers import Translator
@@ -101,8 +102,9 @@ class DraftService:
         if media and not (media.content_type or "").startswith(("audio/", "video/")):
             raise bad_request("not_audio_video")
         # never fetched by Kochheft (D5): text or photos that come along are the source; a video link alone is
-        # accepted when the video helper reads it (D103)
-        if url and is_video_link(url) and (len(given) > 1 or not self.settings.video_helper_on):
+        # accepted when the video helper reads it (D103), a YouTube link also when the YouTube API does (D111)
+        read_here = self.settings.video_helper_on or (youtube_on(self.settings) and video_id(url or "") is not None)
+        if url and is_video_link(url) and (len(given) > 1 or not read_here):
             given.remove(DraftSource.link)
             if not given:
                 raise bad_request("video_link")

@@ -116,6 +116,9 @@ class KhSettings(BaseSettings):
     # only used when both are set, and it is not part of Kochheft (the interface is in docs/kh/README.md)
     video_helper_url: str | None = None
     video_helper_token: str | None = None
+    # YouTube Data API v3 (D111): the user's own key; with it a YouTube link's title and description are read, also
+    # without the video helper. The profile "lokal" turns it off (mealie/kh/drafts/youtube.py)
+    youtube_api_key: str | None = None
     # Profile (P7.4): how much the host can carry; sets the Whisper model, "lokal" keeps everything in the house
     profile: Literal["leicht", "normal", "stark", "lokal"] = "leicht"
     # Brake per sender address (D101, mealie/kh/guard.py): requests a minute in general (a first app load is a few

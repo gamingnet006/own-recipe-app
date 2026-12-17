@@ -44,6 +44,7 @@ from mealie.kh.drafts.video_helper import (
 )
 from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe, transcription_end
+from mealie.kh.drafts.youtube import youtube_text
 from mealie.kh.features.settings import KhSettings, get_kh_settings
 from mealie.kh.i18n.locale import person_locale
 from mealie.kh.i18n.messages import MESSAGES, say
@@ -354,6 +355,22 @@ async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings,
         media_path(draft.id).unlink(missing_ok=True)
 
 
+async def youtube_to_text(draft: DraftOut, session: Session) -> DraftOut | None:
+    """A YouTube link read through the official API (D111) becomes a text draft of the video's title and description.
+    None when the API is off or does not deliver, and when the description holds no recipe while the video helper
+    with Whisper could still listen to the sound (D103)."""
+    if draft.source_type != DraftSource.link:
+        return None
+    settings = get_kh_settings()
+    text = await youtube_text(draft.source_url or "", settings)
+    listens = video_helper_link(draft) and bool(settings.whisper_url)
+    if not text or (listens and not has_full_recipe(text)):
+        return None
+    text = cap_text(text)
+    set_fields(session, draft.id, source_type=DraftSource.text, source_text=text)
+    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text})
+
+
 async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
     link draft, now to that page (it becomes the source). Otherwise the draft becomes a text draft: the helper's
@@ -445,6 +462,8 @@ async def _recognize(
         try:
             if draft.source_type == DraftSource.text and not draft.source_text and media_path(draft_id).exists():
                 draft = await transcribe_recording(draft, session)
+            elif (read := await youtube_to_text(draft, session)) is not None:
+                draft, from_video = read, True
             elif video_helper_link(draft):
                 before = draft.source_url
                 draft = await video_to_text(draft, session)

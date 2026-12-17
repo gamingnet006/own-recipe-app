@@ -71,6 +71,7 @@ def test_features_report_the_switch(api_client: TestClient, share_links):
             "addressChangedAt": None,
             "media": False,
             "videoHelper": False,
+            "youtube": False,
             "profile": "leicht",
         }
 

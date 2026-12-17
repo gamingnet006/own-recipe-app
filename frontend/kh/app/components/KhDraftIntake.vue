@@ -202,7 +202,7 @@ const summary = ref(""); // what the last file import made and left out
 const sending = ref(false);
 
 // A video link asks for text or photos too (D5), unless the own video helper reads it (D103)
-const videoLink = computed(() => source.value === "link" && asksForTextInstead(link.value, $khFeatures.videoHelper));
+const videoLink = computed(() => source.value === "link" && asksForTextInstead(link.value, $khFeatures.videoHelper, $khFeatures.youtube));
 
 const complete = computed(() => {
   if (videoLink.value) return text.value.trim() !== "" || photos.value.length > 0;

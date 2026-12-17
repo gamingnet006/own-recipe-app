@@ -10,6 +10,7 @@ export interface KhFeatures {
   shortcutUrls: Record<string, KhShortcutUrls>; // ready-made shortcuts to add per language ("de-DE", "en-US"), see shortcutUrlsFor
   media: boolean; // own audio and video files are accepted, because a Whisper server is set (P7.3)
   videoHelper: boolean; // video links are read by the user's own helper, because it is set up (D103)
+  youtube: boolean; // YouTube links are read through the YouTube API with the user's own key (D111)
   profile: string; // leicht, normal, stark or lokal (P7.4)
   emailReady: boolean; // mail sending is set up, so reset links and verification mails work (D53)
   draftMaxText: number; // longest recipe text one draft takes; a text shared into the app is cut here (D57)
@@ -27,6 +28,7 @@ const ALL_HIDDEN: KhFeatures = {
   shortcutUrls: {},
   media: false,
   videoHelper: false,
+  youtube: false,
   profile: "leicht",
   emailReady: false,
   draftMaxText: 20000,

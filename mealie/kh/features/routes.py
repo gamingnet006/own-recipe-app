@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter
 
 from mealie.core.config import get_app_dirs, get_app_settings
+from mealie.kh.drafts.youtube import youtube_on
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.system.address import read_state, recent_change
 from mealie.schema._mealie import MealieModel
@@ -20,6 +21,7 @@ class KhFeatures(MealieModel):
     source_url: str  # where the source of this fork can be read (AGPL), shown on the About page
     media: bool  # own audio and video files are accepted, because a Whisper server is set (P7.3)
     video_helper: bool  # video links are read by the user's own helper, because it is set up (D103)
+    youtube: bool  # YouTube links are read through the YouTube API with the user's own key (D111)
     profile: str  # leicht, normal, stark or lokal (P7.4)
     # ready-made shortcuts to add per UI language ("de-DE", "en-US"): clock (D42), import (D68) and siri (D68), each
     # null while not configured
@@ -41,6 +43,7 @@ def get_features() -> KhFeatures:
         source_url=settings.source_url,
         media=bool(settings.whisper_url),
         video_helper=settings.video_helper_on,
+        youtube=youtube_on(settings),
         profile=settings.profile,
         shortcut_urls=settings.shortcut_urls(),
         email_ready=app_settings.SMTP_ENABLE,

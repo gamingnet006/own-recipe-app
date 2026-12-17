@@ -85,6 +85,9 @@ describe("asksForTextInstead", () => {
     expect(asksForTextInstead("https://youtu.be/1", false)).toBe(true);
     expect(asksForTextInstead("https://youtu.be/1", true)).toBe(false);
     expect(asksForTextInstead("https://example.org/kuchen", false)).toBe(false);
+    // D111: the YouTube API reads YouTube links only
+    expect(asksForTextInstead("https://youtu.be/1", false, true)).toBe(false);
+    expect(asksForTextInstead("https://www.instagram.com/reel/1", false, true)).toBe(true);
   });
 });
 

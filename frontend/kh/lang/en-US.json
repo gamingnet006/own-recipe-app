@@ -1291,6 +1291,10 @@
         "dishes": {
           "title": "Several recipes from one link",
           "text": "If a video or a text shows several dishes, each one becomes a draft of its own in the intake."
+        },
+        "youtube": {
+          "title": "YouTube links with your own key",
+          "text": "With a free Google key in the .env, @:{'kh.app.name'} reads the title and description of YouTube videos. The setup is in the guide."
         }
       }
     },

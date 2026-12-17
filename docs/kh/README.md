@@ -511,6 +511,28 @@ Beides muss gesetzt sein; leer heißt aus, dann gilt alles wie bisher (Beschreib
 
 **Hinweise:** Nur für den privaten Gebrauch. Die Nutzungsbedingungen der Plattformen beachtet jeder selbst. Braucht dein Helfer bei Instagram eine Anmeldung (Cookies), nimm dafür nur ein Zweitkonto, nie dein eigenes.
 
+### YouTube-Links mit eigenem Schlüssel (D111)
+
+Optional und standardmäßig aus. Mit einem eigenen, kostenlosen Schlüssel für die offizielle **YouTube Data API v3** wird ein YouTube-Link allein zum Entwurf, auch ohne Video-Helfer: Kochheft fragt bei Google nur **Titel und Beschreibung** des Videos ab und macht daraus einen Text-Entwurf, wie aus geteiltem Text. Gut gegliederte Beschreibungen liest es ohne KI (D106), mehrere Gerichte werden mehrere Entwürfe (D110). Video, Ton und Vorschaubild holt Kochheft nicht. Der Link bleibt die Quelle des Rezepts.
+
+**Schlüssel holen (einmal, etwa 10 Minuten, am Computer):**
+
+1. Mit einem Google-Konto die [Google Cloud Console](https://console.cloud.google.com/) öffnen und ein neues Projekt anlegen, zum Beispiel „Kochheft“.
+2. Im Projekt unter **APIs & Dienste → Bibliothek** nach „YouTube Data API v3“ suchen und **Aktivieren** drücken.
+3. Unter **APIs & Dienste → Anmeldedaten** auf **Anmeldedaten erstellen → API-Schlüssel** gehen und den Schlüssel kopieren.
+4. Empfohlen: Beim Schlüssel unter **API-Einschränkungen** „Schlüssel einschränken“ wählen und nur „YouTube Data API v3“ ankreuzen. Dann taugt er für nichts anderes.
+5. In `kh/ops/.env` eintragen und Kochheft neu starten:
+
+```
+KH_YOUTUBE_API_KEY=dein-schlüssel
+```
+
+Leer heißt aus, dann gilt alles wie bisher. Im Profil „lokal“ bleibt es aus, weil dabei die Video-Kennung zu Google geht.
+
+**Kosten und Grenzen:** Kostenlos. Ein Projekt hat 10.000 Einheiten pro Tag, ein Video kostet eine (Stand 17.12.2026). Antwortet die Schnittstelle nicht (falscher Schlüssel, Kontingent aufgebraucht, privates Video), steht im Protokoll der Grund, und der Entwurf verhält sich wie ohne Schlüssel: Mit Video-Helfer fragt Kochheft dann den Helfer, sonst meldet der Entwurf, dass Videos nicht abgerufen werden, und du fügst die Beschreibung ein. Ist der Video-Helfer mit Whisper eingerichtet und steht in der Beschreibung kein vollständiges Rezept, nimmt Kochheft den Helfer, damit er auch den Ton hört.
+
+**Hinweis zu YouTubes Regeln:** YouTubes Entwicklerrichtlinien (Abschnitt III.E) erlauben, Daten aus der Schnittstelle höchstens 30 Tage zu speichern, und verbieten, daraus neue Daten abzuleiten; ein dauerhaft gespeichertes Rezept aus der Beschreibung passt nicht dazu. Außerdem verlangen sie einen Link auf YouTubes Nutzungsbedingungen und eine Datenschutzerklärung. Das ist für den privaten Gebrauch mit deinem eigenen Schlüssel gedacht, auf eigene Verantwortung (Entscheidung vom 17.12.2026). Schlimmstenfalls sperrt Google den Schlüssel; dann geht es wie ohne Schlüssel weiter.
+
 ### Profile und Hardware-Test
 
 Das Profil sagt Kochheft, wie viel dein Rechner trägt (P7.4). Es steht in `kh/ops/.env` als `KH_PROFILE` (Standard `leicht`) und setzt das Whisper-Modell: `leicht` = `tiny`, `normal` = `base`, `stark` = `small`, `lokal` = `base`. Im Profil `lokal` startet der Telegram-Bot nicht; Whisper bleibt erlaubt, weil es bei dir läuft. KI-Anbieter solltest du dann nur lokale eintragen (z. B. Ollama); die App weist bei den KI-Anbietern und in der Systemprüfung darauf hin. Die Systemprüfung zeigt das Profil an.
@@ -604,7 +626,8 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Meldungen | ob Backup, Kopie und Update geklappt haben | dein Uptime Kuma | Push-Adressen in `kh/ops/.env` leer lassen |
 | Mail-Versand (D53, nur wenn eingerichtet) | Willkommens-, Bestätigungs- und Passwort-Mails mit Name, Benutzername und Link | dein Mail-Anbieter (`KH_SMTP_*`) und das Postfach der Person | `KH_SMTP_HOST` leer lassen |
 | Nährwerte | die Zutatennamen, nur zum Abgleich mit der Tabelle in deinem eigenen Kochheft | nirgends: Die BLS-Tabelle (CC BY 4.0) liegt im Image | – |
-| Videolinks (Instagram, TikTok, YouTube, Facebook) | nichts: Kochheft ruft sie nicht ab und lädt keine Videos (D5); du fügst die Beschreibung ein oder lädst einen Screenshot hoch | niemand | – |
+| Videolinks (Instagram, TikTok, YouTube, Facebook), ohne die zwei Zusätze darunter | nichts: Kochheft ruft sie nicht ab und lädt keine Videos (D5); du fügst die Beschreibung ein oder lädst einen Screenshot hoch | niemand | – |
+| YouTube-Links mit eigenem Schlüssel (D111, aus, bis du ihn einträgst) | die Video-Kennung und dein Schlüssel; zurück kommen Titel und Beschreibung | Google (YouTube Data API v3); im Profil „lokal“ gesperrt | `KH_YOUTUBE_API_KEY` leer lassen |
 | Videolinks mit eigenem Video-Helfer (D103, aus, bis du ihn einträgst) | der Link; zurück kommen Beschreibung und, falls nötig, der Ton | nur deine Adresse `KH_VIDEO_HELPER_URL` (dein eigener Dienst, der selbst bei der Plattform nachfragt); Kochheft ruft die Plattformen nie selbst ab | `KH_VIDEO_HELPER_URL` und `KH_VIDEO_HELPER_TOKEN` leer lassen |
 | Teilen per Telegram (Zusatzmodul, standardmäßig aus) | Link, Text oder Foto aus deinem Chat | Telegram-Server; im Profil „lokal“ gesperrt | Dienst `telegram` nicht starten |
 | Sprachbefehle (Test, Zusatzfunktion, standardmäßig aus) | das Mikrofon-Audio, nur an die Erkennung im Browser selbst; das Sprachmodell kommt vom eigenen Kochheft | nirgends | Schalter **Sprachbefehle (Test)** aus oder **Sprachbefehle aus** im Kochmodus |
@@ -1091,6 +1114,28 @@ Both must be set; empty means off and everything works as before (paste the desc
 
 **Notes:** Private use only. Everyone respects the platforms' terms. If your helper needs a login (cookies) for Instagram, use a spare account only, never your own.
 
+### YouTube links with your own key (D111)
+
+Optional and off by default. With your own free key for the official **YouTube Data API v3**, a YouTube link alone becomes a draft, also without the video helper: Cookbook asks Google only for the video's **title and description** and turns them into a text draft, like shared text. Well structured descriptions are read without AI (D106), several dishes become several drafts (D110). Cookbook fetches no video, sound or thumbnail. The link stays the recipe's source.
+
+**Getting the key (once, about 10 minutes, on a computer):**
+
+1. With a Google account open the [Google Cloud Console](https://console.cloud.google.com/) and create a new project, for example "Cookbook".
+2. In the project go to **APIs & Services → Library**, search for "YouTube Data API v3" and press **Enable**.
+3. Under **APIs & Services → Credentials** choose **Create credentials → API key** and copy the key.
+4. Recommended: under the key's **API restrictions** choose "Restrict key" and tick only "YouTube Data API v3". Then it is good for nothing else.
+5. Put it in `kh/ops/.env` and restart Cookbook:
+
+```
+KH_YOUTUBE_API_KEY=your-key
+```
+
+Empty means off, and everything works as before. The profile "lokal" keeps it off, because the video id goes to Google.
+
+**Cost and limits:** Free. A project has 10,000 units a day, one video costs one (as of 2026-12-17). If the API does not answer (wrong key, quota used up, private video), the log names the reason and the draft behaves as without a key: with the video helper Cookbook asks the helper, otherwise the draft reports that videos are not fetched and you paste the description. If the video helper with Whisper is set up and the description holds no full recipe, Cookbook uses the helper so it hears the sound too.
+
+**About YouTube's rules:** YouTube's developer policies (section III.E) allow keeping data from the API for at most 30 days and forbid deriving new data from it; a recipe kept for good from the description does not fit that. They also ask for a link to YouTube's terms of service and a privacy policy. This is meant for private use with your own key, at your own risk (decided 2026-12-17). At worst Google blocks the key; then everything goes on as without one.
+
 ### Profiles and hardware test
 
 The profile tells Cookbook how much your machine can carry (P7.4). It lives in `kh/ops/.env` as `KH_PROFILE` (default `leicht`) and sets the Whisper model: `leicht` = `tiny`, `normal` = `base`, `stark` = `small`, `lokal` = `base`. In the `lokal` profile the Telegram bot does not start; Whisper stays allowed because it runs at your place. You should then enter only local AI providers (e.g. Ollama); the app reminds you at the AI providers and in the system check. The system check shows the profile.
@@ -1184,7 +1229,8 @@ What Cookbook sends out. There is no telemetry.
 | Reports | whether backup, copy and update worked | your Uptime Kuma | leave the push addresses in `kh/ops/.env` empty |
 | Mail sending (D53, only when set up) | welcome, confirm and password mails with name, user name and link | your mail provider (`KH_SMTP_*`) and the person's mailbox | leave `KH_SMTP_HOST` empty |
 | Nutrition | the ingredient names, only to match them with the table inside your own Cookbook | nowhere: the BLS table (CC BY 4.0) ships in the image | – |
-| Video links (Instagram, TikTok, YouTube, Facebook) | nothing: Cookbook does not fetch them and does not download videos (D5); you paste the description or upload a screenshot | nobody | – |
+| Video links (Instagram, TikTok, YouTube, Facebook), without the two extras below | nothing: Cookbook does not fetch them and does not download videos (D5); you paste the description or upload a screenshot | nobody | – |
+| YouTube links with your own key (D111, off until you set it) | the video id and your key; title and description come back | Google (YouTube Data API v3); blocked in the profile "lokal" | leave `KH_YOUTUBE_API_KEY` empty |
 | Video links with your own helper (D103, off until you set it) | the link; description and, if needed, the sound come back | only your address `KH_VIDEO_HELPER_URL` (your own service, which itself asks the platform); Cookbook never contacts the platforms itself | leave `KH_VIDEO_HELPER_URL` and `KH_VIDEO_HELPER_TOKEN` empty |
 | Share via Telegram (optional module, off by default) | link, text or photo from your chat | Telegram servers; blocked in the "lokal" profile | do not start the `telegram` service |
 | Voice commands (test, add-on, off by default) | the microphone audio, only to the recognizer in the browser itself; the speech model comes from your own Cookbook | nowhere | switch **Voice commands (test)** off, or **Voice commands off** in cook mode |

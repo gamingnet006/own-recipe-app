@@ -14,6 +14,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Mehrere Rezepte aus einem Link:** Zeigt ein Video oder Text mehrere Gerichte, wird jedes ein eigener Entwurf.
 - **Repariert:** „Für 1 Portion“ und „für 1 Person“ werden jetzt als Portionen erkannt.
 - **Hinweis ohne KI:** Ist keine KI eingerichtet, sagt der Eingang jetzt richtig, dass Links und gut gegliederte Texte gehen, nur Fotos nicht.
+- **YouTube-Links:** Mit einem eigenen, kostenlosen Google-Schlüssel liest Kochheft Titel und Beschreibung eines YouTube-Videos und macht daraus einen Entwurf, auch ohne Video-Helfer. Einrichtung in der Anleitung unter „YouTube-Links mit eigenem Schlüssel“.
 - **Geprüft bei jedem Update:** Ein automatischer Klicktest geht die wichtigsten Wege durch, bevor eine Version erscheint.
 
 - Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
@@ -35,6 +36,12 @@ Notable changes per release. Every release is a git tag with the app image in GH
   recognized one after the other. All carry the note `several_dishes` (kept on "read again", counted as a note in
   "save all"); their duplicate check leaves the shared link out. New setting `KH_DRAFT_MAX_DISHES` (default 6).
 - Fix: the caption reader's servings pattern missed the singular "1 Portion" and "1 Person".
+- YouTube links (D111): with `KH_YOUTUBE_API_KEY` a YouTube link alone becomes a text draft of the video's title and
+  description from the YouTube Data API v3 (`mealie/kh/drafts/youtube.py`; only `items(snippet(title,description))`,
+  key in the `x-goog-api-key` header). The intake accepts YouTube links then (`youtube` in `/api/kh/features`). A
+  failing API leaves the draft as without a key; with the video helper and Whisper and no full recipe in the
+  description the helper still reads it. Off in the profile "lokal". YouTube's policies (30 days, no derived data) do
+  not fit a kept recipe; the user chose it anyway, see the README.
 - Click test in CI (job `e2e` in `kh-ci.yml`): builds the production image, starts it with a fresh database and runs
   `tests/e2e/kh-main-flows.spec.ts` with Playwright in Chromium: first sign-in (setup, tour, intolerances, device
   question), a text with two dishes becoming two drafts and a recipe, cook mode, shopping list, cookbook PDF with
