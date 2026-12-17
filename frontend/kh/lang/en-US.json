@@ -1312,6 +1312,20 @@
           "title": "Recipes in your language",
           "text": "What the AI reads comes out in the language chosen in the setup wizard. A language set in the .env still comes first."
         }
+      },
+      "v1-16": {
+        "paste": {
+          "title": "Paste from the clipboard",
+          "text": "In the intake, \"Paste\" takes a link or text from the clipboard, \"From clipboard\" a copied picture. Nothing is sent before you tap Submit."
+        },
+        "record": {
+          "title": "Record right here",
+          "text": "For audio or video you can now record right in the browser, up to 10 minutes, and listen before sending. A file still works."
+        },
+        "recipelink": {
+          "title": "The recipe behind the video",
+          "text": "When a video's description points to its recipe (\"Recipe: …\"), @:{'kh.app.name'} reads it from that page: with the original amounts and without listening for minutes."
+        }
       }
     },
     "notifications": {

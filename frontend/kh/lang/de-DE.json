@@ -1312,6 +1312,20 @@
           "title": "Rezepte in eurer Sprache",
           "text": "Was die KI liest, schreibt Kochheft in der Sprache, die im Einrichtungsassistenten gewählt ist. Eine Sprache in der .env geht weiter vor."
         }
+      },
+      "v1-16": {
+        "paste": {
+          "title": "Einfügen aus der Zwischenablage",
+          "text": "Im Eingang holt „Einfügen“ einen Link oder Text aus der Zwischenablage, „Aus Zwischenablage“ ein kopiertes Bild. Abgeschickt wird erst mit Absenden."
+        },
+        "record": {
+          "title": "Direkt aufnehmen",
+          "text": "Bei Audio oder Video nimmst du jetzt direkt im Browser auf, bis zu 10 Minuten, und hörst es vor dem Absenden an. Eine Datei geht weiterhin."
+        },
+        "recipelink": {
+          "title": "Das Rezept hinter dem Video",
+          "text": "Verweist die Beschreibung eines Videos auf das Rezept („Hier geht's zum Rezept: …“), liest @:{'kh.app.name'} es von dieser Seite: mit den Mengen des Originals und ohne langes Abhören."
+        }
       }
     },
     "notifications": {

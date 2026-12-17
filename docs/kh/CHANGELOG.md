@@ -17,6 +17,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Intake: paste buttons for link (the address out of a short share message) and text (added below), a copied picture
   for photos, and recording in the browser for audio (MediaRecorder, only over https, stops at 10 minutes). Copied
   files never reach a web page, so files keep the file choice only.
+- Three "Neu in Kochheft" cards (paste, recording for those with Whisper, the recipe link for admins), `NEWS_VERSION` 1.16.
 
 ## [v1.15] - 2026-12-17
 

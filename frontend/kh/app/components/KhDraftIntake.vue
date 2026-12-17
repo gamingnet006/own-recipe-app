@@ -60,15 +60,12 @@ which is recognized in the background and then waits in the list above for a rev
         :label="$t('kh.drafts.link-label')"
         :rules="[validators.url]"
       />
-      <v-btn
-        v-if="source === 'link' && pastable.text"
-        variant="tonal"
-        class="mb-4"
-        :prepend-icon="$globals.icons.contentPaste"
-        @click="pasteLink"
-      >
-        {{ $t("kh.drafts.paste") }}
-      </v-btn>
+      <!-- a line of its own, so it does not sit next to the submit button -->
+      <div v-if="source === 'link' && pastable.text" class="mb-4">
+        <v-btn variant="tonal" :prepend-icon="$globals.icons.contentPaste" @click="pasteLink">
+          {{ $t("kh.drafts.paste") }}
+        </v-btn>
+      </div>
       <!-- D5: a video link is not fetched; its description or a screenshot makes the draft, the link stays the source -->
       <v-alert v-if="videoLink" type="info" variant="tonal" density="compact" class="mb-3">
         {{ $t("kh.drafts.error.video_link") }}
@@ -81,15 +78,12 @@ which is recognized in the background and then waits in the list above for a rev
         rows="6"
         :label="$t('kh.drafts.text-label')"
       />
-      <v-btn
-        v-if="(source === 'text' || videoLink) && pastable.text"
-        variant="tonal"
-        class="mb-4"
-        :prepend-icon="$globals.icons.contentPaste"
-        @click="pasteIntoText"
-      >
-        {{ $t("kh.drafts.paste") }}
-      </v-btn>
+      <!-- a line of its own, so it does not sit next to the submit button -->
+      <div v-if="(source === 'text' || videoLink) && pastable.text" class="mb-4">
+        <v-btn variant="tonal" :prepend-icon="$globals.icons.contentPaste" @click="pasteIntoText">
+          {{ $t("kh.drafts.paste") }}
+        </v-btn>
+      </div>
       <div v-if="source === 'image' || videoLink">
         <div v-if="photos.length" class="d-flex flex-wrap ga-2 mb-3">
           <div v-for="(photo, index) in photos" :key="photo.url" class="kh-photo">
