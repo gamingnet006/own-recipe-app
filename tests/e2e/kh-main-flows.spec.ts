@@ -103,6 +103,10 @@ test('a pasted text with two dishes becomes two drafts, and one becomes a recipe
 test('a photo without AI lands in the inbox with a clear note', async ({ page }) => {
     await signIn(page);
     await page.goto('/g/home/drafts');
+    // with drafts waiting the form sits folded under "Add recipe"; without any it opens by itself once they are loaded
+    await page.waitForLoadState('networkidle');
+    const add = page.locator('.v-expansion-panel-title', { hasText: /^(Add recipe|Rezept hinzufügen)$/ });
+    if ((await add.getAttribute('aria-expanded')) !== 'true') await add.click();
     // the photo button opens the camera or photo library right away
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: /^(Photo or screenshot|Foto oder Screenshot)$/ }).click();
