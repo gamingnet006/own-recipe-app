@@ -2,6 +2,8 @@
 # amd64 and arm64, runs the bundle check and the upgrade test from the previous release of the same
 # architecture, and only then pushes <tag>-amd64 and <tag>-arm64 to GHCR. A last job joins both into
 # the plain multi-arch tag <tag>, the one name for every machine. kh/ops/release.sh waits for this run.
+# The build carries a local-only name until the push: update.sh in the upgrade test pulls the image it is
+# given, and under the release name a repeated run pulled the first run's image over its own build (v1.13).
 name: KH Release
 
 on:
@@ -29,6 +31,8 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    env:
+      CANDIDATE: localhost/kh-release-candidate:${{ matrix.arch }} # localhost: a pull fails at once, never asks Docker Hub
     permissions:
       contents: read
       packages: write # pushes the image to GHCR
@@ -58,19 +62,19 @@ jobs:
           # Plain image without attestation manifests (they would show up as extra untagged versions).
           provenance: false
           sbom: false
-          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ matrix.arch }}
+          tags: ${{ env.CANDIDATE }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
           build-args: |
             COMMIT=${{ github.sha }}
       - name: Check the ops files in the image (complete, no .env or data)
-        run: sh kh/ops/check_bundle.sh "$IMAGE:$TAG-${{ matrix.arch }}"
+        run: sh kh/ops/check_bundle.sh "$CANDIDATE"
       # upgrade_test.sh pulls the previous release of the architecture this runner has.
       - name: Upgrade test from the previous release
-        run: sh kh/ops/upgrade_test.sh --previous-release "$TAG" "$IMAGE" "$IMAGE:$TAG-${{ matrix.arch }}"
+        run: sh kh/ops/upgrade_test.sh --previous-release "$TAG" "$IMAGE" "$CANDIDATE"
       - name: Push ${{ matrix.arch }} image
-        run: docker push "$IMAGE:$TAG-${{ matrix.arch }}"
+        run: docker tag "$CANDIDATE" "$IMAGE:$TAG-${{ matrix.arch }}" && docker push "$IMAGE:$TAG-${{ matrix.arch }}"
 
   multiarch:
     name: multi-arch tag

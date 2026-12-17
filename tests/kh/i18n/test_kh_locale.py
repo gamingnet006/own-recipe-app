@@ -7,7 +7,8 @@ import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
-from mealie.kh.i18n.locale import accept_language_locale, person_locale
+from mealie.kh.features.settings import get_kh_settings
+from mealie.kh.i18n.locale import accept_language_locale, person_locale, recipe_language
 from mealie.kh.navigation.models import KhUserNavigation
 from mealie.kh.onboarding.models import KhAccountSettings
 from tests.utils.fixture_schemas import TestUser
@@ -88,3 +89,23 @@ def test_manifest_name_follows_the_installation_language(api_client: TestClient,
     assert manifest["description"].startswith("Cookbook ")
     api_client.put(SETTINGS, json={"locale": "de-DE"}, headers=admin_token)
     assert build_manifest()["name"] == "Kochheft"
+
+
+@pytest.mark.parametrize(("chosen", "expected"), [(None, None), ("de-DE", "German"), ("en-US", "English")])
+def test_the_recipe_language_follows_the_installation_language(session, chosen: str | None, expected: str | None):
+    settings = session.execute(sa.select(KhAccountSettings)).scalars().first() or KhAccountSettings(session=session)
+    settings.locale = chosen
+    session.add(settings)
+    session.commit()
+    assert recipe_language() == expected
+
+
+def test_the_recipe_language_in_env_wins_also_for_a_language_the_app_does_not_offer(
+    session, monkeypatch: pytest.MonkeyPatch
+):
+    settings = session.execute(sa.select(KhAccountSettings)).scalars().first() or KhAccountSettings(session=session)
+    settings.locale = "en-US"
+    session.add(settings)
+    session.commit()
+    monkeypatch.setattr(get_kh_settings(), "recipe_language", "French")
+    assert recipe_language() == "French"

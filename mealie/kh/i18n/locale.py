@@ -1,5 +1,6 @@
 """KH: which language the server speaks to a person: their account choice, the request's Accept-Language, the
-installation's language from the first setup, then German (keeps existing installs German)."""
+installation's language from the first setup, then German (keeps existing installs German). Also the language recipes
+the AI reads come out in (D36)."""
 
 from typing import Literal, get_args
 
@@ -7,6 +8,8 @@ import sqlalchemy as sa
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
+from mealie.db.db_setup import session_context
+from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.navigation.models import KhUserNavigation
 from mealie.kh.onboarding.models import KhAccountSettings
 
@@ -14,6 +17,7 @@ Locale = Literal["de-DE", "en-US"]
 LOCALES: tuple[str, ...] = get_args(Locale)
 DEFAULT_LOCALE: Locale = "de-DE"
 APP_NAMES: dict[Locale, str] = {"de-DE": "Kochheft", "en-US": "Cookbook"}  # the frontend key kh.app.name
+RECIPE_LANGUAGES: dict[Locale, str] = {"de-DE": "German", "en-US": "English"}  # as KH_RECIPE_LANGUAGE names them
 
 
 def known_locale(value: str | None) -> Locale | None:
@@ -44,6 +48,17 @@ def accept_language_locale(header: str | None) -> Locale | None:
 def installation_locale(session: Session) -> Locale | None:
     """The language chosen in the first setup, None while nobody chose one."""
     return known_locale(session.execute(sa.select(KhAccountSettings.locale)).scalars().first())
+
+
+def recipe_language() -> str | None:
+    """The language recipes the AI reads come out in (D36): KH_RECIPE_LANGUAGE when set (also for a language the app
+    does not offer), else the installation's language from the setup wizard, else None: they keep their own."""
+    configured = get_kh_settings().recipe_language
+    if configured:
+        return configured
+    with session_context() as session:  # its own short session: the callers read texts, not the database
+        locale = installation_locale(session)
+    return RECIPE_LANGUAGES[locale] if locale else None
 
 
 def installation_app_name(session: Session, configured: str) -> str:

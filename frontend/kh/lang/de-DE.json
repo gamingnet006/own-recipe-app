@@ -1419,7 +1419,8 @@
       "welcome": "Willkommen bei Kochheft! Lass uns loslegen",
       "previous": "Hast du schon ein Backup von Kochheft oder Mealie?",
       "seed-hint": "Kochheft legt deutsche Lebensmittel, Einheiten und Abteilungen an, damit die Einkaufsliste nach Abteilungen sortiert. Du kannst sie später jederzeit ändern oder ergänzen.",
-      "language": "Sprache wählen"
+      "language": "Sprache wählen",
+      "language-recipes": "Auch Rezepte, die die KI liest, schreibt Kochheft in dieser Sprache."
     },
     "app": {
       "name": "Kochheft"

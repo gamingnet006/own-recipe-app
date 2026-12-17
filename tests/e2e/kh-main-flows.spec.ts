@@ -1,13 +1,17 @@
 // KH: click test of Kochheft's main flows (v1.14) against a fresh installation: the first sign-in with its dialogs, a
-// pasted text with two dishes becoming two drafts and a recipe without AI (D106, D110), cook mode, the shopping list and
-// the cookbook PDF.
+// pasted text with two dishes becoming two drafts and a recipe without AI (D106, D110), a photo without AI and its note,
+// a recipe photo in the large view, cook mode, the shopping list and the cookbook PDF.
 // Runs in CI (kh-ci.yml, job e2e); the recipes are self-written. Labels match English or German, the installation's
 // language decides.
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { test, expect, Page } from '@playwright/test';
 
 // a failing step leaves a picture in the CI report
 test.use({ screenshot: 'only-on-failure' });
+
+// self-made picture of the ops test data (64 × 64 PNG)
+const IMAGE = path.join(__dirname, '..', '..', 'kh', 'ops', 'testdata', 'test-image.png');
 
 const username = "changeme@example.com";
 const password = "MyPassword";
@@ -94,6 +98,43 @@ test('a pasted text with two dishes becomes two drafts, and one becomes a recipe
 
     await expect(page).toHaveURL(/\/g\/home\/r\/testpfannkuchen/);
     await expect(page.getByText('In einer heißen Pfanne goldbraun backen.').first()).toBeVisible();
+});
+
+test('a photo without AI lands in the inbox with a clear note', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/g/home/drafts');
+    // the photo button opens the camera or photo library right away
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: /^(Photo or screenshot|Foto oder Screenshot)$/ }).click();
+    await (await chooser).setFiles(IMAGE);
+    await page.getByRole('button', { name: /^(Submit|Absenden)$/ }).click();
+
+    await expect(page.getByText(/^(No AI set up: Group Settings → AI Providers|Keine KI eingerichtet: Gruppen-Einstellungen → KI-Anbieter)$/).first())
+        .toBeVisible({ timeout: 20000 });
+});
+
+test('a recipe photo opens large and closes again', async ({ page }) => {
+    await signIn(page);
+    const name = `Fototest ${Date.now()}`;
+    const slug = await makeRecipe(page, name);
+    try {
+        const upload = await page.request.put(`/api/recipes/${slug}/image`, {
+            multipart: {
+                image: { name: 'test-image.png', mimeType: 'image/png', buffer: await readFile(IMAGE) },
+                extension: 'png',
+            },
+        });
+        expect(upload.ok()).toBeTruthy();
+        await page.goto(`/g/home/r/${slug}`);
+        await page.getByRole('img', { name }).first().click();
+        const close = page.getByRole('button', { name: /^(Close|Schließen)$/ });
+        await expect(close).toBeVisible();
+        await close.click();
+        await expect(close).toBeHidden();
+    }
+    finally {
+        await page.request.delete(`/api/recipes/${slug}`);
+    }
 });
 
 test('cook mode walks through the steps', async ({ page }) => {

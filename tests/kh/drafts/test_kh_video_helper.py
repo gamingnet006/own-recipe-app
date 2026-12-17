@@ -593,16 +593,14 @@ def test_the_remaining_time_rests_on_the_setting_and_is_unknown_without_a_length
 # --- the language of the sound, silence, stand-in titles ---
 
 
-def test_the_sound_language_is_the_captions_then_the_settings_then_german():
-    settings = get_kh_settings()
+def test_the_sound_language_is_the_captions_then_the_recipe_language_then_german():
     english = "Ingredients:\n- 2 eggs\nMethod:\n1. Mix."
-    assert recognize.sound_language(english, settings) == "en"
-    assert recognize.sound_language("Zutaten:\n200 g Mehl", settings) == "de"
-    assert recognize.sound_language("Kuchen", settings) == "de"
-    settings = settings.model_copy(update={"recipe_language": "English"})
-    assert recognize.sound_language("Kuchen", settings) == "en"
-    assert recognize.sound_language("Zutaten:\n200 g Mehl", settings) == "de"  # the caption wins
-    assert recognize.sound_language("Kuchen", settings.model_copy(update={"recipe_language": "French"})) == "de"
+    assert recognize.sound_language(english, None) == "en"
+    assert recognize.sound_language("Zutaten:\n200 g Mehl", None) == "de"
+    assert recognize.sound_language("Kuchen", None) == "de"
+    assert recognize.sound_language("Kuchen", "English") == "en"
+    assert recognize.sound_language("Zutaten:\n200 g Mehl", "English") == "de"  # the caption wins
+    assert recognize.sound_language("Kuchen", "French") == "de"
 
 
 @pytest.mark.parametrize(

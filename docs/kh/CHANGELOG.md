@@ -8,9 +8,17 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 **Kurz gesagt:**
 - **Repariert:** Der YouTube-Schlüssel und die Höchstzahl an Gerichten pro Quelle aus der `.env` kommen jetzt bei Kochheft an. In v1.14 fehlten sie in `kh/ops/docker-compose.yml`.
+- **Neu:** Ohne Eintrag in der `.env` kommen Rezepte, die die KI liest, in der Sprache an, die im Einrichtungsassistenten gewählt ist.
+- **Repariert:** Wird ein Release-Lauf wiederholt, lädt er jetzt sein eigenes, frisch gebautes Image hoch. Bei v1.13 kam noch das Image des ersten, abgebrochenen Laufs an.
 
 - `KH_YOUTUBE_API_KEY` and `KH_DRAFT_MAX_DISHES` are passed on in `kh/ops/docker-compose.yml`; a test checks that every
   setting Kochheft reads from `.env.example` is passed on.
+- Recipe language (D36): with `KH_RECIPE_LANGUAGE` empty, what the AI reads comes out in the installation's language
+  from the setup wizard (German or English), Whisper is told it too; `KH_RECIPE_LANGUAGE` still wins.
+- `kh-release.yml` builds under the local name `localhost/kh-release-candidate:<arch>` and tags the release name only
+  for the push: `update.sh` in the upgrade test pulls the image it gets, and under the release name a repeated run
+  pulled the first run's image over its own build. So `v1.13-amd64` and `v1.13-arm64` are the builds of 64b74bd77
+  (backup image still from Docker Hub); v1.14 was built once and is not affected.
 
 ## [v1.14] - 2026-12-17
 **Kurz gesagt:**

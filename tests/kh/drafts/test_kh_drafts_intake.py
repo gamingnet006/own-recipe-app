@@ -20,6 +20,7 @@ from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftStatus
 from mealie.kh.drafts.service import DraftService
 from mealie.kh.features.settings import get_kh_settings
+from mealie.kh.onboarding.models import KhAccountSettings
 from mealie.pkgs.safehttp.transport import InvalidDomainError
 from mealie.schema.group.ai_providers import AIProviderCreate
 from mealie.services.openai.openai import OpenAINotEnabledException
@@ -62,6 +63,22 @@ def test_link_without_recipe_data_falls_back_to_ai(api_client: TestClient, uniqu
     response = post_draft(api_client, unique_user, data={"url": LINK})
     assert get_draft(api_client, unique_user, response.json()["id"]).json()["status"] == "ready"
     assert calls == [{"url": LINK, "translate_language": None}]
+
+
+def test_text_comes_out_in_the_installation_language(
+    api_client: TestClient, unique_user: TestUser, fake_ai, session: Session
+):
+    settings = session.execute(sa.select(KhAccountSettings)).scalars().first() or KhAccountSettings(session=session)
+    settings.locale = "en-US"
+    session.add(settings)
+    session.commit()
+    try:
+        calls = fake_ai("recipe.json")
+        post_draft(api_client, unique_user, data={"text": TEXT})
+        assert calls == [{"content": TEXT, "translate_language": "English"}]
+    finally:
+        settings.locale = None
+        session.commit()
 
 
 def test_text_uses_ai(api_client: TestClient, unique_user: TestUser, fake_ai):

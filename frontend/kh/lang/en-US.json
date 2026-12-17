@@ -1419,7 +1419,8 @@
       "welcome": "Welcome to @:{'kh.app.name'}! Let’s get started",
       "previous": "Do you already have a backup of @:{'kh.app.name'} or Mealie?",
       "seed-hint": "@:{'kh.app.name'} adds English foods, units and departments, so the shopping list is sorted by department. You can change or add to them at any time.",
-      "language": "Choose your language"
+      "language": "Choose your language",
+      "language-recipes": "Recipes the AI reads come out in this language too."
     },
     "app": {
       "name": "Cookbook"

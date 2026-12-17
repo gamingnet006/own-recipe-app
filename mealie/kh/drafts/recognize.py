@@ -46,7 +46,7 @@ from mealie.kh.drafts.waiting import WAIT_CODES, resume_time
 from mealie.kh.drafts.whisper import WhisperError, media_path, transcribe, transcription_end
 from mealie.kh.drafts.youtube import youtube_text
 from mealie.kh.features.settings import KhSettings, get_kh_settings
-from mealie.kh.i18n.locale import person_locale
+from mealie.kh.i18n.locale import person_locale, recipe_language
 from mealie.kh.i18n.messages import MESSAGES, say
 from mealie.kh.notifications.events import notify_draft_ready
 from mealie.kh.tags.suggest import add_rule_tags
@@ -193,7 +193,7 @@ async def read_page_recipe(url: str, repos: AllRepositories, translator: Transla
 
 def same_language(text: str) -> bool:
     """Whether TEXT needs no translation: no recipe language is set, or the text is already in it."""
-    language = get_kh_settings().recipe_language or None
+    language = recipe_language()
     return not language or caption_language(text) == language
 
 
@@ -228,7 +228,7 @@ async def build(
     """Recognizes the draft's source without saving a recipe; returns the recipe and whether the AI was used.
     What the AI reads comes out in the recipe language; a page's own recipe data stays as the page wrote it.
     RULES_FIRST: a cleanly structured text needs no AI (D106); off for "Mit KI neu lesen"."""
-    language = get_kh_settings().recipe_language or None
+    language = recipe_language()
     if draft.source_type == DraftSource.link:
         url = draft.source_url or ""  # always set for links: create() refuses a link draft without one
         if is_video_link(url):  # drafts from before D5 may still hold one; they are never fetched
@@ -316,10 +316,10 @@ def drop_cover(draft_id: UUID4, session: Session) -> None:
     set_fields(session, draft_id, original_files=[])
 
 
-def sound_language(caption: str, settings: KhSettings) -> str:
-    """The language Whisper is told: the caption's, else the recipe language setting, else German. Without one,
-    Whisper invents English phrases on music."""
-    names = (caption_language(caption), settings.recipe_language)
+def sound_language(caption: str, language: str | None) -> str:
+    """The language Whisper is told: the caption's, else the recipe LANGUAGE, else German. Without one, Whisper invents
+    English phrases on music."""
+    names = (caption_language(caption), language)
     return next((SOUND_LANGUAGES[name] for name in names if name in SOUND_LANGUAGES), DEFAULT_SOUND_LANGUAGE)
 
 
@@ -390,7 +390,7 @@ async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     title = useful_title(post["title"] or "", description)
     text = "\n\n".join(part for part in (title, description) if part)
     if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
-        sound = await sound_to_text(draft, session, settings, url, sound_language(text, settings))
+        sound = await sound_to_text(draft, session, settings, url, sound_language(text, recipe_language()))
         if sound:  # a section of its own, so the AI keeps the description apart and leaves music out
             sound = f"{say('sound_heading', person_locale(session, draft.user_id, None))}\n{sound}"
         text = "\n\n".join(part for part in (text, sound) if part)
