@@ -60,6 +60,15 @@ which is recognized in the background and then waits in the list above for a rev
         :label="$t('kh.drafts.link-label')"
         :rules="[validators.url]"
       />
+      <v-btn
+        v-if="source === 'link' && pastable.text"
+        variant="tonal"
+        class="mb-4"
+        :prepend-icon="$globals.icons.contentPaste"
+        @click="pasteLink"
+      >
+        {{ $t("kh.drafts.paste") }}
+      </v-btn>
       <!-- D5: a video link is not fetched; its description or a screenshot makes the draft, the link stays the source -->
       <v-alert v-if="videoLink" type="info" variant="tonal" density="compact" class="mb-3">
         {{ $t("kh.drafts.error.video_link") }}
@@ -72,6 +81,15 @@ which is recognized in the background and then waits in the list above for a rev
         rows="6"
         :label="$t('kh.drafts.text-label')"
       />
+      <v-btn
+        v-if="(source === 'text' || videoLink) && pastable.text"
+        variant="tonal"
+        class="mb-4"
+        :prepend-icon="$globals.icons.contentPaste"
+        @click="pasteIntoText"
+      >
+        {{ $t("kh.drafts.paste") }}
+      </v-btn>
       <div v-if="source === 'image' || videoLink">
         <div v-if="photos.length" class="d-flex flex-wrap ga-2 mb-3">
           <div v-for="(photo, index) in photos" :key="photo.url" class="kh-photo">
@@ -97,18 +115,27 @@ which is recognized in the background and then waits in the list above for a rev
         <p v-if="photos.length > 1" class="text-caption mb-2">
           {{ $t("kh.drafts.photo-first-hint") }}
         </p>
-        <v-btn variant="tonal" :prepend-icon="$globals.icons.createAlt" @click="picker?.click()">
-          {{ $t("kh.drafts.add-photos") }}
-        </v-btn>
+        <div class="d-flex flex-wrap ga-2">
+          <v-btn variant="tonal" :prepend-icon="$globals.icons.createAlt" @click="picker?.click()">
+            {{ $t("kh.drafts.add-photos") }}
+          </v-btn>
+          <v-btn v-if="pastable.image" variant="tonal" :prepend-icon="$globals.icons.contentPaste" @click="pastePhoto">
+            {{ $t("kh.drafts.paste-photo") }}
+          </v-btn>
+        </div>
       </div>
-      <!-- P7.3: an own recording, only while a Whisper server is set -->
+      <!-- P7.3: an own recording, only while a Whisper server is set; recorded right here or chosen as a file -->
       <div v-if="source === 'media'">
         <div v-if="recording" class="mb-3">
-          {{ recording.name }}
+          <div>{{ recording.name }}</div>
+          <audio :src="recordingUrl" controls class="mt-2" />
         </div>
-        <v-btn variant="tonal" :prepend-icon="$globals.icons.createAlt" @click="mediaPicker?.click()">
-          {{ $t("kh.drafts.choose-media") }}
-        </v-btn>
+        <div class="d-flex flex-wrap ga-2">
+          <KhAudioRecorder v-if="pastable.recording" :again="recording !== null" @recorded="file => (recording = file)" />
+          <v-btn variant="tonal" :prepend-icon="$globals.icons.createAlt" @click="mediaPicker?.click()">
+            {{ $t("kh.drafts.choose-media") }}
+          </v-btn>
+        </div>
       </div>
       <!-- D62: a text file or a ZIP of texts and photos -->
       <div v-if="source === 'file'">
@@ -154,6 +181,9 @@ which is recognized in the background and then waits in the list above for a rev
 import type { KhDraftSource } from "~~/kh/app/lib/api/drafts";
 import { asksForTextInstead, errorText, fileSummary, requestError, useKhDraftsApi } from "~~/kh/app/composables/use-kh-drafts";
 import { applyOrder } from "~~/kh/app/lib/photo-order";
+import { canPaste, clipboardImage } from "~~/kh/app/lib/clipboard";
+import { canRecord } from "~~/kh/app/lib/recording";
+import { sharedAddress } from "~~/kh/app/lib/shared-import";
 import { aiHintKey, useKhAiApi } from "~~/kh/app/composables/use-kh-ai";
 import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { useKhOnline } from "~~/kh/app/composables/use-kh-connection";
@@ -171,7 +201,10 @@ const api = useKhDraftsApi();
 
 // The hint when no AI provider is set up or free right now (D39), asked once when the intake opens
 const aiHint = ref<string | null>(null);
+// What this browser allows here (paste, the microphone); asked once the page runs in it
+const pastable = reactive({ text: false, image: false, recording: false });
 onMounted(async () => {
+  Object.assign(pastable, { text: canPaste("text"), image: canPaste("image"), recording: canRecord() });
   const { data } = await useKhAiApi().status();
   aiHint.value = aiHintKey(data);
 });
@@ -217,7 +250,7 @@ const complete = computed(() => {
 function choose(kind: IntakeSource) {
   source.value = kind;
   if (kind === "image" && !photos.value.length) picker.value?.click();
-  if (kind === "media" && !recording.value) mediaPicker.value?.click();
+  if (kind === "media" && !recording.value && !pastable.recording) mediaPicker.value?.click(); // else: record or file
   if (kind === "file" && !file.value) filePicker.value?.click();
 }
 
@@ -233,6 +266,47 @@ function chooseRecording(event: Event) {
   const input = event.target as HTMLInputElement;
   recording.value = input.files?.[0] ?? null;
   input.value = "";
+}
+
+// The chosen or recorded sound to listen to before sending, given back to the browser when it changes
+const recordingUrl = ref("");
+watch(recording, (now) => {
+  if (recordingUrl.value) URL.revokeObjectURL(recordingUrl.value);
+  recordingUrl.value = now ? URL.createObjectURL(now) : "";
+});
+
+/** Runs a paste and says why nothing came: no access (refused, or the iPhone's "Paste" bubble dismissed) or nothing
+ * fitting on the clipboard (MISSING). */
+async function fromClipboard<T>(read: () => Promise<T | null>, missing: string): Promise<T | null> {
+  try {
+    const found = await read();
+    if (found) return found;
+    alert.info(i18n.t(missing));
+  }
+  catch {
+    alert.error(i18n.t("kh.drafts.paste-denied"));
+  }
+  return null;
+}
+
+/** Puts the clipboard's link into the field, also out of a short share message; sending stays a tap of its own. */
+async function pasteLink() {
+  const read = async () => sharedAddress(await navigator.clipboard.readText()) || null;
+  const address = await fromClipboard(read, "kh.drafts.paste-no-link");
+  if (address) link.value = address;
+}
+
+/** Adds the clipboard's text below what the field already holds. */
+async function pasteIntoText() {
+  const read = async () => (await navigator.clipboard.readText()).trim() || null;
+  const pasted = await fromClipboard(read, "kh.drafts.paste-no-text");
+  if (pasted) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${pasted}` : pasted;
+}
+
+/** Adds a copied picture, e.g. a screenshot, to the photos. */
+async function pastePhoto() {
+  const image = await fromClipboard(clipboardImage, "kh.drafts.paste-no-image");
+  if (image) photos.value = [...photos.value, { file: image, url: URL.createObjectURL(image) }];
 }
 
 /** Collects the chosen photos, so a recipe on several pages can be photographed one page at a time. */
@@ -260,7 +334,10 @@ function clear() {
   source.value = null;
 }
 
-onBeforeUnmount(() => photos.value.forEach(photo => URL.revokeObjectURL(photo.url)));
+onBeforeUnmount(() => {
+  photos.value.forEach(photo => URL.revokeObjectURL(photo.url));
+  if (recordingUrl.value) URL.revokeObjectURL(recordingUrl.value);
+});
 
 /** Hands in the chosen source only; the list below then shows the new draft while it is recognized. */
 async function submit() {

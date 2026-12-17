@@ -436,7 +436,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 
 **Nach v1.15** (Nutzer 17.12.2026: „Erst den Rezept-Link, dann die Einfügen-Knöpfe“; kommt mit dem nächsten Update, vor dem Release fragen)
 - [x] **Rezept-Link aus der Videobeschreibung** (D112).
-- [ ] **Einfügen-Knöpfe und Aufnahme im Eingang:** „Einfügen“ bei Link und Text, Foto aus der Zwischenablage, bei Audio/Video direkt aufnehmen (Dateien aus der Zwischenablage gibt der Browser nicht her).
+- [x] **Einfügen-Knöpfe und Aufnahme im Eingang:** „Einfügen“ bei Link und Text, Foto aus der Zwischenablage, bei Audio/Video direkt aufnehmen (Dateien aus der Zwischenablage gibt der Browser nicht her).
 
 - [x] **Mealie 3.33 übernehmen (Sicherheitsupdate orjson)** (Nutzer 15.12.2026: „alles einmal patchen“). Erledigt mit v1.10.4 (15.12.2026): orjson über meteorjson ersetzt, dompurify, filelock, lxml-html-clean neu, cloudflared 2026.12.0; yt-dlp bleibt draußen (D5).
 - [x] **Nach v1.10.1: Mealie 3.32 übernehmen** (Nutzer 06.12.2026: „als eigenen Schritt“). Erledigt mit v1.10.3 (12.12.2026), yt-dlp bleibt draußen (D5). 143 Änderungen seit 3.31: neue Filter im Rezept-Finder und Essensplan, gemerkte Filter, Favoriten als Filter, Bilder aus der Zwischenablage, Deziliter, Essensplan-Reihenfolge per Ziehen, Import aus PDF/Word (überschneidet sich mit unseren Entwürfen), viele Fehlerbehebungen. Sicherheitsupdates bis auf filelock und vue-i18n waren schon drin; diese zwei kommen mit v1.10.1. Eigener Merge mit Tests und Release.

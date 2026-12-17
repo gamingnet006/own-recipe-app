@@ -21,8 +21,9 @@ const WEB_ADDRESS = /https?:\/\/\S*[^\s.,;:!?)»]/gi;
 const SHARE_MESSAGE_MAX = 200;
 
 /** The one http(s) address a short share message carries (the same address twice is one); empty for a longer text
- * or several different addresses, which stay a text (a recipe from Notes may name its source). */
-function sharedAddress(text: string): string {
+ * or several different addresses, which stay a text (a recipe from Notes may name its source). The intake's paste
+ * button for links reads the clipboard the same way. */
+export function sharedAddress(text: string): string {
   const found = [...new Set(text.match(WEB_ADDRESS) ?? [])];
   if (found.length !== 1) return "";
   return text.split(found[0]).join("").trim().length <= SHARE_MESSAGE_MAX ? found[0] : "";

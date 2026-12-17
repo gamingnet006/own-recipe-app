@@ -8,11 +8,15 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 **Kurz gesagt:**
 - **Neu:** Steht in der Beschreibung eines Videos ein Link zum Rezept („Hier geht's zum Rezept: …“), liest Kochheft das Rezept von dieser Seite, mit den Mengen des Originals und in Sekunden statt nach minutenlangem Abhören. Das Video bleibt als Notiz im Rezept.
+- **Neu:** Im Eingang holt „Einfügen“ einen Link oder Text aus der Zwischenablage, „Aus Zwischenablage“ ein kopiertes Bild. Bei Audio/Video lässt sich direkt aufnehmen (bis 10 Minuten), eine Datei geht weiter.
 
 - Recipe link in a video's description (D112): with the video helper or the YouTube key, a link labelled "Rezept"/"recipe"
   (singular), else the only link off the helper's platforms, is read with Mealie's structured-data reader before the
   description and the sound. With recipe data the draft becomes a link draft to that page, the post a note "Video";
   without, or when the page cannot be read, everything goes on as before. No AI reads the page.
+- Intake: paste buttons for link (the address out of a short share message) and text (added below), a copied picture
+  for photos, and recording in the browser for audio (MediaRecorder, only over https, stops at 10 minutes). Copied
+  files never reach a web page, so files keep the file choice only.
 
 ## [v1.15] - 2026-12-17
 

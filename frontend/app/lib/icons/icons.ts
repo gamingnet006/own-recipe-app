@@ -105,6 +105,7 @@ import {
   mdiNewBox,
   mdiOrderAlphabeticalAscending,
   mdiPause, // KH: pausing a cook-mode timer (D42)
+  mdiStop, // KH: stopping a recording in the intake
   mdiPlay,
   mdiPlus,
   mdiPlusCircle,
@@ -255,6 +256,7 @@ export const icons = {
   newBox: mdiNewBox,
   orderAlphabeticalAscending: mdiOrderAlphabeticalAscending,
   pause: mdiPause, // KH: D42
+  stop: mdiStop, // KH: stopping a recording in the intake
   play: mdiPlay,
   printer: mdiPrinter,
   printerSettings: mdiPrinterPosCog,
