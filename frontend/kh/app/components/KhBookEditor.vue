@@ -27,6 +27,16 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
       >
         {{ $t("kh.book.pdf") }}
       </v-btn>
+      <!-- v1.14: bleed and crop marks for a print shop; only for this download, so it is not stored -->
+      <v-checkbox
+        v-model="printShop"
+        :label="$t('kh.book.print-shop')"
+        :hint="$t('kh.book.print-shop-hint')"
+        persistent-hint
+        density="compact"
+        color="primary"
+        class="mb-2"
+      />
       <v-btn variant="text" block class="mb-1" :disabled="state.empty || !state.entries.length" @click="print">
         {{ $t("kh.book.print-direct") }}
       </v-btn>
@@ -337,12 +347,13 @@ function print() {
 // the PDF from the server (D100): the preview's pages at the real size, the same on every device
 const previewBook = ref<{ $el: Node } | null>(null);
 const pdfBusy = ref(false);
+const printShop = ref(false);
 const books = new KhBooksApi(useRequests());
 async function downloadPdf() {
   const root = previewBook.value?.$el;
   if (!(root instanceof Element)) return;
   pdfBusy.value = true;
-  const { data, error } = await books.pdf(bookDocument(root, settings.value, i18n.locale.value));
+  const { data, error } = await books.pdf(bookDocument(root, settings.value, i18n.locale.value, printShop.value));
   pdfBusy.value = false;
   if (error || !data) alert.error(i18n.t("kh.book.pdf-failed"));
   else saveFile(data, pdfFileName(settings.value.title, i18n.t("kh.book.pdf-name")));

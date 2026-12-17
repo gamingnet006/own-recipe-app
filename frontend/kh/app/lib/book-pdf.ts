@@ -4,9 +4,10 @@ import printCss from "../assets/kh-print.css?raw";
 import type { KhBookSettings } from "./api/books";
 import { pageRule } from "./book-pages";
 
-/** The whole document of the book whose pages ROOT shows (the preview's root element), in the language LANG. */
-export function bookDocument(root: Element, settings: KhBookSettings, lang: string): string {
-  const style = `${printCss}\n${pageRule(settings)}`;
+/** The whole document of the book whose pages ROOT shows (the preview's root element), in the language LANG; for a
+ * PRINT_SHOP with bleed and crop marks. */
+export function bookDocument(root: Element, settings: KhBookSettings, lang: string, printShop = false): string {
+  const style = `${printCss}\n${pageRule(settings, printShop)}`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${style}</style></head><body>${root.outerHTML}</body></html>`;
 }
 

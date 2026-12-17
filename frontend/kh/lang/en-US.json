@@ -545,7 +545,9 @@
       "pdf-busy": "Making the PDF …",
       "pdf-failed": "The PDF could not be made. Please try again.",
       "print-direct": "Print directly",
-      "pdf-name": "Cookbook"
+      "pdf-name": "Cookbook",
+      "print-shop": "For a print shop: 3 mm bleed and crop marks",
+      "print-shop-hint": "Every page grows by 3 mm on each side, with crop marks in the corners. Only tick it if the print shop asks for it."
     },
     "duplicates": {
       "description": "Recipes that may be the same. Keep both or delete one.",
@@ -1280,6 +1282,10 @@
         "cooksize": {
           "title": "Larger type while cooking",
           "text": "Under Settings → Type in cooking mode you choose Normal, Large or Very large for each device."
+        },
+        "printshop": {
+          "title": "Cookbook for a print shop",
+          "text": "In the cookbook editor the “For a print shop” checkbox makes the PDF with 3 mm bleed and crop marks."
         }
       }
     },

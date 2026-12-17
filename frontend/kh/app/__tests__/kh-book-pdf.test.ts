@@ -21,6 +21,14 @@ describe("book PDF", () => {
     expect(pageRule(settings)).toBe("@page { size: 210mm 148mm; margin: 12mm; }");
   });
 
+  test("for a print shop the page gets 3 mm bleed and crop marks, the trim size stays", () => {
+    const settings = { ...defaultBookSettings("Kuchen", null, 2026), format: "a5" as const };
+    const rule = "@page { size: 148mm 210mm; margin: 12mm; bleed: 3mm; marks: crop; }";
+    expect(pageRule(settings, true)).toBe(rule);
+    expect(bookDocument(document.createElement("div"), settings, "de-DE", true)).toContain(rule);
+    expect(bookDocument(document.createElement("div"), settings, "de-DE")).not.toContain("bleed");
+  });
+
   test("the file name is the title without signs a file system refuses", () => {
     expect(pdfFileName("Omas Kuchen: Teil 1/2", "Kochbuch")).toBe("Omas Kuchen Teil 1 2.pdf");
     expect(pdfFileName("  ", "Kochbuch")).toBe("Kochbuch.pdf");

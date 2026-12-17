@@ -545,7 +545,9 @@
       "pdf-busy": "Das PDF wird erstellt …",
       "pdf-failed": "Das PDF ließ sich nicht erstellen. Bitte versuche es noch einmal.",
       "print-direct": "Direkt drucken",
-      "pdf-name": "Kochbuch"
+      "pdf-name": "Kochbuch",
+      "print-shop": "Für die Druckerei: 3 mm Beschnitt und Schnittmarken",
+      "print-shop-hint": "Jede Seite wird rundum 3 mm größer, mit Schnittmarken in den Ecken. Nur ankreuzen, wenn die Druckerei das so verlangt."
     },
     "duplicates": {
       "description": "Rezepte, die doppelt sein könnten. Behalte beide oder lösche eines.",
@@ -1280,6 +1282,10 @@
         "cooksize": {
           "title": "Größere Schrift beim Kochen",
           "text": "Unter Einstellungen → Schrift im Kochmodus wählst du für jedes Gerät Normal, Groß oder Sehr groß."
+        },
+        "printshop": {
+          "title": "Kochbuch für die Druckerei",
+          "text": "Im Kochbuch-Editor macht das Häkchen „Für die Druckerei“ das PDF mit 3 mm Beschnitt und Schnittmarken."
         }
       }
     },

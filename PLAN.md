@@ -426,7 +426,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 **v1.14: Erklären, Kochmodus, Druck, mehrere Rezepte, YouTube** (Nutzer 17.12.2026; eine Version, vor dem Release fragen)
 - [x] **Einführung neu, Kurzanleitung, alte Karten weg (D109).**
 - [x] **Größere Schrift im Kochmodus** als eigene Einstellung.
-- [ ] **Druckerei-PDF:** 3 mm Beschnitt und Schnittmarken für Fotobuch- und Druckdienste.
+- [x] **Druckerei-PDF:** 3 mm Beschnitt und Schnittmarken für Fotobuch- und Druckdienste. Ein Häkchen unter „Als PDF herunterladen“, nur für diesen Download; WeasyPrint setzt Endformat (TrimBox) und Beschnitt (BleedBox).
 - [ ] **Mehrere Rezepte aus einem Link** (Vorschlag unten unter „Später“).
 - [ ] **YouTube:** Titel und Beschreibung über die offizielle YouTube Data API v3 (Punkt unter v1.10).
 - [ ] **Automatischer Klicktest** der wichtigsten Wege (Entwurf übernehmen, PDF, Einkaufsliste) in der CI.

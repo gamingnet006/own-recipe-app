@@ -9,6 +9,7 @@ import type { RecipeOut } from "~/lib/api/types/recipe";
 export const FORMATS = { a4: [210, 297], a5: [148, 210], square: [210, 210] } as const;
 const ID_MAX = 40;
 const PAGE_MARGIN_MM = 12;
+const PRINT_SHOP_BLEED_MM = 3; // what print shops ask for around the trim size
 
 /** The page in millimetres: the format, its own size for "custom", turned across when LANDSCAPE. */
 export function pageSize(settings: KhBookSettings): { width: number; height: number } {
@@ -17,10 +18,12 @@ export function pageSize(settings: KhBookSettings): { width: number; height: num
   return { width, height };
 }
 
-/** The @page rule of the book: its page size and margin, for the print dialog and the server's PDF. */
-export function pageRule(settings: KhBookSettings): string {
+/** The @page rule of the book: its page size and margin, for the print dialog and the server's PDF. For a PRINT_SHOP
+ * the size stays the trim size and WeasyPrint adds the bleed around it, with crop marks in it (v1.14). */
+export function pageRule(settings: KhBookSettings, printShop = false): string {
   const { width, height } = pageSize(settings);
-  return `@page { size: ${width}mm ${height}mm; margin: ${PAGE_MARGIN_MM}mm; }`;
+  const shop = printShop ? ` bleed: ${PRINT_SHOP_BLEED_MM}mm; marks: crop;` : "";
+  return `@page { size: ${width}mm ${height}mm; margin: ${PAGE_MARGIN_MM}mm;${shop} }`;
 }
 
 /** A new chapter's id from its NAME, as the server takes it (a-z, 0-9, -) and not among TAKEN. */

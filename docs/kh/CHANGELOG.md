@@ -10,6 +10,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Neue Einführung:** Die Karten zum Durchklicken zeigen Kochheft so, wie es heute ist. Nach dem Update sieht sie jede Person einmal.
 - **Aufgeräumt:** Die alten „Neu in Kochheft“-Karten bis 1.12 sind aus der App verschwunden; sie stehen weiter hier im Changelog.
 - **Größere Schrift beim Kochen:** Unter Einstellungen → Schrift im Kochmodus wählst du für jedes Gerät Normal, Groß oder Sehr groß.
+- **Kochbuch für die Druckerei:** Im Kochbuch-Editor macht das Häkchen „Für die Druckerei“ das PDF mit 3 mm Beschnitt und Schnittmarken.
 
 - Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
   `share` and `more` are gone, the last card opens the new page `/g/<group>/anleitung` (More → Help, first entry). The guide
@@ -21,6 +22,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - Cook mode type size: `frontend/kh/app/lib/cook-size.ts` keeps Normal, Large or Very large per device (localStorage
   `kh-cook-size`); `KhCookStep` scales the step text, its title and the "Du brauchst" line by 1, 1.3 or 1.6 through
   `--kh-cook-scale`. The choice sits under Settings → On this device.
+- Print-shop PDF: a checkbox under "Als PDF herunterladen" adds `bleed: 3mm; marks: crop` to the book's `@page` rule
+  (`pageRule(settings, printShop)` in `book-pages.ts`); WeasyPrint keeps the trim size and puts the bleed and the
+  crop marks around it. Not stored; the print dialog never gets it.
 
 ## [v1.13] - 2026-12-16
 **Kurz gesagt:**

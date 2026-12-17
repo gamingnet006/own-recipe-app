@@ -241,7 +241,14 @@ onBeforeUnmount(() => {
 }
 
 /* the device's "Schrift im Kochmodus" (v1.14) scales text, title and needed ingredients; Vuetify's type classes need the
-   !important */
+   !important. A word longer than the line ("Schokoladenbuttercreme" in large type on a phone) breaks instead of
+   widening the page. */
+.kh-cook-text,
+.kh-cook .kh-cook-title,
+.kh-cook .kh-cook-needs {
+  overflow-wrap: anywhere;
+}
+
 .kh-cook-text {
   font-size: calc(1.5rem * var(--kh-cook-scale, 1));
   line-height: 1.55;

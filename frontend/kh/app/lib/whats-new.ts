@@ -28,6 +28,7 @@ export const WHATS_NEW: KhNewsVersion[] = [
     cards: [
       { icon: "help", key: "tour" },
       { icon: "chefHat", key: "cooksize" },
+      { icon: "book", key: "printshop", addon: "books" },
     ],
   },
   {
