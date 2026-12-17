@@ -69,7 +69,8 @@ jobs:
         run: docker build -f docker/Dockerfile --target production -t kh:e2e .
       - name: Start Kochheft
         run: |
-          docker run -d --name kh-e2e -p 9000:9000 kh:e2e
+          # the brakes per address (D101) are off: every test loads the app fresh and uncached from one address
+          docker run -d --name kh-e2e -p 9000:9000 -e KH_RATE_LIMIT_MINUTE=0 -e KH_LOGIN_LIMIT_MINUTE=0 kh:e2e
           curl -sf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost:9000/api/app/about
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
