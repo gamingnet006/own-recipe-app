@@ -1296,6 +1296,12 @@
           "title": "YouTube links with your own key",
           "text": "With a free Google key in the .env, @:{'kh.app.name'} reads the title and description of YouTube videos. The setup is in the guide."
         }
+      },
+      "v1-15": {
+        "language": {
+          "title": "Recipes in your language",
+          "text": "What the AI reads comes out in the language chosen in the setup wizard. A language set in the .env still comes first."
+        }
       }
     },
     "notifications": {

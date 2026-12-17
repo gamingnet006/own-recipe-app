@@ -1296,6 +1296,12 @@
           "title": "YouTube-Links mit eigenem Schlüssel",
           "text": "Mit einem kostenlosen Google-Schlüssel in der .env liest Kochheft Titel und Beschreibung von YouTube-Videos. Die Einrichtung steht in der Anleitung."
         }
+      },
+      "v1-15": {
+        "language": {
+          "title": "Rezepte in eurer Sprache",
+          "text": "Was die KI liest, schreibt Kochheft in der Sprache, die im Einrichtungsassistenten gewählt ist. Eine Sprache in der .env geht weiter vor."
+        }
       }
     },
     "notifications": {

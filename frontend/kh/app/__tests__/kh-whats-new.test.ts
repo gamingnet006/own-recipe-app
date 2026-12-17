@@ -60,8 +60,8 @@ test("a version can bring the tour as its news (D109)", () => {
   expect(bringsTour([])).toBe(false);
 });
 
-test("the list starts with 1.14, which brings the tour, and holds nothing older than 1.13 (D109)", () => {
-  expect(WHATS_NEW[0]).toMatchObject({ version: "1.14", tour: true });
+test("the list holds 1.14, which brings the tour, and nothing older than 1.13 (D109)", () => {
+  expect(WHATS_NEW.find(entry => entry.version === "1.14")).toMatchObject({ tour: true });
   expect(WHATS_NEW.every(entry => compareVersions(entry.version, "1.13") >= 0)).toBe(true);
 });
 

@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.15] - 2026-12-17
 
 **Kurz gesagt:**
 - **Repariert:** Der YouTube-Schlüssel und die Höchstzahl an Gerichten pro Quelle aus der `.env` kommen jetzt bei Kochheft an. In v1.14 fehlten sie in `kh/ops/docker-compose.yml`.
@@ -15,6 +15,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
   setting Kochheft reads from `.env.example` is passed on.
 - Recipe language (D36): with `KH_RECIPE_LANGUAGE` empty, what the AI reads comes out in the installation's language
   from the setup wizard (German or English), Whisper is told it too; `KH_RECIPE_LANGUAGE` still wins.
+  A "Neu in Kochheft" card tells admins (`NEWS_VERSION` 1.15).
 - `kh-release.yml` builds under the local name `localhost/kh-release-candidate:<arch>` and tags the release name only
   for the push: `update.sh` in the upgrade test pulls the image it gets, and under the release name a repeated run
   pulled the first run's image over its own build. So `v1.13-amd64` and `v1.13-arm64` are the builds of 64b74bd77
