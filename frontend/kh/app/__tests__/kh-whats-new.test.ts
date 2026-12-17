@@ -55,9 +55,21 @@ test("the first list entry has 1 to 12 cards and the first card names a text key
 });
 
 test("a version can bring the tour as its news (D109)", () => {
-  expect(bringsTour([{ version: "1.14", tour: true, cards: [card("tour")] }, ...LIST])).toBe(true);
-  expect(bringsTour(LIST)).toBe(false);
-  expect(bringsTour([])).toBe(false);
+  const withTour = [...LIST, { version: "1.14", tour: true as const, cards: [card("tour")] }];
+  expect(bringsTour(null, withTour)).toBe(true);
+  expect(bringsTour("1.13", withTour)).toBe(true);
+  expect(bringsTour("1.14", withTour)).toBe(false);
+  expect(bringsTour(null, LIST)).toBe(false);
+});
+
+test("the tour still comes when two newer versions push it out of the shown news", () => {
+  const list: KhNewsVersion[] = [
+    { version: "1.16", cards: [card("a")] },
+    { version: "1.15", cards: [card("b")] },
+    { version: "1.14", tour: true, cards: [card("tour")] },
+  ];
+  expect(unseenNews(null, list, DEFAULT_ADDONS).map(v => v.version)).toEqual(["1.16", "1.15"]);
+  expect(bringsTour(null, list)).toBe(true);
 });
 
 test("the list holds 1.14, which brings the tour, and nothing older than 1.13 (D109)", () => {

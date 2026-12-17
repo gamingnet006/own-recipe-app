@@ -63,9 +63,10 @@ function storedAnswer() {
 }
 
 // The news are read once when the start page opens; a finished dialog is skipped by startDialog() and the next follows
-const news = unseenNews(khOnboarding.status?.newsSeen ?? null, WHATS_NEW, khAddons.enabled, !!useMealieAuth().user.value?.admin);
+const newsSeen = khOnboarding.status?.newsSeen ?? null;
+const news = unseenNews(newsSeen, WHATS_NEW, khAddons.enabled, !!useMealieAuth().user.value?.admin);
 // A version that brings the tour shows it instead of its cards (D109)
-const newTour = bringsTour(news);
+const newTour = bringsTour(newsSeen, WHATS_NEW);
 const { $khFeatures, $globals } = useNuxtApp();
 const seenKey = addressSeenKey(userId);
 

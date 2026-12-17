@@ -90,7 +90,8 @@ export function unseenNews(newsSeen: string | null, list: KhNewsVersion[], on: K
     .slice(0, 2);
 }
 
-/** Whether NEWS (what a person has not seen) bring the tour, which then replaces their cards (D109). */
-export function bringsTour(news: KhNewsVersion[]): boolean {
-  return news.some(entry => entry.tour);
+/** Whether a version newer than NEWS_SEEN (null: all) brings the tour, which then replaces the cards (D109). Asked of
+ * the whole LIST, not of the two newest shown: newer versions must not push the tour out for a new person. */
+export function bringsTour(newsSeen: string | null, list: KhNewsVersion[]): boolean {
+  return list.some(entry => entry.tour && (newsSeen === null || compareVersions(entry.version, newsSeen) > 0));
 }
