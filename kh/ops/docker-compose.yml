@@ -80,7 +80,9 @@ services:
       KH_WHISPER_SECONDS_PER_MINUTE: ${KH_WHISPER_SECONDS_PER_MINUTE:-}
       KH_VIDEO_HELPER_URL: ${KH_VIDEO_HELPER_URL:-}
       KH_VIDEO_HELPER_TOKEN: ${KH_VIDEO_HELPER_TOKEN:-}
+      KH_YOUTUBE_API_KEY: ${KH_YOUTUBE_API_KEY:-}
       KH_DRAFT_MAX_MEDIA_MB: ${KH_DRAFT_MAX_MEDIA_MB:-}
+      KH_DRAFT_MAX_DISHES: ${KH_DRAFT_MAX_DISHES:-}
       KH_PROFILE: ${KH_PROFILE:-}
       KH_ACCOUNT_LINK_HOURS: ${KH_ACCOUNT_LINK_HOURS:-}
       # Mail sending (D53): welcome and confirm mails, "Passwort zurücksetzen"; empty host = no mail

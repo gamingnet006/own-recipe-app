@@ -1,7 +1,9 @@
 """KH: tests for the Mealie parts Kochheft hides (PLAN.md phase 1): share links stay off unless
 KH_SHARE_LINKS=true, and new groups are private and show no Mealie announcements."""
 
+import re
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -213,3 +215,13 @@ def test_import_and_siri_shortcuts_are_built_in(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.delenv("KH_SIRI_SHORTCUT_URL", raising=False)
     assert KhSettings().import_shortcut_url == "https://www.icloud.com/shortcuts/3fd264e8918848f7b1022edd57e2210c"
     assert KhSettings().siri_shortcut_url == "https://www.icloud.com/shortcuts/28389dd5c63c42d2bfb983ba09201d04"
+
+
+def test_every_setting_the_env_example_offers_reaches_kochheft():
+    """A KH_ setting in kh/ops/.env.example that Kochheft reads must also be passed on in docker-compose.yml, else
+    setting it in .env does nothing (the compose file lists each variable on its own)."""
+    root = Path(__file__).parents[3]
+    offered = set(re.findall(r"^#?\s*(KH_[A-Z0-9_]+)=", (root / "kh/ops/.env.example").read_text(), re.M))
+    passed = set(re.findall(r"^\s+(KH_[A-Z0-9_]+):", (root / "kh/ops/docker-compose.yml").read_text(), re.M))
+    read_by_kochheft = {f"KH_{name.upper()}" for name in KhSettings.model_fields}
+    assert sorted((offered & read_by_kochheft) - passed) == []
