@@ -5,6 +5,8 @@ kh/app/composables/use-kh-drafts.ts."""
 import re
 from urllib.parse import urlparse, urlsplit, urlunsplit
 
+from mealie.kh.drafts.share import WEB_ADDRESS
+
 VIDEO_HOSTS = ("instagram.com", "tiktok.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch")
 
 
@@ -45,6 +47,30 @@ def is_video_link(url: str) -> bool:
 def is_helper_link(url: str) -> bool:
     """Whether the video helper can read URL: a video site or Pinterest."""
     return _host_in(url, VIDEO_HOSTS + PINTEREST_HOSTS)
+
+
+# "Rezept"/"recipe" in the singular right before a link labels the recipe page (D112); the plural ("Schnelle Rezepte
+# hier") mostly labels shops and channels
+RECIPE_LABEL = re.compile(r"\b(rezept|recipe)\b", re.IGNORECASE)
+LABEL_CHARS = 80  # how far before a link its label may start
+
+
+def recipe_link(text: str) -> str | None:
+    """The link in a post's TEXT that most likely leads to its recipe (D112): the first one labelled "Rezept" or
+    "recipe", else the only one off the helper's platforms. Never a platform link: nothing loops through the helper."""
+    labelled: list[str] = []
+    others: list[str] = []
+    start = 0
+    for found in WEB_ADDRESS.finditer(text):
+        link, label = found.group(), text[start : found.start()][-LABEL_CHARS:]
+        start = found.end()
+        if is_helper_link(link):
+            continue
+        (labelled if RECIPE_LABEL.search(label) else others).append(link)
+    if labelled:
+        return labelled[0]
+    unique = list(dict.fromkeys(others))
+    return unique[0] if len(unique) == 1 else None
 
 
 # Query parameters that only say where a link was shared from; every other site keeps the rest of its query

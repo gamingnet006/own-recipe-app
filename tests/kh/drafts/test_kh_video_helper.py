@@ -444,6 +444,52 @@ def test_a_pin_without_a_recipe_page_gets_no_note(api_client: TestClient, unique
     assert all(note["text"] != PIN for note in post_pin(api_client, unique_user)["recipe"]["notes"])
 
 
+# --- the recipe link in the description (D112) ---
+
+LINKED = f"Heute gibt's Kuchen!\nHier geht's zum Rezept: {PIN_PAGE}\nInstagram: https://www.instagram.com/oma"
+
+
+def test_a_description_that_links_its_recipe_page_is_read_from_that_page_without_sound_or_ai(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_page, helper, with_whisper
+):
+    calls = fake_ai("recipe.json")
+    fake_page("page.html")
+    seen = helper(caption_handler(LINKED))
+    draft = post_reel(api_client, unique_user)
+    assert draft["status"] == "ready"
+    assert (draft["sourceType"], draft["sourceUrl"]) == ("link", PIN_PAGE)
+    assert draft["recipe"]["orgURL"] == PIN_PAGE
+    assert [(note["title"], note["text"]) for note in draft["recipe"]["notes"]][-1] == ("Video", REEL)
+    assert calls == []  # the page's own recipe data
+    assert [request.url.path for request in seen] == ["/api/fetch"]  # no sound
+
+
+def test_a_linked_page_without_recipe_data_leaves_description_and_sound_as_before(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_page, helper, with_whisper
+):
+    fake_ai("recipe.json")
+    fake_page(None)
+    seen = helper(caption_handler(LINKED))
+    draft = post_reel(api_client, unique_user)
+    assert (draft["status"], draft["sourceType"], draft["sourceUrl"]) == ("ready", "text", REEL)
+    paths = [request.url.path for request in seen]
+    assert paths == ["/api/fetch", "/api/fetch", AUDIO_PATH, "/v1/audio/transcriptions"]
+
+
+def test_a_linked_page_that_cannot_be_read_leaves_the_description(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+
+    async def page_down(*args) -> RecipeDraft | None:
+        raise httpx.ConnectError("down")
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_down)
+    helper(caption_handler(LINKED))
+    draft = post_reel(api_client, unique_user)
+    assert (draft["status"], draft["sourceType"], draft["sourceUrl"]) == ("ready", "text", REEL)
+
+
 # --- the cover image ---
 
 

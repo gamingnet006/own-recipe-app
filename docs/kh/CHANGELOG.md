@@ -4,6 +4,16 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Neu:** Steht in der Beschreibung eines Videos ein Link zum Rezept („Hier geht's zum Rezept: …“), liest Kochheft das Rezept von dieser Seite, mit den Mengen des Originals und in Sekunden statt nach minutenlangem Abhören. Das Video bleibt als Notiz im Rezept.
+
+- Recipe link in a video's description (D112): with the video helper or the YouTube key, a link labelled "Rezept"/"recipe"
+  (singular), else the only link off the helper's platforms, is read with Mealie's structured-data reader before the
+  description and the sound. With recipe data the draft becomes a link draft to that page, the post a note "Video";
+  without, or when the page cannot be read, everything goes on as before. No AI reads the page.
+
 ## [v1.15] - 2026-12-17
 
 **Kurz gesagt:**

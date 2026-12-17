@@ -149,6 +149,21 @@ def test_with_key_a_youtube_link_becomes_a_text_draft_read_without_ai(
     assert calls == []  # D106: a clean description needs no AI
 
 
+def test_with_key_a_description_that_links_its_recipe_page_is_read_from_that_page(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_page, api
+):
+    calls = fake_ai("recipe.json")
+    fake_page("page.html")
+    page = "https://rezepte.example/testkuchen"
+    api(lambda request: api_answer(description=f"Lecker!\nZum Rezept: {page}"))
+    response = post_draft(api_client, unique_user, data={"url": LINK})
+    draft = get_draft(api_client, unique_user, response.json()["id"]).json()
+    assert (draft["status"], draft["sourceType"], draft["sourceUrl"]) == ("ready", "link", page)
+    assert draft["recipe"]["notes"][-1]["title"] == "Video"
+    assert "youtube.com" in draft["recipe"]["notes"][-1]["text"]
+    assert calls == []
+
+
 def test_with_key_an_instagram_link_is_still_refused(api_client: TestClient, unique_user: TestUser, api):
     api(lambda request: api_answer())
     response = post_draft(api_client, unique_user, data={"url": "https://www.instagram.com/reel/abc123/"})

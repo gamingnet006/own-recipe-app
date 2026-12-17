@@ -33,7 +33,7 @@ from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus, DraftWarning
 from mealie.kh.drafts.text_format import parse_kochheft_text
-from mealie.kh.drafts.video import is_helper_link, is_video_link
+from mealie.kh.drafts.video import is_helper_link, is_video_link, recipe_link
 from mealie.kh.drafts.video_helper import (
     MAX_COVER_MB,
     VideoHelperError,
@@ -310,6 +310,26 @@ async def keep_helper_cover(draft: DraftOut, image_url: str | None, session: Ses
     return draft.model_copy(update={"original_files": [name]})
 
 
+def to_page(draft: DraftOut, session: Session, page: str) -> DraftOut:
+    """Turns a post's draft into a link draft to the recipe PAGE the post led to; the page becomes the source."""
+    set_fields(session, draft.id, source_url=page)
+    return draft.model_copy(update={"source_url": page})
+
+
+async def described_recipe(text: str, repos: AllRepositories, translator: Translator) -> tuple[str, RecipeDraft] | None:
+    """The recipe page a post's TEXT links to (D112) and the recipe it carries as structured data, or None. No AI reads
+    the page: an unknown page may hold anything. A page that cannot be read leaves the description and the sound."""
+    link = recipe_link(text)
+    if not link:
+        return None
+    try:
+        found = await read_page_recipe(link, repos, translator)
+    except Exception as error:  # a broken, slow or refused page must not cost the post its draft
+        logger.info(f"KH: the recipe link {link} could not be read: {error}")
+        return None
+    return (link, found) if found else None
+
+
 def drop_cover(draft_id: UUID4, session: Session) -> None:
     """Removes the helper's cover image again, e.g. when the recipe page has its own picture."""
     remove_draft_dir(draft_id)
@@ -355,10 +375,13 @@ async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings,
         media_path(draft.id).unlink(missing_ok=True)
 
 
-async def youtube_to_text(draft: DraftOut, session: Session) -> DraftOut | None:
-    """A YouTube link read through the official API (D111) becomes a text draft of the video's title and description.
-    None when the API is off or does not deliver, and when the description holds no recipe while the video helper
-    with Whisper could still listen to the sound (D103)."""
+async def youtube_to_text(
+    draft: DraftOut, session: Session, repos: AllRepositories, translator: Translator
+) -> tuple[DraftOut, RecipeDraft | None] | None:
+    """A YouTube link read through the official API (D111) becomes a text draft of the video's title and description,
+    or a link draft to the recipe page the description links to, with its recipe (D112). None when the API is off or
+    does not deliver, and when the description holds no recipe while the video helper with Whisper could still listen
+    to the sound (D103); the helper's way then looks for the recipe page itself."""
     if draft.source_type != DraftSource.link:
         return None
     settings = get_kh_settings()
@@ -366,14 +389,19 @@ async def youtube_to_text(draft: DraftOut, session: Session) -> DraftOut | None:
     listens = video_helper_link(draft) and bool(settings.whisper_url)
     if not text or (listens and not has_full_recipe(text)):
         return None
+    if found := await described_recipe(text, repos, translator):
+        return to_page(draft, session, found[0]), found[1]
     text = cap_text(text)
     set_fields(session, draft.id, source_type=DraftSource.text, source_text=text)
-    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text})
+    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text}), None
 
 
-async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
+async def video_to_text(
+    draft: DraftOut, session: Session, repos: AllRepositories, translator: Translator
+) -> tuple[DraftOut, RecipeDraft | None]:
     """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
-    link draft, now to that page (it becomes the source). Otherwise the draft becomes a text draft: the helper's
+    link draft, now to that page (it becomes the source); so does a post whose description links a recipe page with
+    recipe data, which comes back with it (D112). Otherwise the draft becomes a text draft: the helper's
     title (unless it is a stand-in) and description are the text; for a video link without a recipe in them and with
     Whisper set up, the sound is fetched, transcribed and appended. Nothing at all to read counts as no recipe
     found. The post's cover image is kept as the draft's first original."""
@@ -384,11 +412,12 @@ async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
     draft = await keep_helper_cover(draft, post["image_url"], session)
     page = post["recipe_url"] or ""
     if page.startswith(("http://", "https://")) and not is_helper_link(page):  # never a loop through the helper
-        set_fields(session, draft.id, source_url=page)
-        return draft.model_copy(update={"source_url": page})
+        return to_page(draft, session, page), None
     description = post["description"] or ""
     title = useful_title(post["title"] or "", description)
     text = "\n\n".join(part for part in (title, description) if part)
+    if found := await described_recipe(text, repos, translator):  # before the sound: the page is quicker and exact
+        return to_page(draft, session, found[0]), found[1]
     if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
         sound = await sound_to_text(draft, session, settings, url, sound_language(text, recipe_language()))
         if sound:  # a section of its own, so the AI keeps the description apart and leaves music out
@@ -398,7 +427,7 @@ async def video_to_text(draft: DraftOut, session: Session) -> DraftOut:
         raise NoRecipeDataError()
     text = cap_text(text)
     set_fields(session, draft.id, source_type=DraftSource.text, source_text=text)
-    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text})
+    return draft.model_copy(update={"source_type": DraftSource.text, "source_text": text}), None
 
 
 # One semaphore per event loop (a semaphore must not be shared between loops), rebuilt when the limit changes.
@@ -458,30 +487,34 @@ async def _recognize(
         others: list[UUID4] = []
         used_providers.set([])  # the priority list notes each provider that answers (D39)
         from_video = False
-        pin_link = None  # the pin's own link, when the pin led to its recipe page
+        page_recipe: RecipeDraft | None = None  # the recipe of the page a post linked to, read on the way (D112)
+        before = draft.source_url
         try:
             if draft.source_type == DraftSource.text and not draft.source_text and media_path(draft_id).exists():
                 draft = await transcribe_recording(draft, session)
-            elif (read := await youtube_to_text(draft, session)) is not None:
-                draft, from_video = read, True
+            elif (read := await youtube_to_text(draft, session, repos, translator)) is not None:
+                (draft, page_recipe), from_video = read, True
             elif video_helper_link(draft):
-                before = draft.source_url
-                draft = await video_to_text(draft, session)
+                draft, page_recipe = await video_to_text(draft, session, repos, translator)
                 from_video = True
-                pin_link = before if draft.source_url != before else None
             if draft.source_type == DraftSource.text and draft.source_text and not is_split(draft):
                 dishes = await dish_texts(draft.source_text, repos, rules_first=not with_ai)
                 if dishes:
                     draft, others = split_draft(session, draft, dishes)
             stage = partial(set_stage, session, draft_id)
-            recipe, used_ai = await build(
-                draft, ai, repos, translator, heartbeat(session, draft_id), stage, rules_first=not with_ai
-            )
+            if page_recipe:
+                recipe, used_ai = page_recipe, False
+            else:
+                recipe, used_ai = await build(
+                    draft, ai, repos, translator, heartbeat(session, draft_id), stage, rules_first=not with_ai
+                )
             if from_video and not recipe.org_url:
                 recipe.org_url = draft.source_url  # what came from the helper's link stays the recipe's source
-            if pin_link:
-                title = say("pin_note_title", person_locale(session, user.id, None))
-                recipe.notes.append(RecipeNote(title=title, text=pin_link))  # keeps the way to the pin
+            post_link = before if from_video and draft.source_url != before else None  # it led to its recipe page
+            if post_link:
+                kind = "video_note_title" if is_video_link(post_link) else "pin_note_title"
+                title = say(kind, person_locale(session, user.id, None))
+                recipe.notes.append(RecipeNote(title=title, text=post_link))  # keeps the way to the post
                 if recipe.image:  # the page has its own picture
                     drop_cover(draft_id, session)
             add_rule_tags(recipe, repos.tags.get_all())  # tags from the rules, only the group's existing ones

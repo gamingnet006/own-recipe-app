@@ -31,6 +31,7 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "en-US": "Too many requests in a short time. Please wait a minute and try again.",
     },
     "pin_note_title": {"de-DE": "Gefunden auf Pinterest", "en-US": "Found on Pinterest"},
+    "video_note_title": {"de-DE": "Video", "en-US": "Video"},  # heads the link to a post whose recipe page was read
     # heads a video's transcript in a draft's text, for the AI and the review: what it is and what to leave out
     "sound_heading": {
         "de-DE": "Im Video gesprochen (automatisch erkannt, kann Musik oder Verhörer enthalten; nur Angaben zum Rezept"
