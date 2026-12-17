@@ -968,35 +968,35 @@
       "steps": {
         "welcome": {
           "title": "Welcome to @:{'kh.app.name'}",
-          "text": "Here the family collects recipes, plans and cooks. A short tour shows you the most important things."
-        },
-        "recipes": {
-          "title": "Recipes",
-          "text": "Search for a recipe, set the servings and start the cooking mode."
+          "text": "This is where the family collects recipes, plans the week and cooks. This short introduction shows you the main things."
         },
         "intake": {
-          "title": "Inbox",
-          "text": "Send a link, a photo, a text or a file, also from the share menu of other apps. You check the result and accept it."
+          "title": "Add a recipe",
+          "text": "In the Intake you give a link, a photo, a text or a file, on the phone also through Share in other apps. @:{'kh.app.name'} reads the recipe, you check it and tap “Save”."
+        },
+        "recipes": {
+          "title": "Find recipes",
+          "text": "Under Recipes you search for a recipe. With − and + you set the servings, and the amounts change with them."
+        },
+        "cook": {
+          "title": "Cooking",
+          "text": "“Start cooking” shows one step after the other in large type. Tap a time such as “10 min” and a timer runs."
         },
         "shopping": {
           "title": "Shopping list",
-          "text": "Tiles per store, with details, offline too. With Siri, items get on the list by voice."
+          "text": "“Add to shopping list” on a recipe puts the ingredients on the list. There you find tiles per store; tapping one means bought."
         },
-        "cook": {
-          "title": "Cooking mode",
-          "text": "Cook step by step, with timers. At the end, mark the recipe as cooked."
-        },
-        "share": {
-          "title": "Sharing",
-          "text": "Share a recipe “as text”, or a whole cookbook as files."
+        "cookbooks": {
+          "title": "Cookbooks",
+          "text": "Under More → Cookbooks you collect recipes. You design a cookbook as the family cookbook and download it as a PDF to print."
         },
         "phone": {
           "title": "Set up @:{'kh.app.name'}",
           "text": "Icon on the home screen or in the Dock, shopping list as its own icon, shortcuts: done in 2 minutes."
         },
-        "more": {
-          "title": "More",
-          "text": "Under More you find all functions, the settings and this introduction to watch again."
+        "guide": {
+          "title": "Short guide",
+          "text": "Everything once more, to read at leisure and print: More → Help → Short guide. There you can also watch this introduction again."
         }
       }
     },
@@ -1262,202 +1262,6 @@
       "title": "New in @:{'kh.app.name'} {version}",
       "done": "Got it",
       "menu": "What's new",
-      "v1-3": {
-        "tiles": {
-          "title": "Shopping list with tiles",
-          "text": "Tap items or write “2 milk”. Every store has its own list with details, and it works without a signal. Mark what is always at home as “Always at home”."
-        },
-        "siri": {
-          "title": "Hey Siri, Add to shopping list",
-          "text": "Tell Siri what is missing and it lands on the list. Setting it up takes two minutes."
-        },
-        "share": {
-          "title": "Share and import recipes",
-          "text": "Share a recipe “as text” or export a cookbook as files. Drop recipe files or a ZIP into the inbox; you check before anything reaches your recipes."
-        },
-        "week": {
-          "title": "Plan the week",
-          "text": "“Suggest a week” in the meal plan picks dishes you have not had for a while. A tap plans a family wish, and you can share the plan as text."
-        },
-        "setup": {
-          "title": "Set up @:{'kh.app.name'}",
-          "text": "Icon on the home screen, shopping list as its own icon, shortcuts: step by step, on iPad and Mac too."
-        },
-        "notifications": {
-          "title": "Notifications",
-          "text": "If you like, @:{'kh.app.name'} speaks up: when someone plans a dish or adds to the list, and in the evening with what is on tomorrow. You set it under More → Settings."
-        }
-      },
-      "v1-4": {
-        "simple": {
-          "title": "Simple view",
-          "text": "Larger text and fewer buttons, set for each person. Under More → Settings → Simple view, or set by the admin."
-        },
-        "season": {
-          "title": "Season",
-          "text": "The start page shows what is in season and recipes that fit."
-        },
-        "qr": {
-          "title": "QR code and NFC for the kitchen",
-          "text": "Open the shopping list with the camera or an NFC sticker. Print it and hang it on the fridge."
-        },
-        "note": {
-          "title": "Our note on a recipe",
-          "text": "Write the family's wisdom right on the recipe, for example “less sugar”."
-        },
-        "wizard": {
-          "title": "Setup assistant",
-          "text": "The first-time setup now knows @:{'kh.app.name'}: add-ons, adding the family, a short check. You can open it again any time."
-        }
-      },
-      "v1-5": {
-        "language": {
-          "title": "Deutsch or English",
-          "text": "Everyone picks their language under Settings. The choice applies on all devices, for Siri and notifications too."
-        },
-        "settings": {
-          "title": "Everything on one page",
-          "text": "Settings are now one page: Me, On this device and, for admins, Family & administration. The arrow at the top left takes you back."
-        },
-        "colour": {
-          "title": "Your colour",
-          "text": "Ten colours to choose from, for each person. Plus light, dark or like the system."
-        },
-        "siri": {
-          "title": "Siri understands whole sentences",
-          "text": "For example: “Two butter and milk on the Aldi list and tampons on the DM list.” Shopping lists can now be renamed too."
-        },
-        "tags": {
-          "title": "Tags",
-          "text": "@:{'kh.app.name'} comes with 24 tags and suggests fitting ones on import. Only what you confirm is saved."
-        },
-        "offline": {
-          "title": "Without a connection too",
-          "text": "Recipes, the week plan and the shopping list are there without a connection. A note at the top shows when the network is gone."
-        },
-        "kinds": {
-          "title": "Account types",
-          "text": "When you add a person you only choose Family, Management or Admin. Invited people get “Family”."
-        }
-      },
-      "v1-7": {
-        "columns": {
-          "title": "Clearer ingredients",
-          "text": "The amount on the left, the ingredient on the right. Recipes with parts like \"For the base\" show them as headings."
-        },
-        "photo": {
-          "title": "See photos large",
-          "text": "Tap or click the recipe photo to open it large. Arrows go through all photos, × closes."
-        },
-        "units": {
-          "title": "tbsp or tablespoon",
-          "text": "Under Settings you choose whether units show short (tbsp, g) or spelled out (tablespoon, gram)."
-        },
-        "collections": {
-          "title": "Open cookbooks",
-          "text": "Collections are now called cookbooks. Tap one to see its recipes; Edit and Delete sit in the ⋮ menu at the top."
-        },
-        "hints": {
-          "title": "Fewer false alarms",
-          "text": "Checking a new recipe shows fewer wrong hints, and old spellings like \"Eßl\" are understood."
-        }
-      },
-      "v1-8": {
-        "report": {
-          "title": "Report problems, share tips",
-          "text": "Something not working, or an idea? Under More → Help → “Report a problem” you write briefly what is up, a screenshot is welcome. The admins get it right away."
-        },
-        "button": {
-          "title": "Straight from the error message",
-          "text": "When a red error message shows at the top, tap “Report”. The message and the page are then already in the form."
-        },
-        "list": {
-          "title": "Reported problems",
-          "text": "Admins get every report as a notification and find them all under Settings → Reported problems, to tick off or to pass on as text."
-        },
-        "github": {
-          "title": "To the developers",
-          "text": "Under More → About you send a problem or a tip to the developers of @:{'kh.app.name'}. You see beforehand exactly what appears publicly on GitHub."
-        }
-      },
-      "v1-12": {
-        "reader": {
-          "title": "Recipes without AI",
-          "text": "@:{'kh.app.name'} now reads well-structured texts and video descriptions with \"Ingredients\", amounts and short steps itself: faster, and the AI quota stays free. If something looks wrong, tap \"Read again with AI\" on the review page."
-        }
-      },
-      "v1-11": {
-        "fonts": {
-          "title": "Fonts in the cookbook",
-          "text": "In the cookbook editor you now choose the font: Modern, Classic, Rounded or Handwriting. Preview and PDF look the same on every device; the fonts come with Cookbook and are never loaded from elsewhere."
-        }
-      },
-      "v1-10-2": {
-        "steps": {
-          "title": "Cook mode knows every ingredient",
-          "text": "Hand-written and edited recipes show each step's ingredients too: \"half the milk\", \"the remaining ingredients\", \"all ingredients for the sauce\". Oil for frying and the like stays out."
-        },
-        "music": {
-          "title": "Your music keeps playing",
-          "text": "Cookbook no longer pauses your music; only a ringing timer sounds over it briefly. Coming from a draft, \"Back to review\" and \"Save and finish\" at the bottom take you on."
-        }
-      },
-      "v1-10-1": {
-        "review": {
-          "title": "Easier draft review",
-          "text": "When steps are missing, a notice at the top offers \"Watch video\" and \"Add step\". Warnings are grouped and jump to their line. Leaving \"Approve and edit\" without saving brings the draft back."
-        },
-        "shares": {
-          "title": "Partial amounts in cook mode",
-          "text": "\"Half the milk\" shows half the amount at the step, \"the remaining ingredients\" the rest. Servings now scale up without limit and down to ½ or ¼."
-        }
-      },
-      "v1-10": {
-        "ingredients": {
-          "title": "Tidy ingredients",
-          "text": "Amount and unit sit right-aligned in a fixed column with the food next to them, divided by lines and with more space. Units now show short (ml, tbsp, g); choose “Long” in Settings."
-        },
-        "videos": {
-          "title": "Recipes from videos and Pinterest",
-          "text": "If your admin set up their own video helper, just share TikTok, Instagram, YouTube or Pinterest links with @:{'kh.app.name'}. The description, the sound or the original page becomes a draft, with a picture; the link stays the source."
-        },
-        "progress": {
-          "title": "Progress in the inbox",
-          "text": "A draft being worked on shows what is happening and, while sound turns into text, the time left. Well-structured texts with ingredients and steps now become a recipe without AI."
-        }
-      },
-      "v1-9-1": {
-        "cloud": {
-          "title": "Backup in the cloud",
-          "text": "Admins can switch on a weekly backup to their own Google Drive. It goes up encrypted only, with the key of the USB copy, and the app sees nothing else there. Setup: README, “Backup in the cloud”."
-        }
-      },
-      "v1-9": {
-        "designer": {
-          "title": "Design your cookbook",
-          "text": "In a cookbook under ⋮ → PDF you choose the format (A4, A5, square or an own size, portrait or landscape) and how the recipes sit: photo left and recipe right, photo on top or text only."
-        },
-        "chapters": {
-          "title": "Chapters, cover, back",
-          "text": "Make your own chapters, give them a picture and bring more recipes into the book with the search. Cover and back get own pictures, plus a foreword."
-        },
-        "waiting": {
-          "title": "Waiting instead of failing",
-          "text": "When the AI quota is used up, new recipes wait in the inbox and go on by themselves once there is quota again."
-        },
-        "pdf": {
-          "title": "A PDF for every device",
-          "text": "“Download as PDF” makes the cookbook on your server at exactly the chosen size, iPad and Safari included. Print it or hand it to a print service."
-        },
-        "zoom": {
-          "title": "See a spread large",
-          "text": "Tap a spread in the cookbook preview to see it large, and turn the pages with the arrows."
-        },
-        "bulk": {
-          "title": "Save them all at once",
-          "text": "In the intake, “Save all without hints” saves every finished draft without a hint at once, handy after a big import."
-        }
-      },
       "v1-13": {
         "readby": {
           "title": "Who read it?",
@@ -1466,6 +1270,12 @@
         "local": {
           "title": "Set up a local AI",
           "text": "If an AI such as Ollama runs in your home, add it under Group → AI providers with \"Add a local AI\". @:{'kh.app.name'} then asks it first; the others stay as reserve. Not yet tried with a real local AI."
+        }
+      },
+      "v1-14": {
+        "tour": {
+          "title": "New introduction and short guide",
+          "text": "The introduction shows @:{'kh.app.name'} as it is today. Under More → Help → Short guide everything is there once more to read and print."
         }
       }
     },
@@ -1530,7 +1340,6 @@
       "placeholder": "e.g. Less sugar, the kids like it so"
     },
     "wizard": {
-      "open": "Open",
       "later": "Later",
       "seed": "Create foods, units and departments (needed for the shopping list tiles)",
       "ai-hint": "Optional. Links with recipe data and @:{'kh.app.name'} files work without AI. For photos, text and speech you need a provider; free keys are listed further down.",
@@ -1692,6 +1501,45 @@
         "confirm": "I understand that this becomes public.",
         "version": "Version",
         "device": "Device and browser"
+      }
+    },
+    "guide": {
+      "title": "Short guide",
+      "intro": "How to use @:{'kh.app.name'}, short and step by step. You can watch the introduction again under More → Help → View the introduction.",
+      "open": "Open the short guide",
+      "sections": {
+        "add": {
+          "title": "Add a recipe",
+          "text": "Open the Intake: in the bar at the bottom or in the menu on the left.\nPaste a link, take a photo of the recipe, paste a text or choose a file. On the phone it also works through Share in another app once @:{'kh.app.name'} is set up (More → Help → Set up @:{'kh.app.name'}).\n@:{'kh.app.name'} reads the recipe in a few seconds. It then waits as a draft in the Intake.\nOpen the draft, look at the ingredients and steps and tap “Save”. If something is wrong, choose “Save and edit”."
+        },
+        "find": {
+          "title": "Find a recipe",
+          "text": "Under Recipes you search for a recipe by its name and open it with a tap.\nWith − and + you set the servings. The amounts in ingredients and steps change with them.\nThe heart keeps a recipe as a favorite. A tap on the photo shows it large."
+        },
+        "cook": {
+          "title": "Cooking",
+          "text": "“Start cooking” at the bottom of a recipe shows one step after the other in large type. Go on with “Next” or by swiping.\nTap a time such as “10 min” and a timer runs. It rings as long as the app is open.\nAt the end tap “Done – cooked”. That way the family knows what you had last."
+        },
+        "shopping": {
+          "title": "Shopping",
+          "text": "“Add to shopping list” below the ingredients puts them on the list.\nRed tiles show what is missing. Tapping one means bought, a long press opens the details.\nWith ☰ at the top left you switch the store."
+        },
+        "week": {
+          "title": "Plan the week",
+          "text": "Under Week (Meal plan in the menu on the left) you set what you eat on which day.\n“Suggest a week” fills free days with dishes. With “I wish for this” on a recipe you wish for a dish.\nThrough ⋮ → “Add All to List” everything for the week goes onto the list."
+        },
+        "cookbooks": {
+          "title": "Cookbooks and printing",
+          "text": "Under More → Cookbooks you find your cookbooks. A cookbook shows all recipes of its category.\nIn a cookbook, ⋮ → PDF opens the editor. There you set the format, font, cover and chapters.\n“Download as PDF” makes a PDF to print or for a print service.\nYou print a single recipe through ⋯ → Print on the recipe."
+        },
+        "share": {
+          "title": "Sharing",
+          "text": "On a recipe, ⋯ → “Share as text” sends the recipe as a message, with the servings you chose.\nYou pass on a whole cookbook in the cookbook with “Export as text files”."
+        },
+        "help": {
+          "title": "When something does not work",
+          "text": "Under More → Help → Report a problem you write briefly what happened, with a screenshot if you like. The admins are told.\nWith a red error message at the top, the “Report” button leads straight there.\nYou can watch the introduction again at any time under More → Help → View the introduction."
+        }
       }
     }
   }

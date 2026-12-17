@@ -11,122 +11,29 @@ export interface KhNewsCard {
   addon?: keyof KhAddonFlags;
   /** Only admins see the card (D83). */
   admin?: boolean;
-  /** A button on the card: "setup" opens the device setup page, "wizard" the first-time setup (D83). */
-  action?: "setup" | "wizard";
 }
 
 export interface KhNewsVersion {
   version: string;
+  /** The version brings a new tour (D109): who has not seen it gets the tour once instead of the cards. */
+  tour?: true;
   cards: KhNewsCard[];
 }
 
+// Older versions (1.3 to 1.12) left the app with D109; their story is in docs/kh/CHANGELOG.md
 export const WHATS_NEW: KhNewsVersion[] = [
+  {
+    version: "1.14",
+    tour: true,
+    cards: [
+      { icon: "help", key: "tour" },
+    ],
+  },
   {
     version: "1.13",
     cards: [
       { icon: "robot", key: "readby" },
       { icon: "home", key: "local", admin: true },
-    ],
-  },
-  {
-    version: "1.12",
-    cards: [
-      { icon: "autoFix", key: "reader" },
-    ],
-  },
-  {
-    version: "1.11",
-    cards: [
-      { icon: "book", key: "fonts", addon: "books" },
-    ],
-  },
-  {
-    version: "1.10.2",
-    cards: [
-      { icon: "formatListCheck", key: "steps" },
-      { icon: "bellOutline", key: "music" },
-    ],
-  },
-  {
-    version: "1.10.1",
-    cards: [
-      { icon: "alertCircle", key: "review" },
-      { icon: "ruler", key: "shares" },
-    ],
-  },
-  {
-    version: "1.10",
-    cards: [
-      { icon: "formatListCheck", key: "ingredients" },
-      { icon: "shareVariant", key: "videos" },
-      { icon: "progressCheck", key: "progress" },
-    ],
-  },
-  {
-    version: "1.9.1",
-    cards: [{ icon: "backupRestore", key: "cloud" }],
-  },
-  {
-    version: "1.9",
-    cards: [
-      { icon: "book", key: "designer" },
-      { icon: "fileImage", key: "chapters" },
-      { icon: "import", key: "waiting" },
-      { icon: "printer", key: "pdf" },
-      { icon: "search", key: "zoom" },
-      { icon: "check", key: "bulk" },
-    ],
-  },
-  {
-    version: "1.8",
-    cards: [
-      { icon: "alertCircle", key: "report" },
-      { icon: "alertOutline", key: "button" },
-      { icon: "openInNew", key: "github" },
-      { icon: "check", key: "list", admin: true },
-    ],
-  },
-  {
-    version: "1.7",
-    cards: [
-      { icon: "formatListCheck", key: "columns" },
-      { icon: "fileImage", key: "photo" },
-      { icon: "ruler", key: "units" },
-      { icon: "book", key: "collections" },
-      { icon: "check", key: "hints" },
-    ],
-  },
-  {
-    version: "1.5",
-    cards: [
-      { icon: "translate", key: "language" },
-      { icon: "cog", key: "settings" },
-      { icon: "palette", key: "colour" },
-      { icon: "microphone", key: "siri", addon: "shopping" },
-      { icon: "tags", key: "tags" },
-      { icon: "download", key: "offline" },
-      { icon: "group", key: "kinds", admin: true },
-    ],
-  },
-  {
-    version: "1.4",
-    cards: [
-      { icon: "eye", key: "simple" },
-      { icon: "foods", key: "season", addon: "season" },
-      { icon: "qrCode", key: "qr", addon: "shopping", action: "setup" },
-      { icon: "noteTextOutline", key: "note" },
-      { icon: "autoFix", key: "wizard", admin: true, action: "wizard" },
-    ],
-  },
-  {
-    version: "1.3",
-    cards: [
-      { icon: "formatListCheck", key: "tiles", addon: "shopping" },
-      { icon: "microphone", key: "siri", addon: "shopping" },
-      { icon: "shareVariant", key: "share" },
-      { icon: "calendarWeekBegin", key: "week", addon: "planner" },
-      { icon: "bellOutline", key: "notifications" },
-      { icon: "cellphone", key: "setup", action: "setup" },
     ],
   },
 ];
@@ -165,4 +72,9 @@ export function unseenNews(newsSeen: string | null, list: KhNewsVersion[], on: K
   return forAddons(newer, on, isAdmin)
     .sort((a, b) => compareVersions(b.version, a.version))
     .slice(0, 2);
+}
+
+/** Whether NEWS (what a person has not seen) bring the tour, which then replaces their cards (D109). */
+export function bringsTour(news: KhNewsVersion[]): boolean {
+  return news.some(entry => entry.tour);
 }

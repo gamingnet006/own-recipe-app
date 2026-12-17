@@ -967,36 +967,36 @@
       "failed": "Die Einführung ließ sich für diese Person nicht einschalten",
       "steps": {
         "welcome": {
-          "title": "Willkommen bei Kochheft",
-          "text": "Hier sammelt die Familie Rezepte, plant und kocht. Eine kurze Tour zeigt dir das Wichtigste."
-        },
-        "recipes": {
-          "title": "Rezepte",
-          "text": "Such ein Rezept, stell die Portionen ein und starte den Kochmodus."
+          "title": "Willkommen bei @:{'kh.app.name'}",
+          "text": "Hier sammelt die Familie Rezepte, plant die Woche und kocht. Diese kurze Einführung zeigt dir das Wichtigste."
         },
         "intake": {
-          "title": "Eingang",
-          "text": "Schick einen Link, ein Foto, einen Text oder eine Datei, auch aus dem Teilen-Menü anderer Apps. Du prüfst das Ergebnis und übernimmst es."
+          "title": "Rezept hinzufügen",
+          "text": "Im Eingang gibst du einen Link, ein Foto, einen Text oder eine Datei ein, am Handy auch über Teilen in anderen Apps. @:{'kh.app.name'} liest das Rezept, du prüfst es und tippst „Übernehmen“."
+        },
+        "recipes": {
+          "title": "Rezepte finden",
+          "text": "Unter Rezepte suchst du ein Rezept. Mit − und + stellst du die Portionen ein, die Mengen rechnen sich mit um."
+        },
+        "cook": {
+          "title": "Kochen",
+          "text": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift. Tippst du eine Zeit wie „10 Min.“ an, läuft ein Timer."
         },
         "shopping": {
           "title": "Einkaufsliste",
-          "text": "Kacheln je Laden, mit Details, auch ohne Netz. Mit Siri kommen Artikel per Stimme auf die Liste."
+          "text": "„Auf die Einkaufsliste“ am Rezept legt die Zutaten auf die Liste. Dort gibt es Kacheln je Laden; Antippen heißt gekauft."
         },
-        "cook": {
-          "title": "Kochmodus",
-          "text": "Du kochst Schritt für Schritt, mit Timern. Am Ende markierst du das Rezept als gekocht."
-        },
-        "share": {
-          "title": "Teilen",
-          "text": "Rezepte teilst du „Als Text“, ein ganzes Kochbuch als Dateien."
+        "cookbooks": {
+          "title": "Kochbücher",
+          "text": "Unter Mehr → Kochbücher sammelt ihr Rezepte. Ein Kochbuch gestaltest du als Familienkochbuch und lädst es als PDF zum Drucken herunter."
         },
         "phone": {
           "title": "Kochheft einrichten",
           "text": "Symbol auf dem Home-Bildschirm oder im Dock, Einkaufsliste als eigenes Symbol, Kurzbefehle: in 2 Minuten erledigt."
         },
-        "more": {
-          "title": "Mehr",
-          "text": "Unter Mehr findest du alle Funktionen, die Einstellungen und diese Einführung zum Wiederansehen."
+        "guide": {
+          "title": "Kurzanleitung",
+          "text": "Alles noch einmal in Ruhe, zum Nachlesen und Ausdrucken: Mehr → Hilfe → Kurzanleitung. Dort siehst du auch diese Einführung wieder."
         }
       }
     },
@@ -1262,202 +1262,6 @@
       "title": "Neu in Kochheft {version}",
       "done": "Alles klar",
       "menu": "Neuigkeiten",
-      "v1-3": {
-        "tiles": {
-          "title": "Einkaufsliste mit Kacheln",
-          "text": "Tippe Artikel an oder schreib „2 Milch“. Jeder Laden hat seine Liste mit Details, und sie geht auch ohne Netz. Was immer da ist, markierst du als „Immer im Haus“."
-        },
-        "siri": {
-          "title": "Hey Siri, Auf die Einkaufsliste",
-          "text": "Sag Siri, was fehlt, und es steht auf der Liste. Die Einrichtung dauert zwei Minuten."
-        },
-        "share": {
-          "title": "Rezepte teilen und einlesen",
-          "text": "Teile ein Rezept „Als Text“ oder exportiere ein Kochbuch als Dateien. Rezeptdateien oder ein ZIP wirfst du in den Eingang; du prüfst, bevor etwas bei euren Rezepten landet."
-        },
-        "week": {
-          "title": "Die Woche planen",
-          "text": "„Woche vorschlagen“ im Essensplan wählt Gerichte, die ihr länger nicht hattet. Wünsche der Familie plant ein Tipp ein, und den Plan teilst du als Text."
-        },
-        "setup": {
-          "title": "Kochheft einrichten",
-          "text": "Symbol auf dem Home-Bildschirm, Einkaufsliste als eigenes Symbol, Kurzbefehle: Schritt für Schritt, auch am iPad und Mac."
-        },
-        "notifications": {
-          "title": "Mitteilungen",
-          "text": "Auf Wunsch meldet sich Kochheft: wenn jemand etwas einplant oder auf die Liste setzt, und abends mit dem, was morgen ansteht. Du stellst es unter Mehr → Einstellungen ein."
-        }
-      },
-      "v1-4": {
-        "simple": {
-          "title": "Einfache Ansicht",
-          "text": "Größere Schrift und weniger Knöpfe, für jede Person einzeln. Unter Mehr → Einstellungen → Einfache Ansicht, oder vom Admin eingestellt."
-        },
-        "season": {
-          "title": "Saison",
-          "text": "Die Startseite zeigt, was gerade Saison hat, und passende Rezepte dazu."
-        },
-        "qr": {
-          "title": "QR-Code und NFC für die Küche",
-          "text": "Einkaufsliste per Kamera oder NFC-Sticker öffnen. Drucken und an den Kühlschrank hängen."
-        },
-        "note": {
-          "title": "Unsere Notiz am Rezept",
-          "text": "Schreib die Familienweisheit direkt an das Rezept, zum Beispiel „weniger Zucker“."
-        },
-        "wizard": {
-          "title": "Einrichtungs-Assistent",
-          "text": "Die erste Einrichtung kennt jetzt Kochheft: Zusatzfunktionen, Familie anlegen, kurze Prüfung. Du kannst sie jederzeit wieder öffnen."
-        }
-      },
-      "v1-5": {
-        "language": {
-          "title": "Deutsch oder English",
-          "text": "Jede Person wählt ihre Sprache unter Einstellungen. Die Wahl gilt auf allen Geräten, auch für Siri und die Mitteilungen."
-        },
-        "settings": {
-          "title": "Alles auf einer Seite",
-          "text": "Die Einstellungen sind jetzt eine Seite: Ich, Auf diesem Gerät und für Admins Familie & Verwaltung. Oben links führt ein Pfeil zurück."
-        },
-        "colour": {
-          "title": "Deine Farbe",
-          "text": "Zehn Farben zur Wahl, für jede Person einzeln. Dazu Hell, Dunkel oder wie das System."
-        },
-        "siri": {
-          "title": "Siri versteht ganze Sätze",
-          "text": "Zum Beispiel: „Zweimal Butter und Milch auf die Aldi-Liste und Tampons auf die DM-Liste.“ Einkaufslisten lassen sich jetzt auch umbenennen."
-        },
-        "tags": {
-          "title": "Schlagworte",
-          "text": "Kochheft bringt 24 Schlagworte mit und schlägt beim Import passende vor. Gespeichert wird nur, was du bestätigst."
-        },
-        "offline": {
-          "title": "Auch ohne Netz",
-          "text": "Rezepte, Wochenplan und Einkaufsliste sind auch ohne Verbindung da. Ein Hinweis oben zeigt, wenn das Netz fehlt."
-        },
-        "kinds": {
-          "title": "Kontoarten",
-          "text": "Beim Anlegen einer Person wählst du nur noch Familie, Verwaltung oder Admin. Eingeladene bekommen „Familie“."
-        }
-      },
-      "v1-7": {
-        "columns": {
-          "title": "Zutaten übersichtlich",
-          "text": "Links steht die Menge, rechts die Zutat. Rezepte mit Abschnitten wie „Für den Boden“ zeigen sie als Überschriften."
-        },
-        "photo": {
-          "title": "Fotos groß ansehen",
-          "text": "Tippe oder klicke auf das Rezeptfoto: Es öffnet sich groß. Mit den Pfeilen blätterst du durch alle Fotos, mit × schließt du."
-        },
-        "units": {
-          "title": "EL oder Esslöffel",
-          "text": "Unter Einstellungen wählst du, ob Einheiten kurz (EL, g) oder ausgeschrieben (Esslöffel, Gramm) stehen."
-        },
-        "collections": {
-          "title": "Kochbücher öffnen",
-          "text": "Sammlungen heißen jetzt Kochbücher. Tippst du eines an, siehst du seine Rezepte; Bearbeiten und Löschen stecken oben im Menü ⋮."
-        },
-        "hints": {
-          "title": "Weniger Fehlalarme",
-          "text": "Beim Prüfen neuer Rezepte gibt es weniger falsche Hinweise, und alte Schreibweisen wie „Eßl“ werden erkannt."
-        }
-      },
-      "v1-8": {
-        "report": {
-          "title": "Fehler melden, Tipps geben",
-          "text": "Klappt etwas nicht, oder hast du eine Idee? Unter Mehr → Hilfe → „Fehler melden“ schreibst du kurz, was los ist, gern mit Bildschirmfoto. Die Admins bekommen es sofort."
-        },
-        "button": {
-          "title": "Direkt aus der Fehlermeldung",
-          "text": "Erscheint oben eine rote Fehlermeldung, tippst du auf „Melden“. Die Meldung und die Seite stehen dann schon im Formular."
-        },
-        "list": {
-          "title": "Gemeldete Fehler",
-          "text": "Admins bekommen jede Meldung als Mitteilung und finden alle unter Einstellungen → Gemeldete Fehler, zum Abhaken oder als Text zum Weitergeben."
-        },
-        "github": {
-          "title": "An die Entwickler",
-          "text": "Unter Mehr → Über Kochheft schickst du einen Fehler oder Tipp an die Entwickler von Kochheft. Du siehst vorher genau, was öffentlich auf GitHub erscheint."
-        }
-      },
-      "v1-12": {
-        "reader": {
-          "title": "Rezepte ohne KI",
-          "text": "Gut gegliederte Texte und Video-Beschreibungen mit „Zutaten“, Mengen und kurzen Schritten liest @:{'kh.app.name'} jetzt selbst: schneller, und das KI-Kontingent bleibt frei. Sieht etwas falsch aus, tippst du auf der Prüfseite „Mit KI neu lesen“."
-        }
-      },
-      "v1-11": {
-        "fonts": {
-          "title": "Schriften im Kochbuch",
-          "text": "Im Kochbuch-Editor wählst du jetzt die Schrift: Modern, Klassisch, Rund oder Handschrift. Vorschau und PDF sehen auf jedem Gerät gleich aus; die Schriften kommen mit Kochheft und werden nirgends nachgeladen."
-        }
-      },
-      "v1-10-2": {
-        "steps": {
-          "title": "Kochmodus kennt jede Zutat",
-          "text": "Auch bei selbst geschriebenen oder geänderten Rezepten zeigt jeder Schritt seine Zutaten: „die Hälfte der Milch“, „die restlichen Zutaten“, „alle Zutaten für die Soße“. Öl zum Anbraten und Ähnliches bleibt außen vor."
-        },
-        "music": {
-          "title": "Musik läuft weiter",
-          "text": "Kochheft hält deine Musik nicht mehr an. Nur ein klingelnder Timer übertönt sie kurz. Aus einem Entwurf heraus bringen dich unten „Zurück zur Prüfung“ und „Speichern und fertig“ weiter."
-        }
-      },
-      "v1-10-1": {
-        "review": {
-          "title": "Entwürfe besser prüfen",
-          "text": "Fehlen Schritte, zeigt ein Hinweis oben „Video ansehen“ und „Schritt hinzufügen“. Warnungen sind zusammengefasst und springen zur passenden Zeile. Wer „Übernehmen und bearbeiten“ ohne Speichern verlässt, hat wieder den Entwurf."
-        },
-        "shares": {
-          "title": "Teilmengen im Kochmodus",
-          "text": "„Die Hälfte der Milch“ zeigt am Schritt die halbe Menge, „die restlichen Zutaten“ den Rest. Portionen lassen sich jetzt beliebig hoch und bis ½ oder ¼ herunterrechnen."
-        }
-      },
-      "v1-10": {
-        "ingredients": {
-          "title": "Übersichtliche Zutaten",
-          "text": "Menge und Einheit stehen rechtsbündig in einer festen Spalte, die Zutat daneben, mit Linien und mehr Abstand. Einheiten stehen jetzt kurz (ml, EL, g); „Lang“ wählst du unter Einstellungen."
-        },
-        "videos": {
-          "title": "Rezepte aus Videos und Pinterest",
-          "text": "Hat dein Admin einen eigenen Video-Helfer eingerichtet, teilst du TikTok-, Instagram-, YouTube- oder Pinterest-Links einfach an Kochheft. Aus Beschreibung, Ton oder Originalseite wird ein Entwurf, mit Bild; der Link bleibt die Quelle."
-        },
-        "progress": {
-          "title": "Fortschritt im Eingang",
-          "text": "Ein Entwurf in Arbeit zeigt, was gerade passiert, und beim Umwandeln von Ton die Restzeit. Gut gegliederte Texte mit Zutaten und Schritten werden jetzt ohne KI zum Rezept."
-        }
-      },
-      "v1-9-1": {
-        "cloud": {
-          "title": "Backup in der Cloud",
-          "text": "Admins können ein wöchentliches Backup in ihr eigenes Google Drive einschalten. Es geht nur verschlüsselt hoch, mit dem Schlüssel der USB-Kopie, und die App sieht dort sonst nichts. Einrichten: README, „Backup in der Cloud“."
-        }
-      },
-      "v1-9": {
-        "designer": {
-          "title": "Kochbuch gestalten",
-          "text": "Im Kochbuch unter ⋮ → PDF wählst du Format (A4, A5, Quadrat oder eigene Maße, hoch oder quer) und wie die Rezepte stehen: Foto links und Rezept rechts, Foto oben oder nur Text."
-        },
-        "chapters": {
-          "title": "Kapitel, Deckblatt, Rückseite",
-          "text": "Lege eigene Kapitel an, gib ihnen ein Bild und hol mit der Suche weitere Rezepte ins Buch. Deckblatt und Rückseite bekommen eigene Bilder, dazu ein Vorwort."
-        },
-        "waiting": {
-          "title": "Warten statt Fehler",
-          "text": "Ist das KI-Kontingent aufgebraucht, warten neue Rezepte im Eingang und laufen von selbst weiter, sobald wieder Kontingent da ist."
-        },
-        "pdf": {
-          "title": "PDF für alle Geräte",
-          "text": "„Als PDF herunterladen“ macht das Kochbuch auf eurem Server genau in der gewählten Größe, auch am iPad und in Safari. Drucken oder einem Druckdienst geben."
-        },
-        "zoom": {
-          "title": "Doppelseite groß ansehen",
-          "text": "Tippe in der Vorschau des Kochbuchs auf eine Doppelseite, um sie groß zu sehen, und blättere mit den Pfeilen."
-        },
-        "bulk": {
-          "title": "Alle auf einmal übernehmen",
-          "text": "Im Eingang speichert „Alle ohne Hinweise übernehmen“ alle fertigen Entwürfe ohne Hinweis auf einmal, praktisch nach einem großen Import."
-        }
-      },
       "v1-13": {
         "readby": {
           "title": "Wer hat gelesen?",
@@ -1466,6 +1270,12 @@
         "local": {
           "title": "Lokale KI einrichten",
           "text": "Läuft bei euch zu Hause eine KI wie Ollama, richtest du sie unter Gruppe → KI-Anbieter mit „Lokale KI hinzufügen“ ein. @:{'kh.app.name'} fragt sie dann zuerst, die anderen bleiben Reserve. Noch nicht mit echter lokaler KI ausprobiert."
+        }
+      },
+      "v1-14": {
+        "tour": {
+          "title": "Neue Einführung und Kurzanleitung",
+          "text": "Die Einführung zeigt @:{'kh.app.name'} so, wie es heute ist. Unter Mehr → Hilfe → Kurzanleitung steht alles noch einmal zum Nachlesen und Ausdrucken."
         }
       }
     },
@@ -1530,7 +1340,6 @@
       "placeholder": "z. B. Weniger Zucker, so mögen es die Kinder"
     },
     "wizard": {
-      "open": "Öffnen",
       "later": "Später",
       "seed": "Deutsche Lebensmittel, Einheiten und Abteilungen anlegen (nötig für die Kacheln der Einkaufsliste)",
       "ai-hint": "Freiwillig. Links mit Rezeptdaten und Kochheft-Dateien gehen auch ohne KI. Für Fotos, Text und Sprache brauchst du einen Anbieter; kostenlose Schlüssel stehen weiter unten.",
@@ -1692,6 +1501,45 @@
         "confirm": "Mir ist klar, dass das öffentlich wird.",
         "version": "Version",
         "device": "Gerät und Browser"
+      }
+    },
+    "guide": {
+      "title": "Kurzanleitung",
+      "intro": "So benutzt du @:{'kh.app.name'}, kurz und Schritt für Schritt. Die Einführung siehst du unter Mehr → Hilfe → Einführung ansehen wieder.",
+      "open": "Kurzanleitung öffnen",
+      "sections": {
+        "add": {
+          "title": "Rezept hinzufügen",
+          "text": "Öffne den Eingang: unten in der Leiste oder links im Menü.\nFüge einen Link ein, mach ein Foto vom Rezept, füge einen Text ein oder wähle eine Datei. Am Handy geht es auch über Teilen in einer anderen App, sobald @:{'kh.app.name'} eingerichtet ist (Mehr → Hilfe → @:{'kh.app.name'} einrichten).\n@:{'kh.app.name'} liest das Rezept in ein paar Sekunden. Es wartet dann als Entwurf im Eingang.\nÖffne den Entwurf, schau Zutaten und Schritte an und tippe „Übernehmen“. Stimmt etwas nicht, wähle „Übernehmen und bearbeiten“."
+        },
+        "find": {
+          "title": "Rezept finden",
+          "text": "Unter Rezepte suchst du ein Rezept nach seinem Namen und öffnest es mit einem Tipp.\nMit − und + stellst du die Portionen ein. Die Mengen in Zutaten und Schritten rechnen sich mit um.\nDas Herz merkt ein Rezept als Favorit. Ein Tipp aufs Foto zeigt es groß."
+        },
+        "cook": {
+          "title": "Kochen",
+          "text": "„Kochen starten“ unten am Rezept zeigt einen Schritt nach dem anderen in großer Schrift. Weiter geht es mit „Weiter“ oder durch Wischen.\nTippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Er klingelt, solange die App offen ist.\nAm Ende tippst du „Fertig – gekocht“. So weiß die Familie, was es zuletzt gab."
+        },
+        "shopping": {
+          "title": "Einkaufen",
+          "text": "„Auf die Einkaufsliste“ unter den Zutaten legt sie auf die Liste.\nRote Kacheln zeigen, was fehlt. Antippen heißt gekauft, langes Drücken öffnet die Details.\nMit ☰ oben links wechselst du den Laden."
+        },
+        "week": {
+          "title": "Woche planen",
+          "text": "Unter Woche (links im Menü: Essensplan) legst du fest, was es an welchem Tag gibt.\n„Woche vorschlagen“ füllt freie Tage mit Gerichten. Mit „Wünsch ich mir“ am Rezept wünschst du dir ein Gericht.\nÜber ⋮ → „Alle zur Einkaufsliste hinzufügen“ kommt alles für die Woche auf die Liste."
+        },
+        "cookbooks": {
+          "title": "Kochbücher und Drucken",
+          "text": "Unter Mehr → Kochbücher stehen eure Kochbücher. Ein Kochbuch zeigt alle Rezepte seiner Kategorie.\nIm Kochbuch öffnet ⋮ → PDF den Editor. Dort stellst du Format, Schrift, Deckblatt und Kapitel ein.\n„Als PDF herunterladen“ macht ein PDF zum Drucken oder für einen Druckdienst.\nEin einzelnes Rezept druckst du am Rezept über ⋯ → Drucken."
+        },
+        "share": {
+          "title": "Teilen",
+          "text": "Am Rezept schickt ⋯ → „Als Text teilen“ das Rezept als Nachricht, mit den gewählten Portionen.\nEin ganzes Kochbuch gibst du im Kochbuch mit „Als Textdateien exportieren“ weiter."
+        },
+        "help": {
+          "title": "Wenn etwas nicht klappt",
+          "text": "Unter Mehr → Hilfe → Fehler melden schreibst du kurz, was passiert ist, gern mit Bildschirmfoto. Die Admins bekommen Bescheid.\nBei einer roten Fehlermeldung oben führt der Knopf „Melden“ direkt dorthin.\nDie Einführung siehst du unter Mehr → Hilfe → Einführung ansehen jederzeit wieder."
+        }
       }
     }
   }

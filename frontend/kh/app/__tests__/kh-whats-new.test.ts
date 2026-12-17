@@ -2,7 +2,7 @@
 // that every card has its texts in both languages.
 import { describe, expect, test } from "vitest";
 import { DEFAULT_ADDONS } from "../lib/addons";
-import { compareVersions, forAddons, newsTextKey, unseenNews, WHATS_NEW, type KhNewsVersion } from "../lib/whats-new";
+import { bringsTour, compareVersions, forAddons, newsTextKey, unseenNews, WHATS_NEW, type KhNewsVersion } from "../lib/whats-new";
 import { addressCardDue } from "../lib/address-change";
 import { startDialog } from "../lib/start-dialog";
 import khTexts from "../../lang/en-US.json";
@@ -54,6 +54,17 @@ test("the first list entry has 1 to 12 cards and the first card names a text key
   expect(newsTextKey("1.4", card("simple"))).toBe("kh.news.v1-4.simple");
 });
 
+test("a version can bring the tour as its news (D109)", () => {
+  expect(bringsTour([{ version: "1.14", tour: true, cards: [card("tour")] }, ...LIST])).toBe(true);
+  expect(bringsTour(LIST)).toBe(false);
+  expect(bringsTour([])).toBe(false);
+});
+
+test("the list starts with 1.14, which brings the tour, and holds nothing older than 1.13 (D109)", () => {
+  expect(WHATS_NEW[0]).toMatchObject({ version: "1.14", tour: true });
+  expect(WHATS_NEW.every(entry => compareVersions(entry.version, "1.13") >= 0)).toBe(true);
+});
+
 test("every card has a title and a text in both languages", () => {
   for (const texts of [khTexts, khTextsDe]) {
     const news = texts.kh.news as unknown as Record<string, Record<string, { title: string; text: string }>>;
@@ -69,7 +80,7 @@ test("every card has a title and a text in both languages", () => {
 
 describe("startDialog", () => {
   const status = { mustChangePassword: false, needsEmail: false, pendingEmail: null, tour: false, newsSeen: null, intolerancesAsked: true };
-  const facts = { status, signedIn: true, hasNews: true, addressChanged: true, askDevice: true, allergensOn: true };
+  const facts = { status, signedIn: true, hasNews: true, newTour: false, addressChanged: true, askDevice: true, allergensOn: true };
 
   test("tour first, then the intolerance question (once, only with the allergen add-on), then news", () => {
     const open = { ...status, tour: true, intolerancesAsked: false };
@@ -85,6 +96,11 @@ describe("startDialog", () => {
     expect(startDialog({ ...facts, hasNews: false })).toBe("address");
     expect(startDialog({ ...facts, hasNews: false, addressChanged: false })).toBe("device");
     expect(startDialog({ ...facts, hasNews: false, addressChanged: false, askDevice: false })).toBeNull();
+  });
+
+  test("a version that brings the tour shows it to everybody, before the intolerance question (D109)", () => {
+    expect(startDialog({ ...facts, hasNews: false, newTour: true, status: { ...status, intolerancesAsked: false } })).toBe("tour");
+    expect(startDialog({ ...facts, hasNews: false, newTour: true, done: ["tour"] })).toBe("address");
   });
 
   test("a dialog answered on this page is skipped, so the next one follows at once", () => {

@@ -45,6 +45,8 @@ and the account, so a phone reaches everything the side menu holds on bigger scr
           {{ $t("kh.nav.help") }}
         </h2>
         <v-list rounded="lg" class="py-0">
+          <!-- KH: the short guide first, then the tour (D109) -->
+          <v-list-item :prepend-icon="$globals.icons.help" :title="$t('kh.guide.title')" :to="guide" />
           <v-list-item :prepend-icon="$globals.icons.wave" :title="$t('kh.tour.view')" @click="tourOpen = true" />
           <!-- KH: setup page and all news (D68, D69) -->
           <v-list-item :prepend-icon="$globals.icons.cellphone" :title="$t('kh.setup.title')" :to="SETUP_PATH" />
@@ -103,6 +105,7 @@ import { moreLayout, moreSections } from "~~/kh/app/composables/use-kh-navigatio
 import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { khSidebar } from "~~/kh/app/composables/use-kh-sidebar";
 import { SETUP_PATH } from "~~/kh/app/lib/device-setup";
+import { guidePath } from "~~/kh/app/lib/guide";
 import { forAddons, WHATS_NEW } from "~~/kh/app/lib/whats-new";
 import { alert } from "~/composables/use-toast";
 
@@ -127,6 +130,7 @@ const newsOpen = ref(false); // all versions any time, without a call to the ser
 const allNews = computed(() => forAddons(WHATS_NEW, khAddons.enabled, !!auth.user.value?.admin));
 
 const lists = computed(() => moreSections(route.params.groupSlug as string, auth.user.value?.id ?? ""));
+const guide = computed(() => guidePath(route.params.groupSlug as string));
 const layout = computed(() => moreLayout(khSidebar.simple));
 const showFolded = ref(false); // "Show more" in the simple view
 const shown = computed(() => [...layout.value.first, ...(showFolded.value ? layout.value.folded : [])]);

@@ -43,7 +43,7 @@ import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { khOnboarding, useKhOnboarding } from "~~/kh/app/composables/use-kh-onboarding";
 import { detectDevice, familyOf, parseAnswer, SETUP_PATH, shouldAskDevice } from "~~/kh/app/lib/device-setup";
 import { type KhStartDialog, startDialog } from "~~/kh/app/lib/start-dialog";
-import { unseenNews, WHATS_NEW } from "~~/kh/app/lib/whats-new";
+import { bringsTour, unseenNews, WHATS_NEW } from "~~/kh/app/lib/whats-new";
 
 const i18n = useI18n();
 const userId = useMealieAuth().user.value?.id ?? "";
@@ -64,6 +64,8 @@ function storedAnswer() {
 
 // The news are read once when the start page opens; a finished dialog is skipped by startDialog() and the next follows
 const news = unseenNews(khOnboarding.status?.newsSeen ?? null, WHATS_NEW, khAddons.enabled, !!useMealieAuth().user.value?.admin);
+// A version that brings the tour shows it instead of its cards (D109)
+const newTour = bringsTour(news);
 const { $khFeatures, $globals } = useNuxtApp();
 const seenKey = addressSeenKey(userId);
 
@@ -83,7 +85,8 @@ const dueDialog = () => startDialog({
   status: khOnboarding.status,
   signedIn: !!userId,
   allergensOn: khAddons.enabled.allergens,
-  hasNews: news.length > 0,
+  hasNews: news.length > 0 && !newTour,
+  newTour,
   addressChanged: addressCardDue($khFeatures.addressChangedAt, storedSeen()),
   askDevice: shouldAskDevice(storedAnswer(), device, navigator.userAgent, Date.now()),
   done: finished,
@@ -114,7 +117,11 @@ const addressCards = [{
   actionLabel: i18n.t("kh.setup.start"),
 }];
 
-const onTourDone = () => useKhOnboarding().finishTour(i18n.t("events.something-went-wrong"));
+/** The tour was finished or skipped; when it came as news (D109), those count as seen too. */
+function onTourDone() {
+  void useKhOnboarding().finishTour(i18n.t("events.something-went-wrong"));
+  if (newTour) void onNewsDone();
+}
 const onNewsDone = () => useKhOnboarding().finishNews(WHATS_NEW[0]!.version, i18n.t("events.something-went-wrong"));
 
 /** Remembers on this device that the card was seen, so it comes once. */

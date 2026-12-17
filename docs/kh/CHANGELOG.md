@@ -4,6 +4,20 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+**Kurz gesagt:**
+- **Kurzanleitung:** Unter Mehr → Hilfe steht jetzt eine Kurzanleitung: wie man Rezepte hinzufügt, findet, kocht, einkauft, die Woche plant, Kochbücher druckt und teilt. Zum Nachlesen und Ausdrucken.
+- **Neue Einführung:** Die Karten zum Durchklicken zeigen Kochheft so, wie es heute ist. Nach dem Update sieht sie jede Person einmal.
+- **Aufgeräumt:** Die alten „Neu in Kochheft“-Karten bis 1.12 sind aus der App verschwunden; sie stehen weiter hier im Changelog.
+
+- Introduction and short guide (D109): the tour (D59) has eight new cards (welcome, intake, recipes, cook, shopping, cookbooks, phone, guide);
+  `share` and `more` are gone, the last card opens the new page `/g/<group>/anleitung` (More → Help, first entry). The guide
+  lists eight sections from `frontend/kh/app/lib/guide.ts` (shopping, week and cookbooks only with their add-ons), texts
+  under `kh.guide.*` with one line per line break, and a Print button (the bars already hide in print).
+- News (D109): a `WHATS_NEW` entry with `tour: true` brings the tour as its news; who has not seen that version gets the
+  tour once instead of the cards, and finishing it marks the version seen. 1.14 is such a version (`NEWS_VERSION = "1.14"`).
+  The cards 1.3 to 1.12 and their texts are removed; with them the card buttons (`action`) and `kh.wizard.open`.
+
 ## [v1.13] - 2026-12-16
 **Kurz gesagt:**
 - **Wer hat gelesen?** Auf der Prüfseite steht bei jedem Entwurf, welche KI ihn gelesen hat und ob sie im Heimnetz oder im Internet lief.

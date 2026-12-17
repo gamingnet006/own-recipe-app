@@ -4,27 +4,27 @@ import type { KhOnboardingStatus } from "./api/onboarding";
 
 export interface KhTourStep {
   /** Key of the texts under kh.tour.steps. */
-  key: "welcome" | "recipes" | "intake" | "shopping" | "cook" | "share" | "phone" | "more";
+  key: "welcome" | "intake" | "recipes" | "cook" | "shopping" | "cookbooks" | "phone" | "guide";
   /** Name of one of Mealie's icons ($globals.icons) */
   icon: string;
   /** The add-on that has to be on for the step to show. */
   addon?: keyof KhAddonFlags;
-  /** A button on the step; "setup" opens the setup page (D68) and finishes the tour. */
-  action?: "setup";
+  /** A button on the step that finishes the tour: "setup" opens the setup page (D68), "guide" the short guide (D109). */
+  action?: "setup" | "guide";
 }
 
 export const TOUR_STEPS: KhTourStep[] = [
   { key: "welcome", icon: "wave" },
-  { key: "recipes", icon: "silverwareForkKnife" },
   { key: "intake", icon: "import" },
-  { key: "shopping", icon: "formatListCheck", addon: "shopping" },
+  { key: "recipes", icon: "silverwareForkKnife" },
   { key: "cook", icon: "chefHat" },
-  { key: "share", icon: "shareVariant" },
+  { key: "shopping", icon: "formatListCheck", addon: "shopping" },
+  { key: "cookbooks", icon: "book", addon: "books" },
   { key: "phone", icon: "cellphone", action: "setup" },
-  { key: "more", icon: "dotsHorizontal" },
+  { key: "guide", icon: "help", action: "guide" },
 ];
 
-/** The steps to show: those whose add-on is on (the shopping list can be switched off, D46). */
+/** The steps to show: those whose add-on is on (shopping list and family cookbook can be switched off, D46). */
 export function tourSteps(on: KhAddonFlags): KhTourStep[] {
   return TOUR_STEPS.filter(step => !step.addon || on[step.addon]);
 }

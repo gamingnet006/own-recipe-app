@@ -9,20 +9,22 @@ import khTextsDe from "../../lang/de-DE.json";
 const open = { mustChangePassword: false, needsEmail: false, pendingEmail: null, tour: true, newsSeen: null, intolerancesAsked: true };
 
 describe("tourSteps", () => {
-  test("has the eight steps in order", () => {
+  test("has the eight steps in order (D109)", () => {
     expect(tourSteps(DEFAULT_ADDONS).map(step => step.key)).toEqual(
-      ["welcome", "recipes", "intake", "shopping", "cook", "share", "phone", "more"],
+      ["welcome", "intake", "recipes", "cook", "shopping", "cookbooks", "phone", "guide"],
     );
   });
 
-  test("leaves out the shopping list while its add-on is off", () => {
-    const keys = tourSteps({ ...DEFAULT_ADDONS, shopping: false }).map(step => step.key);
-    expect(keys).toEqual(["welcome", "recipes", "intake", "cook", "share", "phone", "more"]);
+  test("leaves out the shopping list and the family cookbook while their add-ons are off", () => {
+    const keys = tourSteps({ ...DEFAULT_ADDONS, shopping: false, books: false }).map(step => step.key);
+    expect(keys).toEqual(["welcome", "intake", "recipes", "cook", "phone", "guide"]);
   });
 });
 
-test("only the phone step has a button, and it leads to the setup page", () => {
-  expect(TOUR_STEPS.filter(step => step.action).map(step => [step.key, step.action])).toEqual([["phone", "setup"]]);
+test("the phone step leads to the setup page, the last one to the short guide", () => {
+  expect(TOUR_STEPS.filter(step => step.action).map(step => [step.key, step.action])).toEqual(
+    [["phone", "setup"], ["guide", "guide"]],
+  );
 });
 
 describe("shouldShowTour", () => {
