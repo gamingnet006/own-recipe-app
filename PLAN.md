@@ -269,7 +269,7 @@ Jede Phase ist erst fertig, wenn ihr „Fertig wenn“ erfüllt ist. Die Familie
   - [x] Design und Funktionen durchsehen: Vorschläge mit Mockups zum Abstimmen, bevor Code entsteht; nach `v0.1`, vor Phase 3. (1.11.2026: Look „Salbei“ gewählt, Leiste unten, eigene Rezeptseite; D38.)
   - [x] Oberfläche nach D38 umsetzen: `v0.1.2` Rahmen, `v0.1.3` Rezeptseite. (8.11.2026: beides ausgeliefert mit `v0.2`, ohne eigene Releases.)
   - [x] Rezeptsprache in der App einstellbar (Admin-Einstellung statt `KH_RECIPE_LANGUAGE` in `.env`, D36). (17.12.2026: folgt der Sprache aus dem Einrichtungsassistenten; `KH_RECIPE_LANGUAGE` geht weiter vor, etwa für Französisch.)
-  - [x] Fremdsprachige Seiten mit Rezeptdaten übersetzen; kostet eine KI-Anfrage je Link. (18.12.2026: D113.)
+  - [x] Fremdsprachige Seiten mit Rezeptdaten übersetzen; kostet eine KI-Anfrage je Link. (18.12.2026: D113, veröffentlicht mit v1.17.)
   - [x] Zweiter KI-Anbieter als Ausweichweg, wenn das Gratis-Kontingent aufgebraucht ist (Spezifikation „Später“). (4.11.2026: durch die Prio-Liste mit beliebig vielen Anbietern und der Glocke, D39.)
 
 ### Phase 3 · Mengen (v0.2)

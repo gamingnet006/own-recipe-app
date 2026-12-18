@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.17] - 2026-12-18
 
 **Kurz gesagt:**
 - **Neu:** Ist eine Rezeptseite in einer anderen Sprache (etwa Englisch), übersetzt die KI das Rezept gleich in die Rezeptsprache. Das kostet eine KI-Anfrage; deutsche Seiten brauchen weiter keine.
