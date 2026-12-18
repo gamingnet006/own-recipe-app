@@ -243,9 +243,8 @@ async def build(
         if is_video_link(url):  # drafts from before D5 may still hold one; they are never fetched
             raise VideoLinkError(url)
         on_stage(DraftStage.fetching)
-        found = await read_page_recipe(url, ai)
-        if found:
-            return found
+        if page := await read_page_recipe(url, ai):
+            return page
         on_stage(DraftStage.recipe)
         try:
             return await ai.build_recipe(url=url, translate_language=language, on_progress=on_progress), True
