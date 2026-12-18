@@ -1326,6 +1326,12 @@
           "title": "The recipe behind the video",
           "text": "When a video's description points to its recipe (\"Recipe: …\"), @:{'kh.app.name'} reads it from that page: with the original amounts and without listening for minutes."
         }
+      },
+      "v1-17": {
+        "translate": {
+          "title": "Recipe pages in other languages",
+          "text": "If a recipe page is in another language, French for example, the AI translates the recipe into your recipe language right away. That costs one AI request; pages in your language still need none."
+        }
       }
     },
     "notifications": {

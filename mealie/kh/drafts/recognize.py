@@ -33,6 +33,7 @@ from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus, DraftWarning
 from mealie.kh.drafts.text_format import parse_kochheft_text
+from mealie.kh.drafts.translate import in_recipe_language
 from mealie.kh.drafts.video import is_helper_link, is_video_link, recipe_link
 from mealie.kh.drafts.video_helper import (
     MAX_COVER_MB,
@@ -51,6 +52,7 @@ from mealie.kh.i18n.messages import MESSAGES, say
 from mealie.kh.notifications.events import notify_draft_ready
 from mealie.kh.tags.suggest import add_rule_tags
 from mealie.lang.providers import Translator
+from mealie.pkgs.safehttp import resilient_fetch
 from mealie.pkgs.safehttp.transport import InvalidDomainError
 from mealie.repos.all_repositories import get_repositories
 from mealie.repos.repository_factory import AllRepositories
@@ -183,12 +185,19 @@ def heartbeat(session: Session, draft_id: UUID4) -> Callable[[str], Awaitable[No
     return beat
 
 
-async def read_page_recipe(url: str, repos: AllRepositories, translator: Translator) -> RecipeDraft | None:
-    """The recipe a page carries as structured data, or None. Only that strategy runs: Mealie's default list would
-    ask the AI itself (unlabelled, and again below) or accept an OpenGraph stub as a recipe."""
-    page = RecipeScraper(repos, translator, scrapers=[RecipeScraperPackage])
-    recipe, _ = await page.scrape(url)
-    return await finalize_scraped_recipe(recipe, translator) if recipe else None
+async def read_page_recipe(url: str, ai: AIRecipeService) -> tuple[RecipeDraft, bool] | None:
+    """The recipe a page carries as structured data, in the recipe language, and whether the AI translated it (D113);
+    None without such data. Only that strategy runs: Mealie's default list would ask the AI itself (unlabelled, and
+    again below) or accept an OpenGraph stub as a recipe. The page is fetched here, so its language can be read too
+    (no second try through FlareSolverr, which Kochheft does not set up)."""
+    fetched = await resilient_fetch(url)
+    if not fetched or not fetched.text:
+        return None
+    recipe, _ = await RecipeScraper(ai.repos, ai.translator, scrapers=[RecipeScraperPackage]).scrape(url, fetched.text)
+    if not recipe:
+        return None
+    translated = await in_recipe_language(recipe, fetched.text, ai)
+    return await finalize_scraped_recipe(translated or recipe, ai.translator), translated is not None
 
 
 def same_language(text: str) -> bool:
@@ -234,9 +243,9 @@ async def build(
         if is_video_link(url):  # drafts from before D5 may still hold one; they are never fetched
             raise VideoLinkError(url)
         on_stage(DraftStage.fetching)
-        found = await read_page_recipe(url, repos, translator)
+        found = await read_page_recipe(url, ai)
         if found:
-            return found, False
+            return found
         on_stage(DraftStage.recipe)
         try:
             return await ai.build_recipe(url=url, translate_language=language, on_progress=on_progress), True
@@ -316,14 +325,15 @@ def to_page(draft: DraftOut, session: Session, page: str) -> DraftOut:
     return draft.model_copy(update={"source_url": page})
 
 
-async def described_recipe(text: str, repos: AllRepositories, translator: Translator) -> tuple[str, RecipeDraft] | None:
-    """The recipe page a post's TEXT links to (D112) and the recipe it carries as structured data, or None. No AI reads
-    the page: an unknown page may hold anything. A page that cannot be read leaves the description and the sound."""
+async def described_recipe(text: str, ai: AIRecipeService) -> tuple[str, tuple[RecipeDraft, bool]] | None:
+    """The recipe page a post's TEXT links to (D112) and its structured recipe with whether the AI translated it (D113),
+    or None. No AI reads the page: an unknown page may hold anything. A page that cannot be read leaves the
+    description and the sound."""
     link = recipe_link(text)
     if not link:
         return None
     try:
-        found = await read_page_recipe(link, repos, translator)
+        found = await read_page_recipe(link, ai)
     except Exception as error:  # a broken, slow or refused page must not cost the post its draft
         logger.info(f"KH: the recipe link {link} could not be read: {error}")
         return None
@@ -376,8 +386,8 @@ async def sound_to_text(draft: DraftOut, session: Session, settings: KhSettings,
 
 
 async def youtube_to_text(
-    draft: DraftOut, session: Session, repos: AllRepositories, translator: Translator
-) -> tuple[DraftOut, RecipeDraft | None] | None:
+    draft: DraftOut, session: Session, ai: AIRecipeService
+) -> tuple[DraftOut, tuple[RecipeDraft, bool] | None] | None:
     """A YouTube link read through the official API (D111) becomes a text draft of the video's title and description,
     or a link draft to the recipe page the description links to, with its recipe (D112). None when the API is off or
     does not deliver, and when the description holds no recipe while the video helper with Whisper could still listen
@@ -389,7 +399,7 @@ async def youtube_to_text(
     listens = video_helper_link(draft) and bool(settings.whisper_url)
     if not text or (listens and not has_full_recipe(text)):
         return None
-    if found := await described_recipe(text, repos, translator):
+    if found := await described_recipe(text, ai):
         return to_page(draft, session, found[0]), found[1]
     text = cap_text(text)
     set_fields(session, draft.id, source_type=DraftSource.text, source_text=text)
@@ -397,8 +407,8 @@ async def youtube_to_text(
 
 
 async def video_to_text(
-    draft: DraftOut, session: Session, repos: AllRepositories, translator: Translator
-) -> tuple[DraftOut, RecipeDraft | None]:
+    draft: DraftOut, session: Session, ai: AIRecipeService
+) -> tuple[DraftOut, tuple[RecipeDraft, bool] | None]:
     """A helper link draft is read through the helper (D103). A Pinterest pin that links to its recipe page stays a
     link draft, now to that page (it becomes the source); so does a post whose description links a recipe page with
     recipe data, which comes back with it (D112). Otherwise the draft becomes a text draft: the helper's
@@ -416,7 +426,7 @@ async def video_to_text(
     description = post["description"] or ""
     title = useful_title(post["title"] or "", description)
     text = "\n\n".join(part for part in (title, description) if part)
-    if found := await described_recipe(text, repos, translator):  # before the sound: the page is quicker and exact
+    if found := await described_recipe(text, ai):  # before the sound: the page is quicker and exact
         return to_page(draft, session, found[0]), found[1]
     if is_video_link(url) and not has_full_recipe(text) and settings.whisper_url:
         sound = await sound_to_text(draft, session, settings, url, sound_language(text, recipe_language()))
@@ -487,15 +497,15 @@ async def _recognize(
         others: list[UUID4] = []
         used_providers.set([])  # the priority list notes each provider that answers (D39)
         from_video = False
-        page_recipe: RecipeDraft | None = None  # the recipe of the page a post linked to, read on the way (D112)
+        page_recipe: tuple[RecipeDraft, bool] | None = None  # a post's recipe page, read on the way (D112, D113)
         before = draft.source_url
         try:
             if draft.source_type == DraftSource.text and not draft.source_text and media_path(draft_id).exists():
                 draft = await transcribe_recording(draft, session)
-            elif (read := await youtube_to_text(draft, session, repos, translator)) is not None:
+            elif (read := await youtube_to_text(draft, session, ai)) is not None:
                 (draft, page_recipe), from_video = read, True
             elif video_helper_link(draft):
-                draft, page_recipe = await video_to_text(draft, session, repos, translator)
+                draft, page_recipe = await video_to_text(draft, session, ai)
                 from_video = True
             if draft.source_type == DraftSource.text and draft.source_text and not is_split(draft):
                 dishes = await dish_texts(draft.source_text, repos, rules_first=not with_ai)
@@ -503,7 +513,7 @@ async def _recognize(
                     draft, others = split_draft(session, draft, dishes)
             stage = partial(set_stage, session, draft_id)
             if page_recipe:
-                recipe, used_ai = page_recipe, False
+                recipe, used_ai = page_recipe
             else:
                 recipe, used_ai = await build(
                     draft, ai, repos, translator, heartbeat(session, draft_id), stage, rules_first=not with_ai

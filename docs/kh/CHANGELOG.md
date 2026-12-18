@@ -4,6 +4,19 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Neu:** Ist eine Rezeptseite in einer anderen Sprache (etwa Englisch), übersetzt die KI das Rezept gleich in die Rezeptsprache. Das kostet eine KI-Anfrage; deutsche Seiten brauchen weiter keine.
+- **Sicherheit:** Der Tunnel für den Zugang von unterwegs ist auf cloudflared 2026.12.2 aktualisiert (Sicherheitsfixes in der TLS-Verbindung).
+
+- Recipe pages in other languages (D113): a page with recipe data whose `<html lang>` names another language than the
+  recipe language is translated by Mealie's own translate step, one AI request; picture and source stay. Also for the
+  recipe page from a video's description (D112). Pages in the recipe language, pages without a language and installs
+  without a recipe language need no AI as before; without AI or an answer the recipe stays untranslated.
+- "Neu in Kochheft" card for it, NEWS_VERSION 1.17.
+- cloudflared 2026.12.0 → 2026.12.2 (Go 1.27.5 with a crypto/tls patch, TLS 1.3 minimum to the edge).
+
 ## [v1.16] - 2026-12-17
 
 **Kurz gesagt:**

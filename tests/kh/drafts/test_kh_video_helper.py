@@ -364,7 +364,7 @@ def test_a_pin_with_a_recipe_page_is_read_from_that_page_and_it_becomes_the_sour
     calls = fake_ai("recipe.json")
     pages: list[str] = []
 
-    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
         pages.append(url)
         return None  # no structured data: the AI reads the page
 
@@ -415,7 +415,7 @@ def test_a_pin_with_a_recipe_page_keeps_the_pin_as_a_note(
 ):
     fake_ai("recipe.json")
 
-    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
         return None
 
     monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
@@ -429,7 +429,7 @@ def test_the_pin_note_is_in_the_language_of_the_person(
 ):
     fake_ai("recipe.json")
 
-    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
         return None
 
     monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
@@ -481,7 +481,7 @@ def test_a_linked_page_that_cannot_be_read_leaves_the_description(
 ):
     fake_ai("recipe.json")
 
-    async def page_down(*args) -> RecipeDraft | None:
+    async def page_down(*args) -> tuple[RecipeDraft, bool] | None:
         raise httpx.ConnectError("down")
 
     monkeypatch.setattr(recognize, "read_page_recipe", page_down)
@@ -558,7 +558,7 @@ def test_a_pin_without_a_picture_on_its_page_takes_the_helpers_cover(
 ):
     fake_ai("recipe.json")
 
-    async def page_recipe(url: str, *args) -> RecipeDraft | None:
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
         return None
 
     monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
@@ -570,8 +570,8 @@ def test_a_pin_without_a_picture_on_its_page_takes_the_helpers_cover(
 def test_a_pin_whose_page_has_a_picture_keeps_that_one(
     api_client: TestClient, unique_user: TestUser, helper, monkeypatch: pytest.MonkeyPatch
 ):
-    async def page_recipe(url: str, *args) -> RecipeDraft | None:
-        return RecipeDraft(name="Kuchen", image="pagekey")
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
+        return RecipeDraft(name="Kuchen", image="pagekey"), False
 
     monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
     helper(with_cover(pin_handler(PIN_PAGE)))

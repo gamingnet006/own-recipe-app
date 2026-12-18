@@ -1326,6 +1326,12 @@
           "title": "Das Rezept hinter dem Video",
           "text": "Verweist die Beschreibung eines Videos auf das Rezept („Hier geht's zum Rezept: …“), liest @:{'kh.app.name'} es von dieser Seite: mit den Mengen des Originals und ohne langes Abhören."
         }
+      },
+      "v1-17": {
+        "translate": {
+          "title": "Rezeptseiten in anderen Sprachen",
+          "text": "Ist eine Rezeptseite zum Beispiel auf Englisch, übersetzt die KI das Rezept gleich in deine Rezeptsprache. Das kostet eine KI-Anfrage; Seiten in deiner Sprache brauchen weiter keine."
+        }
       }
     },
     "notifications": {

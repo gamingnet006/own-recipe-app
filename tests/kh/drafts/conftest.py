@@ -57,5 +57,6 @@ def fake_page(monkeypatch: pytest.MonkeyPatch) -> Callable[[str | None], None]:
             return SimpleNamespace(text=html, url=url, via_flaresolverr=True)  # True: no second try via FlareSolverr
 
         monkeypatch.setattr(recipe_scraper, "resilient_fetch", resilient_fetch)
+        monkeypatch.setattr(recognize, "resilient_fetch", resilient_fetch)  # the drafts fetch a page themselves (D113)
 
     return use

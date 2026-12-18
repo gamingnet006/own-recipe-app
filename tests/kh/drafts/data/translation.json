@@ -1,0 +1,11 @@
+{
+  "name": "Testpfannkuchen",
+  "description": "Ein selbst geschriebenes Testrezept für Kochheft.",
+  "recipe_yield": "4 Portionen",
+  "ingredients": [{ "text": "200 g Mehl" }, { "text": "2 Eier" }, { "text": "300 ml Milch" }],
+  "instructions": [
+    { "text": "Alles zu einem glatten Teig verquirlen." },
+    { "text": "In einer heißen Pfanne dünne Pfannkuchen backen." }
+  ],
+  "notes": []
+}
