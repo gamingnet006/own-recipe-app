@@ -32,8 +32,8 @@ export const FREE_AI_KEYS: FreeAiKey[] = [
     keyUrl: "https://aistudio.google.com/apikey",
     baseUrl: GEMINI_URL,
     note: {
-      de: "Liest Fotos; im Gratis-Angebot darf Google die Daten zur Verbesserung nutzen.",
-      en: "Reads photos; on the free tier Google may use the data to improve its products.",
+      de: "Liest Fotos; in der EU (EWR), der Schweiz und Großbritannien nutzt Google die Daten nicht zur Verbesserung, anderswo im Gratis-Angebot schon.",
+      en: "Reads photos; in the EU (EEA), Switzerland and the UK Google does not use the data to improve its products, elsewhere on the free tier it may.",
     },
   },
   {
