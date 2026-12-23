@@ -10,12 +10,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from PIL import ImageFile
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 from mealie.kh.books.service import image_path, local_font
 from mealie.routes.media.media_recipe import ImageType
 from mealie.schema.recipe.recipe import RecipeOut
+
+# WeasyPrint's import turns this on for the whole app; the photo checks of the intake refuse a cut-off picture
+ImageFile.LOAD_TRUNCATED_IMAGES = False
 
 _UUID = r"[0-9a-fA-F-]{36}"
 _RECIPE_IMAGE = re.compile(rf"^/api/media/recipes/(?P<id>{_UUID})/images/(?P<file>[a-z-]+\.webp)$")

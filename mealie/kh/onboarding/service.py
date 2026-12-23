@@ -105,6 +105,7 @@ def issue_token(session: Session, user_id: UUID4, kind: str, email: str) -> str:
 
 
 def _link_invalid(locale: Locale) -> HTTPException:
+    """The refusal of a link that is unknown, used or too old."""
     return HTTPException(status.HTTP_400_BAD_REQUEST, say("link_invalid", locale))
 
 

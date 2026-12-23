@@ -213,6 +213,7 @@ export function useKhShopping() {
     return error ? failure(error) : "done";
   }
 
+  /** The position behind the last item, for a new one. */
   const nextPosition = (all: ShoppingListItemOut[]) => Math.max(0, ...all.map(entry => entry.position)) + 1;
 
   /** The fields an item gets from DETAILS; an amount without a unit ("2 Milch") keeps the unit the item has ("1 L" becomes "2 L"). */
@@ -289,6 +290,7 @@ export function useKhShopping() {
   /** Whether an article written down now is only put into the queue: the network is away, or earlier changes wait or are being sent (the order stays). */
   const queueing = () => keeping() && (flushing || queue.value.length > 0 || !online.value);
 
+  /** Puts OP behind the changes that wait and sends them all in order; without an answer they stay for later. */
   async function send(op: QueuedOp) {
     saveQueue(enqueue(queue.value, op));
     await flush();

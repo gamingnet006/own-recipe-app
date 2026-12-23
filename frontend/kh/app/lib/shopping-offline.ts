@@ -27,6 +27,7 @@ export const newLocalId = (): string => `${LOCAL_PREFIX}${Date.now().toString(36
 
 export const isLocalId = (id: string): boolean => id.startsWith(LOCAL_PREFIX);
 
+/** The status the server answered with; undefined when there was no answer. */
 const statusOf = (error: unknown) => (error as { response?: { status?: number } } | null)?.response?.status;
 
 /**

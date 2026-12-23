@@ -4,15 +4,18 @@ read from the data folder, and nothing else fetched, not even a picture of a coo
 import io
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
 from mealie.kh.books.pdf import local_image
 from mealie.kh.books.schemas import PDF_HTML_MAX
 from mealie.kh.books.service import image_path, local_font
+from mealie.kh.drafts.files import prepare_original
 from mealie.schema.recipe.recipe import RecipeOut
 from tests.kh.books.test_kh_books_design import image_url, put_image
 from tests.kh.books.test_kh_books_routes import KH, new_cookbook
+from tests.kh.drafts.helpers import png
 from tests.utils.fixture_schemas import TestUser
 
 PDF_URL = f"{KH}/print/pdf"
@@ -22,6 +25,12 @@ MM_TO_PT = 72 / 25.4
 def document(body: str, width_mm: int = 148, height_mm: int = 210) -> str:
     page = f"@page {{ size: {width_mm}mm {height_mm}mm; margin: 12mm }}"
     return f"<!doctype html><html><head><style>{page}</style></head><body>{body}</body></html>"
+
+
+def test_a_cut_off_photo_is_still_refused_after_the_first_pdf():
+    """WeasyPrint's import makes Pillow take cut-off pictures in the whole app; the intake wants them refused."""
+    with pytest.raises(ValueError, match="not_an_image"):
+        prepare_original(png(400, 300)[:200], max_mb=10)
 
 
 def test_recipe_photos_and_visible_book_pictures_only():
