@@ -49,6 +49,8 @@ def recipe(*lines: str, total: int | None = None, prep: int | None = None, cook:
         (["2 steaks", "100 g veal", "1 duck breast", "200 g venison", "50 g lard", "2 sheets gelatin"], {"meat"}),
         (["Steakgewürz", "1 tsp steak seasoning"], {"vegetarian", "vegan"}),
         (["1 cup wild rice", "1 head lamb's lettuce"], {"vegetarian", "vegan"}),
+        (["Hackfleisch (oder veganes Hack)"], {"meat"}),
+        (["200 g Butter oder Pflanzenmargarine"], {"vegetarian"}),
     ],
 )
 def test_diet_tags(lines: list[str], keys: set[str]) -> None:
@@ -67,3 +69,9 @@ def test_starter_list_is_24_and_matches_both_languages() -> None:
     assert len({tag.key for tag in STARTER_TAGS}) == 24
     assert starter_key("Vegetarian") == starter_key("vegetarisch") == "vegetarian"
     assert starter_key("Omas Rezepte") is None
+
+
+def test_a_recipe_used_as_an_ingredient_counts() -> None:
+    dish = recipe("Lasagneplatten")
+    dish.recipe_ingredient.append(RecipeIngredient(quantity=1, note="", referenced_recipe=recipe("500 g Hackfleisch")))
+    assert suggested_keys(dish) == {"meat"}

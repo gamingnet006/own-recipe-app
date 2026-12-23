@@ -1,71 +1,71 @@
 {
   "gluten": {
-    "match": ["weizen", "dinkel", "roggen", "gerste", "hafer", "kamut", "grünkern", "emmer", "einkorn", "bulgur", "couscous", "grieß", "seitan", "paniermehl", "semmelbrösel", "nudel", "spätzle", "pasta", "spaghetti", "brot", "mehl", "sojasauce", "sojasoße", "bröt", "penne", "fusilli", "tagliatelle", "lasagne", "makkaroni", "gnocchi", "tortellini", "ravioli", "blätterteig", "baguette", "zwieback", "keks", "graupen", "bier", "malz", "panko", "teig", "semmel", "wheat", "flour", "barley", "rye", "spelt", "semolina", "breadcrumb", "bread crumb", "noodle", "bread", "=roll", "=rolls", "=bun", "=buns", "pretzel", "cracker", "biscuit", "cookie", "puff pastry", "pastry", "dough", "pizza", "macaroni", "lasagna", "=oat", "=oats", "oatmeal", "soy sauce", "=malt", "=beer", "=ale", "=lager", "=stout", "=orzo", "farro", "freekeh", "wonton wrapper", "filo", "phyllo", "=toast", "=toasts", "sandwichtoast", "toastscheibe"],
-    "except": ["buchweizenmehl", "buchweizen", "lupinenmehl", "kokosmehl", "mandelmehl", "reismehl", "reisgrieß", "reisnudel", "glasnudel", "maismehl", "maisgrieß", "hirsemehl", "kartoffelmehl", "kichererbsenmehl", "quinoamehl", "amaranthmehl", "sojamehl", "schmalz", "rice flour", "corn flour", "cornflour", "almond flour", "coconut flour", "chickpea flour", "gram flour", "potato flour", "tapioca flour", "buckwheat", "soy flour", "oat flour", "rice noodle", "glass noodle", "cellophane noodle", "cornmeal", "lupin flour", "quinoa flour", "millet flour", "sorghum flour", "gluten-free bread", "broth", "buckwheat flour", "banana flour", "pasta sauce", "breadfruit"],
+    "match": ["weizen", "dinkel", "roggen", "gerste", "hafer", "kamut", "grünkern", "emmer", "einkorn", "bulgur", "couscous", "grieß", "seitan", "nudel", "spätzle", "pasta", "spaghetti", "brot", "mehl", "sojasauce", "sojasoße", "bröt", "penne", "fusilli", "tagliatelle", "lasagne", "makkaroni", "gnocchi", "tortellini", "ravioli", "baguette", "zwieback", "keks", "graupen", "bier", "malz", "panko", "teig", "semmel", "wheat", "flour", "barley", "=rye", "spelt", "semolina", "noodle", "bread", "=roll", "=rolls", "=bun", "=buns", "pretzel", "cracker", "biscuit", "cookie", "pastry", "dough", "pizza", "macaroni", "lasagna", "=oat", "=oats", "oatmeal", "soy sauce", "=malt", "=beer", "=ale", "=lager", "=stout", "=orzo", "farro", "freekeh", "filo", "phyllo", "=toast", "=toasts", "sandwichtoast", "toastscheibe", "croissant", "biskuit", "tortilla", "=wrap", "wraps", "maultasche", "spekulatius", "lebkuchen", "brezel", "=brezn", "laugenstange", "laugengebäck", "yufka", "rigatoni", "farfalle", "linguin", "cannelloni", "orecchiette", "udon", "ramen", "panade", "panier", "fischstäbchen", "waffel", "pfannkuchen", "crepe", "brioche", "ciabatta", "focaccia", "=pita", "=pitas", "pitatasche", "=naan", "müsli", "muesli", "granola", "tortenboden", "kuchenboden", "rührkuchen", "tortelloni", "knödel", "strudel", "hefezopf", "muffin", "donut", "bagel", "crouton", "grissini", "cornflakes", "frühlingsrolle", "baklava", "oreo", "teriyaki", "hoisin", "=gluten", "=roti", "=pide", "börek", "stollen", "krapfen", "wantan", "wan tan", "wonton", "pancake", "waffle", "vermicelli", "ladyfinger", "lady finger", "pie crust", "pie shell", "graham", "matzo", "matzah", "=wafer", "=wafers", "=roux", "bechamel", "fettuccin", "manicotti", "kritharaki", "pappardelle", "conchiglie", "capellini", "bucatini", "tortiglioni", "spirelli", "challah", "=challa"],
+    "except": ["buchweizenmehl", "buchweizen", "lupinenmehl", "kokosmehl", "mandelmehl", "reismehl", "reisgrieß", "reisnudel", "glasnudel", "maismehl", "maisgrieß", "hirsemehl", "kartoffelmehl", "kichererbsenmehl", "quinoamehl", "amaranthmehl", "sojamehl", "schmalz", "rice flour", "corn flour", "cornflour", "almond flour", "coconut flour", "chickpea flour", "gram flour", "potato flour", "tapioca flour", "buckwheat", "soy flour", "oat flour", "rice noodle", "glass noodle", "cellophane noodle", "cornmeal", "lupin flour", "quinoa flour", "millet flour", "sorghum flour", "gluten-free bread", "broth", "buckwheat flour", "banana flour", "pasta sauce", "breadfruit", "maistortilla", "corn tortilla", "tortillachip", "tortilla-chip", "tortilla chip", "reiswaffel", "maiswaffel", "waffeleisen", "lebkuchengewürz", "rice vermicelli", "rice cracker", "reiscracker", "muffinform", "muffinförm", "muffinblech", "muffin tin", "muffin cup", "muffin liner", "spaghettikürbis", "spaghetti squash", "pastasauce", "pastasosse", "halbier", "probier"],
     "cancel": ["glutenfrei", "gluten-free", "gluten free"]
   },
   "crustaceans": {
-    "match": ["garnele", "shrimp", "scampi", "krabbe", "hummer", "krebs", "crevette", "langust", "prawn", "crab", "lobster", "crayfish", "crawfish", "langoustine", "shellfish", "krill"],
+    "match": ["garnele", "shrimp", "scampi", "krabbe", "hummer", "krebs", "crevette", "langust", "prawn", "crab", "lobster", "crayfish", "crawfish", "langoustine", "shellfish", "krill", "gamba", "meeresfrüchte", "frutti di mare", "krustentier", "krupuk", "kroepoek", "seafood", "kimchi", "thai-currypaste", "thai curry paste", "tom yum", "tom-yum"],
     "except": ["crab apple", "crabapple", "lobster mushroom"],
     "cancel": []
   },
   "eggs": {
-    "match": ["=ei", "eier", "eigelb", "eiweiß", "eiklar", "mayonnaise", "mayo", "aioli", "rührei", "spiegelei", "hühnerei", "wachtelei", "meringue", "custard", "=egg", "=eggs", "eggnog"],
-    "except": ["eierschwamm", "eierfrucht", "milcheiweiß", "molkeneiweiß", "sojaeiweiß", "erbseneiweiß", "egg-free", "eggless", "custard apple"],
+    "match": ["=ei", "eier", "eigelb", "eiweiß", "eiklar", "mayo", "aioli", "rührei", "spiegelei", "hühnerei", "wachtelei", "meringue", "custard", "=egg", "=eggs", "eggnog", "dotter", "eischnee", "vollei", "baiser", "biskuit", "remoulade", "hollandaise", "bearnaise", "freilandei", "frischei", "omelett", "eipulver", "pfannkuchen", "crepe", "waffel", "brioche", "maultasche", "=macaron", "=macarons", "amaretti", "schaumkuss", "schaumküss", "pancake", "waffle", "ladyfinger", "lady finger", "spätzle", "challah", "=challa", "sauce tartare", "tartar sauce", "tartare sauce", "tatarensauce", "tatarensosse", "=ranch", "caesar", "zitronencreme", "lemon curd"],
+    "except": ["eierschwamm", "eierfrucht", "milcheiweiß", "molkeneiweiß", "sojaeiweiß", "erbseneiweiß", "egg-free", "eggless", "custard apple", "eiersatz", "ei-ersatz", "leindotter", "eiswaffel", "reiswaffel", "maiswaffel", "waffeleisen", "waffelbecher", "freier", "zweier", "dreier", "feier", "schleier"],
     "cancel": ["vegan", "egg-free", "eggless", "egg replacer", "egg substitute", "flax egg", "chia egg"]
   },
   "fish": {
-    "match": ["fisch", "lachs", "thunfisch", "forelle", "kabeljau", "hering", "makrele", "sardine", "sardelle", "anchovis", "zander", "karpfen", "kaviar", "worcester", "fish", "salmon", "tuna", "=cod", "haddock", "halibut", "trout", "mackerel", "anchov", "sea bass", "seabass", "=bass", "pollock", "tilapia", "snapper", "=sole", "herring", "caviar", "=roe", "=eel", "worcestershire", "bonito", "swordfish", "monkfish"],
+    "match": ["fisch", "lachs", "forelle", "kabeljau", "hering", "makrele", "sardine", "sardelle", "zander", "karpfen", "kaviar", "worcester", "fish", "salmon", "tuna", "=cod", "haddock", "halibut", "trout", "mackerel", "anchov", "sea bass", "seabass", "=bass", "pollock", "tilapia", "snapper", "=sole", "herring", "caviar", "=roe", "=eel", "bonito", "matjes", "anschovi", "barsch", "scholle", "dorsch", "pangasius", "dorade", "saibling", "heilbutt", "steinbutt", "seezunge", "rotzunge", "seeteufel", "sprotte", "=aal", "=aale", "räucheraal", "hecht", "surimi", "rollmops", "rollmöpse", "bückling", "skrei", "=wels", "=welse", "=rogen", "limande", "meeresfrüchte", "frutti di mare", "dashi", "furikake", "ponzu", "seafood", "flounder", "plaice", "turbot", "sturgeon", "perch", "=hake", "=pike", "whiting", "sprat", "grouper", "barramundi", "branzino", "sea bream", "=bream", "kipper", "=carp", "nam pla", "bottarga", "caesar", "kimchi"],
     "except": ["tintenfisch", "cuttlefish", "crayfish", "shellfish", "starfish", "jellyfish", "vegan fish"],
     "cancel": []
   },
   "peanuts": {
-    "match": ["erdnuss", "erdnüsse", "peanut", "groundnut", "arachis"],
+    "match": ["erdnuss", "erdnüsse", "peanut", "groundnut", "arachis", "satesauce", "satesosse", "=sate", "satay", "=mole"],
     "except": [],
     "cancel": []
   },
   "soy": {
-    "match": ["soja", "tofu", "edamame", "miso", "tempeh", "=tamari", "shoyu", "soy", "bean curd"],
+    "match": ["soja", "tofu", "edamame", "miso", "tempeh", "=tamari", "shoyu", "soy", "bean curd", "teriyaki", "hoisin", "ponzu", "nutella", "gochujang", "doenjang", "=natto", "ketjap", "kecap"],
     "except": [],
     "cancel": []
   },
   "milk": {
-    "match": ["milch", "butter", "sahne", "rahm", "käse", "joghurt", "yoghurt", "quark", "topfen", "molke", "kefir", "skyr", "schmand", "parmesan", "mozzarella", "mascarpone", "ricotta", "gouda", "feta", "pecorino", "emmentaler", "camembert", "laktose", "pesto", "fraiche", "fraîche", "cheddar", "halloumi", "gorgonzola", "ghee", "raclette", "burrata", "milk", "=cream", "cheese", "yogurt", "whey", "paneer", "=brie", "gruyere", "gruyère", "custard", "buttermilk", "casein", "lactose", "=curd", "half-and-half", "half and half", "creme fraiche", "crème fraîche", "sour cream", "gelato", "ice cream", "parmigiano", "reggiano", "grana padano"],
-    "except": ["kokosmilch", "kokossahne", "kokosjoghurt", "kokosrahm", "kokosbutter", "sojamilch", "sojasahne", "sojajoghurt", "hafermilch", "hafersahne", "haferjoghurt", "mandelmilch", "mandeljoghurt", "reismilch", "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "sheabutter", "butternut", "butterbohne", "coconut milk", "coconut cream", "coconut yogurt", "coconut yoghurt", "coconut butter", "soy milk", "soy cream", "soy yogurt", "soymilk", "oat milk", "oat cream", "oat drink", "almond milk", "almond yogurt", "almond butter", "rice milk", "cashew milk", "cashew butter", "peanut butter", "nut butter", "seed butter", "sunflower butter", "cocoa butter", "cacao butter", "shea butter", "butter bean", "butterbean", "cream of tartar", "cream of coconut", "custard apple", "cream soda", "vegan cheese", "vegan butter", "vegan cream", "bean curd"],
-    "cancel": ["vegan", "pflanzlich", "pflanzen", "plant-based", "plant based", "dairy-free", "dairy free", "non-dairy"]
+    "match": ["milch", "butter", "sahne", "rahm", "käse", "joghurt", "yoghurt", "quark", "topfen", "molke", "kefir", "skyr", "schmand", "parmesan", "mozzarella", "mascarpone", "ricotta", "gouda", "feta", "pecorino", "camembert", "laktose", "pesto", "fraiche", "cheddar", "halloumi", "gorgonzola", "ghee", "raclette", "burrata", "milk", "=cream", "cheese", "yogurt", "whey", "paneer", "=brie", "gruyere", "custard", "casein", "lactose", "=curd", "half-and-half", "half and half", "sour cream", "gelato", "ice cream", "parmigiano", "reggiano", "grana padano", "creme double", "creme legere", "schlagobers", "=obers", "bechamel", "nutella", "nougatcreme", "nougat-creme", "weisse schokolade", "weisser schokolade", "white chocolate", "vanilleeis", "schokoladeneis", "schokoeis", "erdbeereis", "speiseeis", "eiscreme", "eiskrem", "softeis", "edamer", "comte", "manchego", "provolone", "roquefort", "philadelphia", "mozarella", "tilsiter", "appenzeller", "emmental", "leerdammer", "maasdamer", "scamorza", "taleggio", "stilton", "asiago", "fontina", "havarti", "monterey jack", "tzatziki", "zaziki", "labneh", "ayran", "=lassi", "jogurt", "hollandaise", "bearnaise", "karamellbonbon", "toffee", "dulce de leche", "cremefine", "panna cotta", "obatzd", "kaymak", "pfannkuchen", "crepe", "waffel", "croissant", "brioche", "pancake", "waffle", "half & half", "queso", "cremesuppe", "alfredo", "=ranch", "caesar", "zitronencreme", "karamellsauce", "karamellsosse", "caramel sauce", "baileys", "schoko-haselnuss", "hazelnut spread"],
+    "except": ["kokosmilch", "kokossahne", "kokosjoghurt", "kokosrahm", "kokosbutter", "sojamilch", "sojasahne", "sojajoghurt", "hafermilch", "hafersahne", "haferjoghurt", "mandelmilch", "mandeljoghurt", "reismilch", "erdnussbutter", "mandelbutter", "cashewbutter", "kakaobutter", "sheabutter", "butternut", "butterbohne", "coconut milk", "coconut cream", "coconut yogurt", "coconut yoghurt", "coconut butter", "soy milk", "soy cream", "soy yogurt", "soymilk", "oat milk", "oat cream", "oat drink", "almond milk", "almond yogurt", "almond butter", "rice milk", "cashew milk", "cashew butter", "peanut butter", "nut butter", "seed butter", "sunflower butter", "cocoa butter", "cacao butter", "shea butter", "butter bean", "butterbean", "cream of tartar", "cream of coconut", "custard apple", "cream soda", "vegan cheese", "vegan butter", "vegan cream", "bean curd", "sahnesteif", "rahmen", "stopfen", "butterfisch", "buttermakrele", "buttersalat", "butterpilz", "butterhead", "butter lettuce", "eiswaffel", "reiswaffel", "maiswaffel", "waffeleisen", "waffelbecher", "cashewmilch", "haselnussmilch", "macadamiamilch", "nussmilch", "dinkelmilch", "erbsenmilch", "hanfmilch", "lupinenmilch", "kokosnussmilch", "cashewsahne", "mandelsahne", "reissahne", "sojaquark", "mandelquark", "cashewjoghurt", "butternuss", "apfelbutter", "apple butter"],
+    "cancel": ["vegan", "pflanzlich", "pflanzen", "plant-based", "plant based", "dairy-free", "dairy free", "non-dairy", "milchfrei"]
   },
   "nuts": {
-    "match": ["haselnuss", "haselnüsse", "walnuss", "walnüsse", "mandel", "cashew", "pistazie", "pekannuss", "pekannüsse", "paranuss", "paranüsse", "macadamia", "marzipan", "nougat", "nüsse", "pesto", "hazelnut", "walnut", "almond", "pistachio", "pecan", "brazil nut", "praline", "gianduja", "=nuts", "tree nut"],
-    "except": ["erdnüsse", "muskatnüsse", "kokosnüsse"],
-    "cancel": []
+    "match": ["mandel", "cashew", "pistazie", "macadamia", "marzipan", "nougat", "pesto", "hazelnut", "walnut", "almond", "pistachio", "pecan", "brazil nut", "praline", "gianduja", "=nuts", "tree nut", "nuss", "nüss", "nutella", "studentenfutter", "krokant", "amarett", "=macaron", "=macarons", "baklava", "frangipane", "dukka", "duqqa", "=nut", "=mole"],
+    "except": ["erdnüsse", "muskatnüsse", "kokosnüsse", "erdnuss", "erdnüss", "muskatnuss", "muskatnüss", "kokosnuss", "kokosnüss", "erdmandel", "genuss", "genüss", "kalbsnuss", "rindernuss", "schweinenuss", "schinkennuss", "nussschinken", "nussig", "butternuss"],
+    "cancel": ["nussfrei", "nut-free", "nut free"]
   },
   "celery": {
-    "match": ["sellerie", "brühe", "brühwürfel", "bouillon", "suppenwürfel", "suppengrün", "celery", "celeriac", "stock", "broth", "stock cube"],
-    "except": ["livestock"],
+    "match": ["sellerie", "brühe", "brühwürfel", "bouillon", "suppenwürfel", "suppengrün", "celery", "celeriac", "broth", "=stock", "=stocks", "fond", "suppengemüse", "suppenpulver", "suppenwürze", "wurzelwerk", "mirepoix", "soffritto", "demi-glace", "demi glace", "=vegeta", "old bay", "old-bay"],
+    "except": ["fondant", "fondue"],
     "cancel": []
   },
   "mustard": {
-    "match": ["senf", "mayonnaise", "mayo", "remoulade", "mustard", "tartar sauce", "tartare sauce"],
+    "match": ["senf", "mayo", "remoulade", "mustard", "tartar sauce", "tartare sauce", "mostrich", "dijon", "piccalilli", "sauce tartare", "tatarensauce", "tatarensosse", "old bay", "old-bay"],
     "except": [],
     "cancel": []
   },
   "sesame": {
-    "match": ["sesam", "tahin", "hummus", "sesame", "tahini", "tahina"],
+    "match": ["sesam", "tahin", "hummus", "halva", "halwa", "helva", "gomasio", "zatar", "zaatar", "za'atar", "za’atar", "dukka", "duqqa", "baba gan", "baba ghan", "hoisin", "furikake", "=mole"],
     "except": [],
     "cancel": []
   },
   "sulphites": {
-    "match": ["wein", "sekt", "rosine", "sultanine", "balsamico", "trockenfrüchte", "trockenobst", "sulfit", "wine", "champagne", "prosecco", "sherry", "vermouth", "raisin", "sultana", "balsamic", "dried fruit", "dried apricot", "dried mango", "dried fig", "sulphite", "sulfite"],
-    "except": ["weintraube", "weinblatt", "weinblätter", "weinstein", "weinbeere", "schwein", "insekt", "weinberg", "swine", "twine", "wineberry", "wine gum", "raising"],
+    "match": ["wein", "sekt", "rosine", "sultanine", "trockenfrüchte", "trockenobst", "sulfit", "wine", "champagne", "prosecco", "sherry", "vermouth", "raisin", "sultana", "balsamic", "dried fruit", "dried apricot", "dried mango", "dried fig", "sulphite", "getrocknete aprikose", "getrocknete feige", "getrocknete pflaume", "getrocknete mango", "getrocknete cranberr", "getrocknete kirsche", "softaprikose", "trockenfrucht", "korinthe", "trockenpflaume", "backpflaume", "dörrpflaume", "dörrobst", "marsala", "wermut", "cidre", "cremant", "=cava", "madeira", "dried cranberr", "dried cherr", "=prune", "=prunes"],
+    "except": ["weintraube", "weinblatt", "weinblätter", "weinstein", "weinbeere", "schwein", "insekt", "weinberg", "swine", "twine", "wineberry", "wine gum", "raising", "branntwein"],
     "cancel": []
   },
   "lupin": {
-    "match": ["lupine", "lupin"],
+    "match": ["lupin"],
     "except": [],
     "cancel": []
   },
   "molluscs": {
-    "match": ["muschel", "auster", "tintenfisch", "calamari", "kalmar", "schnecke", "oktopus", "krake", "mussel", "oyster", "=clam", "=clams", "scallop", "squid", "octopus", "=snail", "=snails", "escargot", "abalone", "cuttlefish", "whelk", "shellfish"],
+    "match": ["muschel", "auster", "tintenfisch", "kalmar", "schnecke", "oktopus", "krake", "mussel", "oyster", "=clam", "=clams", "scallop", "squid", "octopus", "=snail", "=snails", "escargot", "abalone", "cuttlefish", "whelk", "shellfish", "calamar", "pulpo", "=sepia", "=sepien", "vongole", "meeresfrüchte", "frutti di mare", "moules", "seafood"],
     "except": ["austernpilz", "austernseitling", "zimtschnecke", "schneckennudel", "nussschnecke", "muschelnudel", "oyster mushroom", "scalloped", "cinnamon snail"],
     "cancel": []
   }

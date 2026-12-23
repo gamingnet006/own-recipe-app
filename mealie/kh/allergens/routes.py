@@ -12,9 +12,10 @@ from mealie.kh.allergens.profile import (
     save_allergies,
     warnings_for,
 )
-from mealie.kh.allergens.rules import lines_allergens, recipe_allergens
+from mealie.kh.allergens.rules import lines_allergens
 from mealie.kh.allergens.schemas import (
     AllergenCorrectionIn,
+    AllergenHit,
     AllergenProfile,
     AllergenReport,
     SubstitutionIn,
@@ -55,6 +56,10 @@ class KhAllergensController(BaseUserController):
             raise HTTPException(status.HTTP_404_NOT_FOUND, ErrorResponse.respond("Recipe not found"))
         return recipe
 
+    def _hits(self, recipe: RecipeOut) -> list[AllergenHit]:
+        """The recipe's allergens, with the family's corrections."""
+        return lines_allergens(recipe.id, recipe.recipe_ingredient, corrections_of(self.session, recipe))
+
     def _own_rules(self) -> list[Substitution]:
         """The viewer's household's own substitution rules, as rules."""
         return [
@@ -67,7 +72,7 @@ class KhAllergensController(BaseUserController):
         """The allergens of any recipe of the user's group (also another household's), with their source lines and
         the warnings for the user's own household."""
         recipe = self._recipe(slug)
-        hits = recipe_allergens(recipe, corrections_of(self.session, recipe.id))
+        hits = self._hits(recipe)
         return AllergenReport(
             hits=hits,
             warnings=household_warnings(self.session, self.household_id, hits),
@@ -116,7 +121,7 @@ class KhAllergensController(BaseUserController):
         recipes = group_ingredient_lines(self.session, self.group_id)
         corrections = corrections_by_recipe(self.session, [recipe_id for recipe_id, _, _ in recipes])
         for recipe_id, slug, lines in recipes:
-            warnings = warnings_for(members, lines_allergens(lines, corrections.get(recipe_id, {})))
+            warnings = warnings_for(members, lines_allergens(recipe_id, lines, corrections))
             if warnings:
                 found[slug] = [w.allergen for w in warnings]
         return found
@@ -164,7 +169,7 @@ class KhAllergensController(BaseUserController):
         """Saves a copy of any recipe of the group with the foods of the chosen allergens replaced; 422 when no
         line can be replaced."""
         recipe = self._recipe(slug)
-        hits = recipe_allergens(recipe, corrections_of(self.session, recipe.id))
+        hits = self._hits(recipe)
         service = RecipeService(self.repos, self.user, self.household, self.translator)
         try:
             locale = request_locale(self.session, self.user.id, request)

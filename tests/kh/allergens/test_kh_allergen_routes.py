@@ -74,3 +74,23 @@ def test_bad_key_and_unknown_recipe(api_client: TestClient, unique_user: TestUse
         api_client.put(url("gibt-es-nicht", "nuts"), json={"present": True}, headers=unique_user.token).status_code
         == 404
     )
+
+
+def test_a_recipe_used_as_an_ingredient_counts(api_client: TestClient, unique_user: TestUser):
+    pesto = new_recipe(api_client, unique_user, [(None, None, None, "50 g Cashewkerne")])
+    dish = new_recipe(api_client, unique_user, [(1, None, None, "Zucchini")])
+    dish["recipeIngredient"].append({"quantity": 1, "note": "", "referencedRecipe": {"id": pesto["id"]}})
+    saved = api_client.put(f"/api/recipes/{dish['slug']}", json=dish, headers=unique_user.token)
+    assert saved.status_code == 200, saved.text
+    assert hits(api_client, unique_user, dish["slug"])["nuts"]["lines"] == [f"1 {pesto['name']}"]
+
+    profile = f"{KH}/users/self/allergies"
+    api_client.put(profile, json={"allergens": ["nuts", "sesame"]}, headers=unique_user.token)
+    warnings = api_client.get(f"{KH}/allergens/warnings", headers=unique_user.token).json()
+    assert warnings[dish["slug"]] == ["nuts"]
+    # a correction in the recipe used holds in the dish too
+    api_client.put(url(pesto["slug"], "sesame"), json={"present": True}, headers=unique_user.token)
+    assert set(hits(api_client, unique_user, dish["slug"])) == {"nuts", "sesame"}
+    warnings = api_client.get(f"{KH}/allergens/warnings", headers=unique_user.token).json()
+    assert warnings[dish["slug"]] == ["nuts", "sesame"]
+    api_client.put(profile, json={"allergens": []}, headers=unique_user.token)

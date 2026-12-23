@@ -253,3 +253,21 @@ def test_allergen_names_equal_the_ones_the_frontend_shows() -> None:
     for locale, names in ALLERGEN_NAMES.items():
         shown = json.loads((lang / f"{locale}.json").read_text(encoding="utf-8"))["kh"]["allergens"]["names"]
         assert names == shown
+
+
+def test_a_note_keeps_its_allergen_in_the_variant(api_client: TestClient, unique_user: TestUser):
+    """Only the food is replaced: a note with the allergen must not vanish from the variant's name."""
+    clear_rules(api_client, unique_user)
+    lines = [(50, "g", "Butter", "oder Sahne"), (1, "Prise", "Salz", "")]
+    slug = new_recipe(api_client, unique_user, lines)["slug"]
+    assert variant(api_client, unique_user, slug, ["milk"]).status_code == 422
+    # an allergen only the note names gets no hint: the food is not what has it
+    slug = new_recipe(api_client, unique_user, [(100, "g", "Schokolade", "mit Mandeln")])["slug"]
+    found = report(api_client, unique_user, slug)
+    assert [hit["allergen"] for hit in found["hits"]] == ["nuts"] and found["substitutions"] == []
+
+
+def test_a_rule_word_with_sharp_s_fits(api_client: TestClient, unique_user: TestUser):
+    clear_rules(api_client, unique_user)
+    slug = new_recipe(api_client, unique_user, [(2, None, "Eiweiß", "")])["slug"]
+    assert [s["replacement"] for s in report(api_client, unique_user, slug)["substitutions"]] == ["Aquafaba"]

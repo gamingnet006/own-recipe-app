@@ -2,7 +2,7 @@
 and ingredient lines. Pure functions; the fish and animal-product words come from the allergen rules (D44), only
 the meat words are added here."""
 
-from mealie.kh.allergens.rules import allergens_of_line, line_text, text_has
+from mealie.kh.allergens.rules import allergens_of_line, foods_in, line_text, text_has, with_sub_recipes
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 
 QUICK_MAX_SECONDS = 30 * 60  # the starter tag "schnell (bis 30 Min.)"
@@ -40,13 +40,15 @@ FISH_ALLERGENS = {"fish", "crustaceans", "molluscs"}
 
 
 def _is_meat(text: str) -> bool:
-    """Whether an ingredient text names meat, unless it is plant-based or one of the look-alike words."""
-    cleaned = text.lower()
-    if any(word in cleaned for word in NOT_MEAT_CANCEL):
-        return False
-    for word in NOT_MEAT:
-        cleaned = cleaned.replace(word, " ")
-    return any(text_has(cleaned, word) for word in MEAT_WORDS)
+    """Whether an ingredient text names meat: one of its foods does that is not plant-based ("Hackfleisch oder veganes
+    Hack" is meat) or one of the look-alike words."""
+    for food in foods_in(text):
+        cleaned = food
+        for word in NOT_MEAT:
+            cleaned = cleaned.replace(word, " ")
+        if not any(word in food for word in NOT_MEAT_CANCEL) and any(text_has(cleaned, w) for w in MEAT_WORDS):
+            return True
+    return False
 
 
 def _seconds(recipe: RecipeDraft | RecipeOut) -> int | None:
@@ -63,7 +65,7 @@ def suggested_keys(recipe: RecipeDraft | RecipeOut) -> set[str]:
     seconds = _seconds(recipe)
     if seconds is not None and seconds <= QUICK_MAX_SECONDS:
         keys.add("quick")
-    texts = [line_text(line)[1] for line in recipe.recipe_ingredient]
+    texts = [line_text(line)[1] for line in with_sub_recipes(recipe.recipe_ingredient)]
     if not any(texts):
         return keys
     allergens = set().union(*(allergens_of_line(text) for text in texts))

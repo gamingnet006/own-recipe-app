@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from mealie.db.models.recipe.ingredient import RecipeIngredientModel, RecipeIngredientSubstitutionModel
 from mealie.db.models.recipe.recipe import RecipeModel
 from mealie.kh.allergens.models import KhRecipeAllergen, KhSubstitution, KhUserAllergies
+from mealie.kh.allergens.rules import with_sub_recipes
+from mealie.schema.recipe.recipe import RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut, RecipeIngredient
 
 
@@ -33,9 +35,10 @@ def corrections_by_recipe(session: Session, recipe_ids: list[UUID4]) -> dict[UUI
     return found
 
 
-def corrections_of(session: Session, recipe_id: UUID4) -> dict[str, bool]:
-    """The recipe's corrections by allergen key."""
-    return corrections_by_recipe(session, [recipe_id]).get(recipe_id, {})
+def corrections_of(session: Session, recipe: RecipeOut) -> dict[UUID4, dict[str, bool]]:
+    """The corrections of RECIPE and of the recipes it uses as ingredients, by recipe and allergen key."""
+    used = (line.referenced_recipe for line in with_sub_recipes(recipe.recipe_ingredient))
+    return corrections_by_recipe(session, [recipe.id, *(sub.id for sub in used if sub and sub.id)])
 
 
 def set_correction(session: Session, recipe_id: UUID4, allergen: str, present: bool | None) -> None:

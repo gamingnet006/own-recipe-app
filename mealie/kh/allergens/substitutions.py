@@ -11,9 +11,9 @@ import sqlalchemy as sa
 from pydantic import UUID4
 
 from mealie.db.models.recipe import IngredientFoodModel
-from mealie.kh.allergens.rules import allergens_of_line, line_text, text_has
+from mealie.kh.allergens.rules import allergens_of_line, line_allergens, line_text, text_has
 from mealie.kh.allergens.schemas import ALLERGEN_NAMES, ALLERGENS, AllergenHit, LineSubstitution
-from mealie.kh.allergens.service import set_correction
+from mealie.kh.allergens.service import corrections_of, set_correction
 from mealie.kh.i18n.locale import DEFAULT_LOCALE
 from mealie.repos.all_repositories import AllRepositories
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
@@ -46,11 +46,14 @@ def _plan(
 ) -> list[tuple[int, LineSubstitution]]:
     """For each line (by index) and each of ALLERGENS the line has: the first rule that fits, own rules first, then
     the standard rules in the person's language (so "Pasta" gets a German hint for German and an English one for
-    English), then the other language's."""
+    English), then the other language's. Only a line's food is replaced, not its note or a recipe used as one."""
     rules = [*own_rules, *sorted(standard_rules(), key=lambda rule: rule.lang != locale[:2])]
     plan = []
     for index, line in enumerate(recipe.recipe_ingredient):
+        if line.referenced_recipe:
+            continue
         shown, text = line_text(line)
+        text = line.food.name if line.food else text
         found = allergens_of_line(text)
         for allergen in (a for a in allergens if a in found):
             rule = next((r for r in rules if r.allergen == allergen and text_has(text, r.match)), None)
@@ -78,13 +81,16 @@ def _food_named(repos: AllRepositories, group_id: UUID4, name: str) -> Ingredien
     return (food_id and foods.get_one(food_id)) or foods.create(IngredientFoodSave(name=name, group_id=group_id))
 
 
-def _removed(recipe: RecipeOut, plan: dict[int, LineSubstitution]) -> list[str]:
+def _removed(repos: AllRepositories, recipe: RecipeOut, plan: dict[int, LineSubstitution]) -> list[str]:
     """The allergens of PLAN no line of the recipe still has once the planned replacements are made (a line without a
-    rule, Mozzarella next to Milch, keeps its allergen), in app order."""
-    after = [
-        plan[i].replacement if i in plan else line_text(line)[1] for i, line in enumerate(recipe.recipe_ingredient)
-    ]
-    left = {allergen for text in after for allergen in allergens_of_line(text)}
+    rule, Mozzarella next to Milch, keeps its allergen, as does a note, "Butter" with "oder Sahne"), in app order."""
+    corrections = corrections_of(repos.session, recipe)
+    left: set[str] = set()
+    for i, line in enumerate(recipe.recipe_ingredient):
+        if i not in plan:
+            left |= line_allergens(line, corrections)
+        else:
+            left |= allergens_of_line(f"{plan[i].replacement}, {line.note or ''}" if line.food else plan[i].replacement)
     return [a for a in ALLERGENS if a in {sub.allergen for sub in plan.values()} and a not in left]
 
 
@@ -115,7 +121,7 @@ def save_variant(
         plan.setdefault(index, sub)  # one replacement per line
     if not plan:
         raise ValueError("No ingredient line can be replaced")
-    removed = _removed(recipe, plan)
+    removed = _removed(repos, recipe, plan)
     if not removed:
         raise ValueError("The replacements leave every chosen allergen in the recipe")
 
