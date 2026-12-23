@@ -93,7 +93,7 @@ def admin_heir(
     409, so nothing is lost."""
     user = session.get(User, user_id)
     if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
     if transfer_to is not None:
         chosen = session.get(User, transfer_to)
         if chosen is None or chosen.id == user.id or chosen.household_id != user.household_id:

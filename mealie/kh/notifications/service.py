@@ -1,6 +1,9 @@
 """KH: "Mitteilungen" (D75): a person's switches and devices, and who gets an event's message."""
 
+from datetime import datetime
+
 import sqlalchemy as sa
+from dateutil.tz import tzlocal
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
@@ -37,7 +40,7 @@ def get_settings(session: Session, user_id: UUID4) -> NotificationSettings:
 
 
 def put_settings(session: Session, user_id: UUID4, data: NotificationSettings) -> None:
-    """Saves the choices. A changed evening time lets the reminder fire again today if the new time has not passed."""
+    """Saves the choices. A changed evening time lets the reminder fire again today if the new time is still to come."""
     row = _row(session, user_id)
     toggles = {event: getattr(data, event) for event in EVENTS}
     if row is None:
@@ -45,7 +48,7 @@ def put_settings(session: Session, user_id: UUID4, data: NotificationSettings) -
             KhNotificationSettings(session=session, user_id=user_id, toggles=toggles, evening_time=data.evening_time)
         )
     else:
-        if row.evening_time != data.evening_time:
+        if row.evening_time != data.evening_time and data.evening_time > datetime.now(tzlocal()).strftime("%H:%M"):
             row.last_evening = None
         row.toggles = toggles
         row.evening_time = data.evening_time

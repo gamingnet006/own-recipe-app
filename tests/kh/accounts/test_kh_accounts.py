@@ -1,6 +1,8 @@
 """KH: tests for switching households (D52): linked accounts created by the admin, the switch endpoint, the
-permissions and allergies that follow the primary account, and the clean-up when an account is deleted."""
+permissions and allergies that follow the primary account, the sign-ins that end with a link or a password, and the
+clean-up when an account is deleted."""
 
+import time
 from collections.abc import Callable, Generator
 from uuid import UUID
 
@@ -11,6 +13,7 @@ from fastapi.testclient import TestClient
 from mealie.db.models.users.users import User
 from mealie.kh.accounts.models import KhAccountLink
 from mealie.kh.allergens.models import KhUserAllergies
+from mealie.kh.notifications.service import devices, subscribe
 from tests import utils
 from tests.utils import api_routes
 from tests.utils.fixture_schemas import TestUser
@@ -241,9 +244,81 @@ def test_a_deleted_primary_leaves_its_linked_accounts_without_rights(
     from mealie.kh.accounts.service import delete_links
 
     account = make_link(h2_user.household_id)
+    there = bearer(switch(api_client, unique_user.token, account["userId"]).json()["access_token"])
     session = unique_user.repos.session
     session.execute(sa.update(User).where(User.id == UUID(account["userId"])).values(can_organize=True))
     session.commit()
     delete_links(session, unique_user.user_id)  # what deleting the primary does after the user row is gone
     session.expire_all()
     assert not any(_rights(api_client, admin_token, account["userId"]).values())
+    assert not signed_in(api_client, there)
+
+
+def signed_in(api_client: TestClient, token: dict[str, str]) -> bool:
+    return api_client.get(api_routes.users_self, headers=token).status_code == 200
+
+
+def test_unlinking_ends_every_sign_in_of_the_account(
+    api_client: TestClient, admin_token, unique_user: TestUser, h2_user: TestUser, make_link
+):
+    account = make_link(h2_user.household_id)
+    session_token = bearer(switch(api_client, unique_user.token, account["userId"]).json()["access_token"])
+    made = api_client.post(api_routes.users_api_tokens, json={"name": "shortcut"}, headers=session_token)
+    api_token = bearer(made.json()["token"])
+    assert signed_in(api_client, session_token) and signed_in(api_client, api_token)
+    session, account_id = unique_user.repos.session, UUID(account["userId"])
+    subscribe(session, account_id, "https://web.push.apple.com/unlinked", "key", "auth", "iPhone")
+
+    assert api_client.delete(f"{ADMIN}/{account['userId']}", headers=admin_token).status_code == 204
+    assert not signed_in(api_client, session_token)
+    assert not signed_in(api_client, api_token)
+    assert devices(session, account_id) == []  # the phone hears nothing more of that household
+    assert signed_in(api_client, unique_user.token)  # the person's own account stays signed in
+
+
+def test_a_new_password_ends_the_sessions_in_every_household(
+    api_client: TestClient, unique_user_fn_scoped: TestUser, h2_user: TestUser, make_link
+):
+    """A session left open in another household could otherwise switch back into the account without the password."""
+    person = unique_user_fn_scoped
+    account = make_link(h2_user.household_id, user_id=person.user_id)
+    there = bearer(switch(api_client, person.token, account["userId"]).json()["access_token"])
+    time.sleep(1.1)  # Mealie's logout watermark is whole seconds: a session from the same second would stay valid
+    body = {"currentPassword": person.password, "newPassword": "another-password"}
+    assert api_client.put(api_routes.users_password, json=body, headers=person.token).status_code == 200
+    assert not signed_in(api_client, there)
+    assert switch(api_client, there, person.user_id).status_code == 401
+
+
+def test_a_right_taken_by_the_households_manager_is_gone_in_linked_accounts_at_once(
+    api_client: TestClient, admin_token, user_tuple: list[TestUser], h2_user: TestUser, make_link
+):
+    manager, member = user_tuple
+    for user, right in ((manager, "can_manage"), (member, "can_organize")):
+        stored = user.repos.users.get_one(user.user_id)
+        setattr(stored, right, True)
+        user.repos.users.update(user.user_id, stored)
+    account = make_link(h2_user.household_id, user_id=member.user_id)
+    assert _rights(api_client, admin_token, account["userId"])["canOrganize"] is True
+    nothing = dict.fromkeys(("canManage", "canManageHousehold", "canInvite", "canOrganize"), False)
+    body = {"userId": str(member.user_id), **nothing}
+    assert api_client.put(api_routes.households_permissions, json=body, headers=manager.token).status_code == 200
+    assert not any(_rights(api_client, admin_token, account["userId"]).values())
+
+
+@pytest.mark.parametrize(
+    ("language", "twice", "unknown"),
+    [
+        ("de", "Die Person hat in diesem Haushalt schon ein Konto.", "Dieses Konto gibt es nicht."),
+        ("en", "The person already has an account in this household.", "There is no such account."),
+    ],
+)
+def test_refusals_are_in_the_readers_language(
+    api_client: TestClient, admin_token, unique_user: TestUser, h2_user: TestUser, language, twice, unknown
+):
+    here = {"userId": str(unique_user.user_id), "householdId": str(unique_user.household_id)}
+    refused = api_client.post(ADMIN, json=here, headers={**admin_token, "Accept-Language": language})
+    assert (refused.status_code, refused.json()["detail"]) == (400, twice)
+    foreign = {**unique_user.token, "Accept-Language": language}
+    refused = switch(api_client, foreign, h2_user.user_id)
+    assert (refused.status_code, refused.json()["detail"]) == (404, unknown)

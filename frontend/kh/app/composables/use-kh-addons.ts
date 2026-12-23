@@ -4,6 +4,7 @@ import type { Composer } from "vue-i18n";
 import { DEFAULT_ADDONS, type KhAddonFlags, type KhAddonName, type KhAddonsAnswer } from "../lib/addons";
 import { KhAddonsApi } from "../lib/api/addons";
 import { clearOfflineCaches } from "../lib/offline";
+import { switchSaver } from "../lib/switch-saver";
 import { useRequests } from "~/composables/api/api-client";
 import { useGlobalI18n } from "~/composables/use-global-i18n";
 import { alert } from "~/composables/use-toast";
@@ -66,10 +67,11 @@ export function useKhAddonsLoader(): void {
   }, { immediate: true });
 }
 
-/** Stores new switches (admins only) and takes the answer over; reports a failure and keeps the old state. */
-export async function saveKhAddons(flags: KhAddonFlags): Promise<boolean> {
+/** Stores new switches (admins only): shown at once, in force with the answer; a failure is reported and brings the old
+ * ones back. */
+export const saveKhAddons = switchSaver(toRef(khAddons, "flags"), async (flags) => {
   const { data } = await new KhAddonsApi(useRequests()).put(flags);
-  if (data) setKhAddons(data);
+  if (data) setKhAddons({ ...data, flags: khAddons.flags }); // a switch tapped meanwhile stays, its request follows
   else alert.error(useGlobalI18n().t("events.something-went-wrong"));
   return !!data;
-}
+});

@@ -19,7 +19,7 @@ from mealie.db.models.users.users import User
 from mealie.kh.accounts.models import KhAccountLink
 from mealie.kh.allergens.profile import save_allergies
 from mealie.kh.features.settings import get_kh_settings
-from mealie.kh.i18n.locale import DEFAULT_LOCALE, Locale, accept_language_locale, installation_locale, person_locale
+from mealie.kh.i18n.locale import DEFAULT_LOCALE, Locale, accept_language_locale, installation_locale
 from mealie.kh.i18n.messages import say
 from mealie.kh.onboarding.mails import send_account_mail
 from mealie.kh.onboarding.models import KhAccountSettings, KhAccountToken, KhUserOnboarding
@@ -33,10 +33,6 @@ PLACEHOLDER_DOMAIN = "no-email.invalid"
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 72  # bcrypt reads only 72 bytes; longer is refused, not silently cut (D101)
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
-
-
-def _fail(code: int, message: str) -> HTTPException:
-    return HTTPException(code, detail=message)
 
 
 def placeholder_email() -> str:
@@ -108,14 +104,19 @@ def issue_token(session: Session, user_id: UUID4, kind: str, email: str) -> str:
     return token
 
 
-def use_token(session: Session, token: str, kind: str) -> KhAccountToken:
-    """The stored token for this link; 400 when unknown or older than the link lifetime. The caller deletes it."""
+def _link_invalid(locale: Locale) -> HTTPException:
+    return HTTPException(status.HTTP_400_BAD_REQUEST, say("link_invalid", locale))
+
+
+def use_token(session: Session, token: str, kind: str, locale: Locale) -> KhAccountToken:
+    """The stored token for this link; 400 when unknown or older than the link lifetime. The caller deletes it. A
+    refusal is in LOCALE, here and below."""
     row = session.execute(
         sa.select(KhAccountToken).where(KhAccountToken.token_hash == _hash(token), KhAccountToken.kind == kind)
     ).scalar_one_or_none()
     lifetime = timedelta(hours=get_kh_settings().account_link_hours)
     if row is None or datetime.now(UTC) - row.created_at > lifetime:
-        raise _fail(status.HTTP_400_BAD_REQUEST, "This link is invalid or has expired")
+        raise _link_invalid(locale)
     return row
 
 
@@ -124,14 +125,14 @@ def _drop_tokens(session: Session, user_id: UUID4, kind: str) -> None:
     session.execute(sa.delete(KhAccountToken).where(KhAccountToken.user_id == user_id, KhAccountToken.kind == kind))
 
 
-def _welcome_token(session: Session, token: str) -> KhAccountToken:
+def _welcome_token(session: Session, token: str, locale: Locale) -> KhAccountToken:
     """The welcome link's token while it still fits the account: the first password not yet chosen and the address
     the mail went to still the account's (400 otherwise, like an unknown link)."""
-    row = use_token(session, token, "welcome")
+    row = use_token(session, token, "welcome", locale)
     onboarding = _onboarding_row(session, row.user_id)
     user = session.get(User, row.user_id)
     if user is None or onboarding is None or not onboarding.must_change_password or user.email != row.email:
-        raise _fail(status.HTTP_400_BAD_REQUEST, "This link is invalid or has expired")
+        raise _link_invalid(locale)
     return row
 
 
@@ -161,26 +162,26 @@ def status_of(session: Session, user: User) -> OnboardingStatus:
     )
 
 
-def _check_password(password: str) -> str:
+def _check_password(password: str, locale: Locale) -> str:
     if len(password.strip()) < MIN_PASSWORD_LENGTH:
-        raise _fail(status.HTTP_400_BAD_REQUEST, f"The password needs at least {MIN_PASSWORD_LENGTH} characters")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("password_short", locale, count=MIN_PASSWORD_LENGTH))
     if len(password) > MAX_PASSWORD_LENGTH:
-        raise _fail(status.HTTP_400_BAD_REQUEST, f"The password may have at most {MAX_PASSWORD_LENGTH} characters")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("password_long", locale, count=MAX_PASSWORD_LENGTH))
     return password
 
 
-def _store_password(session: Session, user_id: UUID4, password: str) -> None:
+def _store_password(session: Session, user_id: UUID4, password: str, locale: Locale) -> None:
     """Hashes and saves the password; Mealie's update_password also ends every older session."""
     user = session.get(User, user_id)
-    user.update_password(hash_password(_check_password(password)))  # type: ignore[union-attr]
+    user.update_password(hash_password(_check_password(password, locale)))  # type: ignore[union-attr]
 
 
-def set_own_password(session: Session, user: User, password: str) -> None:
+def set_own_password(session: Session, user: User, password: str, locale: Locale) -> None:
     """Lets a new person choose their password, once; 400 when nothing is required."""
     row = _onboarding_row(session, user.id)
     if row is None or not row.must_change_password:
-        raise _fail(status.HTTP_400_BAD_REQUEST, "No password change is required")
-    _store_password(session, user.id, password)
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("password_not_due", locale))
+    _store_password(session, user.id, password, locale)
     row.must_change_password = False
     _drop_tokens(session, user.id, "welcome")
     session.commit()
@@ -195,20 +196,19 @@ def _refuse_while_cooling_down(session: Session, user_id: UUID4, locale: Locale)
         )
     )
     if made is not None and (datetime.now(UTC) - made).total_seconds() < cooldown:
-        raise _fail(status.HTTP_429_TOO_MANY_REQUESTS, say("verify_cooldown", locale, seconds=cooldown))
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, say("verify_cooldown", locale, seconds=cooldown))
 
 
-def request_verification(session: Session, user: User, email: str, accept_language: str | None) -> None:
+def request_verification(session: Session, user: User, email: str, locale: Locale) -> None:
     """Mails a confirm link to the address; 400 for a bad address, 409 when another account has it, 429 while the
     last confirm mail is younger than the cooldown, 503 when the mail cannot be sent."""
-    locale = person_locale(session, user.id, accept_language)
     address = email.strip().lower()
     if not EMAIL_PATTERN.fullmatch(address) or is_placeholder(address):
-        raise _fail(status.HTTP_400_BAD_REQUEST, "This is not a valid e-mail address")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("email_invalid", locale))
     if session.execute(sa.select(User.id).where(User.email == address, User.id != user.id)).first():
-        raise _fail(status.HTTP_409_CONFLICT, "This e-mail address is already used by another account")
+        raise HTTPException(status.HTTP_409_CONFLICT, say("email_taken", locale))
     if not get_app_settings().SMTP_ENABLE:
-        raise _fail(status.HTTP_503_SERVICE_UNAVAILABLE, "Mail sending is not set up")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, say("mail_off", locale))
     _refuse_while_cooling_down(session, user.id, locale)
     token = issue_token(session, user.id, "verify", address)
     try:
@@ -219,30 +219,30 @@ def request_verification(session: Session, user: User, email: str, accept_langua
     if not sent:
         _drop_tokens(session, user.id, "verify")
         session.commit()
-        raise _fail(status.HTTP_503_SERVICE_UNAVAILABLE, "The mail could not be sent")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, say("mail_failed", locale))
 
 
-def confirm_email(session: Session, token: str) -> None:
+def confirm_email(session: Session, token: str, locale: Locale) -> None:
     """Sets the account's e-mail to the confirmed address (409 when someone took it meanwhile)."""
-    row = use_token(session, token, "verify")
+    row = use_token(session, token, "verify", locale)
     if session.execute(sa.select(User.id).where(User.email == row.email, User.id != row.user_id)).first():
-        raise _fail(status.HTTP_409_CONFLICT, "This e-mail address is already used by another account")
+        raise HTTPException(status.HTTP_409_CONFLICT, say("email_taken", locale))
     session.get(User, row.user_id).email = row.email  # type: ignore[union-attr]
     _row_for(session, row.user_id).verified_email = row.email
     session.delete(row)
     session.commit()
 
 
-def welcome_info(session: Session, token: str) -> WelcomeInfo:
+def welcome_info(session: Session, token: str, locale: Locale) -> WelcomeInfo:
     """Username and name for the welcome page; the link stays valid."""
-    user = session.get(User, _welcome_token(session, token).user_id)
+    user = session.get(User, _welcome_token(session, token, locale).user_id)
     return WelcomeInfo(username=user.username, full_name=user.full_name or "")  # type: ignore[union-attr]
 
 
-def accept_welcome(session: Session, token: str, password: str) -> None:
+def accept_welcome(session: Session, token: str, password: str, locale: Locale) -> None:
     """Sets the chosen password; following the link proves the address, so it counts as confirmed."""
-    row = _welcome_token(session, token)
-    _store_password(session, row.user_id, password)
+    row = _welcome_token(session, token, locale)
+    _store_password(session, row.user_id, password, locale)
     onboarding = _row_for(session, row.user_id)
     onboarding.must_change_password = False
     onboarding.verified_email = row.email
@@ -277,10 +277,10 @@ def after_password_reset(session: Session, user_id: UUID4) -> None:
     session.commit()
 
 
-def set_tour(session: Session, user_id: UUID4, tour: bool) -> None:
+def set_tour(session: Session, user_id: UUID4, tour: bool, locale: Locale = DEFAULT_LOCALE) -> None:
     """Sets or clears the first-sign-in tour of a user (D59); 404 for an unknown user. Commits."""
     if session.get(User, user_id) is None:
-        raise _fail(status.HTTP_404_NOT_FOUND, "User not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
     _save_row(session, user_id, tour=tour)
 
 
@@ -294,11 +294,11 @@ def set_intolerances_asked(session: Session, user_id: UUID4) -> None:
     _save_row(session, user_id, intolerances_asked=True)
 
 
-def set_intolerances_for(session: Session, user_id: UUID4, allergens: list[str]) -> None:
+def set_intolerances_for(session: Session, user_id: UUID4, allergens: list[str], locale: Locale) -> None:
     """The admin's choice of what a new person does not tolerate (setup wizard); counts as asked. 404 for an unknown
     user. Commits."""
     if session.get(User, user_id) is None:
-        raise _fail(status.HTTP_404_NOT_FOUND, "User not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
     save_allergies(session, user_id, allergens)
     set_intolerances_asked(session, user_id)
 
@@ -316,12 +316,16 @@ def get_email_required(session: Session) -> bool:
 
 
 def save_account_settings(
-    session: Session, email_required: bool | None = None, locale: str | None = None, accent: str | None = None
+    session: Session,
+    email_required: bool | None = None,
+    locale: str | None = None,
+    accent: str | None = None,
+    reader: Locale = DEFAULT_LOCALE,
 ) -> None:
     """Saves the given parts (None keeps the stored one); turning "e-mail required" on needs working mail,
-    otherwise nobody could confirm an address (400)."""
+    otherwise nobody could confirm an address (400, in the language of READER)."""
     if email_required and not get_app_settings().SMTP_ENABLE:
-        raise _fail(status.HTTP_400_BAD_REQUEST, "Mail sending is not set up")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("mail_off", reader))
     row = session.execute(sa.select(KhAccountSettings)).scalars().first()
     if row is None:
         row = KhAccountSettings(session=session, email_required=False)

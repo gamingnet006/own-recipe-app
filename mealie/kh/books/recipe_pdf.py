@@ -13,6 +13,8 @@ from mealie.kh.i18n.locale import Locale
 from mealie.lang.providers import get_locale_provider
 from mealie.schema.recipe.recipe import RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodCreate, RecipeIngredient
+from mealie.schema.recipe.recipe_notes import RecipeNote
+from mealie.schema.recipe.recipe_step import RecipeStep
 from mealie.services.recipe.recipe_pdf_service import RecipePdfRenderer
 
 # What the recipe page renders and plain text would show as signs: pictures and HTML tags, links, emphasis, headings
@@ -56,7 +58,8 @@ def recipe_pdf(session: Session, recipe: RecipeOut, locale: Locale) -> RecipePdf
     recipe.description = plain(recipe.description)
     for line in recipe.recipe_ingredient:
         line.display = plain(ingredient_text(line, uppers.get(line.reference_id), locale))
-    for part in [*recipe.recipe_instructions, *(recipe.notes or [])]:
+    parts: list[RecipeStep | RecipeNote] = [*recipe.recipe_instructions, *recipe.notes]
+    for part in parts:
         part.text = plain(part.text)
     ours = own_photo_slugs(session, recipe.group_id, [recipe.slug]).get(recipe.slug, False)
     return RecipePdfRenderer(get_locale_provider(locale), include_images=ours).render_recipe(recipe)

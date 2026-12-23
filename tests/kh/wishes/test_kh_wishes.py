@@ -8,10 +8,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
+from freezegun import freeze_time
 
 from mealie.kh.addons.models import KhHouseholdAddons
 from mealie.kh.addons.schemas import AddonFlags
 from mealie.kh.addons.service import save_flags
+from mealie.kh.wishes.service import list_wishes
 from tests.kh.cooked.test_kh_cooked import make_recipe
 from tests.utils import api_routes
 from tests.utils.fixture_schemas import TestUser
@@ -112,6 +114,17 @@ def test_a_past_entry_does_not_fulfil_a_wish(api_client: TestClient, unique_user
     body = {"date": day(-3), "entryType": "dinner", "recipeId": recipe["id"]}
     assert api_client.post(api_routes.households_mealplans, json=body, headers=unique_user.token).status_code == 201
     assert len(wishes_of(api_client, unique_user, recipe)) == 1
+
+
+@pytest.mark.usefixtures("berlin_clock")
+def test_yesterdays_entry_is_past_from_midnight_on_the_wall_clock(api_client: TestClient, unique_user: TestUser):
+    recipe = make_recipe(api_client, unique_user)
+    wish(api_client, unique_user, recipe)
+    body = {"date": "2031-05-04", "entryType": "dinner", "recipeId": recipe["id"]}
+    assert api_client.post(api_routes.households_mealplans, json=body, headers=unique_user.token).status_code == 201
+    with freeze_time("2031-05-04 22:30:00"):  # half past midnight in Berlin, still the 4th in UTC
+        open_wishes = list_wishes(unique_user.repos.session, unique_user.household_id)
+    assert recipe["id"] in {str(entry.recipe.id) for entry in open_wishes}
 
 
 def test_a_recipe_of_another_group_cannot_be_wished(api_client: TestClient, unique_user: TestUser, g2_user: TestUser):

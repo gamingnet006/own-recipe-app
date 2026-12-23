@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import chain, zip_longest
 
 import sqlalchemy as sa
+from dateutil.tz import tzlocal
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
@@ -25,7 +26,7 @@ PLANNED_AHEAD = timedelta(days=14)
 def _blocked_ids(session: Session, group_id: UUID4, household_id: UUID4, exclude: list[UUID4]) -> set[UUID4]:
     """Recipes that must not be suggested: made in the last 7 days, planned by the household in the next 14 days, or
     asked to be left out."""
-    today = datetime.now(UTC).date()
+    today = datetime.now(tzlocal()).date()
     planned = session.scalars(
         sa.select(GroupMealPlan.recipe_id)
         .join(User, User.id == GroupMealPlan.user_id)

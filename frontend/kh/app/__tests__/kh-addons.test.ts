@@ -167,6 +167,21 @@ describe("KhAddons", () => {
     expect(putMock).toHaveBeenCalledWith("/api/kh/addons", on({ books: false }));
   });
 
+  test("two quick switches both stay", async () => {
+    const wrapper = await render(on());
+    const waiting: (() => void)[] = [];
+    putMock.mockImplementation((_url: string, body: KhAddonFlags) => new Promise(resolve => waiting.push(() => resolve(answer(body)))));
+    await box(wrapper, "books").setValue(false);
+    await box(wrapper, "offline").setValue(false);
+    while (waiting.length) {
+      waiting.shift()!();
+      await flushPromises();
+    }
+    expect(putMock).toHaveBeenLastCalledWith("/api/kh/addons", on({ books: false, offline: false }));
+    expect(khAddons.flags).toEqual(on({ books: false, offline: false }));
+    expect(khAddons.enabled.books).toBe(false);
+  });
+
   test("lists every add-on with a text and the host's gaps as locked", async () => {
     const wrapper = await render(on(), true, ["telegram"]);
     for (const name of Object.keys(DEFAULT_ADDONS)) expect(box(wrapper, name).exists(), name).toBe(true);

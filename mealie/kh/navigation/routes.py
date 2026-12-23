@@ -1,10 +1,11 @@
 """KH: the signed-in person's own side menu under /api/kh/navigation (D58), and the admin's simple view switch for
 another person (D79)."""
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Request, status
 from pydantic import UUID4
 
 from mealie.db.models.users.users import User
+from mealie.kh.i18n.messages import request_locale, say
 from mealie.kh.navigation.schemas import NavigationSettings, SimpleView
 from mealie.kh.navigation.service import load_navigation, save_navigation
 from mealie.routes._base import BaseAdminController, BaseUserController, controller
@@ -34,19 +35,20 @@ class KhNavigationController(BaseUserController):
 class KhNavigationAdminController(BaseAdminController):
     """The admin switches the simple view for someone else, e.g. a family member new to apps."""
 
-    def _person(self, user_id: UUID4) -> UUID4:
+    def _person(self, user_id: UUID4, request: Request) -> UUID4:
         # the admin may switch anyone; an unknown id is the only 404
         if self.session.get(User, user_id) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+            locale = request_locale(self.session, self.user.id, request)
+            raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
         return user_id
 
     @admin_router.get("/{user_id}", response_model=SimpleView)
-    def get_simple(self, user_id: UUID4) -> SimpleView:
+    def get_simple(self, user_id: UUID4, request: Request) -> SimpleView:
         """Whether the person's simple view is on."""
-        return SimpleView(simple=bool(load_navigation(self.session, self._person(user_id)).simple))
+        return SimpleView(simple=bool(load_navigation(self.session, self._person(user_id, request)).simple))
 
     @admin_router.put("/{user_id}", response_model=SimpleView)
-    def put_simple(self, user_id: UUID4, data: SimpleView) -> SimpleView:
+    def put_simple(self, user_id: UUID4, data: SimpleView, request: Request) -> SimpleView:
         """Switches the person's simple view on or off."""
-        save_navigation(self.session, self._person(user_id), simple=data.simple)
+        save_navigation(self.session, self._person(user_id, request), simple=data.simple)
         return data

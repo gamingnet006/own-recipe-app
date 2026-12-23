@@ -99,6 +99,7 @@ import { alert } from "~/composables/use-toast";
 import { SETUP_PATH, isInstalled } from "~~/kh/app/lib/device-setup";
 import { KhNotificationsApi, type KhPushDevice } from "~~/kh/app/lib/api/notifications";
 import { EVENTS, keyToBytes, pushBlocker, type KhNotificationSettings } from "~~/kh/app/lib/notifications";
+import { switchSaver } from "~~/kh/app/lib/switch-saver";
 
 definePageMeta({
   middleware: ["auth"],
@@ -181,13 +182,15 @@ async function unsubscribeHere(current: ServiceWorkerRegistration) {
   await subscription.unsubscribe();
 }
 
+const save = switchSaver(settings, async (next) => {
+  const { data } = await api.putSettings(next!);
+  if (!data) alert.error(i18n.t("events.something-went-wrong"));
+  return !!data;
+});
+
 /** Saves the changed switches at once. */
-async function change(changes: Partial<KhNotificationSettings>) {
-  if (!settings.value) return;
-  const next = { ...settings.value, ...changes };
-  const { data } = await api.putSettings(next);
-  if (data) settings.value = data;
-  else alert.error(i18n.t("events.something-went-wrong"));
+function change(changes: Partial<KhNotificationSettings>) {
+  if (settings.value) void save({ ...settings.value, ...changes });
 }
 
 /** The time field gives "" while it is being edited; only a full HH:MM is saved. */

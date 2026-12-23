@@ -2,6 +2,7 @@ from functools import cached_property
 
 from fastapi import Depends, HTTPException, status
 
+from mealie.kh.accounts.service import sync_linked_rights  # KH: a person's linked accounts (D52)
 from mealie.routes._base.base_controllers import BaseUserController
 from mealie.routes._base.controller import controller
 from mealie.routes._base.permissions import Perm, require
@@ -77,7 +78,9 @@ class HouseholdSelfServiceController(BaseUserController):
         target_user.can_manage_household = permissions.can_manage_household
         target_user.can_organize = permissions.can_organize
 
-        return self.repos.users.update(permissions.user_id, target_user)
+        updated = self.repos.users.update(permissions.user_id, target_user)
+        sync_linked_rights(self.session, permissions.user_id)  # KH: linked accounts get the same rights at once (D52)
+        return updated
 
     @router.get("/statistics", response_model=HouseholdStatistics)
     def get_statistics(self):

@@ -94,3 +94,12 @@ def test_a_group_without_the_units_and_foods_gets_no_junk_name(
 @pytest.mark.parametrize("text", ["3,5%", "2 Liter", "250 g 10 %"])
 def test_a_line_without_an_article_is_refused(api_client: TestClient, unique_user_fn_scoped: TestUser, text):
     assert parse(api_client, unique_user_fn_scoped, text).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("language", "words"), [("de", "Ich habe keinen Artikel verstanden."), ("en", "I did not understand any item.")]
+)
+def test_the_refusal_is_in_the_readers_language(api_client: TestClient, unique_user: TestUser, language, words):
+    headers = {**unique_user.token, "Accept-Language": language}
+    refused = api_client.post(PARSE_LINE, json={"text": "2 Liter"}, headers=headers)
+    assert (refused.status_code, refused.json()["detail"]["message"]) == (422, words)

@@ -109,7 +109,10 @@ def test_only_the_admin_uses_the_admin_route(api_client: TestClient, admin_token
     url = f"/api/kh/admin/navigation/{unique_user.user_id}"
     assert api_client.put(url, json={"simple": True}, headers=unique_user.token).status_code == 403
     missing = f"/api/kh/admin/navigation/{uuid4()}"
-    assert api_client.put(missing, json={"simple": True}, headers=admin_token).status_code == 404
+    for language, words in (("de", "Diese Person gibt es nicht mehr."), ("en", "This person no longer exists.")):
+        foreign = {**admin_token, "Accept-Language": language}
+        refused = api_client.put(missing, json={"simple": True}, headers=foreign)
+        assert (refused.status_code, refused.json()["detail"]) == (404, words)
 
 
 def test_needs_a_signed_in_user(api_client: TestClient):

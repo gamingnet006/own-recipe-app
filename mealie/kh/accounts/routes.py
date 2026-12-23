@@ -32,7 +32,8 @@ class KhAccountsController(BaseUserController):
     def switch(self, data: SwitchIn, request: Request, response: Response, token: str = Depends(get_auth_token)):
         """Signs the person in to another of their accounts, without a password. Like /api/auth/refresh the new
         token keeps the remember-me choice, and API tokens are refused."""
-        service.prepare_switch(self.session, self.user.id, data.user_id)
+        locale = request_locale(self.session, self.user.id, request)
+        service.prepare_switch(self.session, self.user.id, data.user_id, locale)
         return new_session(request, response, token, data.user_id)
 
 
@@ -46,22 +47,24 @@ class KhAccountsAdminController(BaseAdminController):
         return service.all_people(self.session)
 
     @admin_router.post("", response_model=AccountOut, status_code=status.HTTP_201_CREATED)
-    def link(self, data: LinkIn) -> AccountOut:
+    def link(self, data: LinkIn, request: Request) -> AccountOut:
         """Creates the person's account in the household."""
-        return service.link_account(self.repos, data.user_id, data.household_id)
+        locale = request_locale(self.session, self.user.id, request)
+        return service.link_account(self.repos, data.user_id, data.household_id, locale)
 
     @admin_router.get("/{user_id}/heir", response_model=HeirOut | None)
-    def heir(self, user_id: UUID4) -> HeirOut | None:
+    def heir(self, user_id: UUID4, request: Request) -> HeirOut | None:
         """Who would take over this user's recipes when an admin deletes them; None when nobody else lives there."""
         user = self.session.get(User, user_id)
         if user is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+            locale = request_locale(self.session, self.user.id, request)
+            raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
         return removal.as_heir(removal.default_heir(self.session, user))
 
     @admin_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-    def unlink(self, user_id: UUID4) -> None:
-        """Dissolves the link; the account stays and can be deleted under Admin > Users."""
-        service.unlink_account(self.session, user_id)
+    def unlink(self, user_id: UUID4, request: Request) -> None:
+        """Dissolves the link; the account stays, shut, and can be deleted under Admin > Users."""
+        service.unlink_account(self.session, user_id, request_locale(self.session, self.user.id, request))
 
 
 @controller(own_router)

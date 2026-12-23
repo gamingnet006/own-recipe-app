@@ -3,8 +3,11 @@ cooked recipes first, favorites before the rest, the same seed gives the same an
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
+from freezegun import freeze_time
 
+from mealie.kh.weeksuggestion.service import suggest_week
 from tests.kh.cooked.test_kh_cooked import make_event, make_recipe, set_last_made
 from tests.utils import api_routes
 from tests.utils.fixture_schemas import TestUser
@@ -90,3 +93,16 @@ def test_wished_recipes_come_first_oldest_wish_first(api_client: TestClient, uni
     for wished in (first, second):
         assert api_client.put(f"/api/kh/wishes/{wished['id']}", headers=user.token).status_code == 204
     assert suggest(api_client, user, "days=3")[:2] == [first["slug"], second["slug"]]
+
+
+@pytest.mark.usefixtures("berlin_clock")
+def test_yesterdays_dinner_may_come_again_from_midnight_on_the_wall_clock(
+    api_client: TestClient, unique_user_fn_scoped: TestUser
+):
+    user = unique_user_fn_scoped
+    recipe = make_recipe(api_client, user)
+    body = {"date": "2031-05-04", "entryType": "dinner", "recipeId": recipe["id"]}
+    assert api_client.post(api_routes.households_mealplans, json=body, headers=user.token).status_code == 201
+    with freeze_time("2031-05-04 22:30:00"):  # half past midnight in Berlin, still the 4th in UTC
+        picked = suggest_week(user.repos.session, user.group_id, user.household_id, user.user_id, days=1, exclude=[])
+    assert [card.slug for card in picked] == [recipe["slug"]]

@@ -12,6 +12,7 @@ import pytest
 import sqlalchemy as sa
 from dateutil.tz import tzlocal
 from fastapi.testclient import TestClient
+from freezegun import freeze_time
 from pywebpush import WebPushException
 from sqlalchemy.orm import Session
 
@@ -21,7 +22,9 @@ from mealie.kh.notifications.bundle import Bundler
 from mealie.kh.notifications.endpoints import is_push_endpoint
 from mealie.kh.notifications.hints import PlannedRecipe, evening_message
 from mealie.kh.notifications.models import KhNotificationSettings, KhPushSubscription
+from mealie.kh.notifications.schemas import NotificationSettings
 from mealie.kh.notifications.sender import FALLBACK_SUBJECT, vapid_subject
+from mealie.kh.notifications.service import put_settings
 from mealie.kh.onboarding.news import NEWS_VERSION
 from tests import utils
 from tests.utils import api_routes
@@ -568,6 +571,18 @@ def test_a_late_evening_time_still_fires_once_just_after_midnight(
     assert tasks.send_due_evenings(session, today + timedelta(minutes=5)) == 0  # once
     evening_row(session, unique_user, "23:58", None)
     assert tasks.send_due_evenings(session, today.replace(minute=30)) == 0  # past the 10 minutes of grace
+
+
+@pytest.mark.usefixtures("berlin_clock")
+def test_a_new_evening_time_reminds_again_only_when_it_is_still_to_come(api_client: TestClient, unique_user: TestUser):
+    turn_on(api_client, unique_user)
+    session = unique_user.repos.session
+    row = evening_row(session, unique_user, "18:00", "2031-05-04")  # today's reminder went out at 18:00
+    with freeze_time("2031-05-04 16:30:00"):  # 18:30 on the wall clock
+        put_settings(session, unique_user.user_id, NotificationSettings(**ON | {"eveningTime": "17:30"}))
+        assert row.last_evening == "2031-05-04"
+        put_settings(session, unique_user.user_id, NotificationSettings(**ON | {"eveningTime": "19:00"}))
+        assert row.last_evening is None
 
 
 def test_the_vapid_subject_comes_from_mealies_base_url(monkeypatch: pytest.MonkeyPatch):

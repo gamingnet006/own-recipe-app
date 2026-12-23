@@ -2,6 +2,7 @@
 account's permissions before a switch."""
 
 import secrets
+from datetime import UTC, datetime, timedelta
 
 import sqlalchemy as sa
 from fastapi import HTTPException, status
@@ -14,6 +15,9 @@ from mealie.db.models.users.users import User
 from mealie.kh.accounts.models import KhAccountLink
 from mealie.kh.accounts.schemas import AccountOut, PersonOut
 from mealie.kh.allergens.models import KhUserAllergies
+from mealie.kh.i18n.locale import Locale
+from mealie.kh.i18n.messages import say
+from mealie.kh.notifications.service import delete_user_notifications
 from mealie.repos.all_repositories import AllRepositories
 from mealie.routes.users._helpers import permission_attrs
 from mealie.schema.user.user import UserIn
@@ -67,15 +71,21 @@ def all_people(session: Session) -> list[PersonOut]:
     ]
 
 
-def _strip_rights(user: User) -> None:
-    """Takes every permission from an account that is no longer linked, so copied rights cannot outlive the link."""
+def _cut_off(session: Session, user: User) -> None:
+    """Shuts an account that is no longer linked: neither copied rights, nor an open session, a shortcut's API token or
+    a device's push messages outlive the link. Commits."""
     for name in permission_attrs:
         setattr(user, name, False)
+    user.tokens.clear()
+    # a session's time is whole seconds, so the next one ends those of this second too
+    user.tokens_valid_after = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)
+    delete_user_notifications(session, user.id)
 
 
 def sync_linked_rights(session: Session, primary_id: UUID4) -> None:
     """Copies the primary's permissions onto all its linked accounts, so they are the same in every household; runs
-    when the admin changes the primary and before a switch. Does nothing for an account that is no primary. Commits."""
+    when the admin or the household's manager changes the primary, and before a switch. Does nothing for an account that
+    is no primary. Commits."""
     users = person_users(session, primary_id)
     for user in users[1:]:
         for name in permission_attrs:
@@ -84,11 +94,11 @@ def sync_linked_rights(session: Session, primary_id: UUID4) -> None:
 
 
 def delete_links(session: Session, user_id: UUID4) -> None:
-    """Deletes the links a deleted user is part of, on either side, and takes the rights from the accounts that were
-    linked to it; SQLite in Mealie checks no foreign keys, so the cascade is not enough. Commits."""
+    """Deletes the links a deleted user is part of, on either side, and shuts the accounts that were linked to it;
+    SQLite in Mealie checks no foreign keys, so the cascade is not enough. Commits."""
     for user in person_users(session, user_id):
         if user.id != user_id:
-            _strip_rights(user)
+            _cut_off(session, user)
     session.execute(
         sa.delete(KhAccountLink).where(
             sa.or_(KhAccountLink.user_id == user_id, KhAccountLink.primary_user_id == user_id)
@@ -97,27 +107,24 @@ def delete_links(session: Session, user_id: UUID4) -> None:
     session.commit()
 
 
-def _fail(code: int, message: str) -> HTTPException:
-    return HTTPException(code, detail=message)
-
-
 def _free_username(session: Session, base: str) -> str:
     """BASE, or BASE-2, BASE-3 ... the first that is not taken."""
     taken = set(session.execute(sa.select(User.username).where(User.username.like(f"{base}%"))).scalars())
     return next(name for name in (base, *(f"{base}-{n}" for n in range(2, len(taken) + 3))) if name not in taken)
 
 
-def link_account(repos: AllRepositories, primary_id: UUID4, household_id: UUID4) -> AccountOut:
-    """Creates the person's account in HOUSEHOLD with the primary's permissions and allergies, and links it."""
+def link_account(repos: AllRepositories, primary_id: UUID4, household_id: UUID4, locale: Locale) -> AccountOut:
+    """Creates the person's account in HOUSEHOLD with the primary's permissions and allergies, and links it. A refusal
+    is in LOCALE, here and below."""
     session = repos.session
     primary = session.get(User, primary_id)
     household = session.get(Household, household_id)
     if primary is None or household is None:
-        raise _fail(status.HTTP_404_NOT_FOUND, "Person or household not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("link_missing", locale))
     if _primary_id(session, primary_id) != primary_id:
-        raise _fail(status.HTTP_400_BAD_REQUEST, "A linked account cannot get linked accounts of its own")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("link_of_linked", locale))
     if any(user.household_id == household_id for user in person_users(session, primary_id)):
-        raise _fail(status.HTTP_400_BAD_REQUEST, "The person already has an account in this household")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, say("link_exists", locale))
 
     # The e-mail is only a placeholder for the unique column: nobody can sign in with the random password
     created = repos.users.create(
@@ -141,21 +148,20 @@ def link_account(repos: AllRepositories, primary_id: UUID4, household_id: UUID4)
     return _account(session.get(User, created.id))  # type: ignore[arg-type]
 
 
-def unlink_account(session: Session, user_id: UUID4) -> None:
-    """Dissolves the link and takes the account's rights; the account and its recipes stay."""
+def unlink_account(session: Session, user_id: UUID4, locale: Locale) -> None:
+    """Dissolves the link and shuts the account; the account and its recipes stay."""
     link = session.execute(sa.select(KhAccountLink).where(KhAccountLink.user_id == user_id)).scalar_one_or_none()
     if link is None:
-        raise _fail(status.HTTP_404_NOT_FOUND, "This account is not linked")
-    _strip_rights(session.get(User, user_id))  # type: ignore[arg-type]
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("not_linked", locale))
     session.delete(link)
-    session.commit()
+    _cut_off(session, session.get(User, user_id))  # type: ignore[arg-type]
 
 
-def prepare_switch(session: Session, current_id: UUID4, target_id: UUID4) -> None:
+def prepare_switch(session: Session, current_id: UUID4, target_id: UUID4, locale: Locale) -> None:
     """Checks that TARGET belongs to the current account's person (404 otherwise, which does not reveal whether the
     account exists) and copies the primary's permissions onto it, so they stay the same in every household."""
     primary_id = _primary_id(session, current_id)
     users = {user.id: user for user in person_users(session, primary_id)}
     if target_id not in users:
-        raise _fail(status.HTTP_404_NOT_FOUND, "Account not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, say("account_missing", locale))
     sync_linked_rights(session, primary_id)

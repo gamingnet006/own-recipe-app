@@ -1,6 +1,6 @@
 """KH: /api/kh/onboarding (first sign-in, welcome and confirm-e-mail links) and /api/kh/admin/account-settings (D53)."""
 
-from fastapi import APIRouter, Depends, Header, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
@@ -10,6 +10,7 @@ from mealie.kh.accent import installation_accent
 from mealie.kh.accounts.sessions import new_session, session_payload
 from mealie.kh.allergens.schemas import AllergenProfile
 from mealie.kh.i18n.locale import installation_locale
+from mealie.kh.i18n.messages import request_locale
 from mealie.kh.onboarding import service
 from mealie.kh.onboarding.schemas import (
     AccountSettingsIn,
@@ -50,7 +51,8 @@ class KhOnboardingController(BaseUserController):
         """Lets a new person choose their own password. That logs out every older session, also the ones opened with
         the admin's first password, so the answer is a fresh session token for this one."""
         session_payload(token)  # an API token is refused before the password changes
-        service.set_own_password(self.session, self.user, data.password)  # type: ignore[arg-type]
+        locale = request_locale(self.session, self.user.id, request)
+        service.set_own_password(self.session, self.user, data.password, locale)  # type: ignore[arg-type]
         return new_session(request, response, token, self.user.id)
 
     @router.post("/tour-done")
@@ -69,15 +71,16 @@ class KhOnboardingController(BaseUserController):
         service.set_intolerances_asked(self.session, self.user.id)
 
     @router.post("/email")
-    def request_email(self, data: EmailIn, accept_language: str | None = Header(None)) -> None:
+    def request_email(self, data: EmailIn, request: Request) -> None:
         """Mails a confirm link to the address."""
-        service.request_verification(self.session, self.user, data.email, accept_language)  # type: ignore[arg-type]
+        locale = request_locale(self.session, self.user.id, request)
+        service.request_verification(self.session, self.user, data.email, locale)  # type: ignore[arg-type]
 
 
 @public_router.post("/confirm-email")
-def confirm_email(data: TokenIn, session: Session = Depends(generate_session)) -> None:
+def confirm_email(data: TokenIn, request: Request, session: Session = Depends(generate_session)) -> None:
     """Confirms the address of a confirm link."""
-    service.confirm_email(session, data.token)
+    service.confirm_email(session, data.token, request_locale(session, None, request))
 
 
 @public_router.get("/locale", response_model=InstallationLocale)
@@ -93,15 +96,15 @@ def get_installation_accent(session: Session = Depends(generate_session)) -> Ins
 
 
 @public_router.get("/welcome", response_model=WelcomeInfo)
-def get_welcome(token: str, session: Session = Depends(generate_session)) -> WelcomeInfo:
+def get_welcome(token: str, request: Request, session: Session = Depends(generate_session)) -> WelcomeInfo:
     """Who a welcome link is for."""
-    return service.welcome_info(session, token)
+    return service.welcome_info(session, token, request_locale(session, None, request))
 
 
 @public_router.post("/welcome")
-def accept_welcome(data: WelcomeIn, session: Session = Depends(generate_session)) -> None:
+def accept_welcome(data: WelcomeIn, request: Request, session: Session = Depends(generate_session)) -> None:
     """Sets the password chosen on the welcome page."""
-    service.accept_welcome(session, data.token, data.password)
+    service.accept_welcome(session, data.token, data.password, request_locale(session, None, request))
 
 
 @controller(admin_router)
@@ -120,9 +123,10 @@ class KhAccountSettingsController(BaseAdminController):
         return self._current()
 
     @admin_router.put("", response_model=AccountSettingsOut)
-    def put_settings(self, data: AccountSettingsIn) -> AccountSettingsOut:
+    def put_settings(self, data: AccountSettingsIn, request: Request) -> AccountSettingsOut:
         """Saves the given parts; 400 when "e-mail required" is turned on without mail sending."""
-        service.save_account_settings(self.session, data.email_required, data.locale, data.accent)
+        reader = request_locale(self.session, self.user.id, request)
+        service.save_account_settings(self.session, data.email_required, data.locale, data.accent, reader)
         return self._current()
 
 
@@ -131,13 +135,14 @@ class KhTourController(BaseAdminController):
     """The admin's choice of showing a new person the tour at the first sign-in (D59)."""
 
     @admin_tour_router.post("/{user_id}/tour")
-    def put_tour(self, user_id: UUID4, data: TourIn) -> TourIn:
+    def put_tour(self, user_id: UUID4, data: TourIn, request: Request) -> TourIn:
         """Sets or clears the tour of the user."""
-        service.set_tour(self.session, user_id, data.tour)
+        service.set_tour(self.session, user_id, data.tour, request_locale(self.session, self.user.id, request))
         return data
 
     @admin_tour_router.put("/{user_id}/intolerances", response_model=AllergenProfile)
-    def put_intolerances(self, user_id: UUID4, data: AllergenProfile) -> AllergenProfile:
+    def put_intolerances(self, user_id: UUID4, data: AllergenProfile, request: Request) -> AllergenProfile:
         """Sets what a person does not tolerate (the setup wizard's family step); they are not asked again."""
-        service.set_intolerances_for(self.session, user_id, data.allergens)
+        locale = request_locale(self.session, self.user.id, request)
+        service.set_intolerances_for(self.session, user_id, data.allergens, locale)
         return data

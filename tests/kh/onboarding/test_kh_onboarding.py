@@ -348,3 +348,33 @@ def test_a_second_confirmation_mail_within_the_cooldown_is_refused_in_the_person
     assert len(smtp.sent) == 2  # type: ignore[attr-defined]  # the welcome mail and the first confirmation
     monkeypatch.setattr(get_kh_settings(), "verify_mail_cooldown_seconds", 0)
     assert api_client.post(EMAIL, json={"email": address}, headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("language", "link", "short", "address"),
+    [
+        (
+            "de",
+            "Der Link ist ungültig oder abgelaufen.",
+            "Das Passwort braucht mindestens 8 Zeichen.",
+            "Das ist keine gültige E-Mail-Adresse.",
+        ),
+        (
+            "en",
+            "The link is invalid or has expired.",
+            "The password needs at least 8 characters.",
+            "This is not a valid e-mail address.",
+        ),
+    ],
+)
+def test_refusals_are_in_the_readers_language(api_client: TestClient, make_user, language, link, short, address):
+    reader = {"Accept-Language": language}
+    for refused in (
+        api_client.get(WELCOME, params={"token": "x"}, headers=reader),
+        api_client.post(WELCOME, json={"token": "x", "password": NEW_PASSWORD}, headers=reader),
+        api_client.post(CONFIRM, json={"token": "x"}, headers=reader),
+    ):
+        assert (refused.status_code, refused.json()["detail"]) == (400, link)
+    person = sign_in(api_client, make_user()["username"], "useruser") | reader
+    assert api_client.post(PASSWORD, json={"password": "short"}, headers=person).json()["detail"] == short
+    assert api_client.post(EMAIL, json={"email": "nobody"}, headers=person).json()["detail"] == address

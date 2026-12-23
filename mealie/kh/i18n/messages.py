@@ -72,6 +72,52 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "en-US": "Your access in the household “{household}” has nobody there to take over the recipes. "
         "Ask the admin to delete it.",
     },
+    "user_missing": {"de-DE": "Diese Person gibt es nicht mehr.", "en-US": "This person no longer exists."},
+    # linked accounts (D52)
+    "link_missing": {
+        "de-DE": "Diese Person oder diesen Haushalt gibt es nicht mehr.",
+        "en-US": "This person or household no longer exists.",
+    },
+    "link_of_linked": {
+        "de-DE": "Ein verknüpftes Konto kann keine eigenen verknüpften Konten haben.",
+        "en-US": "A linked account cannot have linked accounts of its own.",
+    },
+    "link_exists": {
+        "de-DE": "Die Person hat in diesem Haushalt schon ein Konto.",
+        "en-US": "The person already has an account in this household.",
+    },
+    "not_linked": {"de-DE": "Dieses Konto ist nicht verknüpft.", "en-US": "This account is not linked."},
+    "account_missing": {"de-DE": "Dieses Konto gibt es nicht.", "en-US": "There is no such account."},
+    # first sign-in, welcome and confirm links (D53)
+    "link_invalid": {
+        "de-DE": "Der Link ist ungültig oder abgelaufen.",
+        "en-US": "The link is invalid or has expired.",
+    },
+    "password_short": {
+        "de-DE": "Das Passwort braucht mindestens {count} Zeichen.",
+        "en-US": "The password needs at least {count} characters.",
+    },
+    "password_long": {
+        "de-DE": "Das Passwort darf höchstens {count} Zeichen haben.",
+        "en-US": "The password may have at most {count} characters.",
+    },
+    "password_not_due": {
+        "de-DE": "Du hast dein Passwort schon gewählt.",
+        "en-US": "You have already chosen your password.",
+    },
+    "email_invalid": {
+        "de-DE": "Das ist keine gültige E-Mail-Adresse.",
+        "en-US": "This is not a valid e-mail address.",
+    },
+    "email_taken": {
+        "de-DE": "Diese E-Mail-Adresse gehört schon zu einem anderen Konto.",
+        "en-US": "This e-mail address already belongs to another account.",
+    },
+    "mail_off": {
+        "de-DE": "Der E-Mail-Versand ist nicht eingerichtet.",
+        "en-US": "Sending e-mail is not set up.",
+    },
+    "mail_failed": {"de-DE": "Die E-Mail ließ sich nicht senden.", "en-US": "The e-mail could not be sent."},
     "verify_cooldown": {
         "de-DE": "Die letzte Bestätigungsmail ist gerade erst unterwegs. Warte {seconds} Sekunden und versuche es "
         "dann noch einmal.",

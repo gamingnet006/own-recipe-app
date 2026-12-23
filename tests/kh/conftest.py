@@ -1,6 +1,7 @@
 """KH: fixtures shared by Kochheft's tests: a family member next to unique_user, and a group without AI
 providers or notices."""
 
+import time
 from collections.abc import Generator
 from uuid import UUID
 
@@ -76,3 +77,13 @@ def no_account_locale(session: Session) -> Generator[None]:
     yield
     session.execute(sa.update(KhUserNavigation).values(locale=None))
     session.commit()
+
+
+@pytest.fixture
+def berlin_clock() -> Generator[None]:
+    """The server's clock set to Berlin, as KH_TZ does it: freeze_time alone knows no time zone."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3")  # the rule itself: the test image has no list of cities
+        time.tzset()
+        yield
+    time.tzset()

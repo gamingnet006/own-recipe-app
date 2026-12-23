@@ -2,7 +2,7 @@ import enum
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Enum, ForeignKey, Integer, String, orm, select
+from sqlalchemy import Boolean, Enum, ForeignKey, Integer, String, orm, select, update
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, Session, mapped_column
@@ -11,6 +11,7 @@ from mealie.core.config import get_app_settings
 from mealie.db.models._model_utils.auto_init import AutoInitOptions, auto_init
 from mealie.db.models._model_utils.datetime import NaiveDateTime
 from mealie.db.models._model_utils.guid import GUID
+from mealie.kh.accounts.models import KhAccountLink  # KH: a person's linked accounts (D52)
 
 from .._model_base import BaseMixins, FilterableColumn, SqlAlchemyBase
 from .user_to_recipe import UserToRecipe
@@ -215,6 +216,10 @@ class User(SqlAlchemyBase, BaseMixins):
         # token minted in the same second as the change would have a lower `iat` and be rejected,
         # locking the user out until the clock ticked over.
         self.tokens_valid_after = datetime.now(UTC).replace(microsecond=0)
+        # KH: the sessions in the person's linked accounts end too (D52): each could switch back here without a password
+        if session := orm.object_session(self):
+            linked = select(KhAccountLink.user_id).where(KhAccountLink.primary_user_id == self.id)
+            session.execute(update(User).where(User.id.in_(linked)).values(tokens_valid_after=self.tokens_valid_after))
 
     def _set_permissions(
         self, admin, can_manage_household=False, can_manage=False, can_invite=False, can_organize=False, **_

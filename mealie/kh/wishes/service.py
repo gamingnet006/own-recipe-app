@@ -2,9 +2,10 @@
 recipe. A wish is fulfilled, and deleted for everybody, as soon as the household has a meal-plan entry for the recipe
 today or later."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 
 import sqlalchemy as sa
+from dateutil.tz import tzlocal
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
@@ -18,7 +19,7 @@ from mealie.kh.wishes.schemas import WishOut, WishPerson, WishRecipe
 def drop_fulfilled(session: Session, household_id: UUID4) -> None:
     """Deletes the household's wishes for recipes it has planned for today or later (week entries count until they
     end)."""
-    today = datetime.now(UTC).date()
+    today = datetime.now(tzlocal()).date()
     planned = (
         sa.select(GroupMealPlan.recipe_id)
         .join(User, User.id == GroupMealPlan.user_id)
