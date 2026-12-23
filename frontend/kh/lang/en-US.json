@@ -1340,6 +1340,24 @@
           "title": "Recipe pages in other languages",
           "text": "If a recipe page is in another language, French for example, the AI translates the recipe into your recipe language right away. That costs one AI request; pages in your language still need none."
         }
+      },
+      "v1-18": {
+        "allergens": {
+          "title": "Allergens found more exactly",
+          "text": "@:{'kh.app.name'} now reads the note behind an ingredient too and knows about 200 more words. For \"butter or plant margarine\" it now warns about milk. When in doubt, the packaging still counts."
+        },
+        "offline": {
+          "title": "Shopping without a network",
+          "text": "You can now type new items without reception too. They are on the list at once and reach the others when the network is back. What you ticked off no longer gets lost on the way."
+        },
+        "qr": {
+          "title": "QR code in the printed cookbook",
+          "text": "One switch in the cookbook editor gives every recipe a code. It opens the latest version in @:{'kh.app.name'}, or as a PDF without signing in when share links are on."
+        },
+        "backuptest": {
+          "title": "Backup test once a month",
+          "text": "After kh/ops/restore_test.sh on, the server restores the newest backup as a trial about once a month at night and reports whether everything is there. Your recipes are not touched."
+        }
       }
     },
     "notifications": {

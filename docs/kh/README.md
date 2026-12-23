@@ -121,7 +121,7 @@ Eine KI liest Fotos, Screenshots, Texte und Links ohne Rezeptdaten. Links mit Re
 
 **Was es braucht (Probelauf 1.11.2026):** Ein Link mit Rezeptdaten braucht keine KI-Anfrage und ist nach etwa einer Sekunde da, ein Text braucht eine Anfrage (etwa 5 Sekunden), ein Foto zwei: eine liest das Foto, eine baut das Rezept (4 bis 12 Sekunden). Eine Übersetzung kostet eine Anfrage mehr. Im Gratis-Angebot hatten die beiden Flash-Lite-Modelle je 500 Anfragen am Tag und 15 pro Minute, Flash-Modelle ohne „Lite“ nur 20 am Tag. Den eigenen Stand zeigt AI Studio unter [Ratenbegrenzungen](https://aistudio.google.com/rate-limit).
 
-Im Gratis-Angebot darf Google eingereichte Texte, Fotos und Screenshots nutzen (siehe „Was geht wohin“). Der Schlüssel liegt in Kochhefts Datenbank und damit in jedem Backup.
+Wohnst du im Europäischen Wirtschaftsraum, in der Schweiz oder in Großbritannien, nutzt Google eingereichte Texte, Fotos und Screenshots laut seinen [Bedingungen](https://ai.google.dev/gemini-api/terms) (Stand 24.12.2026) auch im Gratis-Angebot nicht, um seine Produkte zu verbessern, und speichert sie nur für begrenzte Zeit, um Missbrauch zu erkennen. Anderswo darf Google sie im Gratis-Angebot nutzen (siehe „Was geht wohin“). Der Schlüssel liegt in Kochhefts Datenbank und damit in jedem Backup.
 
 5. **Mehrere Anbieter, Prio-Liste (D39):** In den KI-Anbieter-Einstellungen stehen die Anbieter als Liste, die du mit ▲▼ ordnest. Die KI fragt sie von oben nach unten: Ist bei einem das Kontingent leer, der Schlüssel ungültig, das Modell weg oder er nicht erreichbar, nimmt sie den nächsten. Neben jedem Anbieter steht sein Zustand, etwa „Kontingent leer bis 9:00“.
    - Übersprungen wird ein leeres Kontingent bis zu der Zeit, die der Anbieter nennt, sonst eine Stunde; ein ungültiger Schlüssel oder ein fehlendes Modell, bis du den Anbieter speicherst oder sein Test grün ist; ein nicht erreichbarer Anbieter zehn Minuten. Die Zeiten lassen sich in `kh/ops/.env` ändern (`KH_AI_…`).
@@ -134,7 +134,7 @@ Im Gratis-Angebot darf Google eingereichte Texte, Fotos und Screenshots nutzen (
 
 | Anbieter, Schlüssel holen | Basis-URL | Gut zu wissen |
 |---|---|---|
-| [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | liest Fotos; im Gratis-Angebot darf Google die Daten zur Verbesserung nutzen |
+| [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | liest Fotos; im EWR, in der Schweiz und in Großbritannien nutzt Google die Daten nicht zur Verbesserung, anderswo im Gratis-Angebot schon |
 | [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | sehr schnell; die feste Antwortform können nur neuere Modelle, Fotos nur das Vorschau-Modell qwen3.8-27b |
 | [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | nur Modelle, deren Name auf „:free“ endet; 50 Anfragen am Tag, 20 pro Minute |
 | [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | ohne Zahlungsmittel nur gpt-oss-120b und Gemma 4, je 20 Anfragen am Tag |
@@ -243,7 +243,7 @@ Unter den Zutaten steht der Block **Nährwerte pro Portion (ca.)**.
 
 ### Allergene und Unverträglichkeiten
 
-Aus den Zutaten erkennt Kochheft die 14 Allergen-Gruppen der EU. Das ist immer „wahrscheinlich, ohne Gewähr“ und nie eine Garantie. Prüfe im Zweifel die Packung.
+Aus den Zutaten erkennt Kochheft die 14 Allergen-Gruppen der EU, auch in den Notizen dazu („Schokolade, mit Haselnüssen“) und in einem Rezept, das als Zutat dient. Das ist immer „wahrscheinlich, ohne Gewähr“ und nie eine Garantie. Prüfe im Zweifel die Packung.
 
 - Am Rezept kannst du Fehler korrigieren: **stimmt nicht** nimmt ein Allergen heraus, **Allergen ergänzen** fügt eines hinzu. Beides gilt nur für dieses Rezept.
 - **Mehr** → **Ich vertrage nicht**: Hier hakt jede Person für ihr Konto an, was sie nicht verträgt. Enthält ein Rezept das wahrscheinlich, steht auf der Rezeptseite eine Warnung mit den Namen, und die Rezeptkarte trägt ein Zeichen.
@@ -272,6 +272,12 @@ Kochheft legt beim ersten Mal 24 Start-Schlagworte an (Frühstück, Suppe, veget
 - Alles wird pro Kochbuch gespeichert und gilt auf allen Geräten; eigene Bilder liegen unter `<Daten>/kh/books/` und sind im Backup. Nur der eigene Haushalt kann das Buch ändern; andere können es drucken.
 - Lange Rezepte laufen im Druck auf die nächste Seite weiter; in der Vorschau ist so eine Seite länger.
 - Ein einzelnes Rezept druckst du als Rezeptkarte: Rezeptmenü **⋯** → **Drucken** (mit Formatwahl).
+- **QR-Code bei jedem Rezept** (D115, im Editor unter **Für alle Rezepte**, anfangs aus; auch auf der Rezeptkarte): Wer den gedruckten Code scannt, sieht das Rezept so, wie es heute ist, mit allen Änderungen seit dem Druck.
+  - Sind die Teilen-Links an, kommt ein **PDF ohne Anmeldung**. Dafür setzt der Admin `KH_SHARE_LINKS=true` in `kh/ops/.env`, startet Kochheft neu und schaltet unter **Mehr → Einstellungen → Zusatzfunktionen** **Öffentliche Teilen-Links** ein. Dann steht im Rezeptmenü auch **Teilen**.
+  - Sind sie aus (Standard), öffnet der Code die Rezeptseite und fragt vorher nach der Anmeldung. Schon gedruckte Codes gehen mit, wenn du die Teilen-Links später ein- oder ausschaltest.
+  - Das PDF zeigt die Portionen des Rezepts, nicht die im Buch eingestellten.
+  - Einen einzelnen Code ungültig machen: Teilen-Links einschalten, im Rezeptmenü **Teilen** öffnen und den Eintrag löschen, der bis zum Jahr 2999 gilt. Beim nächsten Druck bekommt das Rezept einen neuen Code.
+  - Die Codes führen zur Adresse von Kochheft. Ändert sie sich, öffnen gedruckte Codes nichts mehr; druck deshalb erst, wenn die Adresse feststeht.
 
 ### Rezepte als Text teilen und exportieren
 
@@ -598,7 +604,7 @@ Auf dem Mac brauchen eigene Hintergrund-Jobs (cron, launchd) `/usr/local/bin` im
 
 **Jeden Monat (10 Minuten):**
 
-1. Backup prüfen: `kh/ops/restore_test.sh`. Es spielt das neueste Backup in eine Wegwerf-Installation ein und vergleicht Rezepte und Dateien. Melde einen Fehler sofort.
+1. Backup prüfen: `kh/ops/restore_test.sh`. Es spielt das neueste Backup in eine Wegwerf-Installation ein und vergleicht Rezepte und Dateien. Melde einen Fehler sofort. Von allein geht es mit `kh/ops/restore_test.sh on`; dann reicht hier ein Blick auf `kh/ops/restore_test.sh status`.
 2. Freien Platz prüfen: `df -h` auf dem Laufwerk mit den Daten und mit den Backups. Unter 20 % frei: alte Backups löschen oder ein größeres Laufwerk nehmen.
 3. Updates prüfen: `kh/ops/auto_update.sh status` und das Protokoll darin lesen. Steht dort ein Fehler, ist das alte Image noch aktiv; die Daten sind sicher.
 4. USB-Kopie prüfen: `kh/ops/backup_copy.sh status`.
@@ -618,7 +624,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Funktion | Was wird gesendet | An wen | Abschalten |
 |---|---|---|---|
 | Link einlesen | Abruf der Seite und ihres Rezeptbilds | die jeweilige Webseite | – |
-| KI: Text, Foto, Screenshot oder Link ohne Rezeptdaten auslesen, Rezeptdaten einer Seite in anderer Sprache übersetzen; Mealies KI-Zutatenerkennung, wenn man sie wählt | der Text, die Bilder oder der Inhalt der Seite; im Gratis-Angebot darf Google sie nutzen | die eingetragenen KI-Anbieter in der Reihenfolge der Prio-Liste, z. B. Google Gemini; jeder mit eigenen Regeln (D35, D39) | KI-Anbieter in den Gruppen-Einstellungen löschen |
+| KI: Text, Foto, Screenshot oder Link ohne Rezeptdaten auslesen, Rezeptdaten einer Seite in anderer Sprache übersetzen; Mealies KI-Zutatenerkennung, wenn man sie wählt | der Text, die Bilder oder der Inhalt der Seite; im Gratis-Angebot darf Google sie außerhalb von EWR, Schweiz und Großbritannien nutzen | die eingetragenen KI-Anbieter in der Reihenfolge der Prio-Liste, z. B. Google Gemini; jeder mit eigenen Regeln (D35, D39) | KI-Anbieter in den Gruppen-Einstellungen löschen |
 | Teilen per Kurzbefehl | Link, Text oder Foto, mit dem Schlüssel des Geräts | dein Kochheft, direkt vom Gerät (D37) | Kurzbefehl löschen; Token Mehr → Einstellungen → Erweitert → Mealie-Einstellungen → API-Tokens löschen |
 | Mitteilungen (Web Push, D75) | verschlüsselte Mitteilung (Titel und Text); der Dienst sieht nur, dass eine Mitteilung an ein Gerät geht, nicht ihren Inhalt | der Push-Dienst von Apple, Google oder Mozilla, je nach Gerät | Schalter unter Mehr → Einstellungen → Mitteilungen aus oder Gerät entfernen |
 | Zugang von unterwegs | gesamter Verkehr zur Web-App; Cloudflare kann ihn lesen, weil HTTPS dort endet | Cloudflare (Tunnel, D27) | `kh/ops/tunnel.sh off` |
@@ -629,6 +635,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Backup in der Cloud (D102, aus, bis du es einschaltest) | das neueste Backup einmal pro Woche, nur verschlüsselt (mit dem Schlüssel der USB-Kopie), samt gesperrtem Schlüssel und Anleitung | dein eigenes Cloud-Laufwerk, standardmäßig Google Drive (Zugriff `drive.file`, Kochheft sieht nur seine eigenen Dateien), über rclone | `kh/ops/cloud_backup.sh off` |
 | Meldungen | ob Backup, Kopie und Update geklappt haben | dein Uptime Kuma | Push-Adressen in `kh/ops/.env` leer lassen |
 | Mail-Versand (D53, nur wenn eingerichtet) | Willkommens-, Bestätigungs- und Passwort-Mails mit Name, Benutzername und Link | dein Mail-Anbieter (`KH_SMTP_*`) und das Postfach der Person | `KH_SMTP_HOST` leer lassen |
+| Gedruckte QR-Codes und Teilen-Links (D115, aus, bis du sie einschaltest) | nur auf Abruf: das eine Rezept, ohne Anmeldung, an jeden, der den Code oder den Link hat | wer den Code scannt oder den Link öffnet | Zusatzfunktion **Öffentliche Teilen-Links** aus; dann fragt der Code nach der Anmeldung |
 | Nährwerte | die Zutatennamen, nur zum Abgleich mit der Tabelle in deinem eigenen Kochheft | nirgends: Die BLS-Tabelle (CC BY 4.0) liegt im Image | – |
 | Videolinks (Instagram, TikTok, YouTube, Facebook), ohne die zwei Zusätze darunter | nichts: Kochheft ruft sie nicht ab und lädt keine Videos (D5); du fügst die Beschreibung ein oder lädst einen Screenshot hoch | niemand | – |
 | YouTube-Links mit eigenem Schlüssel (D111, aus, bis du ihn einträgst) | die Video-Kennung und dein Schlüssel; zurück kommen Titel und Beschreibung | Google (YouTube Data API v3); im Profil „lokal“ gesperrt | `KH_YOUTUBE_API_KEY` leer lassen |
@@ -736,7 +743,7 @@ An AI reads photos, screenshots, texts and links without recipe data. Links with
 
 **What it takes (trial run 2026-11-01):** a link with recipe data needs no AI request and is there after about a second, a text needs one request (about 5 seconds), a photo two: one reads the photo, one builds the recipe (4 to 12 seconds). A translation costs one request more. On the free tier the two Flash-Lite models had 500 requests a day and 15 a minute each, Flash models without "Lite" only 20 a day. AI Studio shows your own numbers under [rate limits](https://aistudio.google.com/rate-limit).
 
-On the free tier Google may use the texts, photos and screenshots handed in (see "What goes where"). The key is stored in Cookbook's database and so in every backup.
+If you live in the European Economic Area, Switzerland or the United Kingdom, Google does not use the texts, photos and screenshots handed in to improve its products, not on the free tier either, and keeps them only for a limited time to detect abuse, according to its [terms](https://ai.google.dev/gemini-api/terms) (as of 2026-12-24). Elsewhere Google may use them on the free tier (see "What goes where"). The key is stored in Cookbook's database and so in every backup.
 
 5. **Several providers, priority list (D39):** the AI provider settings show the providers as a list you order with ▲▼. The AI asks them from top to bottom: when a quota is used up, a key is invalid, a model is gone or a provider cannot be reached, it takes the next. Next to each provider is its state, such as "quota used up until 9:00".
    - A used-up quota is skipped until the time the provider names, else an hour; an invalid key or a missing model until you save the provider or its test is green; an unreachable provider ten minutes. The times can be changed in `kh/ops/.env` (`KH_AI_…`).
@@ -749,7 +756,7 @@ On the free tier Google may use the texts, photos and screenshots handed in (see
 
 | Provider, get a key | Base URL | Good to know |
 |---|---|---|
-| [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | reads photos; on the free tier Google may use the data to improve its products |
+| [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `https://generativelanguage.googleapis.com/v1beta/openai/` | reads photos; in the EEA, Switzerland and the UK Google does not use the data to improve its products, elsewhere on the free tier it may |
 | [Groq](https://console.groq.com/keys) | `https://api.groq.com/openai/v1` | very fast; only newer models give the fixed answer form, photos only the preview model qwen3.8-27b |
 | [OpenRouter](https://openrouter.ai/settings/keys) | `https://openrouter.ai/api/v1` | only models whose name ends in ":free"; 50 requests a day, 20 a minute |
 | [SambaNova](https://cloud.sambanova.ai) | `https://api.sambanova.ai/v1` | without a payment method only gpt-oss-120b and Gemma 4, 20 requests a day each |
@@ -859,7 +866,7 @@ Under the ingredients there is the block **Nutrition per serving (approx.)**.
 
 ### Allergens and intolerances
 
-Cookbook detects the 14 EU allergen groups from the ingredients. This is always "probably, without guarantee" and never a promise. When in doubt, check the packaging.
+Cookbook detects the 14 EU allergen groups from the ingredients, also in their notes ("chocolate, with hazelnuts") and in a recipe used as an ingredient. This is always "probably, without guarantee" and never a promise. When in doubt, check the packaging.
 
 - On the recipe you can correct mistakes: **not correct** takes an allergen out, **Add an allergen** adds one. Both apply to this recipe only.
 - **More** → **I do not tolerate**: Each person ticks, for their own account, what they do not tolerate. If a recipe probably contains it, the recipe page shows a warning with the names and the recipe card carries a mark.
@@ -888,6 +895,12 @@ On first start Cookbook creates 24 starter tags (Breakfast, Soup, Vegetarian, Qu
 - Everything is saved per cookbook and applies on all devices; own pictures lie under `<data>/kh/books/` and are in the backup. Only the own household can change the book; others can print it.
 - Long recipes run on to the next page in print; in the preview such a page is longer.
 - A single recipe prints as a recipe card: recipe menu **⋯** → **Print** (with the format choice).
+- **QR code with each recipe** (D115, in the editor under **For all recipes**, off at first; on the recipe card too): whoever scans the printed code sees the recipe as it is today, with every change since it was printed.
+  - With share links on, a **PDF without signing in** comes. For that the admin sets `KH_SHARE_LINKS=true` in `kh/ops/.env`, restarts Cookbook and turns on **Public share links** under **More → Settings → Add-ons**. The recipe menu then shows **Share** too.
+  - With them off (the default), the code opens the recipe page and asks for the sign-in first. Codes already printed follow when you turn share links on or off later.
+  - The PDF shows the recipe's own servings, not those set in the book.
+  - To make a single code invalid: turn share links on, open **Share** in the recipe menu and delete the entry that is valid until the year 2999. The next print gives the recipe a new code.
+  - The codes lead to Cookbook's address. If it changes, printed codes no longer open anything, so print once the address is settled.
 
 ### Share and export recipes as text
 
@@ -1206,7 +1219,7 @@ On a Mac, your own background jobs (cron, launchd) need `/usr/local/bin` in PATH
 
 **Every month (10 minutes):**
 
-1. Check the backup: `kh/ops/restore_test.sh`. It restores the newest backup into a throwaway installation and compares recipes and files. Report a failure right away.
+1. Check the backup: `kh/ops/restore_test.sh`. It restores the newest backup into a throwaway installation and compares recipes and files. Report a failure right away. `kh/ops/restore_test.sh on` does it by itself; then a look at `kh/ops/restore_test.sh status` is enough here.
 2. Check free space: `df -h` on the drive with the data and on the one with the backups. Below 20 % free: delete old backups or use a bigger drive.
 3. Check updates: `kh/ops/auto_update.sh status` and read the log it shows. On an error the old image stays active; the data is safe.
 4. Check the USB copy: `kh/ops/backup_copy.sh status`.
@@ -1226,7 +1239,7 @@ What Cookbook sends out. There is no telemetry.
 | Feature | What is sent | To whom | Switch off |
 |---|---|---|---|
 | Read a link | fetching the page and its recipe picture | the website in question | – |
-| AI: read a text, photo, screenshot or a link without recipe data, translate the recipe data of a page in another language; Mealie's AI ingredient parser when chosen | the text, the pictures or the page's content; on the free tier Google may use them | the AI providers entered, in the order of the priority list, e.g. Google Gemini; each with its own rules (D35, D39) | delete the AI provider in the group settings |
+| AI: read a text, photo, screenshot or a link without recipe data, translate the recipe data of a page in another language; Mealie's AI ingredient parser when chosen | the text, the pictures or the page's content; on the free tier Google may use them outside the EEA, Switzerland and the UK | the AI providers entered, in the order of the priority list, e.g. Google Gemini; each with its own rules (D35, D39) | delete the AI provider in the group settings |
 | Share shortcut | link, text or photo, with the device's key | your Cookbook, straight from the device (D37) | delete the shortcut; delete the token More → Settings → Advanced → Mealie settings → API tokens |
 | Notifications (web push, D75) | an encrypted message (title and text); the service only sees that a message goes to a device, not its content | the push service of Apple, Google or Mozilla, depending on the device | switch off under More → Settings → Notifications or remove the device |
 | Access from outside | all traffic to the web app; Cloudflare can read it because HTTPS ends there | Cloudflare (tunnel, D27) | `kh/ops/tunnel.sh off` |
@@ -1237,6 +1250,7 @@ What Cookbook sends out. There is no telemetry.
 | Backup in the cloud (D102, off until you switch it on) | the newest backup once a week, encrypted only (with the USB copy's key), with the locked key and the guide | your own cloud drive, by default Google Drive (access `drive.file`, Kochheft sees only its own files), through rclone | `kh/ops/cloud_backup.sh off` |
 | Reports | whether backup, copy and update worked | your Uptime Kuma | leave the push addresses in `kh/ops/.env` empty |
 | Mail sending (D53, only when set up) | welcome, confirm and password mails with name, user name and link | your mail provider (`KH_SMTP_*`) and the person's mailbox | leave `KH_SMTP_HOST` empty |
+| Printed QR codes and share links (D115, off until you turn them on) | only when opened: that one recipe, without signing in, to anyone who has the code or the link | whoever scans the code or opens the link | turn the add-on **Public share links** off; the code then asks for the sign-in |
 | Nutrition | the ingredient names, only to match them with the table inside your own Cookbook | nowhere: the BLS table (CC BY 4.0) ships in the image | – |
 | Video links (Instagram, TikTok, YouTube, Facebook), without the two extras below | nothing: Cookbook does not fetch them and does not download videos (D5); you paste the description or upload a screenshot | nobody | – |
 | YouTube links with your own key (D111, off until you set it) | the video id and your key; title and description come back | Google (YouTube Data API v3); blocked in the profile "lokal" | leave `KH_YOUTUBE_API_KEY` empty |

@@ -4,6 +4,56 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.18] - 2026-12-24
+
+**Kurz gesagt:**
+- **Repariert, Allergene:** Ein Wort wie „vegan“ oder „Pflanzenmargarine“ gab bisher die ganze Zeile frei: „200 g Butter oder Pflanzenmargarine“ galt als milchfrei. Jetzt zählt es nur für sein eigenes Lebensmittel. Kochheft liest auch die Notiz hinter einer Zutat und Rezepte, die als Zutat dienen, und kennt rund 200 Wörter mehr (Croissant, Nutella, Gambas, Maggi …).
+- **Neu, Kochbuch:** Mit einem Schalter im Kochbuch-Editor bekommt jedes gedruckte Rezept einen QR-Code. Er öffnet den neuesten Stand des Rezepts, nach der Anmeldung in Kochheft oder ohne Anmeldung als PDF, wenn die Teilen-Links an sind.
+- **Neu, Einkaufsliste:** Neue Artikel lassen sich auch ohne Netz eintippen. Abgehaktes geht nicht mehr verloren, wenn Kochheft gerade nicht erreichbar ist, und aus „Eis“ wird nicht mehr „Ei“.
+- **Neu, Backup-Test:** Nach `kh/ops/restore_test.sh on` spielt der Server etwa einmal im Monat nachts das neueste Backup zur Probe ein und meldet, ob alles da ist.
+- **Neu, Bedienungshilfen:** VoiceOver und andere Vorleser nennen jeden Symbol-Knopf beim Namen und lesen die Seite in der richtigen Sprache.
+- **Repariert, Eingang:** Ein falscher Gemini-Schlüssel hält die anderen KI-Anbieter nicht mehr auf. Der Link zur Quelle bleibt immer am Rezept, und beim Prüfen geht keine getippte Zeile mehr verloren.
+- **Repariert, Mengen und Kochbuch:** „500 ml“ von „1 l Milch“ wird bei doppelter Menge zu „1 l“, nicht mehr zu „1 ml“. Der Umluft-Wert steht wieder im gedruckten Buch, und die Einstellungen eines Rezepts im Buch überstehen das Umbenennen.
+- **Sicherheit:** Wer ein verknüpftes Konto trennt oder sein Passwort ändert, beendet damit auch die Anmeldungen dort; entzogene Rechte gelten sofort. Ein gescheitertes Backup bleibt gemeldet, und ein Stromausfall mitten im Update lässt Kochheft nicht mehr ausgeschaltet zurück. Aktualisiert sind Python 3.14.11, Node 26.15.1, pypdf 7.4.2, axios 1.22.0 und rclone 1.76.1.
+
+- Allergens: a line is parted into its foods first, so a word like "vegan" or "gluten-free" cancels only the food it
+  stands with; food name and note are both read; a recipe used as an ingredient is searched with its own corrections;
+  about 200 more words in both languages. The tag suggestions had the same faults with meat.
+- QR codes (D115): the switch "QR-Code bei jedem Rezept" in the cookbook editor and on the recipe card, off at first.
+  Each code holds a lasting share token of the recipe, so deleting it in the share dialog revokes it. `GET
+  /api/kh/print/r/<token>` answers with the PDF while share links are on (`KH_SHARE_LINKS` and the add-on), else it leads
+  to the recipe page and its login. The zip behind a share link now needs share links or a login too.
+- Shopping list: every change goes through one queue and stays on the device until the server has answered it; 502 to
+  504 and Cloudflare's 520 to 530 count as "not reachable". Two quick changes of an item both stay, a line typed offline
+  is read by the server when it is sent, shared lists contain what was changed offline, and closing the detail sheet no
+  longer writes an old note over another person's new one.
+- Amounts: an amount in another unit than its line scales in its own; a lone number no longer jumps to another number
+  after an edit; "1 Springform" is no pan of 1 cm.
+- Cookbook and planner: the fan-oven value is printed again; when the recipe list cannot be read the book shows an error
+  instead of losing its settings; settings follow a renamed recipe; a page size outside 80 to 420 mm is explained at the
+  field; a device stuck in the hidden day view of the planner leaves it.
+- Intake: Gemini's 400 for an unknown key moves on to the next provider; the source link stays after waiting for the AI,
+  for further dishes and for a text shared with a link; Facebook links keep the parameters that name the post; own
+  recordings are transcribed in the language of the person who made them; a cut-off photo is refused with the normal message; a running
+  recording survives a tap on another source; a failed change stops the approval; "Add steps" leaves no empty step.
+- Accounts and notices: dissolving a link or deleting the main person signs the linked account out everywhere, a new
+  password ends the sessions in linked accounts, a right taken away is gone there at once; moving the evening reminder
+  to an earlier time no longer sends it twice; "today" in wishes and the week suggestion follows the clock on the wall; two quick taps on the add-ons
+  or notifications page both stay; more refusals in the reader's language.
+- Operation (D114): `kh/ops/restore_test.sh on|off|status`; the USB and cloud copies no longer report "up" to the monitor
+  when the newest backup is old; `update.sh` names the new version last, so an update cut off by a power failure heals
+  itself; a slow first start is no failure for 10 minutes; the release workflow names both architectures only when both
+  passed; `install.sh` reads "~/..." as the home folder.
+- Screen readers: about 60 icon buttons of Mealie's pages have a name, also those that lose their text on a phone;
+  `<html lang>` follows the language on the screen; a test names every icon button without a name.
+- Type check at every push (job "KH type check"): none of our files may have an error, Mealie's files no new one
+  (`frontend/kh/type-errors.json`). It found 38 errors in our files, among them a shopping list shared as "null".
+- AI providers: what Google may do with the texts is stated per region (EEA, Switzerland and the UK: not to improve its
+  products, on the free tier either).
+- Dependencies: python 3.14.11, node 26.15.1, pypdf 7.4.2 (memory limits for crafted PDFs), axios 1.22.0
+  (GHSA-26pv-57r2-4g6r), rclone 1.76.1; Mealie's fix for the parse dialog (#8940).
+- No database migration. Four "Neu in Kochheft" cards, `NEWS_VERSION` 1.18.
+
 ## [v1.17] - 2026-12-18
 
 **Kurz gesagt:**

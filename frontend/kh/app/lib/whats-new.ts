@@ -23,6 +23,15 @@ export interface KhNewsVersion {
 // Older versions (1.3 to 1.12) left the app with D109; their story is in docs/kh/CHANGELOG.md
 export const WHATS_NEW: KhNewsVersion[] = [
   {
+    version: "1.18",
+    cards: [
+      { icon: "alertOutline", key: "allergens", addon: "allergens" },
+      { icon: "cartCheck", key: "offline", addon: "shopping" },
+      { icon: "qrCode", key: "qr", addon: "books" },
+      { icon: "backupRestore", key: "backuptest", admin: true },
+    ],
+  },
+  {
     version: "1.17",
     cards: [{ icon: "translate", key: "translate" }],
   },

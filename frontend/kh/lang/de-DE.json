@@ -1340,6 +1340,24 @@
           "title": "Rezeptseiten in anderen Sprachen",
           "text": "Ist eine Rezeptseite zum Beispiel auf Englisch, übersetzt die KI das Rezept gleich in deine Rezeptsprache. Das kostet eine KI-Anfrage; Seiten in deiner Sprache brauchen weiter keine."
         }
+      },
+      "v1-18": {
+        "allergens": {
+          "title": "Allergene genauer erkannt",
+          "text": "@:{'kh.app.name'} liest jetzt auch die Notiz hinter einer Zutat und kennt rund 200 Wörter mehr. Bei „Butter oder Pflanzenmargarine“ warnt es jetzt vor Milch. Im Zweifel zählt weiter die Packung."
+        },
+        "offline": {
+          "title": "Einkaufen ohne Netz",
+          "text": "Auch ohne Empfang kannst du jetzt neue Artikel eintippen. Sie stehen sofort auf der Liste und gehen an die anderen, sobald das Netz wieder da ist. Abgehaktes geht dabei nicht mehr verloren."
+        },
+        "qr": {
+          "title": "QR-Code im gedruckten Kochbuch",
+          "text": "Mit einem Schalter im Kochbuch-Editor bekommt jedes Rezept einen Code. Er öffnet den neuesten Stand in @:{'kh.app.name'}, oder als PDF ohne Anmeldung, wenn die Teilen-Links an sind."
+        },
+        "backuptest": {
+          "title": "Backup-Test einmal im Monat",
+          "text": "Nach kh/ops/restore_test.sh on spielt der Server etwa einmal im Monat nachts das neueste Backup zur Probe ein und meldet, ob alles da ist. Deine Rezepte bleiben dabei unberührt."
+        }
       }
     },
     "notifications": {
