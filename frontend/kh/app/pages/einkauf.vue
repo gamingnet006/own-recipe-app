@@ -221,7 +221,7 @@ const i18n = useI18n();
 const route = useRoute();
 const { shareList } = useKhShareList();
 const {
-  lists, list, ready, items, open, recent, recipes, departments, units, offline,
+  lists, list, ready, items, itemById, open, recent, recipes, departments, units, offline,
   rename, start, select, reload, change, check, uncheck, remove, addTile, addTyped, setQuantity, createStore: makeStore, onHand, setOnHand,
 } = useKhShopping();
 
@@ -235,7 +235,7 @@ const undoItem = ref<ShoppingListItemOut | null>(null);
 const menuTile = ref<Tile | null>(null);
 const nameEditor = ref<{ begin: () => void } | null>(null);
 
-const sheetItem = computed(() => items.value.find(item => item.id === sheetId.value) ?? null);
+const sheetItem = computed(() => (sheetId.value && itemById(sheetId.value)) || null);
 const undoName = computed(() => (undoItem.value ? itemTitle(undoItem.value, units.value) : ""));
 // "2 Liter Milch" in the search field: the tiles are filtered by the article, the amount goes with a tapped tile
 const typed = computed(() => splitLeadingAmount(search.value, units.value));

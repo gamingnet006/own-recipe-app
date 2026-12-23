@@ -138,16 +138,21 @@ const quantityChips = computed(() => {
 });
 
 const ownText = ref("");
-watch(() => props.item?.id, () => {
-  ownText.value = props.item ? splitNote(props.item.note).own : "";
+let known = ""; // the own text as the field was filled or last saved: only what was typed since is written
+// The field follows the item (another person may change the note while the sheet is open) unless something was typed.
+watch(() => (props.item ? splitNote(props.item.note).own : null), (own, before) => {
+  const opened = before == null;
+  if (own === null || (!opened && ownText.value.trim() !== known)) return;
+  known = own;
+  if (ownText.value.trim() !== own) ownText.value = own;
 }, { immediate: true });
 
-/** Saves the note's own text if it changed; a note-only item's own text is its name, which may not be empty. */
+/** Saves the note's own text if it was changed here; a note-only item's own text is its name, which may not be empty. */
 function saveNote() {
   const item = props.item;
-  if (!item) return;
   const text = ownText.value.trim();
-  if (text === splitNote(item.note).own || (!item.food && !text)) return;
+  if (!item || text === known || (!item.food && !text)) return;
+  known = text;
   emit("change", item, { note: withOwnText(item.note, text) });
 }
 const saveSoon = useDebounceFn(saveNote, SAVE_DELAY_MS);

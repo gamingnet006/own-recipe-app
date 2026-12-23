@@ -17,12 +17,14 @@ const holder = vi.hoisted(() => ({ foods: undefined as unknown as { value: Food[
 // a real ref, because the page watches the store
 const foods = { get value() { return holder.foods.value; }, set value(next: Food[]) { holder.foods.value = next; } };
 const ensureFoodApi = vi.hoisted(() => vi.fn());
+const ensureUnitApi = vi.hoisted(() => vi.fn());
+const parseLine = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 
 vi.mock("~/composables/api", () => ({ useUserApi: () => api }));
 vi.mock("~/composables/api/api-client", () => ({ useRequests: () => ({}) }));
-vi.mock("../lib/api/shopping", () => ({ KhShoppingApi: class { ensureFood = ensureFoodApi; } }));
-vi.mock("../lib/api/amounts", () => ({ KhAmountsApi: class { parseLine = vi.fn(); } }));
+vi.mock("../lib/api/shopping", () => ({ KhShoppingApi: class { ensureFood = ensureFoodApi; ensureUnit = ensureUnitApi; } }));
+vi.mock("../lib/api/amounts", () => ({ KhAmountsApi: class { parseLine = parseLine; } }));
 vi.mock("~/composables/store/use-food-store", async () => {
   const { ref } = await import("vue");
   holder.foods = ref<Food[]>([]);
@@ -164,6 +166,8 @@ describe("stored values", () => {
   test("no answer is told from an answer with an error status", () => {
     expect(noAnswer(new Error("Network Error"))).toBe(true);
     expect(noAnswer({ response: { status: 500 } })).toBe(false);
+    expect(noAnswer({ response: { status: 404 } })).toBe(false);
+    expect(noAnswer({ response: { status: 502 } })).toBe(true); // the gateway's answer while Kochheft is down
     expect(noAnswer(null)).toBe(false);
   });
 });
@@ -177,6 +181,7 @@ const queueOnDisk = () => readStored<QueuedOp[]>("u1", "queue", []);
 // lets a flush that a write started in the background finish
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const networkDown = { data: null, error: new Error("Network Error") };
+const answered = (status: number) => ({ data: null, error: { response: { status } } });
 
 function setOnline(value: boolean) {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(value);
@@ -226,6 +231,48 @@ describe("the page offline", () => {
     expect(queueOnDisk()).toEqual([change("i1", { checked: true })]);
     expect(shopping.items.value[0]!.checked).toBe(true);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [502, "the gateway says that Kochheft is down"],
+    [530, "Cloudflare does not reach the tunnel"],
+    [401, "the session has ended: it goes on after the next sign-in"],
+  ])("a change answered with %i waits in the queue (%s)", async (status) => {
+    const shopping = await opened();
+    api.shopping.items.getOne.mockResolvedValue(answered(status));
+    await shopping.check(shopping.items.value[0]!);
+    expect(queueOnDisk()).toEqual([change("i1", { checked: true })]);
+    expect(shopping.items.value[0]!.checked).toBe(true);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  test("a change the server refuses later is reported", async () => {
+    const shopping = await opened();
+    api.shopping.items.getOne.mockResolvedValue(networkDown);
+    await shopping.check(shopping.items.value[0]!);
+    api.shopping.items.getOne.mockResolvedValue(answered(403));
+    await shopping.reload(true);
+    expect(queueOnDisk()).toEqual([]);
+    expect(toast.error).toHaveBeenCalled();
+  });
+
+  test("a change stays on the device until the server has answered, so closing the app loses nothing", async () => {
+    const shopping = await opened();
+    let release: (value: unknown) => void = () => {};
+    api.shopping.items.getOne.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    const checking = shopping.check(shopping.items.value[0]!);
+    expect(queueOnDisk()).toEqual([change("i1", { checked: true })]);
+    expect(shopping.offline.value).toBe(false); // sending is not being offline
+    release({ data: item() });
+    await checking;
+    expect(queueOnDisk()).toEqual([]);
+  });
+
+  test("a changed item gives up the text the server made for it, which is what gets shared", async () => {
+    const shopping = await opened([item({ display: "Milch" })]);
+    api.shopping.items.getOne.mockResolvedValue(networkDown);
+    await shopping.change(shopping.items.value[0]!, { quantity: 3 });
+    expect(shopping.items.value[0]!.display).toBe("");
   });
 
   test("with the network back the queue is sent in order on top of the fresh items, then the list loads again", async () => {
@@ -377,6 +424,72 @@ describe("the page offline", () => {
     await vi.waitFor(() => expect(queueOnDisk()).toEqual([]));
     expect(ensureFoodApi).toHaveBeenLastCalledWith("Brötchen", "bak");
     expect(api.shopping.items.createMany).toHaveBeenLastCalledWith([expect.objectContaining({ foodId: "f9", shoppingListId: "l1" })]);
+  });
+
+  describe("a typed line", () => {
+    const typed = "2 Liter milch 3,5 %";
+    const read = { quantity: 2, unitId: null, unitAbbreviation: "l", foodId: "f1", name: "Milch", note: "3,5 %" };
+
+    /** The network is away while TYPED is written down; back() brings it back and sends what waits. */
+    async function writtenDown(text: string, items: unknown[] = []) {
+      const shopping = await opened(items);
+      parseLine.mockResolvedValue(networkDown);
+      api.shopping.lists.getOne.mockResolvedValue(networkDown);
+      api.shopping.items.getOne.mockResolvedValue(networkDown);
+      const added = await shopping.addTyped(text);
+      await settle();
+      async function back() {
+        parseLine.mockResolvedValue({ data: read });
+        ensureUnitApi.mockResolvedValue({ data: { id: "u-l", name: "Liter", abbreviation: "l" } });
+        api.foods.getOne.mockResolvedValue({ data: foods.value[0] });
+        const created = item({ id: "real", quantity: 2, note: "3,5 %" });
+        api.shopping.items.createMany.mockImplementation(async () => {
+          api.shopping.lists.getOne.mockResolvedValue({ data: listWith([created]) });
+          return { data: { createdItems: [created], updatedItems: [] } };
+        });
+        api.shopping.lists.getOne.mockResolvedValue({ data: listWith([]) });
+        await shopping.reload(true);
+      }
+      return { shopping, added: added!, back };
+    }
+
+    test("appears at once and is read by the server when the network is back", async () => {
+      const { shopping, added, back } = await writtenDown(typed);
+      expect(isLocalId(added.id)).toBe(true);
+      expect(added).toMatchObject({ quantity: 2, unit: { abbreviation: "l" }, note: "3,5 %", food: { name: "Milch" } });
+      expect(queueOnDisk()).toEqual([expect.objectContaining({ kind: "add", text: typed, fields: {} })]);
+      expect(toast.error).not.toHaveBeenCalled();
+      await back();
+      expect(parseLine).toHaveBeenLastCalledWith(typed);
+      expect(api.shopping.items.createMany).toHaveBeenLastCalledWith([
+        expect.objectContaining({ foodId: "f1", quantity: 2, unitId: "u-l", note: "3,5 %" }),
+      ]);
+      expect(queueOnDisk()).toEqual([]);
+      expect(shopping.itemById(added.id)?.id).toBe("real"); // its detail sheet stays open
+    });
+
+    test("what is changed on it meanwhile wins over what was typed", async () => {
+      const { shopping, added, back } = await writtenDown(typed);
+      await shopping.setQuantity(added, "4");
+      await back();
+      expect(api.shopping.items.createMany).toHaveBeenLastCalledWith([
+        expect.objectContaining({ foodId: "f1", quantity: 4, unitId: null, note: "3,5 %" }),
+      ]);
+    });
+
+    test("of an article that is on the list already changes that one", async () => {
+      const { shopping } = await writtenDown("3 butter", [item({ id: "i2", foodId: "f2", food: { id: "f2", name: "Butter" } })]);
+      expect(shopping.items.value).toHaveLength(1);
+      expect(shopping.items.value[0]).toMatchObject({ id: "i2", quantity: 3 });
+      expect(queueOnDisk()).toEqual([change("i2", { quantity: 3 })]);
+    });
+
+    test("is reported when the page keeps nothing for later", async () => {
+      khAddons.enabled.offline = false;
+      const { shopping } = await writtenDown(typed);
+      expect(shopping.items.value).toEqual([]);
+      expect(toast.error).toHaveBeenCalled();
+    });
   });
 
   test("with no answer for the session the last user's stored lists open", async () => {

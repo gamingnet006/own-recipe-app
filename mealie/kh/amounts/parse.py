@@ -163,8 +163,15 @@ def unit_at(text: str, units: dict[str, IngredientUnitOut]) -> tuple[IngredientU
     return None
 
 
+# Words that only look like another food with an ending: ice cream is no egg (the same words are in the client's
+# lib/shopping-items.ts)
+WHOLE_WORDS = frozenset({"eis"})
+
+
 def cut_ending(word: str) -> str:
     """The word without one ending -en, -er, -e, -n or -s, keeping at least two letters."""
+    if word in WHOLE_WORDS:
+        return word
     for ending in ENDINGS:
         if word.endswith(ending) and len(word) - len(ending) >= 2:
             return word[: -len(ending)]

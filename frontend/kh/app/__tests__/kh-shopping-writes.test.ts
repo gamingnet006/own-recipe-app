@@ -63,6 +63,19 @@ describe("change", () => {
     expect(api.shopping.items.updateOne).toHaveBeenCalledWith("i1", expect.objectContaining({ checked: true, note: "Bio", quantity: 2 }));
   });
 
+  test("two quick changes of an item both stay", async () => {
+    const shopping = await opened();
+    let stored = item();
+    api.shopping.items.getOne.mockImplementation(async () => ({ data: { ...stored } }));
+    api.shopping.items.updateOne.mockImplementation(async (_id: string, data: typeof stored) => {
+      stored = data;
+      return { data, error: null };
+    });
+    const milk = shopping.items.value[0]!;
+    await Promise.all([shopping.change(milk, { quantity: 2 }), shopping.change(milk, { note: "Bio" })]);
+    expect(stored).toMatchObject({ quantity: 2, note: "Bio" });
+  });
+
   test("tells the person when the item cannot be read", async () => {
     const shopping = await opened();
     api.shopping.items.getOne.mockResolvedValue({ data: null });

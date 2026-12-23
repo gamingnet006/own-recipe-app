@@ -33,6 +33,7 @@ CASES = [  # text, quantity, unit name, food name, name, note
     ("Milch 3,5%", None, None, "Milch", "Milch", "3,5 %"),
     ("2 Liter Milch 3,5 %", 2, "Liter", "Milch", "Milch", "3,5 %"),
     ("3 Eier", 3, None, "Ei", "Ei", ""),
+    ("Eis", None, None, None, "Eis", ""),
     ("Toilettenpapier", None, None, None, "Toilettenpapier", ""),
     ("toilettenpapier 8 Rollen", None, None, None, "Toilettenpapier", "8 Rollen"),
     ("1/2 Bund Petersilie", 0.5, "Bund", "Petersilie", "Petersilie", ""),

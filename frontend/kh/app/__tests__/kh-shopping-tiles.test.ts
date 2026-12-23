@@ -230,6 +230,7 @@ describe("foodMatches", () => {
     expect(foodMatches({ name: "Zwiebel", pluralName: null }, "Zwiebeln")).toBe(true);
     expect(foodMatches({ name: "Zwiebeln", pluralName: null }, "zwiebel")).toBe(true);
     expect(foodMatches(egg, "Milch")).toBe(false);
+    expect(foodMatches(egg, "Eis")).toBe(false); // ice cream only looks like an inflected egg
   });
 });
 

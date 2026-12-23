@@ -111,22 +111,26 @@ export function splitUnitWord(text: string, units: ShopUnit[] = []): { unit: Pic
 }
 
 /**
- * The first words of a note-only line (made elsewhere) as article, amount and extra: "2 Liter Milch 3,5 %" has the
- * article Milch, 2 Liter and 3,5 %. A recipe's ingredient without a food comes as the note "ml Milch" with the amount
- * in the item's own quantity; its leading unit word is the unit then, not part of the article.
+ * A line of plain text (a note-only item made elsewhere, or a line typed without network) as article, amount and extra:
+ * "2 Liter Milch 3,5 %" has the article Milch, 2 Liter and 3,5 %. A recipe's ingredient without a food comes as the
+ * note "ml Milch" with the amount in the item's own quantity; its leading unit word is the unit then, not part of the
+ * article. The unit has an id only when the group has it.
  */
-function splitOldLine(own: string, units: ShopUnit[]) {
+export function splitLine<T extends ShopUnit>(own: string, units: T[]) {
   const lead = splitLeadingAmount(own, units);
-  const loose = lead.quantity === null ? splitUnitWord(lead.rest, units) : null;
+  const loose = lead.unit ? null : splitUnitWord(lead.rest, units);
   const rest = loose?.rest ?? lead.rest;
-  const unit: Pick<ShopUnit, "name" | "abbreviation"> | null = loose?.unit ?? lead.unit;
+  const unit: (Pick<ShopUnit, "name" | "abbreviation"> & { id?: string }) | null = loose?.unit ?? lead.unit;
   const extra = rest.match(/^(.*\S)\s+(\d[\d,.]*)\s?%$/);
   return { title: extra ? extra[1]! : rest, quantity: lead.quantity, unit, extra: extra ? `${extra[2]} %` : "" };
 }
 
 const ENDINGS = ["en", "er", "e", "n", "s"];
+// Words that only look like another food with an ending: ice cream is no egg (as in mealie/kh/amounts/parse.py)
+const WHOLE_WORDS = ["eis"];
 
 const cutEnding = (word: string) => {
+  if (WHOLE_WORDS.includes(word)) return word;
   const ending = ENDINGS.find(candidate => word.endsWith(candidate) && word.length - candidate.length >= 2);
   return ending ? word.slice(0, -ending.length) : word;
 };
@@ -207,7 +211,7 @@ export function recentItems<T extends ShopItem>(items: T[]): T[] {
 
 /** The name on a tile: the food, or for an old note-only item its text without amount, unit and extras. */
 export function itemTitle(item: Pick<ShopItem, "food" | "note">, units: ShopUnit[]): string {
-  return item.food?.name ?? splitOldLine(splitNote(item.note).own, units).title;
+  return item.food?.name ?? splitLine(splitNote(item.note).own, units).title;
 }
 
 /**
@@ -222,7 +226,7 @@ export function itemDetail(
   fromRecipe: (name: string) => string,
 ): string {
   const { properties, own } = splitNote(item.note);
-  const old = splitOldLine(own, units);
+  const old = splitLine(own, units);
   const amount = quantityText({ quantity: item.quantity > 0 ? item.quantity : (old.quantity ?? 0), unit: item.unit ?? old.unit });
   const parts = item.food ? [quantityText(item), ...properties, own] : [amount, ...properties, old.extra];
   const line = parts.filter(Boolean).join(" · ");
@@ -278,7 +282,7 @@ export function foodLink<F extends { id: string; name: string; pluralName?: stri
 ): { food: F; unit: U | null; note: string } | null {
   if (item.food) return null;
   const { properties, own } = splitNote(item.note);
-  const old = splitOldLine(own, units);
+  const old = splitLine(own, units);
   // exact only: this write runs unattended, so no singular/plural guessing (Eis is not Ei)
   const wanted = old.title.trim().toLowerCase();
   const food = foods.find(entry => [entry.name, entry.pluralName].some(text => text?.trim().toLowerCase() === wanted));

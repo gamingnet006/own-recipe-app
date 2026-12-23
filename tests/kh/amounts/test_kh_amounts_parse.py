@@ -81,6 +81,7 @@ def test_endings_go():
     assert stem("Eier") == stem("Ei")
     assert stem("Möhren") == stem("Möhre")
     assert stem("Eiern") == stem("Ei")  # "mit den Eiern": two endings, else a step seems not to use the eggs
+    assert stem("Eis") != stem("Ei")  # ice cream only looks like an inflected egg
 
 
 def test_german_units_come_once(unique_user: TestUser, german: DataMatcher):

@@ -1,6 +1,7 @@
 // KH: loading and writing for the shopping page (D60): the household's lists, the open list with its items, and every
 // action of the tiles (check off, put back, add, change details, remove, new store) on Mealie's shopping list API.
-// Without network (D63) the last loaded lists are shown from the device and changes wait in a queue until it is back.
+// Changes go through a queue and are sent one after the other. Without network (D63) the last loaded lists are shown
+// from the device and the queue waits until it is back.
 import { until, useDebounceFn } from "@vueuse/core";
 import { alert } from "~/composables/use-toast";
 import { useUserApi } from "~/composables/api";
@@ -19,9 +20,11 @@ import type {
   ShoppingListOut,
   ShoppingListSummary,
 } from "~/lib/api/types/household";
-import { applyQuantity, cleanListName, foodLink, foodMatches, lastList, pickListId, rememberList, quantityText, sameAmount, recentItems, sortListItems } from "../lib/shopping-items";
 import {
-  type Fields, type Outcome, type QueuedOp, enqueue, isLocalId, lastUser, newLocalId, noAnswer, readStored, rememberUser, replay, writeStored,
+  applyQuantity, cleanListName, foodLink, foodMatches, lastList, pickListId, quantityText, recentItems, rememberList, sameAmount, sortListItems, splitLine,
+} from "../lib/shopping-items";
+import {
+  type Fields, type Outcome, type QueuedOp, enqueue, failure, isLocalId, lastUser, newLocalId, noAnswer, readStored, rememberUser, replay, writeStored,
 } from "../lib/shopping-offline";
 import { type StoreKind, labelSettingsFor } from "../lib/shopping-stores";
 import { type Tile, BASICS, catalog, existingFor, isOnHand } from "../lib/shopping-tiles";
@@ -30,6 +33,9 @@ import { useKhOnline } from "./use-kh-connection";
 
 /** What a change of an item may set: the fields the detail sheet edits. */
 export type ItemChanges = Partial<Pick<ShoppingListItemOut, "quantity" | "unit" | "unitId" | "note" | "extras" | "checked" | "food" | "foodId">>;
+
+/** What was written down with an article: its amount, unit and note. */
+type Details = { quantity?: number | null; unitId?: string | null; note?: string };
 
 /** The foods the page keeps for offline use: what the tiles and the on-hand state need (not aliases and the like). */
 const trimFood = (food: IngredientFoodOut) => ({
@@ -73,14 +79,15 @@ export function useKhShopping() {
   };
   const queue = ref<QueuedOp[]>([]); // read by start(), when the session is settled
   const unanswered = ref(false); // the last request got no answer
-  const offline = computed(() => keeping() && (!online.value || unanswered.value || queue.value.length > 0));
+  const offline = computed(() => keeping() && (!online.value || unanswered.value));
   // The ids the server gave to items made offline, for changes that were queued against their local ids
   const madeIds = new Map<string, string>();
   let flushing = false;
+  let onItsWay: QueuedOp[] = []; // the op being sent has left the queue, but stays on the device until it is answered
 
   function saveQueue(next: QueuedOp[]) {
     queue.value = next;
-    keep(NAME.queue, next);
+    keep(NAME.queue, [...onItsWay, ...next]);
   }
 
   const saveList = () => {
@@ -118,6 +125,8 @@ export function useKhShopping() {
   }
 
   const items = computed(() => list.value?.listItems ?? []);
+  /** The item with ID, also one written down here that has got its id from the server since. */
+  const itemById = (id: string) => items.value.find(entry => entry.id === id || entry.id === madeIds.get(id));
   const open = computed(() => sortListItems(items.value));
   const recent = computed(() => recentItems(items.value));
   const recipes = computed(() =>
@@ -155,7 +164,7 @@ export function useKhShopping() {
     const mine = ++asked;
     const { data, error } = await api.shopping.lists.getOne(id);
     if (mine !== asked) return;
-    unanswered.value = noAnswer(error);
+    unanswered.value = noAnswer(error) || queue.value.length > 0;
     const stored = !data && keeping() && noAnswer(error) ? readStored<ShoppingListOut | null>(userId(), NAME.list(id), null) : null;
     if (!data && !stored) return fail();
     list.value = data ?? stored;
@@ -191,9 +200,9 @@ export function useKhShopping() {
     const real = serverId(id);
     if (isLocalId(real)) return "gone";
     const { data: fresh, error } = await api.shopping.items.getOne(real);
-    if (!fresh) return noAnswer(error) ? "offline" : "gone";
+    if (!fresh) return failure(error);
     const { error: refused } = await api.shopping.items.updateOne(real, { ...fresh, ...changes });
-    return refused ? (noAnswer(refused) ? "offline" : "failed") : "done";
+    return refused ? failure(refused) : "done";
   }
 
   /** Deletes the item; one that is gone already is as good as deleted. */
@@ -201,68 +210,88 @@ export function useKhShopping() {
     const real = serverId(id);
     if (isLocalId(real)) return "gone";
     const { error } = await api.shopping.items.deleteOne(real);
-    if (!error) return "done";
-    if (noAnswer(error)) return "offline";
-    return (error as { response?: { status?: number } }).response?.status === 404 ? "gone" : "failed";
+    return error ? failure(error) : "done";
+  }
+
+  const nextPosition = (all: ShoppingListItemOut[]) => Math.max(0, ...all.map(entry => entry.position)) + 1;
+
+  /** The fields an item gets from DETAILS; an amount without a unit ("2 Milch") keeps the unit the item has ("1 L" becomes "2 L"). */
+  function fieldsOf({ quantity, unitId, note }: Details): ItemChanges {
+    // the unit may be newer than the page's list of units; Mealie only needs its id
+    const unit = unitId ? { unit: units.value.find(entry => entry.id === unitId) ?? null, unitId } : {};
+    return { ...(quantity && { quantity, ...unit }), ...(note && { note }) };
   }
 
   /** Puts a food on the list as the server has it now: an article already there (open or bought) takes the fields, else a new item. */
   async function sendAdd(op: Extract<QueuedOp, { kind: "add" }>): Promise<Outcome> {
     const { data: fresh, error } = await api.shopping.lists.getOne(op.listId);
-    if (!fresh) return noAnswer(error) ? "offline" : "gone";
-    // an article the group has no food for yet is made now, by the server
-    const { food, error: unmade } = op.foodId
-      ? { food: foods.value.find(entry => entry.id === op.foodId), error: null }
-      : await makeFood(op.name, op.labelId);
-    if (!food) return noAnswer(unmade) ? "offline" : "failed";
+    if (!fresh) return failure(error);
+    // a typed line is read now, and an article the group has no food for yet is made now, both by the server
+    const { food, details, error: unmade } = op.text
+      ? await readTyped(op.text)
+      : { details: {}, ...(op.foodId ? { food: foods.value.find(entry => entry.id === op.foodId), error: null } : await makeFood(op.name, op.labelId)) };
+    if (!food) return failure(unmade);
+    const fields: Fields = { ...fieldsOf(details), ...op.fields };
     const tile: Tile = { name: food.name, emoji: "", foodId: food.id, labelId: food.labelId };
-    const there = existingFor(tile, fresh.listItems, op.fields, units.value);
+    const there = existingFor(tile, fresh.listItems, fields, units.value);
     if (there) {
       madeIds.set(op.tempId, there.item.id); // later changes of the local item belong to it
       return sendChange(there.item.id, there.changes);
     }
-    const position = Math.max(0, ...fresh.listItems.map(entry => entry.position)) + 1;
-    const { data, error: refused } = await api.shopping.items.createMany([newItem(op.listId, food, op.fields, position)]);
-    if (refused) return noAnswer(refused) ? "offline" : "failed";
+    const { data, error: refused } = await api.shopping.items.createMany([newItem(op.listId, food, fields, nextPosition(fresh.listItems))]);
+    if (refused) return failure(refused);
     const created = (data as ShoppingListItemsCollectionOut | null)?.createdItems[0];
     if (created) madeIds.set(op.tempId, created.id);
     return "done";
   }
 
-  const sendOp = (op: QueuedOp): Promise<Outcome> =>
-    op.kind === "change" ? sendChange(op.itemId, op.changes) : op.kind === "remove" ? sendRemove(op.itemId) : sendAdd(op);
+  /** Sends one op; it stays on the device until it is answered, so closing the app meanwhile loses nothing. */
+  function sendOp(op: QueuedOp): Promise<Outcome> {
+    onItsWay = [op];
+    saveQueue(queue.value);
+    return op.kind === "change" ? sendChange(op.itemId, op.changes) : op.kind === "remove" ? sendRemove(op.itemId) : sendAdd(op);
+  }
 
-  /** Sends what was changed offline, oldest first, and loads the list again; does nothing while the network is away or a replay runs. */
+  /** Saves the queue after an answer: the op that was sent is no longer on its way. */
+  function settleQueue(next: QueuedOp[]) {
+    onItsWay = [];
+    saveQueue(next);
+  }
+
+  /**
+   * Sends what waits in the queue, oldest first and one after the other, so that two quick changes of an item never
+   * write over each other, and loads the list again. While the network is away everything waits; where nothing is kept
+   * for later (the offline add-on is off) it is tried once and a failure is reported.
+   */
   async function flush() {
-    if (flushing || !queue.value.length || !online.value) return;
+    if (flushing || !queue.value.length || (keeping() && !online.value)) return;
     flushing = true;
+    let refused: number;
     try {
-      if (await replay({ get: () => queue.value, set: saveQueue }, sendOp)) fail();
+      refused = await replay({ get: () => queue.value, set: settleQueue }, sendOp);
     }
     finally {
       flushing = false;
+      settleQueue(queue.value);
     }
     unanswered.value = queue.value.length > 0;
+    if (unanswered.value && !keeping()) {
+      refused += queue.value.length;
+      saveQueue([]);
+    }
+    if (refused) fail();
     if (!queue.value.length) await reload(true);
   }
   watch(online, (now) => {
     if (now) void flush();
   });
 
-  /** Whether a change now only goes into the queue: the network is away, or earlier changes wait or are being sent (the order stays). */
+  /** Whether an article written down now is only put into the queue: the network is away, or earlier changes wait or are being sent (the order stays). */
   const queueing = () => keeping() && (flushing || queue.value.length > 0 || !online.value);
 
-  /** Sends OP now, or queues it; with no network the queue takes it, anything else that fails is reported. */
   async function send(op: QueuedOp) {
-    if (queueing()) {
-      saveQueue(enqueue(queue.value, op));
-      return flush();
-    }
-    const outcome = await sendOp(op);
-    unanswered.value = outcome === "offline";
-    if (outcome === "offline" && keeping()) saveQueue(enqueue(queue.value, op));
-    else if (outcome !== "done") fail();
-    await reload(true);
+    saveQueue(enqueue(queue.value, op));
+    await flush();
   }
 
   /**
@@ -271,7 +300,8 @@ export function useKhShopping() {
    */
   async function change(item: ShoppingListItemOut, changes: ItemChanges) {
     if (list.value) {
-      list.value.listItems = list.value.listItems.map(entry => (entry.id === item.id ? { ...entry, ...changes } : entry));
+      // the server's text for the item (what gets shared) is out of date until the list is loaded again
+      list.value.listItems = list.value.listItems.map(entry => (entry.id === item.id ? { ...entry, ...changes, display: "" } : entry));
       saveList();
     }
     await send({ kind: "change", itemId: item.id, changes });
@@ -297,17 +327,24 @@ export function useKhShopping() {
     return { food: data, error };
   }
 
-  /** makeFood for a caller that tells the person when it fails; null then. */
-  async function ensureFood(name: string, labelId: string | null): Promise<IngredientFoodOut | null> {
-    return (await makeFood(name, labelId)).food ?? fail();
+  /** The standard unit (g, kg, ml, l) the group lacks, made by the server (also for members who may not organize); the error says why there is none. */
+  async function makeUnit(abbreviation: string): Promise<{ unit: IngredientUnitOut | null; error: unknown }> {
+    const { data, error } = await shoppingApi.ensureUnit(abbreviation);
+    if (data && !units.value.some(entry => entry.id === data.id)) units.value.push(data);
+    return { unit: data, error };
   }
 
-  /** The unit the group lacks for a quantity chip, made by the server (also for members who may not organize); null when it fails. */
-  async function makeUnit(abbreviation: string): Promise<IngredientUnitOut | null> {
-    const { data } = await shoppingApi.ensureUnit(abbreviation);
-    if (!data) return fail();
-    if (!units.value.some(entry => entry.id === data.id)) units.value.push(data);
-    return data;
+  /** A typed line as the server reads it ("2 Liter Milch 3,5 %"): its food, made when the group has none, and what is said about it; the error says why there is no food. */
+  async function readTyped(text: string): Promise<{ food: IngredientFoodOut | null; details: Details; error: unknown }> {
+    const { data: line, error } = await khApi.parseLine(text);
+    if (!line) return { food: null, details: {}, error };
+    const labelId = departments.value.flatMap(department => department.tiles)
+      .find(tile => tile.name.toLowerCase() === line.name.toLowerCase())?.labelId ?? null;
+    const known = line.foodId ? await api.foods.getOne(line.foodId) : null;
+    const { food, error: missing } = known ? { food: known.data, error: known.error } : await makeFood(line.name, labelId);
+    const { unit, error: unmade } = !line.unitId && line.unitAbbreviation ? await makeUnit(line.unitAbbreviation) : { unit: null, error: null };
+    if (!food || unmade) return { food: null, details: {}, error: missing ?? unmade };
+    return { food, details: { quantity: line.quantity, unitId: line.unitId ?? unit?.id, note: line.note }, error: null };
   }
 
   /** A new item for the list as the server wants it: FOOD with the FIELDS set on top of an empty item. */
@@ -327,11 +364,14 @@ export function useKhShopping() {
     };
   }
 
-  /** What an item is wanted for: a food of the group, or just a name (and department) while the group has no such food and the network is away. */
-  type Wanted = { name: string; labelId: string | null; food?: IngredientFoodOut };
+  /**
+   * What an item is wanted for: a food of the group, or just a name (and department) while the group has no such food
+   * and the network is away; TEXT is a typed line the server still has to read.
+   */
+  type Wanted = { name: string; labelId: string | null; food?: IngredientFoodOut; text?: string };
 
   /** Puts the article on the screen at once as an item that only exists here, and queues its add for when the network is back. */
-  function addHere(current: ShoppingListOut, wanted: Wanted, fields: Fields, position: number): ShoppingListItemOut {
+  function addHere(current: ShoppingListOut, wanted: Wanted, fields: Fields): ShoppingListItemOut {
     const now = new Date().toISOString();
     // without a food yet the stand-in carries just the name, which is what the tiles and titles read
     const food = wanted.food ?? ({ id: "", name: wanted.name, labelId: wanted.labelId } as IngredientFoodOut);
@@ -345,14 +385,15 @@ export function useKhShopping() {
       householdId: current.householdId,
       createdAt: now,
       updatedAt: now,
-      ...newItem(current.id, food, fields, position),
+      ...newItem(current.id, food, fields, nextPosition(current.listItems)),
       foodId: wanted.food?.id ?? null,
       id: newLocalId(),
     } as ShoppingListItemOut;
     current.listItems = [...current.listItems, item];
     saveList();
     saveQueue(enqueue(queue.value, {
-      kind: "add", tempId: item.id, listId: current.id, foodId: wanted.food?.id ?? null, name: wanted.name, labelId: wanted.labelId, fields,
+      kind: "add", tempId: item.id, listId: current.id, foodId: wanted.food?.id ?? null, name: wanted.name, labelId: wanted.labelId,
+      ...(wanted.text ? { text: wanted.text, fields: {} } : { fields }), // the server reads the fields of a typed line
     }));
     void flush();
     return item;
@@ -362,31 +403,22 @@ export function useKhShopping() {
    * Puts an article on the list and returns the item for the detail sheet. An item bought before comes back instead of
    * a second one; an open one just opens. Without network the item appears at once and is sent later.
    */
-  async function addItem(
-    wanted: Wanted,
-    details: { quantity?: number | null; unitId?: string | null; note?: string } = {},
-  ) {
+  async function addItem(wanted: Wanted, details: Details) {
     const current = list.value;
     if (!current) return null;
     const tile: Tile = { name: wanted.name, emoji: "", foodId: wanted.food?.id, labelId: wanted.labelId };
-    // the unit may be newer than the page's list of units; Mealie only needs its id
-    const unit = units.value.find(entry => entry.id === details.unitId) ?? null;
-    const unitId = details.unitId ?? null;
     // an article already on the list (or bought before) takes what was typed instead of a second tile
-    // an amount typed without a unit ("2 Milch") keeps the unit the item has ("1 L" becomes "2 L")
-    const typed: ItemChanges = details.quantity ? { quantity: details.quantity, ...(unitId ? { unit, unitId } : {}) } : {};
-    if (details.note) typed.note = details.note;
+    const typed = fieldsOf(details);
     const there = existingFor(tile, current.listItems, typed, units.value);
     if (there) {
       if (Object.keys(there.changes).length) await change(there.item, there.changes);
       return there.item;
     }
-    const position = Math.max(0, ...current.listItems.map(entry => entry.position)) + 1;
-    if (queueing() || !wanted.food) return addHere(current, wanted, typed, position);
-    const { data, error } = await api.shopping.items.createMany([newItem(current.id, wanted.food, typed, position)]);
+    if (queueing() || !wanted.food) return addHere(current, wanted, typed);
+    const { data, error } = await api.shopping.items.createMany([newItem(current.id, wanted.food, typed, nextPosition(current.listItems))]);
     if (noAnswer(error) && keeping()) {
       unanswered.value = true;
-      return addHere(current, wanted, typed, position);
+      return addHere(current, wanted, typed);
     }
     if (error || !data) {
       fail();
@@ -397,8 +429,7 @@ export function useKhShopping() {
     return answer.createdItems[0] ?? answer.updatedItems[0] ?? null;
   }
 
-  const addFood = (food: IngredientFoodOut, details: { quantity?: number | null; unitId?: string | null; note?: string } = {}) =>
-    addItem({ name: food.name, labelId: food.labelId, food }, details);
+  const addFood = (food: IngredientFoodOut, details: Details) => addItem({ name: food.name, labelId: food.labelId, food }, details);
 
   /**
    * Puts a tile on the list (an everyday item becomes a food of the group once) with an amount typed in the search.
@@ -415,25 +446,29 @@ export function useKhShopping() {
     return tile.foodId && !food ? null : addItem({ name: tile.name, labelId: tile.labelId, food }, details);
   }
 
-  /** Reads a typed line on the server ("2 Liter Milch 3,5 %") and puts the article on the list with what it says. */
+  /**
+   * Puts a typed line ("2 Liter Milch 3,5 %") on the list as the server reads it. Without network it shows as this page
+   * can read it: a food and unit it knows are written down as they are, any other line is read by the server later.
+   */
   async function addTyped(text: string) {
-    const { data: line } = await khApi.parseLine(text);
-    if (!line) return fail();
-    const labelId = departments.value.flatMap(department => department.tiles)
-      .find(tile => tile.name.toLowerCase() === line.name.toLowerCase())?.labelId ?? null;
-    const food = line.foodId ? (await api.foods.getOne(line.foodId)).data : await ensureFood(line.name, labelId);
-    if (!food) return null;
-    const unit = !line.unitId && line.unitAbbreviation ? await makeUnit(line.unitAbbreviation) : null;
-    if (line.unitAbbreviation && !line.unitId && !unit) return null;
-    return addFood(food, { quantity: line.quantity, unitId: line.unitId ?? unit?.id, note: line.note });
+    if (!queueing()) {
+      const { food, details, error } = await readTyped(text);
+      if (food) return addFood(food, details);
+      if (!noAnswer(error) || !keeping()) return fail();
+    }
+    const { title, quantity, unit, extra } = splitLine(text, units.value);
+    const food = foods.value.find(entry => foodMatches(entry, title));
+    if (food && (!unit || unit.id)) return addFood(food, { quantity, unitId: unit?.id, note: extra });
+    const name = food?.name ?? title.charAt(0).toUpperCase() + title.slice(1);
+    return list.value && addHere(list.value, { name, labelId: food?.labelId ?? null, food, text }, { quantity: quantity ?? 0, unit, note: extra });
   }
 
   /** Sets the amount of a chip, replacing the old one with its unit; the chosen amount again clears it. */
   async function setQuantity(item: ShoppingListItemOut, chip: string) {
     if (sameAmount(chip, quantityText(item))) return change(item, { quantity: 0, unit: null, unitId: null });
     const { quantity, unitId, createUnit } = applyQuantity(chip, units.value);
-    const unit = createUnit ? await makeUnit(createUnit.abbreviation) : (units.value.find(entry => entry.id === unitId) ?? null);
-    if (createUnit && !unit) return;
+    const unit = createUnit ? (await makeUnit(createUnit.abbreviation)).unit : (units.value.find(entry => entry.id === unitId) ?? null);
+    if (createUnit && !unit) return fail();
     await change(item, { quantity, unit, unitId: unit?.id ?? null });
   }
 
@@ -490,5 +525,5 @@ export function useKhShopping() {
     keep(NAME.lists, lists.value);
     return true;
   }
-  return { rename, lists, list, ready, items, open, recent, recipes, departments, units, offline, start, select, reload, change, check, uncheck, remove, addTile, addTyped, setQuantity, createStore, onHand, setOnHand };
+  return { rename, lists, list, ready, items, itemById, open, recent, recipes, departments, units, offline, start, select, reload, change, check, uncheck, remove, addTile, addTyped, setQuantity, createStore, onHand, setOnHand };
 }

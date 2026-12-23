@@ -1,19 +1,20 @@
-// KH: the shopping page without network (D63): the queue of changes made while offline and how it is replayed, and what
-// the page keeps of the last loaded lists on the device (localStorage, per user) to show it at once.
+// KH: the shopping page without network (D63): the queue every change goes through and how it is sent, and what the
+// page keeps of the last loaded lists on the device (localStorage, per user) to show it at once.
 
 /** The fields of a list item a change sets (the ones the detail sheet and the tiles edit). */
 export type Fields = Record<string, unknown>;
 
 /**
- * A change made while offline; the add carries a TEMP-ID, the id its local stand-in item has until the server knows it,
- * and the food by id, or by NAME and LABEL-ID (department) when the group has no such food yet.
+ * A change on its way to the server; the add carries a TEMP-ID, the id its local stand-in item has until the server
+ * knows it, and the food by id, or by NAME and LABEL-ID (department) when the group has no such food yet, or a typed
+ * line as TEXT, which the server reads when it is sent (FIELDS then only holds what was changed since).
  */
 export type QueuedOp
   = | { kind: "change"; itemId: string; changes: Fields }
-    | { kind: "add"; tempId: string; listId: string; foodId: string | null; name: string; labelId: string | null; fields: Fields }
+    | { kind: "add"; tempId: string; listId: string; foodId: string | null; name: string; labelId: string | null; text?: string; fields: Fields }
     | { kind: "remove"; itemId: string };
 
-/** What sending one queued change came to: sent, the item or list is gone meanwhile, no answer at all, or refused. */
+/** What sending one change came to: sent, the item or list is gone meanwhile, to be sent later, or refused. */
 export type Outcome = "done" | "gone" | "offline" | "failed";
 
 const LOCAL_PREFIX = "local-";
@@ -26,8 +27,19 @@ export const newLocalId = (): string => `${LOCAL_PREFIX}${Date.now().toString(36
 
 export const isLocalId = (id: string): boolean => id.startsWith(LOCAL_PREFIX);
 
-/** Whether a failed request got no answer at all (no network), as opposed to an answer with an error status. */
-export const noAnswer = (error: unknown): boolean => !!error && !(error as { response?: unknown }).response;
+const statusOf = (error: unknown) => (error as { response?: { status?: number } } | null)?.response?.status;
+
+/**
+ * Whether a failed request got no answer from Kochheft itself: there is no network, or a gateway answered that the
+ * server is down (502 to 504, and Cloudflare's 520 to 530), as opposed to an answer with an error status.
+ */
+export const noAnswer = (error: unknown): boolean => !!error && (statusOf(error) ?? Infinity) > 500;
+
+/** What a failed request means for a change: it is sent later (no answer, or the session has ended and the person signs in first), its item is gone, or it was refused. */
+export function failure(error: unknown): Outcome {
+  if (noAnswer(error) || statusOf(error) === 401) return "offline";
+  return statusOf(error) === 404 ? "gone" : "failed";
+}
 
 /**
  * QUEUE with OP added. A change of an item that is still to be added goes into that add, and a second change of the
