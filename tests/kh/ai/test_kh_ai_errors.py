@@ -9,12 +9,14 @@ import httpx
 import openai
 import pytest
 
-from mealie.kh.ai.errors import Failure, classify, pause_until, retry_seconds
+from mealie.kh.ai.errors import Failure, classify, is_input_error, pause_until, retry_seconds
 from mealie.kh.features.settings import KhSettings
 
 S = KhSettings()
 NOW = datetime(2026, 11, 4, 8, 0, tzinfo=UTC)
 REQUEST = httpx.Request("POST", "https://ai.example/v1/chat/completions")
+# Gemini's answer to an unknown key: 400 instead of 401
+GEMINI_BAD_KEY = [{"error": {"code": 400, "message": "Please pass a valid API key.", "status": "INVALID_ARGUMENT"}}]
 
 
 def status_error(cls: type[openai.APIStatusError], code: int, headers: dict | None = None, body=None):
@@ -93,6 +95,13 @@ def test_bodies_never_crash():
 )
 def test_kinds(error: Exception, kind: str):
     assert classify(error, S).kind == kind
+
+
+def test_geminis_400_for_an_unknown_key_is_a_key_error():
+    error = status_error(openai.BadRequestError, 400, body=GEMINI_BAD_KEY)
+    assert classify(error, S).kind == "key"
+    assert not is_input_error(error)  # the next provider has its own key
+    assert is_input_error(status_error(openai.BadRequestError, 400, body={"message": "unknown field"}))
 
 
 def test_pauses():

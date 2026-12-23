@@ -65,6 +65,16 @@ def test_a_recording_becomes_a_text_draft_with_its_file_name_as_note(
     assert not (draft_dir(draft["id"]) / whisper.MEDIA_FILE).exists()  # the recording is gone once transcribed
 
 
+def test_a_recording_is_transcribed_in_the_language_of_the_person_who_made_it(
+    api_client: TestClient, unique_user: TestUser, fake_ai, fake_whisper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+    seen = fake_whisper()
+    monkeypatch.setattr(recognize, "person_locale", lambda *args: "en-US")
+    post_draft(api_client, unique_user, files=[AUDIO])
+    assert b'name="language"\r\n\r\nen' in seen[0].content
+
+
 def test_a_recording_with_an_unknown_model_is_downloaded_once_and_asked_again(
     api_client: TestClient, unique_user: TestUser, fake_ai, fake_whisper
 ):

@@ -161,11 +161,12 @@ function open(kind: KhEditTarget["kind"], index = 0) {
   active.value = kind === "name" ? { kind } : { kind, index };
 }
 
-/** Hands the new text of a line to the page; the field closes once it worked, an empty text changes nothing. */
+/** Hands the new text of a line to the page; the field closes once it worked, an empty text changes nothing. Another
+ * line opened meanwhile stays open. */
 async function save(target: KhEditTarget, text: string): Promise<boolean> {
   const body = editBody(target, text);
   const ok = !body || (await props.edit?.(body)) === true;
-  if (ok) active.value = null;
+  if (ok && isActive(target.kind, target.kind === "name" ? undefined : target.index)) active.value = null;
   return ok;
 }
 

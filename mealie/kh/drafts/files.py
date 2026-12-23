@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 import sqlalchemy as sa
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 from pydantic import UUID4
 
@@ -49,14 +49,16 @@ def prepare_original(data: bytes, max_mb: int) -> Image.Image:
         raise ValueError("too_large")
     try:
         with Image.open(io.BytesIO(data), formats=IMAGE_FORMATS) as image:
-            if image.width * image.height > MAX_PIXELS:
-                raise ValueError("too_large")
-            # shrink while decoding (a JPEG then never exists at full size), then turn: a 48 MP photo needed
-            # several hundred MB the other way round and could stop a small server
-            image.thumbnail((MAX_SIDE, MAX_SIDE))
-            upright = ImageOps.exif_transpose(image)  # phone photos store "rotated" only as EXIF
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
+            fits = image.width * image.height <= MAX_PIXELS
+            if fits:
+                # shrink while decoding (a JPEG then never exists at full size), then turn: a 48 MP photo needed
+                # several hundred MB the other way round and could stop a small server
+                image.thumbnail((MAX_SIDE, MAX_SIDE))
+                upright = ImageOps.exif_transpose(image)  # phone photos store "rotated" only as EXIF
+    except Exception as error:  # a damaged file: each format's reader raises errors of its own (HEIC a ValueError)
         raise ValueError("not_an_image") from error
+    if not fits:
+        raise ValueError("too_large")
     return upright if upright.mode in ("RGB", "RGBA") else upright.convert("RGB")
 
 

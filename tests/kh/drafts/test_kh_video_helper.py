@@ -9,6 +9,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from mealie.core.exceptions import RateLimitError
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.amounts.parse import has_amount
 from mealie.kh.drafts import recognize, video_helper, whisper, youtube
@@ -144,6 +145,7 @@ def test_text_that_comes_with_the_link_still_wins_and_the_helper_is_not_asked(
     response = post_draft(api_client, unique_user, data={"url": REEL, "text": "Mein Text: 200 g Mehl."})
     draft = get_draft(api_client, unique_user, response.json()["id"]).json()
     assert draft["status"] == "ready"
+    assert draft["recipe"]["orgURL"] == REEL  # the recipe still says where it came from
     assert seen == []
 
 
@@ -442,6 +444,60 @@ def test_a_pin_without_a_recipe_page_gets_no_note(api_client: TestClient, unique
     fake_ai("recipe.json")
     helper(pin_handler(None))
     assert all(note["text"] != PIN for note in post_pin(api_client, unique_user)["recipe"]["notes"])
+
+
+def read_again(api_client: TestClient, user: TestUser, draft: dict) -> dict:
+    """Taps "Try again" on a draft and returns it when it is done."""
+    assert api_client.post(f"{DRAFTS}/{draft['id']}/retry", headers=user.token).status_code == 200
+    return get_draft(api_client, user, draft["id"]).json()
+
+
+def test_a_video_draft_that_waited_for_the_ai_keeps_its_link_as_the_source(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, with_whisper
+):
+    fake_ai(RateLimitError())
+    helper(caption_handler(NO_RECIPE_CAPTION))
+    waiting = post_reel(api_client, unique_user)
+    assert waiting["status"] == "waiting"
+    fake_ai("recipe.json")
+    draft = read_again(api_client, unique_user, waiting)
+    assert (draft["status"], draft["recipe"]["orgURL"]) == ("ready", REEL)
+
+
+def test_a_pin_that_waited_for_the_ai_still_leads_to_its_page_and_names_the_pin(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
+        return None
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    fake_ai(RateLimitError())
+    helper(pin_handler(PIN_PAGE))
+    waiting = post_pin(api_client, unique_user)
+    assert (waiting["status"], waiting["sourceUrl"]) == ("waiting", PIN)  # the page is the source once it is read
+    fake_ai("recipe.json")
+    draft = read_again(api_client, unique_user, waiting)
+    assert (draft["status"], draft["sourceUrl"], draft["recipe"]["orgURL"]) == ("ready", PIN_PAGE, PIN_PAGE)
+    assert (draft["recipe"]["notes"][-1]["title"], draft["recipe"]["notes"][-1]["text"]) == (
+        "Gefunden auf Pinterest",
+        PIN,
+    )
+
+
+def test_the_page_a_pin_led_to_is_known_when_the_same_page_comes_again(
+    api_client: TestClient, unique_user: TestUser, fake_ai, helper, monkeypatch: pytest.MonkeyPatch
+):
+    fake_ai("recipe.json")
+
+    async def page_recipe(url: str, *args) -> tuple[RecipeDraft, bool] | None:
+        return None
+
+    monkeypatch.setattr(recognize, "read_page_recipe", page_recipe)
+    helper(pin_handler(PIN_PAGE))
+    pin = post_pin(api_client, unique_user)
+    page = post_draft(api_client, unique_user, data={"url": PIN_PAGE}).json()
+    hints = get_draft(api_client, unique_user, page["id"]).json()["warnings"]
+    assert "duplicate_link" in [hint["kind"] for hint in hints if hint["draftId"] == pin["id"]]
 
 
 # --- the recipe link in the description (D112) ---

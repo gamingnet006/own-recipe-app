@@ -77,15 +77,14 @@ def recipe_link(text: str) -> str | None:
 TRACKING_PARAMS = re.compile(
     r"utm_.*|fbclid|gclid|igsh|igshid|si|share_id|is_from_webapp|sender_device|web_id|_r|_t|mc_cid|mc_eid"
 )
-# On helper hosts the query is dropped but for the parameter that names the post (YouTube watch links; Facebook
-# watch links, which would otherwise lose their video)
-POST_PARAMS = ("v",)
-POST_PARAM_HOSTS = ("youtube.com", "facebook.com")
+# On helper hosts the query is dropped but for the parameters that name the post: YouTube's watch links and Facebook's
+# watch, story, permalink and photo links would otherwise lose it
+POST_PARAMS = {"youtube.com": ("v",), "facebook.com": ("v", "story_fbid", "fbid", "id")}
 
 
 def clean_link(url: str) -> str:
     """URL without what only tracks the share, so the recipe's source stays short and the same post is the same
-    link. Video and Pinterest links keep only the parameter that names the post; other links lose just the known
+    link. Video and Pinterest links keep only the parameters that name the post; other links lose just the known
     tracking parameters. A link pasted with words around it is cut to the link; anything else is returned as is."""
     found = re.search(r"https?://\S+", url)
     if not found:
@@ -97,7 +96,7 @@ def clean_link(url: str) -> str:
         return link
     pairs = [pair for pair in parts.query.split("&") if pair]
     if is_helper_link(link):
-        keep = POST_PARAMS if _host_in(link, POST_PARAM_HOSTS) else ()
+        keep = next((names for host, names in POST_PARAMS.items() if _host_in(link, (host,))), ())
         return urlunsplit(parts._replace(query="&".join(p for p in pairs if p.split("=")[0] in keep), fragment=""))
     return urlunsplit(
         parts._replace(query="&".join(p for p in pairs if not TRACKING_PARAMS.fullmatch(p.split("=")[0])))

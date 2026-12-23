@@ -153,6 +153,7 @@ def test_the_dishes_of_one_link_are_no_link_duplicates(api_client: TestClient, u
     post_draft(api_client, unique_user, data={"url": REEL, "text": TWO_DISHES})
     drafts = [d for d in ready(api_client, unique_user) if d["id"] not in before]
     assert len(drafts) == 2 and all(d["sourceUrl"] == REEL for d in drafts)
+    assert [d["recipe"]["orgURL"] for d in drafts] == [REEL, REEL]  # each dish names where it came from
     assert [hint(d) for d in drafts] == [["2"], ["2"]]
     assert not [w for d in drafts for w in d["warnings"] if w["kind"] == "duplicate_link"]
     first, second = drafts

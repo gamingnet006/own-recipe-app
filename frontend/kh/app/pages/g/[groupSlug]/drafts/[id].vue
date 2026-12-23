@@ -269,6 +269,7 @@ function showError(error: unknown) {
 // edits go one after the other, so the answers come back in order and the newest one is what stays on the page
 let pending: Promise<unknown> = Promise.resolve();
 const editing = ref(0);
+let failedEdits = 0;
 
 /** Sends one change made in the preview, after the ones before it; true when it worked. */
 function edit(body: KhDraftEdit): Promise<boolean> {
@@ -283,6 +284,7 @@ function edit(body: KhDraftEdit): Promise<boolean> {
 async function send(body: KhDraftEdit): Promise<boolean> {
   const { data, error } = await api.edit(id, body);
   if (!data) {
+    failedEdits++;
     showError(error);
     return false;
   }
@@ -302,7 +304,12 @@ async function send(body: KhDraftEdit): Promise<boolean> {
  * anyway. If someone else was quicker, their recipe opens. */
 async function approve(edit: boolean, force = false, focus = "") {
   busy.value = true;
-  await pending; // an edit still on its way is part of what is saved
+  const failedBefore = failedEdits;
+  await pending; // an edit still on its way is part of what is saved; if it fails, its message shows and nothing is saved
+  if (failedEdits > failedBefore) {
+    busy.value = false;
+    return;
+  }
   const { data, error } = await api.approve(id, force, changes.value ?? undefined);
   busy.value = false;
   if (data) {
@@ -325,6 +332,7 @@ async function approve(edit: boolean, force = false, focus = "") {
 async function retry(withAi = false) {
   const { error } = await api.retry(id, withAi);
   if (error) showError(error);
+  else changes.value = null; // they belong to the first reading; the new one brings its own
   await reload();
 }
 

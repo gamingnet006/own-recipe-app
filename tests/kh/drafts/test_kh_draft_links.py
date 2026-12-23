@@ -22,6 +22,10 @@ from tests.utils.fixture_schemas import TestUser
         ("https://www.facebook.com/reel/1?mibextid=a&fbclid=b", "https://www.facebook.com/reel/1"),
         ("https://www.facebook.com/watch/?v=123&fbclid=b", "https://www.facebook.com/watch/?v=123"),
         ("https://fb.watch/abc/?mibextid=a", "https://fb.watch/abc/"),
+        ("https://m.facebook.com/story.php?story_fbid=pfbid0a&id=100&mibextid=a", "https://m.facebook.com/story.php?story_fbid=pfbid0a&id=100"),
+        ("https://www.facebook.com/permalink.php?story_fbid=1&id=2&rdid=x", "https://www.facebook.com/permalink.php?story_fbid=1&id=2"),
+        ("https://www.facebook.com/photo/?fbid=5&set=a.1", "https://www.facebook.com/photo/?fbid=5"),
+        ("https://www.youtube.com/watch?v=abc&id=9", "https://www.youtube.com/watch?v=abc"),  # each site its own names
         ("https://de.pinterest.com/pin/1/?utm_campaign=x&sender=2", "https://de.pinterest.com/pin/1/"),
         ("https://pin.it/abc?share_id=1", "https://pin.it/abc"),
         # other sites lose only known tracking parameters

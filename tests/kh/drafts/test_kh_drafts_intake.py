@@ -114,6 +114,8 @@ def test_heic_is_accepted(api_client: TestClient, unique_user: TestUser, fake_ai
     ("form", "files", "code"),
     [
         ({}, [("images", ("x.jpg", b"not an image", "image/jpeg"))], "not_an_image"),  # content, not name
+        ({}, [("images", ("x.heic", heic(400, 300)[:-20], "image/heic"))], "not_an_image"),  # cut off on the way
+        ({}, [("images", ("x.png", png(400, 300)[:200], "image/png"))], "not_an_image"),
         ({}, [("images", (f"p{n}.png", png(10, 10), "image/png")) for n in range(6)], "too_many_images"),
         ({}, [], "no_source"),
         ({"url": "https://example.org", "text": "x"}, [], "several_sources"),

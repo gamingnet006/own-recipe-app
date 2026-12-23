@@ -125,7 +125,7 @@ which is recognized in the background and then waits in the list above for a rev
           <audio :src="recordingUrl" controls class="mt-2" />
         </div>
         <div class="d-flex flex-wrap ga-2">
-          <KhAudioRecorder v-if="pastable.recording" :again="recording !== null" @recorded="file => (recording = file)" />
+          <KhAudioRecorder v-if="pastable.recording" :again="recording !== null" :save="(sound: File) => (recording = sound)" />
           <v-btn variant="tonal" :prepend-icon="$globals.icons.createAlt" @click="mediaPicker?.click()">
             {{ $t("kh.drafts.choose-media") }}
           </v-btn>

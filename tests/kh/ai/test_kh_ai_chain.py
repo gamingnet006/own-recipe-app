@@ -29,9 +29,9 @@ REQUEST = httpx.Request("POST", "https://ai.example/v1/chat/completions")
 CONTENT = [{"type": "text", "text": "Wie heißt das Rezept?"}]
 
 
-def status_error(cls: type[openai.APIStatusError], code: int, headers: dict | None = None):
+def status_error(cls: type[openai.APIStatusError], code: int, headers: dict | None = None, body=None):
     """An error of the openai package as a provider's answer with this status raises it."""
-    return cls("provider error", response=httpx.Response(code, headers=headers, request=REQUEST), body=None)
+    return cls("provider error", response=httpx.Response(code, headers=headers, request=REQUEST), body=body)
 
 
 async def ask(user: TestUser, *, images: bool = False) -> OpenAIText | None:
@@ -84,6 +84,16 @@ async def test_key_error_waits_for_a_test(unique_user: TestUser, providers, fake
     assert (a.status, a.paused_until) == ("key", None)
     await ask(unique_user)
     assert fake_ai_calls.calls == ["A", "B", "B"]
+
+
+@pytest.mark.asyncio
+async def test_a_wrong_gemini_key_does_not_stop_the_list(unique_user: TestUser, providers, fake_ai_calls: FakeAI):
+    body = [{"error": {"code": 400, "message": "Please pass a valid API key.", "status": "INVALID_ARGUMENT"}}]
+    fake_ai_calls.behavior["A"] = status_error(openai.BadRequestError, 400, body=body)
+    assert await ask(unique_user) == ANSWER
+    assert fake_ai_calls.calls == ["A", "B"]
+    assert state(unique_user, providers["A"]).status == "key"
+    assert notices(unique_user) == [("ai_key", "A", "B")]
 
 
 @pytest.mark.asyncio

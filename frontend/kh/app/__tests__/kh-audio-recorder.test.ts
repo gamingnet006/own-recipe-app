@@ -1,6 +1,6 @@
 // KH: recording in the intake: the button runs the clock and stops, the limit stops by itself, the microphone is
 // freed and a refused microphone is explained. Microphone and recorder are fakes.
-import { flushPromises, mount } from "@vue/test-utils";
+import { mount } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createVuetify } from "vuetify";
@@ -15,21 +15,25 @@ vi.mock("~/composables/use-toast", () => ({ alert: toast }));
 const track = { stop: vi.fn() };
 const getUserMedia = vi.fn();
 
-/** A recorder that hands over one piece when it stops, like the browser's. */
+/** A recorder that hands over one piece a moment after it stops, like the browser's. */
 class FakeRecorder {
   mimeType = "audio/webm;codecs=opus";
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
   start() {}
   stop() {
-    this.ondataavailable?.({ data: new Blob(["sound"]) });
-    this.onstop?.();
+    setTimeout(() => {
+      this.ondataavailable?.({ data: new Blob(["sound"]) });
+      this.onstop?.();
+    }, 1);
   }
 }
 
+const save = vi.fn();
+
 function setup() {
   return mount(KhAudioRecorder, {
-    props: { again: false },
+    props: { again: false, save },
     global: {
       plugins: [createVuetify({ components }), createI18n({ legacy: false, locale: "de", messages: { de } })],
       mocks: { $globals: { icons: { microphone: "mic", stop: "stop" } } },
@@ -39,7 +43,7 @@ function setup() {
 
 async function press(wrapper: ReturnType<typeof setup>) {
   await wrapper.find("button").trigger("click");
-  await flushPromises();
+  await vi.advanceTimersByTimeAsync(1);
 }
 
 describe("KhAudioRecorder", () => {
@@ -50,6 +54,7 @@ describe("KhAudioRecorder", () => {
     Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia }, configurable: true });
     getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [track] });
     track.stop.mockReset();
+    save.mockReset();
     toast.error.mockReset();
   });
   afterEach(() => {
@@ -63,8 +68,7 @@ describe("KhAudioRecorder", () => {
     await vi.advanceTimersByTimeAsync(2000);
     expect(wrapper.text()).toContain("Stopp (0:02)");
     await press(wrapper);
-    const [[file]] = wrapper.emitted("recorded") as [[File]];
-    expect(file.name).toBe("recording.webm");
+    expect((save.mock.calls[0]![0] as File).name).toBe("recording.webm");
     expect(track.stop).toHaveBeenCalled(); // the microphone is free again
     expect(wrapper.text()).toContain("Aufnehmen");
   });
@@ -72,8 +76,38 @@ describe("KhAudioRecorder", () => {
   test("stops by itself at the limit", async () => {
     const wrapper = setup();
     await press(wrapper);
-    await vi.advanceTimersByTimeAsync(MAX_RECORDING_SECONDS * 1000);
-    expect(wrapper.emitted("recorded")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(MAX_RECORDING_SECONDS * 1000 + 1);
+    expect(save).toHaveBeenCalledOnce();
+  });
+
+  test("keeps what was recorded when the form moves on to another source", async () => {
+    const wrapper = setup();
+    await press(wrapper);
+    await vi.advanceTimersByTimeAsync(2000);
+    wrapper.unmount();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(save).toHaveBeenCalledOnce();
+    expect(track.stop).toHaveBeenCalled();
+  });
+
+  test("two quick taps open the microphone once", async () => {
+    const wrapper = setup();
+    const button = wrapper.find("button");
+    await Promise.all([button.trigger("click"), button.trigger("click")]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(getUserMedia).toHaveBeenCalledOnce();
+  });
+
+  test("frees the microphone when the permission comes after the form moved on", async () => {
+    let allow = (_: object) => {};
+    getUserMedia.mockReturnValue(new Promise((resolve) => { allow = resolve; }));
+    const wrapper = setup();
+    await press(wrapper);
+    wrapper.unmount();
+    allow({ getTracks: () => [track] });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(track.stop).toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   test("says so when the microphone is refused", async () => {
@@ -81,6 +115,6 @@ describe("KhAudioRecorder", () => {
     const wrapper = setup();
     await press(wrapper);
     expect(toast.error).toHaveBeenCalledWith(de.kh.drafts["record-denied"]);
-    expect(wrapper.emitted("recorded")).toBeUndefined();
+    expect(save).not.toHaveBeenCalled();
   });
 });

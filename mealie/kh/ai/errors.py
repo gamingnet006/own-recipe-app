@@ -17,6 +17,8 @@ FailureKind = Literal["short", "quota", "key", "model", "unreachable", "skip"]
 RETRY_DELAY = re.compile(r'"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"')
 # Gemini's daily quota: its QuotaFailure names a per-day quota, while its retryDelay may still be seconds
 PER_DAY_QUOTA = re.compile(r'"quotaId"\s*:\s*"[^"]*PerDay')
+# Gemini answers an unknown or expired key with 400 instead of 401; only its text says so
+BAD_KEY = re.compile(r"api[ _]key", re.IGNORECASE)
 MAX_WAIT_SECONDS = 86_400  # a provider asking for a longer wait is waited on for a day at most
 
 
@@ -67,6 +69,13 @@ def retry_seconds(error: BaseException) -> float | None:
     return tame(float(match.group(1))) if match else None
 
 
+def names_a_bad_key(error: BaseException) -> bool:
+    """Whether a 400 is about the provider's key, not about the request."""
+    import openai
+
+    return isinstance(error, openai.BadRequestError) and bool(BAD_KEY.search(body_text(error)))
+
+
 def classify(error: BaseException, settings: KhSettings) -> Failure:
     """Sorts a provider's error. A 429 with a wait up to ai_short_pause_seconds is only a short pause (a per-minute
     limit), any other 429, and Gemini's per-day quota whatever wait it names, a used-up quota, like a 402 (no credit
@@ -81,7 +90,7 @@ def classify(error: BaseException, settings: KhSettings) -> Failure:
         return Failure("short" if short else "quota", wait)
     if isinstance(error, openai.APIStatusError) and error.status_code == 402:
         return Failure("quota")
-    if isinstance(error, openai.AuthenticationError | openai.PermissionDeniedError):
+    if isinstance(error, openai.AuthenticationError | openai.PermissionDeniedError) or names_a_bad_key(error):
         return Failure("key")
     if isinstance(error, openai.NotFoundError):
         return Failure("model")
@@ -92,9 +101,12 @@ def classify(error: BaseException, settings: KhSettings) -> Failure:
 
 def is_input_error(error: BaseException) -> bool:
     """Whether the request itself is the problem (the answer was cut off at the length limit, or the provider
-    refused the request as malformed): no other provider would do better with it. Broken JSON and outages are not."""
+    refused the request as malformed): no other provider would do better with it. Broken JSON, outages and a wrong key
+    are not."""
     import openai
 
+    if names_a_bad_key(error):
+        return False
     return isinstance(error, openai.LengthFinishReasonError | openai.BadRequestError)
 
 
