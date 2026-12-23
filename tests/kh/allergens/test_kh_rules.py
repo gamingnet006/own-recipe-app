@@ -216,7 +216,7 @@ COMMON = {
     "Brioche, Ciabatta, Focaccia, Pita, Naan, Müsli, Granola, Tortenboden, Rührkuchen, Tortelloni, Knödel, Strudel, "
     "Hefezopf, Muffins, Donuts, Bagel, Croûtons, Grissini, Cornflakes, Frühlingsrollen, Baklava, Oreo-Kekse, "
     "Teriyakisauce, Hoisinsauce, Gluten, Toastscheiben, flour tortillas, pancakes, waffles, vermicelli, ladyfingers, "
-    "pie crust, graham crumbs, matzo, Fettuccine, Pappardelle, Kritharaki",
+    "pie crust, graham crumbs, matzo, Fettuccine, Pappardelle, Kritharaki, Maggi, Maggiwürze, Maggi-Würze",
     "eggs": "Eidotter, Dotter, Eischnee, Vollei, Baiser, Löffelbiskuits, Biskuitboden, Remoulade, Hollandaise, "
     "Sauce Béarnaise, Freilandei, Frischeinudeln, Omelett, Spätzle, Maultaschen, Eigelbe, Bio-Eier, Eipulver, "
     "Pfannkuchen, Crêpes, Waffeln, Brioche, Macarons, Amarettini, Schaumküsse, Sauce tartare, Caesar-Dressing, "
@@ -278,7 +278,7 @@ def test_common_words_are_found(allergen: str, word: str):
             "gluten",
             "Reiswaffeln, Maistortillas, corn tortillas, Tortilla-Chips, rice vermicelli, Lebkuchengewürz, Pitahaya",
         ),
-        ("gluten", "Spaghettikürbis, Muffinförmchen, Pastasauce"),
+        ("gluten", "Spaghettikürbis, Muffinförmchen, Pastasauce, Maggikraut, Maggi-Kraut"),
         ("fish", "Aalto, Welsh onion, Butter"),
     ],
 )
