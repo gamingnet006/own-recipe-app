@@ -53,6 +53,8 @@ export interface KhBookSettings {
   /** Null: one chapter per first category. */
   chapters: KhBookChapter[] | null;
   font: KhBookFont;
+  /** D115: a QR code beside each recipe that opens it as it is now. */
+  qr: boolean;
 }
 
 /** The names of a book's own pictures (D99). */
@@ -101,6 +103,11 @@ export class KhBooksApi extends BaseAPI {
     return await this.requests.post<Blob, { html: string }>(`${base}/print/pdf`, { html }, { responseType: "blob" });
   }
 
+  /** The link in the QR code of each of the recipes SLUGS (D115); a recipe keeps its link for every print. */
+  async printLinks(slugs: string[]) {
+    return await this.requests.post<Record<string, string>, { slugs: string[] }>(`${base}/print/links`, { slugs });
+  }
+
   /** Stores an own picture of the book (D99). */
   async putImage(cookbookId: string, name: KhBookImageName, file: File) {
     const form = new FormData();
@@ -131,4 +138,9 @@ export class KhBooksApi extends BaseAPI {
 /** Where an own picture of the book is shown from; VERSION changes after an upload, so the browser loads it anew. */
 export function bookImageUrl(cookbookId: string, name: KhBookImageName, version = 0): string {
   return `${base}/cookbooks/${cookbookId}/print/images/${name}?v=${version}`;
+}
+
+/** What the QR code with the link TOKEN holds: the page of the Kochheft at ADDRESS that opens the recipe (D115). */
+export function printCodeUrl(address: string, token: string): string {
+  return `${address}${base}/print/r/${token}`;
 }

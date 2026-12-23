@@ -204,6 +204,21 @@
   flex-wrap: wrap;
   gap: 0 calc(var(--mm) * 4);
 }
+/* The recipe's QR code (D115) beside its name: a real 22 mm on every page size, so any phone reads it */
+.kh-qr {
+  float: right;
+  width: calc(var(--mm) * 22);
+  margin: 0 0 calc(var(--mm) * 2) calc(var(--mm) * 4);
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1.2;
+  text-align: center;
+}
+.kh-qr svg {
+  display: block;
+  width: 100%;
+  height: calc(var(--mm) * 22);
+}
+
 .kh-photo {
   max-width: 100%;
   max-height: calc(var(--mm) * 80);
@@ -212,6 +227,7 @@
 }
 
 .kh-columns {
+  clear: right; /* below the QR code */
   display: grid;
   grid-template-columns: 1fr 2fr; /* ingredients a third, steps two thirds */
   gap: calc(var(--mm) * 6);

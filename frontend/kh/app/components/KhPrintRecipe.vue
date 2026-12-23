@@ -1,7 +1,13 @@
-<!-- KH: one recipe on a page of the book (D43, D99): number, name, servings and times, description, the photo above it
-when its layout says so, ingredients and steps scaled to the book's servings, notes. -->
+<!-- KH: one recipe on a page of the book (D43, D99): its QR code (D115), number, name, servings and times, description,
+the photo above it when its layout says so, ingredients and steps scaled to the book's servings, notes. -->
 <template>
   <article class="kh-recipe">
+    <div v-if="qr" class="kh-qr">
+      <svg :viewBox="`0 0 ${qr.size} ${qr.size}`" role="img" :aria-label="$t('kh.book.qr-label', { name: entry.recipe.name })">
+        <path :d="qr.path" />
+      </svg>
+      {{ $t("kh.book.qr-caption") }}
+    </div>
     <h2>
       <span v-if="numbered" class="kh-nr">{{ $t("kh.book.number", { n: entry.number }) }}</span>
       {{ entry.recipe.name }}
@@ -56,6 +62,7 @@ import { scaleTitle } from "../lib/amounts";
 import type { KhBookSettings } from "../lib/api/books";
 import type { BookEntry } from "../lib/book";
 import type { Oven } from "../lib/oven";
+import { qrCode } from "../lib/qr";
 import { khStepDisplay } from "../lib/step-text";
 import { useStaticRoutes } from "~/composables/api";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
@@ -69,10 +76,14 @@ const props = defineProps<{
   numbered: boolean;
   /** The oven of the printing device for the temperature brackets; null leaves them out. */
   oven: Oven | null;
+  /** The address in the recipe's QR code (D115); none: no code. */
+  code?: string;
 }>();
 
 const { recipeImage } = useStaticRoutes();
 const { parseIngredientText } = useIngredientTextParser();
+
+const qr = computed(() => (props.code ? qrCode(props.code) : null));
 
 // Mealie's scale for the entry's servings: the recipe page scales its ingredients the same way
 const scale = computed(() => (props.entry.recipe.recipeServings ? props.entry.servings / props.entry.recipe.recipeServings : 1));

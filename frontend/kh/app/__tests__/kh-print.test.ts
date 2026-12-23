@@ -27,11 +27,11 @@ const entries = [entry(1, "Apfelkuchen"), entry(2, "Brot")];
 
 const book = (over: Partial<KhBookSettings> = {}): KhBookSettings => ({ ...defaultBookSettings("Kuchen", "Muster", 2026), order: "alpha", ...over });
 
-function render(settings = book(), list = entries, oven: "fan" | null = null, preview = false) {
+function render(settings = book(), list = entries, oven: "fan" | null = null, preview = false, codes = {}) {
   const chapters = [{ id: "", name: "", image: false, entries: list }];
   const props = {
     settings, spreads: bookSpreads(settings, chapters), chapters, cookbookId: null, imageVersion: 0, coverRecipe: null,
-    numbered: list.length > 1, oven, preview,
+    numbered: list.length > 1, oven, preview, codes,
   };
   return mount(KhPrintBook, { props, global: { stubs: { SafeMarkdown: markdown } } });
 }
@@ -41,7 +41,7 @@ describe("KhPrintBook", () => {
     const opened: number[] = [];
     const settings = book();
     const chapters = [{ id: "", name: "", image: false, entries }];
-    const props = { settings, spreads: bookSpreads(settings, chapters), chapters, cookbookId: null, imageVersion: 0, coverRecipe: null, numbered: true, oven: null };
+    const props = { settings, spreads: bookSpreads(settings, chapters), chapters, cookbookId: null, imageVersion: 0, coverRecipe: null, numbered: true, oven: null, codes: {} };
     const zoomable = mount(KhPrintBook, { props: { ...props, preview: true, onOpen: (n: number) => opened.push(n) }, global: { stubs: { SafeMarkdown: markdown } } });
     await zoomable.findAll(".kh-spread")[1]!.trigger("click");
     expect(opened).toEqual([1]);
@@ -86,6 +86,14 @@ describe("KhPrintBook", () => {
     expect(text).toContain("Butter (200) schmelzen");
     expect(text).toContain("(Umluft 160 °C)");
     expect(render(undefined, list, null).find(".kh-recipe").text()).not.toContain("Umluft");
+  });
+
+  test("a recipe with a code shows it, drawn in the page itself, as the server's PDF loads nothing (D115)", () => {
+    const [cake, bread] = render(undefined, entries, null, false, { r1: "https://kochheft.example/api/kh/print/r/1" }).findAll(".kh-recipe");
+    expect(cake!.find(".kh-qr svg path").attributes("d")).toMatch(/^M\d+ \d+h/);
+    expect(cake!.find(".kh-qr svg").attributes("aria-label")).toBe("QR-Code zu Apfelkuchen");
+    expect(cake!.find(".kh-qr").text()).toBe("Neuester Stand");
+    expect(bread!.find(".kh-qr").exists()).toBe(false);
   });
 
   test("description and notes follow their switches; the preview marks the sheets", () => {

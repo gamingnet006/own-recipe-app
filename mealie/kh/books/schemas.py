@@ -14,6 +14,7 @@ BookText = Annotated[str, StringConstraints(max_length=BOOK_TEXT_MAX)]
 PAGE_MM_MIN, PAGE_MM_MAX = 80, 420  # an own page size: from a postcard to A3
 CHAPTERS_MAX = 50
 PDF_HTML_MAX = 5_000_000  # the pages of a book sent for its PDF; a book of a few hundred recipes stays well below
+PRINT_LINKS_MAX = 2000  # recipes whose codes one request asks for, more than a book of PDF_HTML_MAX holds
 Layout = Literal["spread", "top", "text"]  # photo left and recipe right, photo above the recipe, text only
 Font = Literal["roboto", "lora", "nunito", "kalam"]  # the book's type (D105): shipped in mealie/kh/books/fonts
 
@@ -60,6 +61,7 @@ class BookSettings(MealieModel):
     back_image: bool = False
     chapters: list[BookChapter] | None = Field(None, max_length=CHAPTERS_MAX)  # None: one chapter per first category
     font: Font = "roboto"  # as books printed before D105
+    qr: bool = False  # D115: a code beside each recipe that opens it as it is now
 
     @field_validator("chapters")
     @classmethod
@@ -80,3 +82,9 @@ class BookPdf(MealieModel):
     """What the editor sends for the PDF (D100): the whole HTML document of the book's pages with its print CSS."""
 
     html: str = Field(max_length=PDF_HTML_MAX)
+
+
+class PrintLinks(MealieModel):
+    """The recipes whose QR codes the editor is about to print (D115)."""
+
+    slugs: list[str] = Field(max_length=PRINT_LINKS_MAX)

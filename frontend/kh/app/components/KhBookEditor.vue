@@ -22,7 +22,7 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         size="large"
         class="mb-1"
         :loading="pdfBusy"
-        :disabled="state.empty || !state.entries.length"
+        :disabled="!canPrint"
         @click="downloadPdf"
       >
         {{ $t("kh.book.pdf") }}
@@ -37,7 +37,7 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         color="primary"
         class="mb-2"
       />
-      <v-btn variant="text" block class="mb-1" :disabled="state.empty || !state.entries.length" @click="print">
+      <v-btn variant="text" block class="mb-1" :disabled="!canPrint" @click="print">
         {{ $t("kh.book.print-direct") }}
       </v-btn>
       <p class="text-caption text-medium-emphasis mb-4" aria-live="polite">
@@ -187,6 +187,19 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         <v-switch v-model="settings.description" color="primary" :label="$t('recipe.description')" hide-details />
         <v-switch v-model="settings.notes" color="primary" :label="$t('recipe.notes')" hide-details />
         <v-switch v-if="khOn.oven" v-model="settings.oven" color="primary" :label="$t('kh.book.oven')" hide-details />
+        <v-switch v-model="settings.qr" color="primary" :label="$t('kh.book.qr')" hide-details />
+        <p v-if="settings.qr" class="text-caption text-medium-emphasis">
+          {{ $t(khOn.shareLinks ? "kh.book.qr-hint-pdf" : "kh.book.qr-hint-login") }}
+          {{ $t("kh.book.qr-hint-address", { address }) }}
+        </p>
+        <v-alert v-if="settings.qr && codesFailed" type="error" variant="tonal" class="mt-2">
+          {{ $t("kh.book.qr-failed") }}
+          <template #append>
+            <v-btn variant="text" @click="loadCodes">
+              {{ $t("kh.book.retry") }}
+            </v-btn>
+          </template>
+        </v-alert>
       </section>
 
       <section class="kh-section">
@@ -262,12 +275,13 @@ import KhBookRecipeRow from "./KhBookRecipeRow.vue";
 import KhPrintBook from "./KhPrintBook.vue";
 import { useBookSaving } from "../composables/use-kh-book";
 import type { KhBookFont, KhBookSettings, KhRecipeFlags } from "../lib/api/books";
-import { KhBooksApi } from "../lib/api/books";
+import { KhBooksApi, printCodeUrl } from "../lib/api/books";
 import { editorState } from "../lib/book";
 import { bookDocument, pdfFileName, saveFile } from "../lib/book-pdf";
 import { bookSpreads, chapterViews } from "../lib/book-pages";
 import { useKhOn } from "../composables/use-kh-addons";
 import { useKhOven } from "../lib/oven";
+import { welcomeAddress } from "../lib/setup-wizard";
 import { useRequests } from "~/composables/api/api-client";
 import { alert } from "~/composables/use-toast";
 import type { RecipeOut } from "~/lib/api/types/recipe";
@@ -297,7 +311,8 @@ const flags = defineModel<Record<string, KhRecipeFlags>>("flags", { required: tr
 const emit = defineEmits<{ "add-recipe": [{ slug: string; chapterId: string }] }>();
 
 const i18n = useI18n();
-const { $globals } = useNuxtApp();
+const { $globals, $khFeatures } = useNuxtApp();
+const books = new KhBooksApi(useRequests());
 const oven = useKhOven();
 const khOn = useKhOn();
 const imageVersion = ref(Date.now()); // a picture shown fresh after each upload
@@ -324,7 +339,27 @@ const book = computed(() => ({
   coverRecipe: coverRecipe.value,
   numbered: props.mode === "book" && state.value.entries.length > 1,
   oven: settings.value.oven && khOn.value.oven ? oven.value : null,
+  codes: settings.value.qr ? codes.value : {},
 }));
+
+// The recipes' QR codes (D115): each holds a link from the server, asked for once the switch is on. Nothing prints
+// before they are there, or a book would come out without them.
+const address = welcomeAddress($khFeatures.baseUrl, window.location.origin);
+const codes = ref<Record<string, string>>({}); // by recipe slug
+const codesBusy = ref(false);
+const codesFailed = ref(false);
+const canPrint = computed(() => !state.value.empty && !!state.value.entries.length && !codesBusy.value);
+const printedSlugs = computed(() => state.value.entries.map(entry => entry.recipe.slug ?? ""));
+async function loadCodes() {
+  const missing = printedSlugs.value.filter(slug => !codes.value[slug]);
+  if (!settings.value.qr || !missing.length) return;
+  codesBusy.value = true;
+  const { data } = await books.printLinks(missing);
+  codesBusy.value = false;
+  codesFailed.value = !data;
+  for (const [slug, token] of Object.entries(data ?? {})) codes.value[slug] = printCodeUrl(address, token);
+}
+watch(() => [settings.value.qr, printedSlugs.value.join()].join(), loadCodes, { immediate: true });
 
 // The own page size as typed: only a size the server takes goes into the settings, so a wrong one never keeps the
 // other changes from being saved.
@@ -362,7 +397,6 @@ function print() {
 const previewBook = ref<{ $el: Node } | null>(null);
 const pdfBusy = ref(false);
 const printShop = ref(false);
-const books = new KhBooksApi(useRequests());
 async function downloadPdf() {
   const root = previewBook.value?.$el;
   if (!(root instanceof Element)) return;

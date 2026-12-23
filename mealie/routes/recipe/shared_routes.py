@@ -6,7 +6,7 @@ from sqlalchemy.orm.session import Session
 from starlette.background import BackgroundTask
 from starlette.responses import FileResponse
 
-from mealie.core.dependencies import get_temporary_zip_path
+from mealie.core.dependencies import get_temporary_zip_path, try_get_current_user
 from mealie.core.root_logger import get_logger
 from mealie.db.db_setup import generate_session
 from mealie.kh.addons.service import require_household_share_links
@@ -15,14 +15,14 @@ from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base.permissions import not_found
 from mealie.schema.recipe import RecipeOut
 from mealie.schema.recipe.recipe_image_types import RecipeImageTypes
+from mealie.schema.user.user import PrivateUser
 
 router = APIRouter()
 
 logger = get_logger()
 
 
-# KH: public recipe by token only with KH_SHARE_LINKS=true and the household's add-on switch (D46); the zip route
-# below calls the function directly, so Mealie's recipe download keeps working
+# KH: public recipe by token only with KH_SHARE_LINKS=true and the household's add-on switch (D46)
 @router.get(
     "/shared/{token_id}",
     response_model=RecipeOut,
@@ -48,8 +48,17 @@ def get_shared_recipe(token_id: UUID4, session: Session = Depends(generate_sessi
 
 
 @router.get("/shared/{token_id}/zip", response_class=FileResponse)
-def get_shared_recipe_as_zip(token_id: UUID4, session: Session = Depends(generate_session)) -> FileResponse:
+def get_shared_recipe_as_zip(
+    token_id: UUID4,
+    session: Session = Depends(generate_session),
+    user: PrivateUser | None = Depends(try_get_current_user),
+) -> FileResponse:
     """Get a recipe and its original image as a Zip file"""
+
+    # KH: Mealie's recipe download comes here too, signed in, and works without share links; nobody else gets past them
+    if user is None:
+        require_share_links()
+        require_household_share_links(token_id, session)
 
     recipe = get_shared_recipe(token_id=token_id, session=session)
     image_asset = recipe.image_dir.joinpath(RecipeImageTypes.original.value)

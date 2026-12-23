@@ -83,9 +83,17 @@ def test_shared_recipe_is_hidden_when_off(api_client: TestClient, share_token: s
     assert api_client.get(api_routes.recipes_shared_token_id(share_token)).status_code == 404
 
 
-def test_recipe_download_still_works_when_off(api_client: TestClient, share_token: str, share_links):
+def test_recipe_download_needs_the_login_when_off(
+    api_client: TestClient, unique_user: TestUser, share_token: str, share_links
+):
+    """Mealie's download goes over a share link; without a login that link would open the recipe for anyone."""
     share_links(False)
-    assert api_client.get(api_routes.recipes_shared_token_id_zip(share_token)).status_code == 200
+    url = api_routes.recipes_shared_token_id_zip(share_token)
+    assert api_client.get(url, headers=unique_user.token).status_code == 200
+    guest = TestClient(api_client.app)  # the shared client keeps the cookies of every login
+    assert guest.get(url).status_code == 404
+    share_links(True)
+    assert guest.get(url).status_code == 200
 
 
 def test_shared_recipe_is_visible_when_on(api_client: TestClient, share_token: str, share_links):

@@ -74,6 +74,7 @@ the same pages one after the other at that size. What the preview shows is what 
             :photo="photoOf(spread[side]!)"
             :numbered="numbered"
             :oven="oven"
+            :code="codes[entryOf(spread[side]!).recipe.slug ?? '']"
           />
 
           <template v-else-if="spread[side]!.kind === 'back'">
@@ -118,6 +119,8 @@ const props = defineProps<{
   numbered: boolean;
   /** The oven of the printing device for the temperature brackets; null leaves them out. */
   oven: Oven | null;
+  /** The addresses in the recipes' QR codes by slug (D115); a recipe without one has no code. */
+  codes: Record<string, string>;
   /** On screen as spreads instead of the printout. */
   preview: boolean;
   /** A tapped spread (its index) to show large; declared as a prop so the spreads are buttons only with a listener. */

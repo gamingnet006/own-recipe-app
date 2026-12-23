@@ -54,6 +54,7 @@ def test_defaults_when_nothing_is_stored(api_client: TestClient, unique_user: Te
         "backImage": False,
         "chapters": None,
         "font": "roboto",  # the type every book had before the choice
+        "qr": False,  # D115: a code beside each recipe, only when chosen
     }
 
 

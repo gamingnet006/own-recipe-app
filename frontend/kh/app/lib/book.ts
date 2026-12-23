@@ -37,6 +37,7 @@ export function defaultBookSettings(cookbookName: string, householdName: string,
     backImage: false,
     chapters: null,
     font: "roboto",
+    qr: false,
   };
 }
 

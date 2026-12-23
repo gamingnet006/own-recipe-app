@@ -1,12 +1,17 @@
-"""KH: the family cookbook's routes under /api/kh (D43): print settings per cookbook, and the own-photo flag per
-recipe."""
+"""KH: the family cookbook's routes under /api/kh (D43): print settings per cookbook, the own-photo flag per recipe,
+and what the QR code of a printed recipe opens (D115)."""
 
-from fastapi import File, HTTPException, Query, Request, UploadFile, status
-from fastapi.responses import FileResponse, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import UUID4
+from sqlalchemy.orm import Session
 
 from mealie.core.root_logger import get_logger
-from mealie.kh.books.schemas import BookPdf, BookSettings, RecipeFlags
+from mealie.db.db_setup import generate_session
+from mealie.kh.addons.service import addon_enabled
+from mealie.kh.books.links import linked_recipe, recipe_links
+from mealie.kh.books.recipe_pdf import recipe_pdf
+from mealie.kh.books.schemas import BookPdf, BookSettings, PrintLinks, RecipeFlags
 from mealie.kh.books.service import (
     font_file,
     image_path,
@@ -20,14 +25,37 @@ from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.messages import request_locale, say
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base import BaseUserController, controller
+from mealie.routes._base.pdf import pdf_file_response
 from mealie.routes._base.routers import UserAPIRouter
 from mealie.schema.cookbook import CookBookOut
 from mealie.schema.recipe.recipe import RecipeOut
 from mealie.schema.response import ErrorResponse
 from mealie.services.recipe.recipe_service import RecipeService
+from mealie.services.urls import recipe_url
 
 router = UserAPIRouter()
+public_router = APIRouter()  # printed codes: no login, and they outlive the add-on's switch
 logger = get_logger()
+
+GONE_PAGE = """<!doctype html><html lang="{lang}"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{text}</title><p>{text}</p></html>"""
+
+
+@public_router.get("/print/r/{token_id}", response_class=Response)
+def open_print_code(token_id: UUID4, request: Request, session: Session = Depends(generate_session)) -> Response:
+    """What the QR code of a printed recipe opens (D115): the recipe as it is now, as a PDF without a login while the
+    recipe's household has share links on, else its page, which asks for the login."""
+    locale = request_locale(session, None, request)
+    recipe = linked_recipe(session, token_id)
+    if recipe is None:
+        page = GONE_PAGE.format(lang=locale, text=say("print_code_gone", locale))
+        return HTMLResponse(page, status.HTTP_404_NOT_FOUND)
+    if not addon_enabled(session, recipe.household_id, "share_links"):
+        group = get_repositories(session, group_id=None, household_id=None).groups.get_one(recipe.group_id)
+        return RedirectResponse(recipe_url(group.slug, recipe.slug, base_url=""))
+    response = pdf_file_response(recipe_pdf(session, recipe, locale), recipe.slug, inline=True)
+    response.headers["Cache-Control"] = "private, no-cache"  # the next scan shows the next change
+    return response
 
 
 @controller(router)
@@ -78,6 +106,11 @@ class KhBooksController(BaseUserController):
                 say("pdf_failed", request_locale(self.session, self.user.id, request)),
             ) from error
         return Response(pdf, media_type="application/pdf")
+
+    @router.post("/print/links", response_model=dict[str, UUID4])
+    def print_links(self, data: PrintLinks) -> dict[str, UUID4]:
+        """The link in each recipe's printed QR code (D115), by slug; a recipe keeps its link for every print."""
+        return recipe_links(self.session, self.group_id, data.slugs)
 
     def _own_cookbook(self, cookbook_id: UUID4, request: Request) -> CookBookOut:
         """The cookbook if it belongs to the user's household; 403 for one of another household of the group."""
