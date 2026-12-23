@@ -19,10 +19,12 @@ const SILENT = ["v-icon", "v-tooltip", "v-progress-circular"]; // a tooltip show
 const named = (node: TemplateNode) => node.props!.some(prop =>
   NAMES.includes(prop.type === ATTRIBUTE ? prop.name : prop.name === "bind" ? prop.arg?.content ?? "" : ""));
 
-/** Whether something inside NODE can be read out; what fills a slot is not known here and counts as readable. */
+/** Whether something inside NODE can be read out; what fills a slot is not known here and counts as readable, a text
+ * that is left out on a small screen ({{ xs ? null : name }}) does not. */
 function readable(node: TemplateNode): boolean {
   if (node.type === TEXT) return !!String(node.content).trim();
-  if (node.type !== ELEMENT) return node.type === INTERPOLATION;
+  if (node.type === INTERPOLATION) return !/[?:]\s*(?:null|undefined|""|'')/.test((node.content as { content: string }).content);
+  if (node.type !== ELEMENT) return false;
   if (SILENT.includes(node.tag!)) return false;
   return node.tag === "slot" || named(node) || node.children!.some(readable);
 }

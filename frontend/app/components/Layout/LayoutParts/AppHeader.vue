@@ -71,6 +71,7 @@
         v-show="mdAndUp && !khCookScreen"
         :variant="smAndUp ? 'text' : undefined"
         :icon="xs"
+        :aria-label="$t('user.logout')"
         @click="logout()"
       >
         <v-icon :start="smAndUp">

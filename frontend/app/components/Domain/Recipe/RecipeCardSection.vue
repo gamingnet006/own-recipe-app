@@ -13,10 +13,12 @@
       </v-icon>
       <span class="text-headline-small">{{ title }}</span>
       <v-spacer />
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         :icon="$vuetify.display.xs"
         variant="text"
         :disabled="recipes.length === 0"
+        :aria-label="$t('general.random')"
         @click="navigateRandom"
       >
         <v-icon :start="!$vuetify.display.xs">
@@ -35,6 +37,7 @@
             :icon="$vuetify.display.xs"
             v-bind="activatorProps"
             :loading="sortLoading"
+            :aria-label="$t('general.sort')"
           >
             <v-icon :start="!$vuetify.display.xs">
               {{ sortIcon }}

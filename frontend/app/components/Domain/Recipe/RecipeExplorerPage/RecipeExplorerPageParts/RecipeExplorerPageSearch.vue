@@ -29,11 +29,13 @@
           nudge-bottom="3"
         >
           <template #activator="{ props }">
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               class="ml-auto"
               size="small"
               color="accent"
               v-bind="props"
+              :aria-label="sortText"
             >
               <v-icon :start="!$vuetify.display.xs">
                 {{ state.orderDirection === "asc" ? $globals.icons.sortDescending : $globals.icons.sortAscending }}

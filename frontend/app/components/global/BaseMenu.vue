@@ -19,7 +19,7 @@
           variant="plain"
           v-bind="hoverProps"
           :loading="activator.loading || children.some(({ loading }) => loading)"
-          :aria-label="activator.text"
+          :aria-label="activator.text || $t('general.actions')"
         >
           <v-icon>
             {{ activator.icon }}

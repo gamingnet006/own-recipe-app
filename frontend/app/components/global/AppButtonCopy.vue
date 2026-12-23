@@ -9,6 +9,7 @@
     transition="slide-y-transition"
   >
     <template #activator="{ props: hoverProps }">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         variant="flat"
         :icon="icon"
@@ -17,6 +18,7 @@
         :class="btnClass"
         :disabled="copyText !== '' ? false : true"
         v-bind="hoverProps"
+        :aria-label="$t('general.copy')"
         @click="textToClipboard()"
       >
         <v-icon>{{ $globals.icons.contentCopy }}</v-icon>
