@@ -1,6 +1,7 @@
 // KH: the details of a shopping list item on the shopping page (D60): the chips of the detail sheet, how quantity,
 // properties and urgency are stored in Mealie's item fields, and how items are sorted and titled for the tiles.
 import { mdiBird, mdiFire, mdiSale } from "@mdi/js";
+import { amountValue } from "./amounts";
 
 /** The fields of one of Mealie's list items that this page reads (ShoppingListItemOut fits). */
 export interface ShopItem {
@@ -77,15 +78,6 @@ export function applyQuantity(chip: string, units: ShopUnit[]): QuantityChange {
 }
 
 const AMOUNT = /^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[¼½¾])\s*/;
-const VULGAR: Record<string, number> = { "¼": 0.25, "½": 0.5, "¾": 0.75 };
-
-/** The value of an amount as typed: "1,5", "1/2", "1 1/2" or "½". */
-function amountValue(text: string): number {
-  if (text in VULGAR) return VULGAR[text]!;
-  const mixed = text.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);
-  if (mixed) return Number(mixed[1] ?? 0) + Number(mixed[2]) / Number(mixed[3]);
-  return Number(text.replace(",", "."));
-}
 
 /** A leading amount of TEXT and a unit word the group knows after it; REST is the article. A unit word with nothing after it is the article. */
 export function splitLeadingAmount<T extends ShopUnit>(text: string, units: T[]): { quantity: number | null; unit: T | null; rest: string } {

@@ -138,6 +138,8 @@ test("the old pan from the yield", () => {
   expect(parsePan("26 er Springform")).toEqual({ shape: "round", diameter: 26 });
   expect(parsePan("1 Springform Ø 26 cm")).toEqual({ shape: "round", diameter: 26 });
   expect(parsePan("1 Kuchen")).toBeNull();
+  expect(parsePan("1 Springform")).toBeNull(); // one pan, not one of 1 cm
+  expect(parsePan("2 Backformen")).toBeNull();
   expect(parsePan(null)).toBeNull();
 });
 
@@ -195,6 +197,15 @@ test("parts follow too", () => {
 
 test("kilograms in the text", () => {
   expect(step("600 g Butter", [link(0, "600 g", "butter")], 2)).toBe("1,2 kg Butter");
+});
+
+test("an amount in another unit than its line scales in its own unit", () => {
+  const milk = new Map<string, KhAmount>([["milch", { quantity: 1, unit: { name: "Liter", abbreviation: "l" } }]]);
+  const own = (amount: string, fraction: number, scale: number) =>
+    scaleStepText(`${amount} Milch`, [link(0, amount, "milch", fraction)], milk, scale, "de-DE");
+  expect(own("500 ml", 0.5, 2)).toBe("1 l Milch"); // not "1 ml"
+  expect(own("250 ml", 0.25, 3)).toBe("750 ml Milch");
+  expect(own("½ l", 0.5, 3)).toBe("1½ l Milch");
 });
 
 test("scale 1 keeps the text", () => {

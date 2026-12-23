@@ -50,6 +50,7 @@ PART_SHARES: dict[str, float | None] = {
 SECTION_WORD = re.compile(r"\b(?:für|for)\s+(?:(?:den|die|das|the)\s+)?([^\W\d_]+)", re.IGNORECASE)
 COUNTS = {stem(word): count for word, count in (("zwei", 2), ("drei", 3), ("two", 2), ("three", 3))}  # "zwei Drittel"
 PART_WINDOW = 3  # how many words before the name a part word may stand
+NEXT_WORDS = re.compile(r"\s*[^\W\d_]+(?:\s+[^\W\d_]+)?")  # up to two words right after a number: "große Eier"
 
 
 def readable(text: str) -> str:
@@ -174,11 +175,21 @@ def line_amount(note: str, quantity: float | None, units: dict[str, IngredientUn
     return LineAmountOut(start=match.start(), end=stop, text=note[match.start() : stop], quantity=value, unit=unit)
 
 
-def recheck_link(text: str, link: StepAmountOut) -> StepAmountOut | None:
+def recheck_link(text: str, link: StepAmountOut, line: RecipeIngredient) -> StepAmountOut | None:
     """The link for the step's text as it is now: at the place of its text nearest the old one (the old place where
-    it still stands), and None when the text is gone. Never inside another number ("1250 g")."""
-    pattern = re.compile(rf"(?<![\d.,/]){re.escape(link.text)}(?![\d.,/])")
-    places = [match.start() for match in pattern.finditer(text)]
+    it still stands), and None when the text is gone. Never inside another number ("1250 g") or a range, and a number
+    without a unit only where its LINE is named right after it, so "2 Eier" does not become "2 Minuten"."""
+    places = [
+        match.start()
+        for match in QUANTITY.finditer(readable(text))
+        if readable(link.text).startswith(match.group()) and text.startswith(link.text, match.start())
+    ]
+    if not LETTERS.search(link.text):
+        named = [(line, name_stems(line))]
+        after = {place: NEXT_WORDS.match(text, place + len(link.text)) for place in places}
+        places = [
+            place for place, words in after.items() if words and any(lines_named(w, named) for w in words[0].split())
+        ]
     if not places:
         return None
     start = min(places, key=lambda place: abs(place - link.start))

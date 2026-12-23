@@ -3,6 +3,7 @@ linked where the step names it, other numbers stay free, links follow an edited 
 
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.schemas import StepAmountOut
@@ -173,19 +174,40 @@ def test_other_numbers_stay_free(german: DataMatcher):
 
 
 def test_recheck_follows_the_text():
+    flour = RecipeIngredient(note="Mehl")
     link = StepAmountOut(step=0, start=0, end=5, text="250 g", reference_id=uuid4(), fraction=1)
-    assert recheck_link("250 g Mehl unterrühren.", link) == link
-    moved = recheck_link("Zuerst: 250 g Mehl unterrühren.", link)
+    assert recheck_link("250 g Mehl unterrühren.", link, flour) == link
+    moved = recheck_link("Zuerst: 250 g Mehl unterrühren.", link, flour)
     assert moved is not None and (moved.start, moved.end) == (8, 13)
-    assert recheck_link("Mehl unterrühren.", link) is None
-    assert recheck_link("1250 g Mehl unterrühren.", link) is None  # not part of another number
+    assert recheck_link("Mehl unterrühren.", link, flour) is None
+    assert recheck_link("1250 g Mehl unterrühren.", link, flour) is None  # not part of another number
+    assert recheck_link("200–250 g Mehl unterrühren.", link, flour) is None  # nor one end of a range
     # also where the old place now sits inside another number
     added = link.model_copy(update={"start": 4, "end": 9})
-    assert recheck_link("Ad 1250 g Mehl", added) is None
+    assert recheck_link("Ad 1250 g Mehl", added, flour) is None
     # two places: the one nearest the old start
     later = link.model_copy(update={"start": 20, "end": 25})
-    nearest = recheck_link("X 250 g Mehl und dann 250 g Mehl", later)
+    nearest = recheck_link("X 250 g Mehl und dann 250 g Mehl", later, flour)
     assert nearest is not None and nearest.start == 22
+
+
+@pytest.mark.parametrize(
+    ("text", "start"),
+    [
+        ("Zuerst 2 Eier trennen.", 7),
+        ("2 große Eier trennen.", 0),
+        ("2 Eigelbe verrühren.", 0),
+        ("2 Minuten rühren.", None),  # the eggs are gone, the time is no amount of them
+        ("2 Minuten rühren, dann 2 Eier zugeben.", 23),
+        ("Alles 2 Minuten. Eier trennen.", None),
+        ("2–3 Eier trennen.", None),
+        ("2,5 Eier trennen.", None),
+    ],
+)
+def test_a_number_without_a_unit_stays_with_its_ingredient(text: str, start: int | None):
+    link = StepAmountOut(step=0, start=0, end=1, text="2", reference_id=uuid4(), fraction=1)
+    moved = recheck_link(text, link, RecipeIngredient(note="Eier"))
+    assert (moved.start if moved else None) == start
 
 
 def test_editing_a_recipe_rechecks_the_links(

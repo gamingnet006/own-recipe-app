@@ -72,7 +72,14 @@ def edit_step(recipe: dict[str, Any], index: int, text: str) -> None:
     else:
         _line(recipe, "recipeInstructions", index)["text"] = text
     amounts = _amounts(recipe)
+    lines = {
+        line.reference_id: line for line in map(RecipeIngredient.model_validate, recipe.get("recipeIngredient") or [])
+    }
     # recheck_link copies the link it gets, so a draft link keeps its "linked" mark
-    rechecked = [link if link.step != index else recheck_link(text, link) for link in amounts.step_amounts]
+    rechecked = [
+        link if link.step != index else recheck_link(text, link, lines[link.reference_id])
+        for link in amounts.step_amounts
+        if link.reference_id in lines
+    ]
     amounts.step_amounts = [link for link in rechecked if isinstance(link, DraftStepAmount)]
     _store(recipe, amounts)

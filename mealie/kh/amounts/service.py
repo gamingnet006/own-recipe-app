@@ -243,11 +243,13 @@ def recheck_amounts(session: Session, before: RecipeOut, sent: list[RecipeStep],
     places = new_places(before, sent)
     texts = [step.text for step in saved.recipe_instructions or []]
     references = kept_lines(before, saved)
+    lines = {line.reference_id: line for line in saved.recipe_ingredient if line.reference_id in references}
     rows = session.execute(sa.select(KhStepAmount).where(KhStepAmount.recipe_id == saved.id)).scalars().all()
     for row in rows:
-        place = places.get(row.step)
-        known = place is not None and place < len(texts) and row.reference_id in references
-        moved = recheck_link(texts[place], StepAmountOut.model_validate(row)) if known and place is not None else None
+        place, line = places.get(row.step), lines.get(row.reference_id)
+        moved = None
+        if place is not None and line is not None and place < len(texts):
+            moved = recheck_link(texts[place], StepAmountOut.model_validate(row), line)
         if moved is None or place is None:
             session.delete(row)
         else:

@@ -50,6 +50,15 @@ function unitIs(unit: KhUnit | null | undefined, names: string[]): boolean {
   return forms.some(form => form && names.includes(plain(form)));
 }
 
+/** The number an amount is written as: "1,5", "1/2", "1 1/2", "½", "1½" or "1 ½". */
+export function amountValue(text: string): number {
+  const parts = text.replace(/[¼½¾⅓-⅞]/g, char => ` ${char.normalize("NFKD").replace("⁄", "/")}`).trim().split(/\s+/);
+  return parts.reduce((sum, part) => {
+    const [top, bottom = 1] = part.replace(",", ".").split("/").map(Number);
+    return sum + top! / bottom;
+  }, 0);
+}
+
 /** A number with at most DIGITS decimals in the reader's way of writing them. */
 function decimal(value: number, locale: string, digits: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: digits, useGrouping: false }).format(value);
@@ -132,15 +141,17 @@ export function formatAmount(amount: KhAmount, scale: number, locale: string): K
 export type KhPan = { shape: "round"; diameter: number } | { shape: "rect"; length: number; width: number };
 
 const NUMBER = String.raw`(\d+(?:[.,]\d+)?)`;
+// a number right in front of a pan's name is its size from 10 up ("26 Springform"), else how many there are ("1 Springform")
+const BARE_SIZE = String.raw`(\d{2,}(?:[.,]\d+)?)`;
 const RECT_PAN = new RegExp(`${NUMBER}\\s*[x×]\\s*${NUMBER}`, "i");
 const ROUND_PAN = [
   new RegExp(`Ø\\s*${NUMBER}`, "i"), // "Springform Ø 26 cm"
   new RegExp(`${NUMBER}\\s*er\\s+(?:Spring|Tarte|Back)?form`, "i"), // "26er Springform"
   new RegExp(`(?:Springform|Tarteform|rund)\\D*${NUMBER}\\s*cm`, "i"), // "Springform 26 cm"
   // Mealie's import moves a yield's number in front of its text: "26" and "Springform Ø cm" joined
-  new RegExp(`${NUMBER}\\s+(?:Spring|Tarte|Back)?form`, "i"),
+  new RegExp(`${BARE_SIZE}\\s+(?:Spring|Tarte|Back)?form`, "i"),
   // English: "9-inch springform pan", "26 cm round cake tin", "9 inch round", "springform pan, 9 inch"
-  new RegExp(`${NUMBER}\\s+spring-?form`, "i"),
+  new RegExp(`${BARE_SIZE}\\s+spring-?form`, "i"),
   new RegExp(`${NUMBER}[\\s-]*(?:inch(?:es)?|in\\b|"|cm)\\s*(?:round\\s+)?(?:spring-?form|tart|cake|pie|pizza|bundt)\\b`, "i"),
   new RegExp(`${NUMBER}[\\s-]*(?:inch(?:es)?|in\\b|"|cm)\\s+round\\b`, "i"),
   new RegExp(`(?:spring-?form|tart|cake|pie)\\s*(?:pan|tin)?\\D*${NUMBER}[\\s-]*(?:inch(?:es)?|in\\b|"|cm)`, "i"),
@@ -235,10 +246,12 @@ export interface KhStepLink {
 }
 
 // the number a link's text starts with, as the backend's QUANTITY reads it in a step
+const SAME_AMOUNT = 0.02; // the backend's TOLERANCE: how far, relative, a step's amount may be from the line's part
 const LEADING_NUMBER = /^(?:\d+\s+\d+\/[1-9]\d*|\d+\/[1-9]\d*|(?:\d+ ?)?[¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:[.,]\d+)?)/;
 
 /** The step's text at SCALE: each linked amount whose text still stands at its place becomes its ingredient's amount
- * times the link's fraction, shown like the ingredient list; the unit stays as written unless it changes (kg).
+ * times the link's fraction, shown like the ingredient list; the unit stays as written unless it changes (kg). An
+ * amount in another unit than its line ("500 ml" of "1 l Milch") scales in its own.
  * Replaced from the end, so earlier places stay right; at scale 1 the text stays word for word. */
 export function scaleStepText(
   text: string,
@@ -254,10 +267,13 @@ export function scaleStepText(
   for (const link of valid) {
     const amount = ingredients.get(link.referenceId);
     if (!amount || link.end > limit) continue;
-    const shown = formatAmount({ ...amount, quantity: amount.quantity * link.fraction, upper: null }, scale, locale);
     const number = link.text.match(LEADING_NUMBER)?.[0] ?? "";
-    const unit = shown.unit ? ` ${shown.unit}` : link.text.slice(number.length);
-    result = result.slice(0, link.start) + shown.quantity + unit + result.slice(link.end);
+    const unit = link.text.slice(number.length);
+    const written = amountValue(number);
+    const part = amount.quantity * link.fraction;
+    const taken = Math.abs(written - part) <= SAME_AMOUNT * part ? { quantity: part } : { quantity: written, unit: { name: unit } };
+    const shown = formatAmount({ ...amount, ...taken, upper: null }, scale, locale);
+    result = result.slice(0, link.start) + shown.quantity + (shown.unit ? ` ${shown.unit}` : unit) + result.slice(link.end);
     limit = link.start;
   }
   return result;
