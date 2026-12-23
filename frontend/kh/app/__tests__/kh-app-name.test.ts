@@ -9,6 +9,7 @@ describe("appName", () => {
   test("the default name shows translated, an own branding name as it is", () => {
     expect(appName("Kochheft", "Cookbook")).toBe("Cookbook");
     expect(appName("Our Kitchen", "Cookbook")).toBe("Our Kitchen");
+    expect(appName(undefined, "Cookbook")).toBe("Cookbook"); // the server's answer is not there yet
   });
 });
 

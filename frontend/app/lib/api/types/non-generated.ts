@@ -10,7 +10,7 @@ export interface RequestResponse<T> {
 
 export interface ApiRequestInstance {
   get<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<RequestResponse<T>>;
-  post<T>(url: string, data: unknown, config?: AxiosRequestConfig): Promise<RequestResponse<T>>;
+  post<T, U = unknown>(url: string, data: U, config?: AxiosRequestConfig): Promise<RequestResponse<T>>; // KH: the body has a type too
   put<T, U = T>(url: string, data: U, config?: AxiosRequestConfig): Promise<RequestResponse<T>>;
   patch<T, U = Partial<T>>(url: string, data: U, config?: AxiosRequestConfig): Promise<RequestResponse<T>>;
   delete<T>(url: string, config?: AxiosRequestConfig): Promise<RequestResponse<T>>;

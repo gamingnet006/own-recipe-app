@@ -23,6 +23,8 @@ export default defineNuxtConfig({
       },
     },
   },
+  // Nuxt's type check covers a layer only where Mealie's app uses it; this adds every file of ours but the tests
+  typescript: { tsConfig: { include: ["../kh/app/**/*"], exclude: ["../kh/app/**/__tests__/*"] } },
   i18n: {
     // Merged into Mealie's languages; the others fall back to English. Like in Mealie's config the
     // path starts in kh/i18n, so it goes one folder up.

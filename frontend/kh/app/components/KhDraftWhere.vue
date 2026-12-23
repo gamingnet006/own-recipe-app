@@ -54,7 +54,7 @@ one adds its category, and a new cookbook makes its category first. -->
 import { useCategoryStore } from "~/composables/store/use-category-store";
 import { useCookbookStore } from "~/composables/store/use-cookbook-store";
 import { alert } from "~/composables/use-toast";
-import type { CookBookCreate } from "~/lib/api/types/cookbook";
+import type { CookBookOut } from "~/lib/api/types/cookbook";
 import type { CategoryOut } from "~/lib/api/types/recipe";
 import type { KhCategoryRef } from "../lib/api/drafts";
 import { cookbookFilter, findByName, oneCategoryCookbooks, withFolderCategory } from "../lib/draft-edit";
@@ -137,7 +137,7 @@ async function create() {
   try {
     const category = findByName(categories.value, name) ?? (await categoryActions.createOne({ name } as CategoryOut));
     const book = category && creating.kind === "cookbook"
-      ? await cookbookActions.createOne({ name, queryFilterString: cookbookFilter(category.id) } as CookBookCreate)
+      ? await cookbookActions.createOne({ name, queryFilterString: cookbookFilter(category.id) } as CookBookOut)
       : null;
     if (!category || (creating.kind === "cookbook" && !book)) {
       alert.error(i18n.t("kh.drafts.where.create-failed"));

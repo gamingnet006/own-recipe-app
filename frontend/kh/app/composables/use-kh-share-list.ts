@@ -17,12 +17,12 @@ export function useKhShareList() {
     else alert.error(i18n.t("general.clipboard-copy-failure"));
   }
 
-  async function shareList(name: string, items: Parameters<typeof shareText>[0]) {
+  async function shareList(name: string | null, items: Parameters<typeof shareText>[0]) {
     const text = shareText(items);
     if (!text) return alert.info(i18n.t("kh.share.empty"));
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: name, text });
+        await navigator.share({ title: name ?? undefined, text });
         return;
       }
       catch (error) {

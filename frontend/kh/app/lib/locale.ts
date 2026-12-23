@@ -34,6 +34,6 @@ export function chooseLocale(account: string | null | undefined, device: KhLocal
 
 /** The configured name when it is Kochheft's default, so the translated name ("Kochheft" or "Cookbook") shows; an own
  * BRANDING_NAME is shown as it is. */
-export function appName(configured: string, translated: string): string {
-  return configured === "Kochheft" ? translated : configured;
+export function appName(configured: string | undefined, translated: string): string {
+  return !configured || configured === "Kochheft" ? translated : configured;
 }

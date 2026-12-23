@@ -195,7 +195,7 @@ const { imageKey } = usePageState(props.recipe.slug);
 const menuLoaded = ref(false);
 const madeThis = ref(false);
 const menuItems = { edit: false, mealplanner: true, print: true, share: true, delete: true, download: false,
-  duplicate: false, shoppingList: false, printPreferences: false, recipeActions: true };
+  downloadPdf: false, duplicate: false, shoppingList: false, printPreferences: false, recipeActions: true };
 
 const canEditRecipe = useKhCanEdit(props.recipe);
 const khOn = useKhOn();

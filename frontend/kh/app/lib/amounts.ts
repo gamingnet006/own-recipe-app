@@ -95,7 +95,7 @@ function endText(value: number, unit: KhUnit | null | undefined, locale: string,
 }
 
 // The spelled-out kg and l of the "long" unit style: German, English singular, English plural
-const LONG_METRIC = { kg: ["Kilogramm", "kilogram", "kilograms"], l: ["Liter", "liter", "liters"] };
+const LONG_METRIC = { kg: ["Kilogramm", "kilogram", "kilograms"], l: ["Liter", "liter", "liters"] } as const;
 
 /** "kg" or "l" in the person's unit style: spelled out for "long" (by language; English plural unless exactly 1). */
 function metricName(metric: "kg" | "l", thousands: number, locale: string): string {

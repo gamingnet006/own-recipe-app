@@ -122,6 +122,8 @@ docker run --rm -v "$PWD":/app -w /app -e UV_PROJECT_ENVIRONMENT=/venv -e UV_LIN
 docker run --rm -v "$PWD":/src:ro node:24 sh -c "mkdir -p /work/mealie/repos && cp -r /src/frontend /work/frontend && \
   cp -r /src/mealie/repos/seed /work/mealie/repos/ && cd /work/frontend && rm -rf node_modules .nuxt && \
   npm install -g pnpm@11 && CI=true pnpm install --frozen-lockfile && pnpm nuxt prepare && pnpm test:ci"
+# Typprüfung des Frontends (Job "KH type check"): im selben Container `pnpm typecheck` statt `pnpm test:ci`. Unsere Dateien müssen
+# fehlerfrei sein, Mealies Fehler sind in frontend/kh/type-errors.json gezählt; nach einem Upstream-Abgleich `pnpm typecheck --update`
 ```
 
 Laut Mealies `AGENTS.md`, in unserer Docker-Variante noch nicht erprobt: Lint `mise run py:lint` und `mise run ui:lint`, Typen erzeugen `mise run dev:generate`, Migration anlegen `mise run py:migrate -- "Beschreibung"`.

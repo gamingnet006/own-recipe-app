@@ -96,17 +96,17 @@ export class KhOnboardingApi extends BaseAPI {
 
   /** Admin: changes the account settings. */
   async putSettings(emailRequired: boolean) {
-    return await this.requests.put<KhAccountSettings>("/api/kh/admin/account-settings", { emailRequired }, OWN_ERRORS);
+    return await this.requests.put<KhAccountSettings, Partial<KhAccountSettings>>("/api/kh/admin/account-settings", { emailRequired }, OWN_ERRORS);
   }
 
   /** Admin: saves the installation's language (the e-mail switch stays as it is). */
   async putLocale(locale: KhLocale) {
-    return await this.requests.put<KhAccountSettings>("/api/kh/admin/account-settings", { locale }, OWN_ERRORS);
+    return await this.requests.put<KhAccountSettings, Partial<KhAccountSettings>>("/api/kh/admin/account-settings", { locale }, OWN_ERRORS);
   }
 
   /** Admin: saves the installation's colour. */
   async putAccent(accent: KhAccent) {
-    return await this.requests.put<KhAccountSettings>("/api/kh/admin/account-settings", { accent }, OWN_ERRORS);
+    return await this.requests.put<KhAccountSettings, Partial<KhAccountSettings>>("/api/kh/admin/account-settings", { accent }, OWN_ERRORS);
   }
 
   /** Public: the installation's language, null until the first setup chose one. */

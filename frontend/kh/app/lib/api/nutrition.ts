@@ -60,7 +60,7 @@ export class KhNutritionApi extends BaseAPI {
 
   /** Stores the mapping of one food; 422 when the BLS code does not exist. */
   async putFood(foodId: string, update: KhFoodMappingUpdate) {
-    return await this.requests.put<KhFoodMapping>(`${base}/nutrition/foods/${encodeURIComponent(foodId)}`, update);
+    return await this.requests.put<KhFoodMapping, KhFoodMappingUpdate>(`${base}/nutrition/foods/${encodeURIComponent(foodId)}`, update);
   }
 
   /** At most 20 BLS entries whose name contains Q; none for an empty Q. */

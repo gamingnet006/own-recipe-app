@@ -72,7 +72,7 @@ const PASSWORD_GROUP_LENGTH = 4;
 
 /** A temporary password such as "k7pd-x3mw-ha4t", from the browser's random numbers (RANDOM is replaceable for tests).
  * Bytes that would favour some characters are thrown away. */
-export function generatePassword(random: (bytes: Uint8Array) => Uint8Array = bytes => crypto.getRandomValues(bytes)): string {
+export function generatePassword(random: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer> = bytes => crypto.getRandomValues(bytes)): string {
   const limit = 256 - (256 % PASSWORD_ALPHABET.length);
   const chars: string[] = [];
   while (chars.length < PASSWORD_GROUPS * PASSWORD_GROUP_LENGTH) {

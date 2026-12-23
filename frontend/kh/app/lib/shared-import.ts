@@ -24,9 +24,9 @@ const SHARE_MESSAGE_MAX = 200;
  * or several different addresses, which stay a text (a recipe from Notes may name its source). The intake's paste
  * button for links reads the clipboard the same way. */
 export function sharedAddress(text: string): string {
-  const found = [...new Set(text.match(WEB_ADDRESS) ?? [])];
-  if (found.length !== 1) return "";
-  return text.split(found[0]).join("").trim().length <= SHARE_MESSAGE_MAX ? found[0] : "";
+  const [address, ...others] = new Set(text.match(WEB_ADDRESS) ?? []);
+  if (!address || others.length) return "";
+  return text.split(address).join("").trim().length <= SHARE_MESSAGE_MAX ? address : "";
 }
 
 /** Reads the shared link and text from the query; a text longer than a draft takes is cut at maxText. Many apps

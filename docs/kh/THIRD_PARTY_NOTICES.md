@@ -81,6 +81,7 @@ docker run --rm --entrypoint apk kuechenhelfer-backup:dev list --installed
 | pnpm/action-setup | v6 | MIT | `kh-ci.yml` | pnpm for the licence scan and the click test. |
 | actions/upload-artifact | v7 | MIT | `kh-ci.yml` | Keeps the click test's screenshots when a step fails. |
 | @playwright/test (with Chromium) | 1.64 | Apache-2.0 | `tests/e2e` (Mealie's), job `e2e` in `kh-ci.yml` | Drives the browser in the click test. |
+| vue-tsc | 3.4 | MIT | `frontend` (development only), job `types` in `kh-ci.yml` | Checks the types of the frontend at every push: it finds a misspelled field or a forgotten case that the tests do not reach. Uses the TypeScript that Mealie brings. |
 
 ## Not part of Kochheft
 

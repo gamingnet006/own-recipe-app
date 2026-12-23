@@ -77,7 +77,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
             v-else-if="draft.recipe"
             ref="review"
             v-model:linked="linkedSteps"
-            :recipe="{ ...draft.recipe, ...changes }"
+            :recipe="{ ...draft.recipe, ...changes } as RecipeOut"
             :source-url="draft.sourceUrl"
             :editable="draft.status === 'ready'"
             :edit="edit"
@@ -196,6 +196,7 @@ import {
   yieldNumber,
 } from "~~/kh/app/composables/use-kh-drafts";
 import { alert } from "~/composables/use-toast";
+import type { RecipeOut } from "~/lib/api/types/recipe";
 
 definePageMeta({
   middleware: ["auth", "group-only"],

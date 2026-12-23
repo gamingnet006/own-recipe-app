@@ -47,7 +47,7 @@ export async function loadKhInstallationAccent(): Promise<void> {
   }
 }
 
-type Themes = Record<string, { colors: Record<string, string> } | undefined>;
+type Themes = Record<string, { colors: Record<string, unknown> } | undefined>;
 
 // The colours of the themes before the first accent was put in, to go back to the operator's theme
 let original: Record<string, Record<string, string>> | null = null;

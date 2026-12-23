@@ -59,7 +59,6 @@ export interface KhDraft {
   aiModel: string | null;
   aiLocal: boolean | null; // the AI that read it is in the home network; null without AI or for older drafts (D107)
   recipeId: string | null;
-  folder: string | null;
   approvedBy: string | null;
   approvedAt: string | null;
   createdAt: string;

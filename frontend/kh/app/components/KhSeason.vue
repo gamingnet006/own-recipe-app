@@ -33,10 +33,10 @@ const api = new KhSeasonApi(useRequests());
 const route = useRoute();
 const explorer = useRecipeExplorerSearch(computed(() => route.params.groupSlug as string));
 
-/** Puts NAME into the start page's search; its auto-search runs it (when auto-search is off, it is run here). */
+/** Puts NAME into the start page's search and runs it at once. */
 function searchFor(name: string) {
   explorer.state.value.search = name;
-  if (!explorer.state.value.auto) void explorer.search();
+  void explorer.search();
 }
 
 // the add-on switches arrive after the page: ask the server only once the add-on is known to be on

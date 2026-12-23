@@ -2,8 +2,8 @@ import { BaseCRUDAPI } from "../base/base-clients";
 import type {
   ChangePassword,
   DeleteTokenResponse,
+  LongLiveTokenCreateResponse,
   LongLiveTokenIn,
-  LongLiveTokenOut,
   ResetPassword,
   UserBase,
   UserIn,
@@ -80,7 +80,8 @@ export class UserApi extends BaseCRUDAPI<UserIn, UserOut, UserBase> {
   }
 
   async createAPIToken(tokenName: LongLiveTokenIn) {
-    return await this.requests.post<LongLiveTokenOut>(routes.usersApiTokens, tokenName);
+    // KH: the answer to this one request holds the token itself, the type said otherwise
+    return await this.requests.post<LongLiveTokenCreateResponse>(routes.usersApiTokens, tokenName);
   }
 
   async deleteAPIToken(tokenId: number) {
