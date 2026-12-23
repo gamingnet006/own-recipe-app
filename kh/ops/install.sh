@@ -37,6 +37,11 @@ ask() {  # question suggestion
   echo "${answer:-$2}"
 }
 
+# Prints a typed folder with a leading ~ as the home folder: only a shell's command line does that by itself, and compose
+# and our scripts would read "~/Backups" in .env differently.
+home_path() {  # folder
+  case "$1" in "~" | "~/"*) echo "$HOME${1#"~"}" ;; *) echo "$1" ;; esac
+}
 
 # Writes .env from .env.example with this install's values, readable only by the owner, because it
 # will hold the backup key.
@@ -78,7 +83,7 @@ main() {
 
   echo "Kochheft einrichten. Enter übernimmt den Vorschlag in Klammern."
   echo "Backups liegen am sichersten auf einem anderen Laufwerk, einem Netzlaufwerk oder in einem Ordner, den ein zweites Gerät abholt. ./backups liegt auf derselben Platte wie die Rezepte."
-  backups=$(ask "Ordner für die Backups" ./backups)
+  backups=$(home_path "$(ask "Ordner für die Backups" ./backups)")
   echo "Die Adresse ist die, unter der ihr Kochheft öffnet, mit Zugang von unterwegs z. B. https://kochbuch.example.org."
   port=${KH_PORT:-9091}
   url=$(ask "Adresse" "http://localhost:$port")

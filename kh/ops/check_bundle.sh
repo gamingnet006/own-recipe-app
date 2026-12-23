@@ -22,7 +22,7 @@ bundle_problems() {  # listing
     printf '%s\n' "$1" | grep -qxF "$f" || echo "$f fehlt"
   done
   printf '%s\n' "$1" \
-    | grep -E '^kh/ops/(\.env|\.env\..*|data/.*|backups/.*|data\.pre-update/.*|\.upgrade-test\..*|\.restore-test\..*|auto_update\.log|\.auto_update\..*|backup_copy\.log|\.backup_copy\..*)$' \
+    | grep -E '^kh/ops/(\.env|\.env\..*|data/.*|backups/.*|data\.pre-update/.*|\.upgrade-test\..*|\.restore-test\..*|auto_update\.log|\.auto_update\..*|backup_copy\.log|\.backup_copy\..*|rclone/.*|cloud_backup\.log|\.cloud_backup\..*|restore_test\.log|\.restore_test\.passed)$' \
     | grep -vxF kh/ops/.env.example \
     | sed 's/$/ darf nicht ins Image/'
 }

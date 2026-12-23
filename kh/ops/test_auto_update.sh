@@ -196,7 +196,7 @@ done
 # The nightly copy to a removable drive runs it.
 check "backup_copy.sh missing" "$(bundle_problems "$(printf '%s\n' "$ok" | grep -vx kh/ops/backup_copy.sh)")" "kh/ops/backup_copy.sh fehlt"
 check "install.sh missing" "$(bundle_problems "$(printf '%s\n' "$ok" | grep -vx kh/ops/install.sh)")" "kh/ops/install.sh fehlt"
-for bad in kh/ops/.env kh/ops/.env.pre-update kh/ops/data/mealie.db kh/ops/backups/a.zip kh/ops/data.pre-update/mealie.db kh/ops/.upgrade-test.x1/ops/.env kh/ops/.restore-test.x1/ops/backups/a.zip kh/ops/auto_update.log kh/ops/.auto_update.failed kh/ops/backup_copy.log kh/ops/.backup_copy.x1/copy; do
+for bad in kh/ops/.env kh/ops/.env.pre-update kh/ops/data/mealie.db kh/ops/backups/a.zip kh/ops/data.pre-update/mealie.db kh/ops/.upgrade-test.x1/ops/.env kh/ops/.restore-test.x1/ops/backups/a.zip kh/ops/auto_update.log kh/ops/.auto_update.failed kh/ops/backup_copy.log kh/ops/.backup_copy.x1/copy kh/ops/rclone/rclone.conf kh/ops/cloud_backup.log kh/ops/.cloud_backup.x1/a.zip.age kh/ops/restore_test.log kh/ops/.restore_test.passed; do
   check "forbidden: $bad" "$(bundle_problems "$(printf '%s\n%s' "$ok" "$bad")")" "$bad darf nicht ins Image"
 done
 

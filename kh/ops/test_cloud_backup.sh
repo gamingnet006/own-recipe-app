@@ -57,6 +57,7 @@ encrypt() {
   printf 'age-encryption.org/v1\n'; cat
 }
 push() { echo "push $1" >> "$calls"; }  # the Uptime Kuma report
+FRESH_MINUTES=99999999  # the test backups carry fixed dates; the check itself is tested at the end
 
 # --- a test install: backups, the locked key, the guide, .env ---
 ops="$tmp/inst/kh/ops"; mkdir -p "$ops/backup" "$ops/backups" "$ops/rclone"
@@ -207,5 +208,18 @@ check "connect: odd characters in the client id refused" "$(printf '%s\n' "$res"
 # --- the command line: usage ---
 check "usage: no argument" "$(sh "$here/cloud_backup.sh" 2>&1 | grep -c 'Aufruf: kh/ops/cloud_backup.sh')" "1"
 check "usage: unknown command exits 2" "$(sh "$here/cloud_backup.sh" bogus >/dev/null 2>&1 && echo 0 || echo $?)" "2"
+
+# --- the copies share the backup's monitor: their "up" must not hide that last night's backup is missing ---
+FRESH_MINUTES=1440
+src="$tmp/monitor"; mkdir "$src"; echo backup > "$src/mealie_old.zip"; touch -t 202601010330 "$src/mealie_old.zip"
+shared() {  # crontab plan
+  : > "$calls"; printf 'KH_BACKUP_CRON=%s\n' "$1" > "$ops/.env"
+  inst report_shared "$src" "Kopie OK" | head -1 | cut -c18-; cat "$calls"
+}
+check "no backup since yesterday: down, with the reason" "$(shared '30 3 * * *' | tr '\n' '|' | sed 's/seit.*push/… push/')" "Kopie OK, aber … push down|"
+check "no plan set means the daily default" "$(shared '' | tail -1)" "push down"
+check "a weekly plan has no backup of today" "$(shared '30 3 * * 0' | tr '\n' '|')" "Kopie OK|push up|"
+touch "$src/mealie_new.zip"
+check "a backup of today: up" "$(shared '30 3 * * *' | tr '\n' '|')" "Kopie OK|push up|"
 
 [ "$failures" -eq 0 ] && echo "all cloud backup tests passed" || { echo "$failures check(s) failed"; exit 1; }

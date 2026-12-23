@@ -24,6 +24,8 @@ yes_no() {
 # --- ask: Enter keeps the suggestion ---
 check "empty answer keeps the suggestion" "$(printf '\n' | ask "Ordner" ./backups 2>/dev/null)" "./backups"
 check "answer replaces the suggestion" "$(printf '/mnt/usb/backups\n' | ask "Ordner" ./backups 2>/dev/null)" "/mnt/usb/backups"
+check "a typed ~ is the home folder" "$(home_path '~/Kochheft Backups') $(home_path '~')" "$HOME/Kochheft Backups $HOME"
+check "other folders stay as typed" "$(home_path /mnt/usb/~backups) $(home_path ./backups)" "/mnt/usb/~backups ./backups"
 check "no input at all keeps the suggestion" "$(ask "Ordner" ./backups </dev/null 2>/dev/null)" "./backups"
 
 

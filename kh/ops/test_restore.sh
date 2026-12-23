@@ -1,6 +1,6 @@
 #!/bin/sh
 # KH: tests the logic of restore_test.sh without Docker: which recipes a backup holds, which a
-# restored database holds, which backup files are missing after a restore, and the argument checks.
+# restored database holds, which backup files are missing after a restore, the monthly job and the argument checks.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -44,6 +44,29 @@ mkdir -p "$tmp/data/users"
 check "missing file is listed" "$(missing_files "$tmp/backup.zip" "$tmp/data")" "recipes/1/images/original.webp"
 mkdir -p "$tmp/data/recipes/1/images" && touch "$tmp/data/recipes/1/images/original.webp"
 check "nothing missing" "$(missing_files "$tmp/backup.zip" "$tmp/data")" ""
+
+# --- the throwaway install holds the real data: only this machine reaches it, and it reaches nothing ---
+mkdir "$tmp/work" && WORK="$tmp/work" OPS="$here" && prepare_install example/image:v1 && isolate_install
+check "only this machine reaches it" "$(env_value "$tmp/work/ops/.env" KH_BIND)" "127.0.0.1"
+check "no way out, and gone after a reboot" "$(grep -c 'enable_ip_masquerade: "false"\|restart: "no"' "$tmp/work/ops/docker-compose.override.yml")" "2"
+
+# --- the job: tests when the last passed test is a month old, reports to the backup's monitor ---
+calls="$tmp/calls"
+push() { echo "push $1" >> "$calls"; }
+test_newest() { echo tested >> "$calls"; echo "1/3 Start"; echo "Ergebnis"; return "${STUB_RC:-0}"; }
+ops="$tmp/ops"; mkdir -p "$ops/backups" && touch "$ops/backups/a.zip" "$ops/.env"
+job() {  # [--scheduled]; prints the exit code and what happened
+  : > "$calls"; rc=0; (cd "$ops" && run_cmd "$@") >/dev/null 2>&1 || rc=$?
+  echo "$rc $(tr '\n' ' ' < "$calls")"
+}
+check "cron line at 5:00" "$(cron_line /srv/kh/ops)" "0 5 * * * '/srv/kh/ops/restore_test.sh' run --scheduled >> '/srv/kh/ops/restore_test.log' 2>&1 # kh-restore-test"
+check "never passed: tests" "$(job --scheduled)" "0 tested push up "
+check "passed this month: nothing to do" "$(job --scheduled)" "0 "
+check "by hand it always tests" "$(job)" "0 tested push up "
+check "the log holds the result line" "$(tail -n 1 "$ops/restore_test.log" | cut -c18-)" "Ergebnis"
+touch -t 202601010500 "$ops/.restore_test.passed"
+check "a failed test is reported" "$(STUB_RC=1 job --scheduled)" "1 tested push down "
+check "and repeated the next night" "$(job --scheduled)" "0 tested push up "
 
 # --- arguments: at most one backup, and it must exist ---
 check "two arguments: usage" "$(sh "$here/restore_test.sh" a.zip b.zip >/dev/null 2>&1 && echo 0 || echo $?)" "2"

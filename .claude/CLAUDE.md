@@ -107,6 +107,8 @@ kh/ops/release.sh <version>
 kh/ops/upgrade_test.sh <altes-image> <neues-image>
 # Restore-Test: neuestes oder angegebenes Backup mit restore.sh in eine Wegwerf-Installation einspielen, Rezepte und Dateien vergleichen (Port 9191)
 kh/ops/restore_test.sh [backup.zip]
+# Restore-Test von allein, etwa einmal im Monat nachts um 5 Uhr (D114), meldet an den Backup-Monitor
+kh/ops/restore_test.sh on|off|status|run [--scheduled]
 # Tests der Betriebs-Skripte (laufen auch in der CI)
 sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh && sh kh/ops/test_cloud_backup.sh && sh kh/ops/test_hardware_test.sh
 

@@ -204,7 +204,7 @@ run_cmd() {  # [--scheduled]
     new=$((new + 1))
   done < "$WORK/list"
   prune "$dir" "$keep" "zip$suffix"
-  report up "Kopie aufs Laufwerk OK: $new neu, $(ls -1 "$dir"/*.zip"$suffix" 2>/dev/null | wc -l | tr -d ' ') auf dem Laufwerk"
+  report_shared "$src" "Kopie aufs Laufwerk OK: $new neu, $(ls -1 "$dir"/*.zip"$suffix" 2>/dev/null | wc -l | tr -d ' ') auf dem Laufwerk"
 }
 
 # Makes a key pair in the backup image: age asks twice for the password and locks the private key

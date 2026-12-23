@@ -115,6 +115,43 @@ check "free_gb reads the available whole gigabytes" "$(echo "$df_out" | free_gb)
 check "free_gb of a full disk is 0" "$(printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\noverlay 30830592 30830592 0 100%% /\n' | free_gb)" "0"
 check "free_gb of no answer is empty" "$(echo "" | free_gb)" ""
 
+# --- .env names a version only once it runs and is checked: a power cut in between leaves the old name, and the next
+# night updates again (it used to say "nothing to do" while Kochheft stood still) ---
+# docker stand-in: the running image is the file "running"; STUB_CUT=1 cuts the power when the new version starts
+mkdir "$tmp/bin"
+cat > "$tmp/bin/docker" <<'STUB'
+#!/bin/sh
+case "$*" in
+  "image inspect"*new:2) echo sha256:new ;;
+  "image inspect"*) echo sha256:old ;;
+  "compose ps"*) echo container ;;
+  *Health*) echo healthy ;;
+  *State.Status*) echo "running 0" ;;
+  "inspect -f {{.Image}}"*) cat "$STUB_DIR/running" ;;
+  "run --rm --entrypoint df"*) printf 'Filesystem blocks Used Available\nx 1 1 99999999\n' ;;
+  "compose up"*mealie)
+    [ "${STUB_CUT:-0}" != 1 ] || { kill -9 "$PPID"; exit; }
+    [ "$KH_IMAGE" = "${STUB_BROKEN:-}" ] && exit 1
+    case "$KH_IMAGE" in new:2) echo sha256:new ;; *) echo sha256:old ;; esac > "$STUB_DIR/running" ;;
+esac
+STUB
+printf '%s\n' '#!/bin/sh' 'echo "{\"total\":3}"' > "$tmp/bin/curl"
+chmod +x "$tmp/bin/docker" "$tmp/bin/curl"
+updated() {  # running image; prints the exit code, the running image and the name in .env
+  rm -rf "$tmp/live"; mkdir -p "$tmp/live/data"; cp "$here/update.sh" "$tmp/live/"; echo db > "$tmp/live/data/mealie.db"
+  printf 'KH_IMAGE=old:1\nKH_BACKUP_API_TOKEN=x\n' > "$tmp/live/.env"; echo "$1" > "$tmp/live/running"
+  rc=0; PATH="$tmp/bin:$PATH" STUB_DIR="$tmp/live" sh "$tmp/live/update.sh" new:2 >/dev/null 2>&1 || rc=$?
+  echo "$rc $(cat "$tmp/live/running") $(env_value "$tmp/live/.env" KH_IMAGE)"
+}
+check "a finished update names the new version" "$(updated sha256:old)" "0 sha256:new new:2"
+check "a power cut at the start keeps the old name" "$(STUB_CUT=1 updated sha256:old)" "137 sha256:old old:1"
+check "a failed version leaves the old one" "$(STUB_BROKEN=new:2 updated sha256:old)" "1 sha256:old old:1"
+check "the new version already runs: the name catches up" "$(updated sha256:new)" "0 sha256:new new:2"
+
+# --- a power cut also hits the moment Mealie stands still for the snapshot: Docker brings it back with the machine ---
+check "mealie starts again with the machine" "$(sed -n '/^  mealie:/,/^  [a-z-]*:$/p' "$here/docker-compose.yml" | grep -c '^    restart: always$')" "1"
+check "a slow first start is no failure" "$(sed -n '/^  mealie:/,/^  [a-z-]*:$/p' "$here/docker-compose.yml" | grep -c 'start_period: 10m')" "1"
+
 # --- argument checks (stop before touching Docker) ---
 check "no image is a usage error" "$(sh "$here/update.sh" >/dev/null 2>&1 && echo 0 || echo $?)" "2"
 check "an invalid image name is a usage error" "$(sh "$here/update.sh" 'bad|image' >/dev/null 2>&1 && echo 0 || echo $?)" "2"

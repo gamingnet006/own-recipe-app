@@ -137,6 +137,7 @@ check "run: key on the drive" "$(cat "$stick/$KEY_FILE")" "locked-key"
 check "run: logged" "$(grep -c 'OK: 2 neu' "$ops/backup_copy.log")" "1"
 check "run: working folder gone" "$(ls -A "$ops" | grep -c '^\.backup_copy\.')" "0"
 check "run again: nothing new" "$(copy run | grep -c 'OK: 0 neu, 2 auf dem Laufwerk')" "1"
+check "run: old backups only, the monitor learns it" "$(copy run | grep -c 'aber seit über einem Tag gibt es kein neues Backup')" "1"
 echo "backup 04" > "$ops/backups/mealie_2026.01.04.zip"
 check "run: encryption fails" "$(STUB_DOCKER_RC=1 copy run | tail -1)" "exit 1"
 check "run: no half copy" "$(ls -A "$stick" | grep -c '04')" "0"
@@ -169,7 +170,7 @@ check "plain: copies the newest as they are" "$(LC_ALL=C ls "$plain" | tr '\n' '
 check "plain: copy equals the backup, with its time" "$(cmp -s "$ops/backups/mealie_2026.01.04.zip" "$plain/mealie_2026.01.04.zip" && echo same) $(yes_no test "$ops/backups/mealie_2026.01.04.zip" -nt "$plain/mealie_2026.01.04.zip")" "same no"
 check "plain: no key, no docker" "$(yes_no test -e "$plain/$KEY_FILE") $(wc -l < "$tmp/docker_calls" | tr -d ' ')" "no $calls"
 check "plain: an old guide is renewed" "$(cmp -s "$ops/backup/LIESMICH.txt" "$plain/LIESMICH.txt" && echo renewed)" "renewed"
-check "plain: run again, nothing new" "$(copy run | grep -c 'OK: 0 neu, 2 auf dem Laufwerk')" "1"
+check "plain: run again, nothing new" "$(copy run | grep -c 'OK: 0 neu, 2 auf dem Laufwerk$')" "1"
 
 # --- on: drive check, the password question, key on first use, nightly job (cron stand-in), first copy ---
 printf '%s\n' '#!/bin/sh' 'case "$1" in -l) cat "$CRONTAB_FILE" 2>/dev/null || exit 1 ;; -) cat > "$CRONTAB_FILE" ;; esac' > "$tmp/bin/crontab"

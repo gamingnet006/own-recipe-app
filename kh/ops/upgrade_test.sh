@@ -50,12 +50,13 @@ json_field() {
   python3 -c 'import json, sys; v = json.load(sys.stdin); print(v[sys.argv[1]] if len(sys.argv) > 1 else v)' "$@"
 }
 
-# Copies this checkout's ops files into the throwaway folder, with its own .env and data folders.
+# Copies this checkout's ops files into the throwaway folder, with its own .env and data folders; only this machine
+# reaches the install, which starts with Mealie's well-known default login.
 prepare_install() {  # old_image
   mkdir -p "$WORK/ops/data" "$WORK/ops/backups"
   cp "$OPS/docker-compose.yml" "$OPS/update.sh" "$WORK/ops/"
   cp -R "$OPS/backup" "$WORK/ops/backup"
-  printf '%s\n' "KH_IMAGE=$1" "KH_PORT=$TEST_PORT" "KH_DATA_DIR=./data" "KH_BACKUP_DIR=./backups" \
+  printf '%s\n' "KH_IMAGE=$1" "KH_PORT=$TEST_PORT" "KH_BIND=127.0.0.1" "KH_DATA_DIR=./data" "KH_BACKUP_DIR=./backups" \
     "KH_PUID=$(id -u)" "KH_PGID=$(id -g)" "KH_BACKUP_API_TOKEN=" > "$WORK/ops/.env"
 }
 

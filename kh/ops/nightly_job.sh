@@ -10,6 +10,7 @@ SCHEDULED=0  # 1 for the nightly run, whose whole output already goes to the log
 NIGHT_LOCK=.nightly.lock  # one nightly job at a time: backup copy (3:45), cloud backup (3:50), update (4:00)
 NIGHT_WAIT=3600  # seconds a nightly job waits for the backup or the job before it; then it skips this night
 NIGHT_POLL=30  # seconds between two looks
+FRESH_MINUTES=1440  # with a daily plan the newest backup is never older than this
 BUSY_STALE=120  # minutes after which backup.sh's busy mark counts as left behind by a killed container
 
 # Prints the crontab line for the nightly run.
@@ -110,6 +111,20 @@ report() {  # up|down message
   LAST_RESULT=$1
   note "$2"
   (KH_BACKUP_PUSH_URL=$(setting "$JOB_PUSH_SETTING" "" | sed 's/host\.docker\.internal/localhost/'); push "$1" "$2")
+}
+
+# Reports a job that went well and shares the backup's monitor (the copies, the restore test). Its "up" must not cover
+# up that the nightly backup failed or never ran: without a backup from the last day it reports down. Only a daily
+# plan is checked, with a weekly one an older backup is normal.
+report_shared() {  # backup_folder message
+  case "$(setting KH_BACKUP_CRON "")" in
+    "" | *"* * *")
+      if [ -z "$(find "$1/" -name '*.zip' -mmin -"$FRESH_MINUTES")" ]; then
+        report down "$2, aber seit über einem Tag gibt es kein neues Backup (docker compose logs backup)"
+        return
+      fi ;;
+  esac
+  report up "$2"
 }
 
 # Takes the run lock (a directory, created atomically). A lock whose process is gone (crash,

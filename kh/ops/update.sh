@@ -255,8 +255,8 @@ roll_back() {  # old_id recipes_before
   exit 1
 }
 
-# From the switch of .env on, a signal (closed terminal, kill) must not leave the new version half
-# started: it runs the same rollback as a failed check. Values are expanded now, the trap runs later.
+# From here on a signal (closed terminal, kill) must not leave the new version half started: it runs the same
+# rollback as a failed check. Values are expanded now, the trap runs later.
 arm_rollback_trap() {  # old_id recipes_before
   trap "roll_back '$1' '$2'" INT TERM HUP
 }
@@ -301,7 +301,15 @@ main() {
     echo "Nicht in der Registry, nehme das Image von diesem Rechner."
   fi
   new_id=$(image_id "$new_ref")
-  [ "$new_id" != "$old_id" ] || { echo "Läuft bereits mit dieser Version, nichts zu tun."; exit 0; }
+  if [ "$new_id" = "$old_id" ]; then
+    # After a power cut during the check the new version comes up by itself, only .env still names the old one.
+    if [ "$OLD_REF" != "$new_ref" ]; then
+      set_env_value "$ENV_FILE" KH_IMAGE "$new_ref" || abort "$ENV_FILE ließ sich nicht schreiben"
+      refresh_companions
+    fi
+    echo "Läuft bereits mit dieser Version, nichts zu tun."
+    exit 0
+  fi
 
   echo "2/4 Backup über Mealie"
   # --no-deps: otherwise compose recreates mealie whenever .env names another image than the running one.
@@ -313,16 +321,16 @@ main() {
   docker tag "$old_id" "$ROLLBACK_TAG" || abort "das alte Image ließ sich nicht sichern"
   docker compose stop mealie >/dev/null || abort "Mealie ließ sich nicht stoppen"
   rm -f "$ENV_FILE.pre-update"
-  if ! { snapshot_db "$DATA" "$SNAP" && cp "$ENV_FILE" "$ENV_FILE.pre-update" \
-    && set_env_value "$ENV_FILE" KH_IMAGE "$new_ref"; }; then
-    [ ! -f "$ENV_FILE.pre-update" ] || cp "$ENV_FILE.pre-update" "$ENV_FILE"
+  if ! { snapshot_db "$DATA" "$SNAP" && cp "$ENV_FILE" "$ENV_FILE.pre-update"; }; then
     start_old "$old_id" || rollback_failed "Die alte Version startet nach dem Schnappschuss nicht"
-    abort "Schnappschuss oder Einstellungen ließen sich nicht schreiben"
+    abort "Der Schnappschuss ließ sich nicht schreiben"
   fi
 
   arm_rollback_trap "$old_id" "$before"
   echo "4/4 Neue Version starten und prüfen (höchstens $TIMEOUT Sekunden)"
-  if start_mealie "$new_ref" && wait_healthy && verify_switch "$new_id" "$before"; then
+  # .env names the new version last: after a power cut before that the next night simply updates again
+  if start_mealie "$new_ref" && wait_healthy && verify_switch "$new_id" "$before" \
+    && set_env_value "$ENV_FILE" KH_IMAGE "$new_ref"; then
     echo "Update fertig: $new_ref läuft, alle $before Rezepte sind da."
     echo "Für den Notfall bleiben bis zum nächsten Update: $SNAP und das Image $ROLLBACK_TAG"
     disarm_rollback_trap

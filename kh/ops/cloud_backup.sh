@@ -175,12 +175,12 @@ run_cmd() {  # [--scheduled]
     || stop_run "Cloud $target nicht erreichbar (Anmeldung abgelaufen? Neu: kh/ops/cloud_backup.sh connect)"
   have=$(cloud_copies) || stop_run "Cloud $target ließ sich nicht lesen"
   if printf '%s\n' "$have" | grep -qxF "$copy_name"; then
-    report up "Cloud-Backup OK: $copy_name liegt schon in der Cloud"; return 0
+    report_shared "$src" "Cloud-Backup OK: $copy_name liegt schon in der Cloud"; return 0
   fi
   recent=$(cloud_copies --max-age "${every}d") \
     || stop_run "Cloud $target ließ sich nicht lesen"
   if [ -n "$recent" ]; then
-    report up "Cloud-Backup OK: übersprungen, die letzte Kopie ist jünger als $every Tage"; return 0
+    report_shared "$src" "Cloud-Backup OK: übersprungen, die letzte Kopie ist jünger als $every Tage"; return 0
   fi
   WORK=$(mktemp -d "$(pwd)/.cloud_backup.XXXXXX") || stop_run "Arbeitsordner fehlt"
   trap 'rm -rf "$WORK"; night_release' EXIT
@@ -190,7 +190,7 @@ run_cmd() {  # [--scheduled]
   cp "$src/$KEY_FILE" "$WORK/$KEY_FILE" && put_guide "$WORK" backup || stop_run "Arbeitsordner nicht beschreibbar"
   upload "$copy_name"
   prune_cloud "$keep"
-  report up "Cloud-Backup OK: $copy_name hochgeladen, $(cloud_copies | grep -c .) in der Cloud"
+  report_shared "$src" "Cloud-Backup OK: $copy_name hochgeladen, $(cloud_copies | grep -c .) in der Cloud"
 }
 
 # Switches the cloud copy on: only with a real age key, and only when the cloud answers; enters the

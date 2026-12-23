@@ -1,7 +1,8 @@
 # KH: release images (PLAN.md phase 1, D20, D23). A version tag builds the app image natively for
 # amd64 and arm64, runs the bundle check and the upgrade test from the previous release of the same
-# architecture, and only then pushes <tag>-amd64 and <tag>-arm64 to GHCR. A last job joins both into
-# the plain multi-arch tag <tag>, the one name for every machine. kh/ops/release.sh waits for this run.
+# architecture and pushes it as candidate-<arch>. Only when both got through, a last job names them
+# <tag>-amd64 and <tag>-arm64 and joins them into the plain multi-arch tag <tag>, the one name for every
+# machine: servers update by themselves to any <tag>-<arch> they see. kh/ops/release.sh waits for this run.
 # The build carries a local-only name until the push: update.sh in the upgrade test pulls the image it is
 # given, and under the release name a repeated run pulled the first run's image over its own build (v1.13).
 name: KH Release
@@ -73,8 +74,8 @@ jobs:
       # upgrade_test.sh pulls the previous release of the architecture this runner has.
       - name: Upgrade test from the previous release
         run: sh kh/ops/upgrade_test.sh --previous-release "$TAG" "$IMAGE" "$CANDIDATE"
-      - name: Push ${{ matrix.arch }} image
-        run: docker tag "$CANDIDATE" "$IMAGE:$TAG-${{ matrix.arch }}" && docker push "$IMAGE:$TAG-${{ matrix.arch }}"
+      - name: Push ${{ matrix.arch }} candidate
+        run: docker tag "$CANDIDATE" "$IMAGE:candidate-${{ matrix.arch }}" && docker push "$IMAGE:candidate-${{ matrix.arch }}"
 
   multiarch:
     name: multi-arch tag
@@ -93,6 +94,12 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver: docker
+      # --prefer-index=false: the plain image gets the name, not a list with one entry
+      - name: Name both architectures
+        run: |
+          for arch in amd64 arm64; do
+            docker buildx imagetools create --prefer-index=false -t "$IMAGE:$TAG-$arch" "$IMAGE:candidate-$arch"
+          done
       - name: Join both architectures under the plain tag
         run: docker buildx imagetools create -t "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
       - name: Show the platforms of the plain tag

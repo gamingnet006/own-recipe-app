@@ -71,4 +71,7 @@ check "release notes of the last section" "$(changelog_section v0.1 "$tmp/notes.
 check "no version is a usage error" "$(sh "$here/release.sh" >/dev/null 2>&1 && echo 0 || echo $?)" "2"
 check "invalid version is a usage error" "$(sh "$here/release.sh" 'v1;x' >/dev/null 2>&1 && echo 0 || echo $?)" "2"
 
+# --- servers update by themselves to any <tag>-<arch> they see: the architectures get their names together, at the end ---
+check "an architecture alone is only pushed as a candidate" "$(grep -c 'docker push' "$here/../../.github/workflows/kh-release.yml") $(grep 'docker push' "$here/../../.github/workflows/kh-release.yml" | grep -c 'docker push "$IMAGE:candidate-')" "1 1"
+
 [ "$failures" -eq 0 ] && echo "all release tests passed" || { echo "$failures check(s) failed"; exit 1; }

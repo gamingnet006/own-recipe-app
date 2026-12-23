@@ -17,7 +17,12 @@ services:
       context: ../..
       dockerfile: docker/Dockerfile
       target: production
-    restart: unless-stopped
+    # always, not unless-stopped: update.sh stops Mealie for its snapshot, and after a power cut in that moment it
+    # must come back with the machine.
+    restart: always
+    # A slow first start (a long migration on a small machine) is no failure; update.sh waits as long.
+    healthcheck:
+      start_period: 10m
     logging: *logging
     # Upper bound for Mealie's RAM, so it never takes memory from other services on a shared machine.
     mem_limit: ${KH_MEMORY_LIMIT:-2g}
