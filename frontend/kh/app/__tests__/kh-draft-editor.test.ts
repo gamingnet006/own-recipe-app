@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createVuetify } from "vuetify";
 import * as components from "vuetify/components";
 import KhDraftEditBar from "../components/KhDraftEditBar.vue";
-import { focusSteps } from "../composables/use-kh-editor-focus";
+import { focusSteps, withoutEmptySteps } from "../composables/use-kh-editor-focus";
 import de from "../../lang/de-DE.json";
 import en from "../../lang/en-US.json";
 
@@ -76,5 +76,14 @@ describe("focusSteps", () => {
     expect(addStep).not.toHaveBeenCalled();
     expect(element.scrollIntoView).toHaveBeenCalled();
     expect(document.activeElement).not.toBe(field);
+  });
+
+  test("the added step is not saved when nothing was typed into it", () => {
+    const text = { title: "", text: "Umrühren.", ingredientReferences: [] };
+    const heading = { title: "Teig", text: "", ingredientReferences: [] };
+    const linked = { title: "", text: "", ingredientReferences: [{ referenceId: DRAFT }] };
+    expect(withoutEmptySteps([text, { title: "", text: " ", ingredientReferences: [] }, heading, linked])).toEqual([text, heading, linked]);
+    const page = readFileSync("app/components/Domain/Recipe/RecipePage/RecipePage.vue", "utf8");
+    expect(page).toContain("recipe.value.recipeInstructions = withoutEmptySteps(recipe.value.recipeInstructions);");
   });
 });

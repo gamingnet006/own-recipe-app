@@ -130,7 +130,8 @@
           <KhDraftEditBar v-if="isEditMode" @back="closeEditor" @save="saveRecipe" /> <!-- KH: editor opened from a draft -->
         </v-card-text>
       </v-card>
-      <WakelockSwitch />
+      <!-- KH: room below in the editor, or the floating save button covers its text on a phone -->
+      <WakelockSwitch :class="{ 'pb-16': isEditMode }" />
       <!-- KH: comments are back (D54); Mealie's household and recipe switches still turn them off -->
       <RecipePageComments
         v-if="!disableComments && !isEditForm && !isCookMode && isOwnGroup"
@@ -305,7 +306,7 @@ import { useKhAmounts } from "~~/kh/app/composables/use-kh-amounts"; // KH: expl
 import { useKhCook } from "~~/kh/app/composables/use-kh-cook"; // KH: same
 import { useKhDraftRevert } from "~~/kh/app/composables/use-kh-draft-revert"; // KH: same
 import { khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses (D104)
-import { useKhEditorFocus } from "~~/kh/app/composables/use-kh-editor-focus"; // KH: explicit, vitest has no Nuxt auto-imports
+import { useKhEditorFocus, withoutEmptySteps } from "~~/kh/app/composables/use-kh-editor-focus"; // KH: explicit, vitest has no Nuxt auto-imports
 import KhDraftEditBar from "~~/kh/app/components/KhDraftEditBar.vue"; // KH: back to the review or save, under a draft's editor
 import { useNavigationWarning } from "~/composables/use-navigation-warning";
 import { useUnitConversion, useUnitSystem } from "~/composables/recipes";
@@ -532,6 +533,7 @@ async function saveRecipe() {
     const { valid } = (await instructionForm.value?.validate()) ?? { valid: false };
     if (!valid) return;
   }
+  recipe.value.recipeInstructions = withoutEmptySteps(recipe.value.recipeInstructions); // KH: a step nobody typed into
   const { data, error } = await api.recipes.updateOne(route.params.slug as string, recipe.value);
   if (!error) {
     khDraft.saved(); // KH: stays a recipe
