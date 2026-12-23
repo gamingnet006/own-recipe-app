@@ -23,6 +23,16 @@ describe("fan oven", () => {
   test("a text stating the conventional heat still gets the fan value", () => {
     expect(texts("180 °C Ober-/Unterhitze", "fan")).toEqual([" (Umluft 160 °C)"]);
   });
+  test("the bracket stands behind the oven type that follows the temperature", () => {
+    const put = (text: string, oven: "conventional" | "fan") => {
+      const [bracket] = ovenBrackets(text, oven);
+      return text.slice(0, bracket!.at) + bracket!.text + text.slice(bracket!.at);
+    };
+    expect(put("180 °C Ober-/Unterhitze backen", "fan")).toBe("180 °C Ober-/Unterhitze (Umluft 160 °C) backen");
+    expect(put("bei 160 °C Umluft backen", "conventional")).toBe("bei 160 °C Umluft (Ober-/Unterhitze 180 °C) backen");
+    expect(put("180 °C (Ober-/Unterhitze) backen", "fan")).toBe("180 °C (Ober-/Unterhitze) (Umluft 160 °C) backen");
+    expect(put("Ober-/Unterhitze 180 °C, backen", "fan")).toBe("Ober-/Unterhitze 180 °C (Umluft 160 °C), backen");
+  });
   test("turning the tray by an angle is no oven temperature", () => {
     expect(texts("Blech nach 15 Min. um 180 Grad drehen", "fan")).toEqual([]);
     expect(texts("das Blech 180 Grad drehen", "fan")).toEqual([]);

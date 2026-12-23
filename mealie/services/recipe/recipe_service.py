@@ -16,7 +16,7 @@ from fastapi import UploadFile
 from mealie.core import exceptions
 from mealie.kh.allergens.service import delete_recipe_allergens  # KH: a recipe's allergen corrections (D44)
 from mealie.kh.amounts.service import delete_amounts, recheck_amounts  # KH: a recipe's amounts (D39)
-from mealie.kh.books.service import delete_flags  # KH: a recipe's book flags (D43)
+from mealie.kh.books.service import delete_flags, rename_recipe  # KH: a recipe's book flags and settings (D43)
 from mealie.kh.duplicates.service import delete_ignored  # KH: a recipe's ignored duplicate pairs (D43)
 from mealie.kh.notes.service import delete_recipe_notes  # KH: a recipe's household notes (D82)
 from mealie.lang.providers import Translator
@@ -790,6 +790,8 @@ class RecipeService(RecipeServiceBase):
         new_data = self.group_recipes.update(recipe.slug, update_data)
         # KH: step links follow the edited steps and text (D39)
         recheck_amounts(self.repos.session, recipe, update_data.recipe_instructions or [], new_data)
+        # KH: the books' settings follow a new name (D43)
+        rename_recipe(self.repos.session, new_data.group_id, recipe.slug, new_data.slug)
         self.check_assets(new_data, recipe.slug)
         return new_data
 
@@ -822,6 +824,8 @@ class RecipeService(RecipeServiceBase):
         # KH: step links follow the edited steps and text; a patch without steps keeps them in place (D39)
         sent = patch_data.recipe_instructions if "recipe_instructions" in patch_data.model_fields_set else None
         recheck_amounts(self.repos.session, recipe, sent or recipe.recipe_instructions or [], new_data)
+        # KH: the books' settings follow a new name (D43)
+        rename_recipe(self.repos.session, new_data.group_id, recipe.slug, new_data.slug)
 
         self.check_assets(new_data, recipe.slug)
         return new_data

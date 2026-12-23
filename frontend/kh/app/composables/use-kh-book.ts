@@ -78,7 +78,8 @@ export interface KhBookData {
 }
 
 /** The cookbook with the slug COOKBOOKSLUG, its recipes in full and its print settings; null if there is no such
- * cookbook for this user, "error" if the stored settings cannot be read (the defaults must never be saved over them).
+ * cookbook for this user, "error" if the list of recipes or the stored settings cannot be read (an empty book or the
+ * defaults must never be saved over them).
  * CANSAVE: the cookbook belongs to the user's own household. FAILEDRECIPES: how many recipes could not be read. When
  * all were read, settings of recipes no longer in the cookbook are dropped, so a recipe added again starts fresh. */
 export async function loadCookbookBook(cookbookSlug: string, userHouseholdId: string | undefined): Promise<(KhBookData & { cookbook: CookBookOut; canSave: boolean; failedRecipes: number }) | "error" | null> {
@@ -86,8 +87,9 @@ export async function loadCookbookBook(cookbookSlug: string, userHouseholdId: st
   const books = new KhBooksApi(useRequests());
   const { data: cookbook } = await api.cookbooks.getOne(cookbookSlug);
   if (!cookbook) return null;
-  const list = (await api.recipes.getAll(1, -1, { cookbook: cookbookSlug, orderBy: "name", orderDirection: "asc" })).data?.items ?? [];
-  const slugs = list.map(recipe => recipe.slug).filter((slug): slug is string => !!slug);
+  const { data: list } = await api.recipes.getAll(1, -1, { cookbook: cookbookSlug, orderBy: "name", orderDirection: "asc" });
+  if (!list) return "error";
+  const slugs = list.items.map(recipe => recipe.slug).filter((slug): slug is string => !!slug);
   const { recipes, failed } = await fullRecipes(slugs);
   const [flags, stored, household] = await Promise.all([
     recipes.length ? books.getFlags(recipes.map(recipe => recipe.slug ?? "")) : { data: {} },

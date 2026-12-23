@@ -19,6 +19,8 @@ const LABELS: Record<Oven, string> = { conventional: "Ober-/Unterhitze", fan: "U
 const TEMPERATURE = /(?<![\p{L}\d.,−])(\d{2,3})(?:\s*[-–]\s*(\d{2,3}))?\s*(?:°\s?C|Grad)(?![\p{L}\d])/giu;
 // Words naming the oven type: group 1 is the fan, anything else matched is conventional.
 const OVEN_TYPE = /(umluft)|ober-?\s*(?:[/&]|und)\s*unterhitze|(?<![\p{L}\d])o\/u(?![\p{L}\d])/giu;
+// The type right behind a temperature, also in parentheses: the bracket goes behind it, not between the two.
+const TYPE_BEHIND = new RegExp(`^\\s*\\(?(?:${OVEN_TYPE.source})\\)?(?![\\p{L}\\d-])`, "iu");
 const WORD = /[^\s,;:.()]+/g;
 // "um 180 Grad drehen": an angle for turning the tray, not an oven temperature (before: "um"; after: a turning verb
 // within two words).
@@ -52,8 +54,8 @@ function bracketText(lower: number, upper: number | null, stated: Oven | null, o
   return ` (${LABELS[oven]} ${value} °C)`;
 }
 
-/** The brackets to insert into TEXT for a reader with OVEN: AT is the offset right after each matching
- * temperature, TEXT what to insert there (with a leading space). */
+/** The brackets to insert into TEXT for a reader with OVEN: AT is the offset right after each matching temperature and
+ * the oven type behind it, TEXT what to insert there (with a leading space). */
 export function ovenBrackets(text: string, oven: Oven): { at: number; text: string }[] {
   const found = [...text.matchAll(TEMPERATURE)];
   return found.flatMap((m, i) => {
@@ -61,7 +63,8 @@ export function ovenBrackets(text: string, oven: Oven): { at: number; text: stri
     if (TURN_BEFORE.test(text.slice(0, m.index)) || TURN_AFTER.test(text.slice(end))) return [];
     const stated = statedOven(text, m.index, end, i ? found[i - 1]!.index + found[i - 1]![0].length : 0, found[i + 1]?.index ?? text.length);
     const bracket = bracketText(Number(m[1]), m[2] ? Number(m[2]) : null, stated, oven);
-    return bracket ? [{ at: end, text: bracket }] : [];
+    const at = end + (TYPE_BEHIND.exec(text.slice(end))?.[0].length ?? 0);
+    return bracket ? [{ at, text: bracket }] : [];
   });
 }
 

@@ -116,6 +116,30 @@ def test_photo_is_off_on_reading_when_the_flag_was_removed_later(api_client: Tes
     assert read["recipes"][slug]["photo"] is False
 
 
+def test_the_settings_follow_a_renamed_recipe(api_client: TestClient, unique_user: TestUser):
+    cookbook, slug, other = new_cookbook(api_client, unique_user), *(new_recipe(api_client, unique_user) for _ in "ab")
+    set_flag(api_client, unique_user, slug)
+    settings = {
+        "recipes": {slug: {"photo": True, "servings": 6}, other: {"servings": 2}},
+        "cover": slug,
+        "chapters": [{"id": "a", "name": "A", "recipes": [other, slug]}],
+    }
+    api_client.put(print_url(cookbook), json=settings, headers=unique_user.token)
+    recipe = api_client.get(api_routes.recipes_slug(slug), headers=unique_user.token).json()
+    new = api_client.put(
+        api_routes.recipes_slug(slug), json=recipe | {"name": random_string()}, headers=unique_user.token
+    ).json()["slug"]
+    newest = api_client.patch(
+        api_routes.recipes_slug(new), json={"name": random_string()}, headers=unique_user.token
+    ).json()["slug"]
+    assert len({slug, new, newest}) == 3
+    stored = api_client.get(print_url(cookbook), headers=unique_user.token).json()
+    assert {name: own["servings"] for name, own in stored["recipes"].items()} == {newest: 6, other: 2}
+    assert stored["recipes"][newest]["photo"] is True
+    assert stored["cover"] == newest
+    assert stored["chapters"][0]["recipes"] == [other, newest]
+
+
 def test_invalid_settings_are_refused(api_client: TestClient, unique_user: TestUser):
     cookbook = new_cookbook(api_client, unique_user)
     for body in (

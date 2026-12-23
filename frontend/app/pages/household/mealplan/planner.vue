@@ -250,7 +250,7 @@ onMounted(() => {
 const mealPlanPreferences = useUserMealPlanPreferences();
 // KH: the Weeks/Days switch is hidden, so a device that stored "days" would be stuck in it (D76)
 watchEffect(() => {
-  if (khOn.planner) mealPlanPreferences.value.mode = "weeks";
+  if (khOn.value.planner) mealPlanPreferences.value.mode = "weeks";
 });
 const isDaysMode = computed(() => mealPlanPreferences.value.mode === "days");
 const numberOfDaysPast = ref<number>(mealPlanPreferences.value.numberOfDaysPast || 0);

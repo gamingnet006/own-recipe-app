@@ -230,6 +230,12 @@ describe("loading a cookbook", () => {
     expect(await loadCookbookBook("kuchen", "h1")).toBe("error");
   });
 
+  test("a list of recipes that cannot be read is an error, never an empty book", async () => {
+    serve(stored());
+    userApi.recipes.getAll.mockResolvedValue({ data: null, error: new Error("down") });
+    expect(await loadCookbookBook("kuchen", "h1")).toBe("error");
+  });
+
   test("recipes that cannot be read are counted, the others stay", async () => {
     serve(stored(), ["b"]);
     const book = await load();

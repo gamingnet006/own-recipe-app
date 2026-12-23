@@ -55,22 +55,24 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         </v-chip-group>
         <div v-if="settings.format === 'custom'" class="d-flex ga-2 mt-3">
           <v-text-field
-            v-model.number="settings.widthMm"
+            v-model.number="typedSize.widthMm"
             type="number"
-            :min="80"
-            :max="420"
+            :min="PAGE_MM_MIN"
+            :max="PAGE_MM_MAX"
             :label="$t('kh.book.width-mm')"
+            :error-messages="sizeError(typedSize.widthMm)"
             density="compact"
-            hide-details
+            hide-details="auto"
           />
           <v-text-field
-            v-model.number="settings.heightMm"
+            v-model.number="typedSize.heightMm"
             type="number"
-            :min="80"
-            :max="420"
+            :min="PAGE_MM_MIN"
+            :max="PAGE_MM_MAX"
             :label="$t('kh.book.height-mm')"
+            :error-messages="sizeError(typedSize.heightMm)"
             density="compact"
-            hide-details
+            hide-details="auto"
           />
         </div>
         <v-btn-toggle v-model="settings.landscape" mandatory color="primary" density="comfortable" class="mt-3">
@@ -274,6 +276,8 @@ import type { RecipeOut } from "~/lib/api/types/recipe";
 const BOOK_TEXT_MAX = 120;
 const FOREWORD_MAX = 2000;
 const BACK_TEXT_MAX = 600;
+const PAGE_MM_MIN = 80;
+const PAGE_MM_MAX = 420;
 const FORMAT_KEYS = ["a4", "a5", "square", "custom"] as const;
 const LAYOUT_KEYS = ["spread", "top", "text"] as const;
 const FONT_KEYS: KhBookFont[] = ["roboto", "lora", "nunito", "kalam"];
@@ -319,8 +323,18 @@ const book = computed(() => ({
   imageVersion: imageVersion.value,
   coverRecipe: coverRecipe.value,
   numbered: props.mode === "book" && state.value.entries.length > 1,
-  oven: settings.value.oven && khOn.oven ? oven.value : null,
+  oven: settings.value.oven && khOn.value.oven ? oven.value : null,
 }));
+
+// The own page size as typed: only a size the server takes goes into the settings, so a wrong one never keeps the
+// other changes from being saved.
+const typedSize = reactive<{ widthMm: number | ""; heightMm: number | "" }>({ widthMm: settings.value.widthMm, heightMm: settings.value.heightMm });
+const sizeError = (mm: number | "") =>
+  (mm !== "" && mm >= PAGE_MM_MIN && mm <= PAGE_MM_MAX ? "" : i18n.t("kh.book.size-error", { min: PAGE_MM_MIN, max: PAGE_MM_MAX }));
+watch(typedSize, ({ widthMm, heightMm }) => {
+  if (widthMm !== "" && !sizeError(widthMm)) settings.value.widthMm = widthMm;
+  if (heightMm !== "" && !sizeError(heightMm)) settings.value.heightMm = heightMm;
+});
 
 // the spread shown large (its index), null while none is
 const zoomed = ref<number | null>(null);

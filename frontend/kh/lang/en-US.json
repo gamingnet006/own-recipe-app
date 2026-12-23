@@ -502,6 +502,7 @@
       "format-custom": "Own size",
       "width-mm": "Width (mm)",
       "height-mm": "Height (mm)",
+      "size-error": "Between {min} and {max} mm",
       "portrait": "Portrait",
       "landscape": "Landscape",
       "font": "Font",

@@ -12,6 +12,7 @@ from pydantic import UUID4
 from sqlalchemy.orm import Session
 
 from mealie.core.config import get_app_dirs
+from mealie.db.models.household.cookbook import CookBook
 from mealie.db.models.recipe.recipe import RecipeModel
 from mealie.kh.books.models import KhCookbookPrint, KhRecipeFlags
 from mealie.kh.books.schemas import BookSettings, Font
@@ -67,6 +68,26 @@ def delete_print_settings(session: Session, cookbook_id: UUID4) -> None:
 def delete_flags(session: Session, recipe_ids: list[UUID4]) -> None:
     """Deletes the flags of deleted recipes, for the same reason. Commits."""
     session.execute(sa.delete(KhRecipeFlags).where(KhRecipeFlags.recipe_id.in_(recipe_ids)))
+    session.commit()
+
+
+def rename_recipe(session: Session, group_id: UUID4, old: str, new: str) -> None:
+    """Follows a recipe's new slug in the settings of the group's books, which name recipes by it, so the recipe keeps
+    its servings, photo, layout and chapter there. Commits."""
+    if old == new:
+        return
+    rows = session.execute(
+        sa.select(KhCookbookPrint)
+        .join(CookBook, CookBook.id == KhCookbookPrint.cookbook_id)
+        .where(CookBook.group_id == group_id)
+    ).scalars()
+    for row in rows:
+        settings = BookSettings.model_validate(row.settings)
+        settings.recipes = {new if slug == old else slug: own for slug, own in settings.recipes.items()}
+        settings.cover = new if settings.cover == old else settings.cover
+        for chapter in settings.chapters or []:
+            chapter.recipes = [new if slug == old else slug for slug in chapter.recipes]
+        row.settings = settings.model_dump(mode="json")
     session.commit()
 
 

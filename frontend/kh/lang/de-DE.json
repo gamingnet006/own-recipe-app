@@ -502,6 +502,7 @@
       "format-custom": "Eigene Maße",
       "width-mm": "Breite (mm)",
       "height-mm": "Höhe (mm)",
+      "size-error": "Zwischen {min} und {max} mm",
       "portrait": "Hochformat",
       "landscape": "Querformat",
       "font": "Schrift",
