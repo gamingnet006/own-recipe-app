@@ -14,8 +14,8 @@ load_helpers() {
 }
 load_helpers
 
-# rclone 1.76.0 (MIT), pinned by digest (release of 2026-11-06)
-RCLONE_IMAGE=rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+# rclone 1.76.1 (MIT), pinned by digest (release of 2026-12-09)
+RCLONE_IMAGE=rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
 CONF_DIR=rclone  # rclone's config (the cloud login), private to this user
 REMOTE_NAME=kochheft
 DEFAULT_TARGET=$REMOTE_NAME:Kochheft-Backups

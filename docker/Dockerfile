@@ -3,7 +3,7 @@
 ###############################################
 # KH: base images from mirror.gcr.io, Google's copy of Docker Hub with the same digests (D108): Docker Hub
 # refuses GitHub's shared runners at times (429)
-FROM mirror.gcr.io/library/node:26@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996 \
+FROM mirror.gcr.io/library/node:26@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 \
     AS frontend-builder
 
 # renovate: datasource=npm depName=pnpm
@@ -41,7 +41,7 @@ RUN curl -sSfL -o model.zip https://alphacephei.com/vosk/models/vosk-model-small
 # Base Image - Python
 ###############################################
 # KH: mirror.gcr.io (D108)
-FROM mirror.gcr.io/library/python:3.14-slim@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 \
+FROM mirror.gcr.io/library/python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 \
     AS python-base
 
 ENV MEALIE_HOME="/app"

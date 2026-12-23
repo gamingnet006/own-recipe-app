@@ -51,7 +51,7 @@ dependencies = [
     "curl-cffi==0.17.0",
     "fpdf2==2.9.0",
     "pywebpush==2.5.0",  # KH: web push for "Mitteilungen" (D75), MPL-2.0
-    "pypdf==7.3.0",
+    "pypdf==7.4.2",
     "weasyprint==70.0",  # KH: the cookbook PDF on the server (D100), BSD-3-Clause
     "python-docx==1.2.0",
     "odfpy==1.4.1",
@@ -210,4 +210,5 @@ add-bounds = "exact"
 exclude-newer = "5 days"
 # meteorjson fixes the published orjson 3.13.0 advisories (GHSA-8w9h-qcf8-jg86,
 # GHSA-gxwc-9pfr-x84p, GHSA-xx49-6mph-j9xm, GHSA-x24x-6cph-g679).
-exclude-newer-package = { meteorjson = "2026-12-10T00:00:00Z", meteorjson-orjson = "2026-12-10T00:00:00Z" }
+# KH: pypdf 7.4.2 limits the memory a crafted PDF can take (its 7.4.1 had the limit wrong).
+exclude-newer-package = { meteorjson = "2026-12-10T00:00:00Z", meteorjson-orjson = "2026-12-10T00:00:00Z", pypdf = "2026-12-20T00:00:00Z" }
