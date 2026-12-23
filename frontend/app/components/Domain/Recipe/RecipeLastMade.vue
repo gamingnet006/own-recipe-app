@@ -54,6 +54,7 @@
                     offset-y
                   >
                     <template #activator="{ props: activatorProps }">
+                      <!-- KH: named for screen readers (aria-label) -->
                       <v-text-field
                         :model-value="$d(newTimelineEventTimestamp)"
                         :prepend-icon="$globals.icons.calendar"
@@ -61,6 +62,7 @@
                         readonly
                         density="compact"
                         min-width="160"
+                        :aria-label="$t('general.date')"
                       />
                     </template>
                     <v-date-picker

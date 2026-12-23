@@ -20,10 +20,12 @@
               variant="underlined"
               :label="$t('recipe.title')"
             />
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               icon
               class="mr-2"
               elevation="0"
+              :aria-label="$t('general.delete')"
               @click="removeByIndex(index)"
             >
               <v-icon>{{ $globals.icons.delete }}</v-icon>

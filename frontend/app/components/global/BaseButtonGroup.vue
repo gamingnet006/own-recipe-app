@@ -19,6 +19,7 @@
         content-class="text-caption"
       >
         <template #activator="{ props: tooltipProps }">
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             tile
             icon
@@ -29,6 +30,7 @@
             :style="stretch ? `width: ${maxButtonWidth};` : ''"
             variant="plain"
             v-bind="tooltipProps"
+            :aria-label="btn.text"
             @click="$emit(btn.event)"
           >
             <v-icon> {{ btn.icon }} </v-icon>

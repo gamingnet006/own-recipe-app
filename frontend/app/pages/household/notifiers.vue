@@ -103,10 +103,12 @@
             {{ notifier.name }}
           </div>
           <template #actions>
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               icon
               flat
               class="ml-2"
+              :aria-label="$t('general.edit')"
             >
               <v-icon>
                 {{ $globals.icons.edit }}

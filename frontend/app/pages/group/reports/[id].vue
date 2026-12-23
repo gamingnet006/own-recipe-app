@@ -34,9 +34,11 @@
           {{ $d(Date.parse(item.timestamp!), "short") }}
         </template>
         <template #[`item.data-table-expand`]="{ item, props }">
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             v-if="item.exception"
             v-bind="props"
+            :aria-label="$t('admin.maintenance.button-label-open-details')"
           />
         </template>
         <template #expanded-row="{ columns, item }">

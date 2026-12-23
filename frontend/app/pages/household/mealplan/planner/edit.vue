@@ -58,7 +58,8 @@
                 </v-list-item>
                 <v-divider class="mx-2" />
                 <div class="py-2 px-2 d-flex" style="align-items: center">
-                  <v-btn size="small" icon variant="text" :class="{ handle: !$vuetify.display.smAndUp }">
+                  <!-- KH: icon buttons have a name for screen readers (aria-label) -->
+                  <v-btn size="small" icon variant="text" :class="{ handle: !$vuetify.display.smAndUp }" :aria-label="$t('kh.labels.move')">
                     <v-icon>
                       {{ $globals.icons.arrowUpDown }}
                     </v-icon>
@@ -109,7 +110,14 @@
                   >
                     <v-icon>{{ $globals.icons.diceMultiple }}</v-icon>
                   </v-btn>
-                  <v-btn :class="{ 'ml-auto': !mealplan.recipe || !mealplan.entryType }" size="small" variant="text" icon @click="actions.deleteOne(mealplan.id)">
+                  <v-btn
+                    :class="{ 'ml-auto': !mealplan.recipe || !mealplan.entryType }"
+                    size="small"
+                    variant="text"
+                    icon
+                    :aria-label="$t('general.delete')"
+                    @click="actions.deleteOne(mealplan.id)"
+                  >
                     <v-icon>{{ $globals.icons.delete }}</v-icon>
                   </v-btn>
                 </div>

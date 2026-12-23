@@ -3,10 +3,12 @@
     <v-card-text>
       <!-- Controls Row (Menu) -->
       <v-row class="mb-2 mx-1">
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           color="error"
           :icon="$globals.icons.delete"
           :disabled="submitted"
+          :aria-label="$t('general.delete')"
           @click="$emit('delete')"
         />
         <v-spacer />
@@ -16,11 +18,12 @@
           color="success"
           :icon="$globals.icons.save"
           :disabled="submitted"
+          :aria-label="$t('general.save')"
           @click="save"
         />
         <v-menu offset-y :close-on-content-click="false" location="bottom center">
           <template #activator="{ props: slotProps }">
-            <v-btn color="info" v-bind="slotProps" :icon="$globals.icons.edit" :disabled="submitted" />
+            <v-btn color="info" v-bind="slotProps" :icon="$globals.icons.edit" :disabled="submitted" :aria-label="$t('general.edit')" />
           </template>
           <v-list class="mt-1">
             <template v-for="(row, keyRow) in controls" :key="keyRow">
@@ -29,6 +32,7 @@
                   v-for="(control, keyControl) in row"
                   :key="keyControl"
                   :disabled="submitted"
+                  :aria-label="control.name"
                   @click="control.callback()"
                 >
                   <v-list-item-icon>
@@ -84,6 +88,7 @@ const changed = ref(0);
 // Left to the cropper's own sizing until the image is rotated; see rotate().
 const aspectRatio = ref<string | number>("auto");
 const { $globals } = useNuxtApp();
+const i18n = useI18n();
 
 function onReady() {
   aspectRatio.value = "auto";
@@ -91,6 +96,7 @@ function onReady() {
 }
 
 type Control = {
+  name: string; // KH: read by screen readers
   color: string;
   icon: string;
   callback: CallableFunction;
@@ -122,11 +128,13 @@ async function rotate(angle: number) {
 const controls = ref<Control[][]>([
   [
     {
+      name: i18n.t("kh.labels.flip-horizontal"),
       color: "info",
       icon: $globals.icons.flipHorizontal,
       callback: () => flip(true, false),
     },
     {
+      name: i18n.t("kh.labels.flip-vertical"),
       color: "info",
       icon: $globals.icons.flipVertical,
       callback: () => flip(false, true),
@@ -134,11 +142,13 @@ const controls = ref<Control[][]>([
   ],
   [
     {
+      name: i18n.t("kh.labels.rotate-left"),
       color: "info",
       icon: $globals.icons.rotateLeft,
       callback: () => rotate(-90),
     },
     {
+      name: i18n.t("kh.labels.rotate-right"),
       color: "info",
       icon: $globals.icons.rotateRight,
       callback: () => rotate(90),

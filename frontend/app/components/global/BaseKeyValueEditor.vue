@@ -23,11 +23,13 @@
         class="ms-3 flex-grow-1"
         @update:model-value="updateValue(key, $event)"
       />
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         icon
         variant="text"
         color="error"
         size="small"
+        :aria-label="$t('general.delete')"
         @click="removeEntry(key)"
       >
         <v-icon>{{ $globals.icons.delete }}</v-icon>
@@ -59,6 +61,7 @@
         color="primary"
         size="small"
         :disabled="!newKey?.trim()"
+        :aria-label="$t('general.add')"
         @click="addEntry"
       >
         <v-icon>{{ $globals.icons.createAlt }}</v-icon>

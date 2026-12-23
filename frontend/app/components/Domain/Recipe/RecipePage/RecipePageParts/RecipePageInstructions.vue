@@ -344,12 +344,14 @@
                     </div>
                   </template>
                   <div v-if="!isEditForm" class="ml-auto d-flex align-center gap-1">
+                    <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                     <v-btn
                       v-if="hasLinkedNotes(step) && !isCookMode"
                       variant="text"
                       icon
                       density="comfortable"
                       size="small"
+                      :aria-label="$t('recipe.linked-notes-with-count', { count: linkedNotesForStep(step).length })"
                       @click.stop="openLinkedNotesSheet(step)"
                     >
                       <v-icon size="18">

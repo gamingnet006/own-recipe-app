@@ -4,12 +4,14 @@
     :label="$t('general.color')"
   >
     <template #prepend>
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         class="elevation-0"
         size="small"
         height="30px"
         width="30px"
         :color="modelValue || 'grey'"
+        :aria-label="$t('general.random')"
         @click="setRandomHex"
       >
         <v-icon color="white">
@@ -26,7 +28,7 @@
         :close-on-content-click="false"
       >
         <template #activator="{ props }">
-          <v-icon v-bind="props">
+          <v-icon v-bind="props" :aria-label="$t('general.color')">
             {{ $globals.icons.formatColorFill }}
           </v-icon>
         </template>

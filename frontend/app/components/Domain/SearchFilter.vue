@@ -67,10 +67,12 @@
                   >
                     <template #prepend>
                       <v-list-item-action start>
+                        <!-- KH: named for screen readers (aria-label) -->
                         <v-checkbox-btn
                           v-model="selected"
                           :value="item"
                           color="primary"
+                          :aria-label="item.name"
                         />
                       </v-list-item-action>
                     </template>

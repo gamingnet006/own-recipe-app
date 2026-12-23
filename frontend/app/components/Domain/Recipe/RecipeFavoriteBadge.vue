@@ -5,6 +5,7 @@
     :color="buttonStyle ? 'info' : 'secondary'"
   >
     <template #activator="{ props: tooltipProps }">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         v-if="isFavorite || showAlways"
         icon
@@ -14,6 +15,7 @@
         :color="buttonStyle ? 'info' : 'secondary'"
         :fab="buttonStyle"
         v-bind="{ ...tooltipProps, ...$attrs }"
+        :aria-label="isFavorite ? $t('recipe.remove-from-favorites') : $t('recipe.add-to-favorites')"
         @click.prevent="toggleFavorite"
       >
         <v-icon

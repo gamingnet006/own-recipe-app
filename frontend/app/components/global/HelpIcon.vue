@@ -8,11 +8,13 @@
       open-on-hover
     >
       <template #activator="{ props }">
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           :size="small ? 'small' : undefined"
           icon
           v-bind="props"
           variant="flat"
+          :aria-label="$t('kh.nav.help')"
           @click.stop
         >
           <v-icon :small="small">

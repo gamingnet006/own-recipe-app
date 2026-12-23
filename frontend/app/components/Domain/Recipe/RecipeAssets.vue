@@ -6,10 +6,12 @@
           {{ $t("asset.assets") }}
         </v-card-title>
         <template #append>
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             v-if="edit"
             variant="plain"
             :icon="$globals.icons.create"
+            :aria-label="$t('asset.new-asset')"
             @click="state.newAssetDialog = true"
           />
         </template>
@@ -53,6 +55,7 @@
                   v-bind="menuProps"
                   icon
                   variant="plain"
+                  :aria-label="$t('general.actions')"
                 >
                   <v-icon :icon="$globals.icons.dotsVertical" />
                 </v-btn>
@@ -92,6 +95,7 @@
               variant="plain"
               :href="assetURL(item.fileName ?? '')"
               download
+              :aria-label="$t('general.download')"
               @click.stop
             >
               <v-icon> {{ $globals.icons.download }} </v-icon>

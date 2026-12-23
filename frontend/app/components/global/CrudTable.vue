@@ -9,10 +9,12 @@
         :close-on-content-click="false"
       >
         <template #activator="{ props: activatorProps }">
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             color="accent"
             variant="elevated"
             v-bind="activatorProps"
+            :aria-label="$t('data-pages.columns')"
           >
             <v-icon>
               {{ $globals.icons.cog }}

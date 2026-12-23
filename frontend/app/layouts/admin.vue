@@ -4,8 +4,10 @@
 
     <AppHeader>
       <KhBackButton /> <!-- KH: the installed app has no browser back -->
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         icon
+        :aria-label="$t('general.menu')"
         @click.stop="toggleSidebar"
       >
         <v-icon> {{ $globals.icons.menu }}</v-icon>

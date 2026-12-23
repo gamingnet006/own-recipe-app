@@ -33,6 +33,7 @@
       <div v-if="loggedIn">
         <v-tooltip v-if="canEdit" location="bottom" color="info">
           <template #activator="{ props: tooltipProps }">
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               icon
               variant="flat"
@@ -41,6 +42,7 @@
               color="info"
               class="ml-1"
               v-bind="tooltipProps"
+              :aria-label="$t('general.edit')"
               @click="$emit('edit', true)"
             >
               <v-icon size="x-large">

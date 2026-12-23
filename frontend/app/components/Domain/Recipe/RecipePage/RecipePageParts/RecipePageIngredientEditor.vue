@@ -84,10 +84,12 @@
         <!-- Dropdown button -->
         <v-menu>
           <template #activator="{ props }">
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               color="success"
               class="split-dropdown"
               v-bind="props"
+              :aria-label="$t('shopping-list.more-options')"
             >
               <v-icon>{{ $globals.icons.chevronDown }}</v-icon>
             </v-btn>

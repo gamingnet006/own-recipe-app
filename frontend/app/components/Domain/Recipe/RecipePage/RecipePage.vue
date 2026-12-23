@@ -142,6 +142,7 @@
     <!-- KH: "Start cooking" in the view, outside the card, so the wake-lock switch never scrolls over it (D38) -->
     <KhCookBar v-if="!isEditMode && !isCookMode" @cook="toggleCookMode()" />
     <!-- Floating save button when toolbar scrolls out of view -->
+    <!-- KH: icon buttons have a name for screen readers (aria-label) -->
     <v-fab
       v-if="isEditMode && !toolbarVisible"
       color="success"
@@ -150,6 +151,7 @@
       app
       appear
       class="d-print-none"
+      :aria-label="$t('general.save')"
       @click="saveRecipe"
     >
       <v-icon>{{ $globals.icons.save }}</v-icon>
@@ -256,6 +258,7 @@
       icon
       color="primary"
       style="position: fixed; right: 12px; top: 60px"
+      :aria-label="$t('kh.cook.leave')"
       @click="toggleCookMode()"
     >
       <v-icon>{{ $globals.icons.close }}</v-icon>

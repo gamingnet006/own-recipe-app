@@ -31,11 +31,13 @@
     <ul v-if="documents.length" class="mt-2">
       <li v-for="(file, index) in documents" :key="index">
         {{ file.name }}
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           icon
           size="x-small"
           variant="text"
           :disabled="disabled"
+          :aria-label="$t('general.delete')"
           @click="removeDocument(index)"
         >
           <v-icon size="small">

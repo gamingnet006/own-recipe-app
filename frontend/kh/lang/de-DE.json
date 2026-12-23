@@ -1612,6 +1612,21 @@
       "large": "Groß",
       "xlarge": "Sehr groß",
       "hint": "Gilt für dieses Gerät, zum Beispiel größer fürs iPad auf der Arbeitsfläche."
+    },
+    "labels": {
+      "previous-week": "Vorige Woche",
+      "next-week": "Nächste Woche",
+      "previous-month": "Voriger Monat",
+      "next-month": "Nächster Monat",
+      "move": "Verschieben",
+      "to-top": "Nach oben",
+      "image-left": "Bild links",
+      "image-right": "Bild rechts",
+      "image-none": "Ohne Bild",
+      "flip-horizontal": "Waagerecht spiegeln",
+      "flip-vertical": "Senkrecht spiegeln",
+      "rotate-left": "Nach links drehen",
+      "rotate-right": "Nach rechts drehen"
     }
   }
 }

@@ -11,9 +11,11 @@
   >
     <slot />
     <RouterLink :to="routerLink">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         icon
         color="primary"
+        :aria-label="$t('general.home')"
       >
         <!-- KH: Kochheft's logo replaces Mealie's icon when no custom logo is set (D49) -->
         <KhLogo :size="40" /> <!-- KH: drawn in the accent colour (wave 2) -->
@@ -58,6 +60,7 @@
       <v-btn
         v-else
         icon
+        :aria-label="$t('search.search')"
         @click="activateSearch"
       >
         <v-icon> {{ $globals.icons.search }}</v-icon>

@@ -351,12 +351,14 @@
             :key="'item-actions-decrease' + recipe.id"
           >
             <v-list-item-action>
+              <!-- KH: icon buttons have a name for screen readers (aria-label) -->
               <v-btn
                 v-if="recipe"
                 icon
                 flat
                 class="bg-transparent"
                 :disabled="isOffline"
+                :aria-label="$t('kh.recipe.fewer')"
                 @click.prevent="removeRecipeReferenceToList(recipe.id)"
               >
                 <v-icon color="grey-lighten-1">
@@ -373,6 +375,7 @@
                 :disabled="isOffline"
                 flat
                 class="bg-transparent"
+                :aria-label="$t('kh.recipe.more')"
                 @click.prevent="addRecipeReferenceToList(recipe.id)"
               >
                 <v-icon color="grey-lighten-1">

@@ -42,11 +42,13 @@
             {{ webhook.name }} - {{ $d(timeUTC(webhook.scheduledTime), "time") }}
           </div>
           <template #actions>
+            <!-- KH: icon buttons have a name for screen readers (aria-label) -->
             <v-btn
               size="small"
               icon
               flat
               class="ml-2"
+              :aria-label="$t('general.edit')"
             >
               <v-icon>
                 {{ $globals.icons.edit }}

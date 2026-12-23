@@ -85,11 +85,13 @@
           </v-icon>
         </template>
         <template #[`item.actions`]="{ item }">
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             icon
             :disabled="+item.id == 1"
             color="error"
             variant="text"
+            :aria-label="$t('general.delete')"
             @click.stop="
               state.deleteDialog = true;
               state.deleteTargetId = item.id;

@@ -47,10 +47,12 @@
                 :label="key"
               >
                 <template #prepend>
+                  <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                   <v-btn
                     color="error"
                     icon
                     class="mt-n4"
+                    :aria-label="$t('general.delete')"
                     @click="removeApiExtra(key)"
                   >
                     <v-icon> {{ $globals.icons.delete }} </v-icon>

@@ -17,8 +17,10 @@
       {{ capitalize(item.status!) }}
     </template>
     <template #[`item.actions`]="{ item }">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         icon
+        :aria-label="$t('general.delete')"
         @click.stop="deleteReport(item.id)"
       >
         <v-icon>{{ $globals.icons.delete }}</v-icon>

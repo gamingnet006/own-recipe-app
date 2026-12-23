@@ -63,12 +63,14 @@
             </v-card-title>
             <v-card-text class="mt-n5">
               <div class="mt-4 d-flex align-center">
+                <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                 <v-number-input
                   :model-value="yieldQuantity"
                   :precision="null"
                   :min="0"
                   variant="underlined"
                   control-variant="hidden"
+                  :aria-label="$t('recipe.servings')"
                   @update:model-value="recalculateScale($event || 0)"
                 />
                 <v-tooltip
@@ -82,6 +84,7 @@
                       flat
                       class="mx-1"
                       size="small"
+                      :aria-label="$t('recipe.reset-servings-count')"
                       @click="scale = 1"
                     >
                       <v-icon>

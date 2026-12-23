@@ -25,13 +25,14 @@
               mandatory="force"
               style="width: fit-content;"
             >
-              <v-btn :value="ImagePosition.left">
+              <!-- KH: icon buttons have a name for screen readers (aria-label) -->
+              <v-btn :value="ImagePosition.left" :aria-label="$t('kh.labels.image-left')">
                 <v-icon>{{ $globals.icons.dockLeft }}</v-icon>
               </v-btn>
-              <v-btn :value="ImagePosition.right">
+              <v-btn :value="ImagePosition.right" :aria-label="$t('kh.labels.image-right')">
                 <v-icon>{{ $globals.icons.dockRight }}</v-icon>
               </v-btn>
-              <v-btn :value="ImagePosition.hidden">
+              <v-btn :value="ImagePosition.hidden" :aria-label="$t('kh.labels.image-none')">
                 <v-icon>{{ $globals.icons.windowClose }}</v-icon>
               </v-btn>
             </v-btn-toggle>

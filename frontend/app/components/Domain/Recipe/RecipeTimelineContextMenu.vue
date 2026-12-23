@@ -78,6 +78,7 @@
       content-class="d-print-none"
     >
       <template #activator="{ props: btnProps }">
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           :class="{ 'rounded-circle': props.fab }"
           :x-small="props.fab"
@@ -85,6 +86,7 @@
           :color="props.color"
           :icon="!props.fab"
           v-bind="btnProps"
+          :aria-label="$t('general.actions')"
           @click.prevent
         >
           <v-icon>{{ icon }}</v-icon>

@@ -11,12 +11,14 @@
     content-class="d-print-none"
   >
     <template #activator="{ props }">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         size="small"
         :icon="$globals.icons.dotsVertical"
         variant="text"
         dark
         v-bind="props"
+        :aria-label="$t('general.actions')"
         @click.prevent
       />
     </template>

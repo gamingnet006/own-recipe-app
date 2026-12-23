@@ -99,6 +99,7 @@
           v-if="item"
           class="d-flex justify-center"
         >
+          <!-- KH: named for screen readers (aria-label) -->
           <v-checkbox
             v-model="item.canManageHousehold"
             :disabled="item.id === sessionUser?.id || item.admin"
@@ -106,6 +107,7 @@
             class=""
             style="max-width: 30px"
             hide-details
+            :aria-label="$t('group.manage-household')"
             @change="setPermissions(item)"
           />
         </div>
@@ -122,6 +124,7 @@
             style="max-width: 30px"
             hide-details
             color="primary"
+            :aria-label="$t('group.manage')"
             @change="setPermissions(item)"
           />
         </div>
@@ -138,6 +141,7 @@
             style="max-width: 30px"
             hide-details
             color="primary"
+            :aria-label="$t('settings.organize')"
             @change="setPermissions(item)"
           />
         </div>
@@ -154,6 +158,7 @@
             style="max-width: 30px"
             hide-details
             color="primary"
+            :aria-label="$t('group.invite')"
             @change="setPermissions(item)"
           />
         </div>

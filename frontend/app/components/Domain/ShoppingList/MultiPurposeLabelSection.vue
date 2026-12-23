@@ -18,12 +18,14 @@
         min-width="125px"
       >
         <template #activator="{ props: hoverProps }">
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             size="small"
             variant="text"
             class="ml-2 handle"
             icon
             v-bind="hoverProps"
+            :aria-label="$t('kh.labels.move')"
           >
             <v-icon>
               {{ $globals.icons.arrowUpDown }}

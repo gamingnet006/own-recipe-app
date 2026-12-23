@@ -105,9 +105,11 @@
           <span class="flex-grow-1 text-truncate">
             {{ list.name }}
           </span>
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             icon
             variant="plain"
+            :aria-label="$t('general.owner')"
             @click.prevent="toggleOwnerDialog(list)"
           >
             <v-icon>
@@ -117,6 +119,7 @@
           <v-btn
             icon
             variant="plain"
+            :aria-label="$t('general.delete')"
             @click.prevent="openDelete(list.id)"
           >
             <v-icon>

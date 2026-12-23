@@ -1,7 +1,8 @@
 <template>
   <v-menu active-class="pa-0" offset-y top>
     <template #activator="{ props: hoverProps }">
-      <v-btn icon color="secondary" v-bind="hoverProps" class="ml-auto">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
+      <v-btn icon color="secondary" v-bind="hoverProps" class="ml-auto" :aria-label="$t('general.actions')">
         <v-icon>
           {{ $globals.icons.dotsHorizontal }}
         </v-icon>

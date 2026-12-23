@@ -1612,6 +1612,21 @@
       "large": "Large",
       "xlarge": "Very large",
       "hint": "Applies to this device, for example larger for the iPad on the worktop."
+    },
+    "labels": {
+      "previous-week": "Previous week",
+      "next-week": "Next week",
+      "previous-month": "Previous month",
+      "next-month": "Next month",
+      "move": "Move",
+      "to-top": "Back to top",
+      "image-left": "Image on the left",
+      "image-right": "Image on the right",
+      "image-none": "No image",
+      "flip-horizontal": "Flip horizontally",
+      "flip-vertical": "Flip vertically",
+      "rotate-left": "Rotate left",
+      "rotate-right": "Rotate right"
     }
   }
 }

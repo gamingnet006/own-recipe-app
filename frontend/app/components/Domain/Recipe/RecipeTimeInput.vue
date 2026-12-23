@@ -10,6 +10,7 @@
       class="d-flex flex-wrap align-center"
       style="gap: 0 1rem"
     >
+      <!-- KH: named for screen readers (aria-label) -->
       <v-number-input
         v-model="hours"
         :min="0"
@@ -20,6 +21,7 @@
         density="compact"
         inset
         class="time-input"
+        :aria-label="`${label ?? ''} ${durationUnitLabel('hour')}`"
       />
       <v-number-input
         v-model="minutes"
@@ -30,6 +32,7 @@
         density="compact"
         inset
         class="time-input"
+        :aria-label="`${label ?? ''} ${durationUnitLabel('minute')}`"
       />
       <!-- Shown after the structured time, e.g. "3 hours" + "plus overnight" -->
       <v-text-field
@@ -38,6 +41,7 @@
         density="compact"
         variant="underlined"
         class="time-text"
+        :aria-label="label"
       />
     </div>
   </div>

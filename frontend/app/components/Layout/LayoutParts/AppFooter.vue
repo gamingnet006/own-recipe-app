@@ -14,11 +14,13 @@
         class="py-2 text-center white--text"
         cols="12"
       >
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           color="white"
           icon
           href="https://github.com/mealie-recipes/mealie"
           target="_blank"
+          aria-label="GitHub"
         >
           <v-icon>
             {{ $globals.icons.github }}

@@ -32,10 +32,12 @@
             :prepend-inner-icon="$globals.icons.search"
           />
 
+          <!-- KH: icon buttons have a name for screen readers (aria-label) -->
           <v-btn
             v-if="$vuetify.display.xs"
             icon
             size="x-small"
+            :aria-label="$t('general.close')"
             @click="dialog = false"
           >
             <v-icon>

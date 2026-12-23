@@ -36,10 +36,12 @@
                 class="rounded-lg"
               >
                 <template #append>
+                  <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                   <v-btn
                     style="margin-top: -2px"
                     icon
                     size="small"
+                    :aria-label="$t('general.delete')"
                     @click="bulkUrls.splice(idx, 1)"
                   >
                     <v-icon>

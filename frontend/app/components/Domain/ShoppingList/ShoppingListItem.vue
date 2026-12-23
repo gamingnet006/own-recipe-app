@@ -61,12 +61,14 @@
                   content-class="text-caption"
                 >
                   <template #activator="{ props: tooltipProps }">
+                    <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                     <v-btn
                       size="small"
                       variant="text"
                       class="ml-2"
                       icon
                       v-bind="tooltipProps"
+                      :aria-label="$t('recipe.toggle-recipe')"
                       @click="displayRecipeRefs = !displayRecipeRefs"
                     >
                       <v-icon>
@@ -74,13 +76,14 @@
                       </v-icon>
                     </v-btn>
                   </template>
-                  <span>Toggle Recipes</span>
+                  <span>{{ $t('recipe.toggle-recipe') }}</span> <!-- KH: was English only -->
                 </v-tooltip>
                 <v-btn
                   size="small"
                   variant="text"
                   class="ml-2"
                   icon
+                  :aria-label="$t('general.edit')"
                   @click="$emit('edit')"
                 >
                   <v-icon>
@@ -93,6 +96,7 @@
                   class="handle"
                   icon
                   v-bind="hoverProps"
+                  :aria-label="$t('kh.labels.move')"
                 >
                   <v-icon>
                     {{ $globals.icons.arrowUpDown }}

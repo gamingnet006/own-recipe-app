@@ -14,6 +14,7 @@
       @update:model-value="onMenuToggle"
     >
       <template #activator="{ props: activatorProps }">
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           icon
           :variant="fab ? 'flat' : undefined"
@@ -22,6 +23,7 @@
           :color="fab ? 'info' : 'secondary'"
           :fab="fab"
           v-bind="activatorProps"
+          :aria-label="$t('kh.recipe.actions')"
           @click.prevent
         >
           <v-icon

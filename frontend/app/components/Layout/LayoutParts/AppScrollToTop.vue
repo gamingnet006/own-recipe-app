@@ -1,4 +1,5 @@
-<!-- KH: raised by the height of the bar at the bottom (--v-layout-bottom), which would cover it (D38) -->
+<!-- KH: raised by the height of the bar at the bottom (--v-layout-bottom), which would cover it (D38);
+named for screen readers -->
 <template>
   <v-fade-transition>
     <v-btn
@@ -10,6 +11,7 @@
       color="primary"
       elevation="4"
       style="z-index: 999; bottom: var(--v-layout-bottom, 0px);"
+      :aria-label="$t('kh.labels.to-top')"
       @click="scrollToTop"
     >
       <v-icon>{{ $globals.icons.arrowUp }}</v-icon>

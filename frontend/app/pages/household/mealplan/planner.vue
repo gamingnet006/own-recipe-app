@@ -13,7 +13,15 @@
     <!-- range navigation and page actions share one toolbar, kept apart from the plan below -->
     <div class="d-flex flex-wrap align-center ga-2">
       <div class="range-nav d-flex align-center ga-2">
-        <v-btn :icon="$globals.icons.chevronLeft" flat rounded="md" density="comfortable" @click="() => changeWeek(-1)" />
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
+        <v-btn
+          :icon="$globals.icons.chevronLeft"
+          flat
+          rounded="md"
+          density="comfortable"
+          :aria-label="$t('kh.labels.previous-week')"
+          @click="() => changeWeek(-1)"
+        />
         <v-menu
           v-model="state.picker"
           :close-on-content-click="false"
@@ -91,7 +99,14 @@
             </template>
           </v-card>
         </v-menu>
-        <v-btn :icon="$globals.icons.chevronRight" flat rounded="md" density="comfortable" @click="() => changeWeek(1)" />
+        <v-btn
+          :icon="$globals.icons.chevronRight"
+          flat
+          rounded="md"
+          density="comfortable"
+          :aria-label="$t('kh.labels.next-week')"
+          @click="() => changeWeek(1)"
+        />
       </div>
       <!-- KH: Mealie's switch is English only; Kochheft shows weeks (D76) -->
       <v-btn-toggle

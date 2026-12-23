@@ -10,6 +10,7 @@
   >
     <template #activator="{ props: hoverProps }">
       <slot name="activator" v-bind="{ props: hoverProps }">
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
         <v-btn
           tile
           :large="large"
@@ -18,6 +19,7 @@
           variant="plain"
           v-bind="hoverProps"
           :loading="activator.loading || children.some(({ loading }) => loading)"
+          :aria-label="activator.text"
         >
           <v-icon>
             {{ activator.icon }}

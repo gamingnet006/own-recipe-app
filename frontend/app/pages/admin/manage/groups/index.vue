@@ -69,12 +69,14 @@
           >
             <template #activator="{ props }">
               <div v-bind="props">
+                <!-- KH: icon buttons have a name for screen readers (aria-label) -->
                 <v-btn
                   :disabled="item && (item.households!.length > 0 || item.users!.length > 0)"
                   class="mr-1"
                   icon
                   color="error"
                   variant="text"
+                  :aria-label="$t('general.delete')"
                   @click.stop="
                     state.confirmDialog = true;
                     state.deleteTarget = item.id;

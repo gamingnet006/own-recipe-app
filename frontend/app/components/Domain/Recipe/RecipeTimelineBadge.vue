@@ -5,6 +5,7 @@
     :color="buttonStyle ? 'info' : 'secondary'"
   >
     <template #activator="{ props: activatorProps }">
+      <!-- KH: icon buttons have a name for screen readers (aria-label) -->
       <v-btn
         icon
         :variant="buttonStyle ? 'flat' : undefined"
@@ -13,6 +14,7 @@
         :color="buttonStyle ? 'info' : 'secondary'"
         :fab="buttonStyle"
         v-bind="{ ...activatorProps, ...$attrs }"
+        :aria-label="$t('recipe.open-timeline')"
         @click.prevent="toggleTimeline"
       >
         <v-icon

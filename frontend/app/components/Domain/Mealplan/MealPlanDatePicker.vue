@@ -13,7 +13,15 @@
   >
     <template #controls="{ yearText, monthYearText, prevMonth, nextMonth, disabled }">
       <div class="d-flex justify-space-between w-100">
-        <v-btn :disabled="disabled.includes('prev-month')" :icon="$globals.icons.chevronLeft" flat density="comfortable" @click="prevMonth" />
+        <!-- KH: icon buttons have a name for screen readers (aria-label) -->
+        <v-btn
+          :disabled="disabled.includes('prev-month')"
+          :icon="$globals.icons.chevronLeft"
+          flat
+          density="comfortable"
+          :aria-label="$t('kh.labels.previous-month')"
+          @click="prevMonth"
+        />
         <div class="text-center">
           <div class="text-body-large">
             {{ monthYearText.split(' ')[0] }}
@@ -22,7 +30,14 @@
             {{ yearText }}
           </div>
         </div>
-        <v-btn :disabled="disabled.includes('next-month')" :icon="$globals.icons.chevronRight" flat density="comfortable" @click="nextMonth" />
+        <v-btn
+          :disabled="disabled.includes('next-month')"
+          :icon="$globals.icons.chevronRight"
+          flat
+          density="comfortable"
+          :aria-label="$t('kh.labels.next-month')"
+          @click="nextMonth"
+        />
       </div>
     </template>
   </v-date-picker>
