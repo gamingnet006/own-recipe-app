@@ -50,7 +50,8 @@ PART_SHARES: dict[str, float | None] = {
 SECTION_WORD = re.compile(r"\b(?:für|for)\s+(?:(?:den|die|das|the)\s+)?([^\W\d_]+)", re.IGNORECASE)
 COUNTS = {stem(word): count for word, count in (("zwei", 2), ("drei", 3), ("two", 2), ("three", 3))}  # "zwei Drittel"
 PART_WINDOW = 3  # how many words before the name a part word may stand
-NEXT_WORDS = re.compile(r"\s*[^\W\d_]+(?:\s+[^\W\d_]+)?")  # up to two words right after a number: "große Eier"
+_WORD = r"[^\W\d_]+(?:[^\w\s]+[^\W\d_]+)*"  # hyphens and the like in it included: "Bio-Zitronen"
+NEXT_WORDS = re.compile(rf"\s*{_WORD}(?:\s+{_WORD})?")  # up to two words right after a number: "große Eier"
 
 
 def readable(text: str) -> str:

@@ -173,6 +173,14 @@ def test_other_numbers_stay_free(german: DataMatcher):
     assert links(german, ["250 g Mehl", "2 EL Zucker"], steps) == []
 
 
+@pytest.mark.parametrize("words", ["Bio-Zitronen", "große Bio-Zitronen", "Bio\u2011Zitronen"])
+def test_recheck_keeps_a_number_before_a_hyphenated_name(words: str):
+    link = StepAmountOut(step=0, start=0, end=1, text="2", reference_id=uuid4(), fraction=1)
+    lemons = RecipeIngredient(quantity=2, note="Zitronen")
+    assert recheck_link(f"2 {words} abreiben.", link, lemons) == link
+    assert recheck_link("2 Minuten, Zitronen dazu.", link, lemons) is None  # the number belongs to the minutes
+
+
 def test_recheck_follows_the_text():
     flour = RecipeIngredient(note="Mehl")
     link = StepAmountOut(step=0, start=0, end=5, text="250 g", reference_id=uuid4(), fraction=1)

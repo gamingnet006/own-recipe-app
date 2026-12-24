@@ -155,7 +155,10 @@ function saveNote() {
   known = text;
   emit("change", item, { note: withOwnText(item.note, text) });
 }
-const saveSoon = useDebounceFn(saveNote, SAVE_DELAY_MS);
+/** Saves in a pause of typing. A chip's word ("klein") waits for the end: saved, it would leave the field for its chip. */
+const saveSoon = useDebounceFn(() => {
+  if (!splitNote(ownText.value).properties.length) saveNote();
+}, SAVE_DELAY_MS);
 
 function finish() {
   saveNote();

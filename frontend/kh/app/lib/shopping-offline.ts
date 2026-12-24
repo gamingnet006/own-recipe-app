@@ -1,5 +1,6 @@
 // KH: the shopping page without network (D63): the queue every change goes through and how it is sent, and what the
 // page keeps of the last loaded lists on the device (localStorage, per user) to show it at once.
+import { ref } from "vue";
 
 /** The fields of a list item a change sets (the ones the detail sheet and the tiles edit). */
 export type Fields = Record<string, unknown>;
@@ -16,6 +17,18 @@ export type QueuedOp
 
 /** What sending one change came to: sent, the item or list is gone meanwhile, to be sent later, or refused. */
 export type Outcome = "done" | "gone" | "offline" | "failed";
+
+/**
+ * What is on its way to the server, one for the whole app: a page opened again while the visit before is still sending
+ * goes on with it, so nothing is sent twice.
+ */
+export const outbox = {
+  userId: "", // whose changes these are
+  queue: ref<QueuedOp[]>([]),
+  onItsWay: [] as QueuedOp[], // the op being sent has left the queue, but stays on the device until it is answered
+  sending: null as Promise<number> | null, // the replay that is running
+  madeIds: new Map<string, string>(), // the ids the server gave to items made offline, by their local ids
+};
 
 const LOCAL_PREFIX = "local-";
 const KEY_PREFIX = "kh-shop-offline:";
@@ -44,8 +57,9 @@ export function failure(error: unknown): Outcome {
 
 /**
  * QUEUE with OP added. A change of an item that is still to be added goes into that add, and a second change of the
- * same item into its first, so the queue stays short; a removal drops what was queued for the item (and is dropped
- * itself when the item's add was still in the queue; a local item whose add is on its way needs the removal).
+ * same item into its newest, so the queue stays short and the last value wins (one that got no answer went back to the
+ * front, before those made meanwhile); a removal drops what was queued for the item (and is dropped itself when the
+ * item's add was still in the queue; a local item whose add is on its way needs the removal).
  */
 export function enqueue(queue: QueuedOp[], op: QueuedOp): QueuedOp[] {
   if (op.kind === "add") return [...queue, op];
@@ -54,7 +68,7 @@ export function enqueue(queue: QueuedOp[], op: QueuedOp): QueuedOp[] {
     const addWasQueued = queue.some(entry => entry.kind === "add" && entry.tempId === op.itemId);
     return addWasQueued ? rest : [...rest, op];
   }
-  const index = queue.findIndex(entry => (entry.kind === "add" ? entry.tempId : entry.kind === "change" ? entry.itemId : "") === op.itemId);
+  const index = queue.findLastIndex(entry => (entry.kind === "add" ? entry.tempId : entry.kind === "change" ? entry.itemId : "") === op.itemId);
   const target = queue[index];
   if (!target || target.kind === "remove") return [...queue, op];
   const merged = target.kind === "add"
@@ -130,6 +144,7 @@ export function lastUser(): string {
 
 /** Forgets everything kept for offline use, of every user: at sign-out and when the offline add-on goes off. */
 export function clearStored(): void {
+  outbox.queue.value = [];
   try {
     Object.keys(localStorage).filter(key => key.startsWith(KEY_PREFIX)).forEach(key => localStorage.removeItem(key));
   }

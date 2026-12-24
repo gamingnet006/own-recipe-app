@@ -57,6 +57,20 @@ describe("the own note", () => {
     expect(field(wrapper).element.value).toBe("die ");
   });
 
+  test("a chip's word stays in the field while typing goes on and becomes the chip at the end", async () => {
+    const wrapper = sheet("fettarm");
+    await field(wrapper).setValue("klein");
+    await vi.advanceTimersByTimeAsync(700);
+    expect(wrapper.emitted("change")).toBeUndefined();
+    await field(wrapper).setValue("kleine Stücke");
+    await vi.advanceTimersByTimeAsync(700);
+    expect(wrapper.emitted("change")).toEqual([[item("fettarm"), { note: "kleine Stücke" }]]);
+    await wrapper.setProps({ item: item("kleine Stücke") });
+    await field(wrapper).setValue("klein");
+    await done(wrapper);
+    expect(wrapper.emitted("change")!.at(-1)).toEqual([item("kleine Stücke"), { note: "klein" }]);
+  });
+
   test("the next item starts with its own note", async () => {
     const wrapper = sheet("fettarm");
     await field(wrapper).setValue("fettarme");

@@ -183,6 +183,10 @@ def test_exceptions_cut_a_compound_not_the_whole_text(text: str, expected: set[s
         ("Butter oder Margarine (vegan)", {"milk"}),
         ("1 egg or 1 flax egg", {"eggs"}),
         ("butter or vegan butter", {"milk"}),
+        # and for the one right before it: with something in between, one warning too many is better than one too few
+        ("Milch, alternativ Reisdrink (vegan)", {"milk"}),
+        ("Weizenmehl, ersatzweise Reismehl, glutenfrei", {"gluten"}),
+        ("Butter, Marmelade (vegan)", {"milk"}),
         # a bare one describes the food before it
         ("Butter (vegan)", set()),
         ("Butter, vegan", set()),

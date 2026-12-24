@@ -24,7 +24,7 @@ import {
   applyQuantity, cleanListName, foodLink, foodMatches, lastList, pickListId, quantityText, recentItems, rememberList, sameAmount, sortListItems, splitLine,
 } from "../lib/shopping-items";
 import {
-  type Fields, type Outcome, type QueuedOp, enqueue, failure, isLocalId, lastUser, newLocalId, noAnswer, readStored, rememberUser, replay, writeStored,
+  type Fields, type Outcome, type QueuedOp, enqueue, failure, isLocalId, lastUser, newLocalId, noAnswer, outbox, readStored, rememberUser, replay, writeStored,
 } from "../lib/shopping-offline";
 import { type StoreKind, labelSettingsFor } from "../lib/shopping-stores";
 import { type Tile, BASICS, catalog, existingFor, isOnHand } from "../lib/shopping-tiles";
@@ -77,17 +77,13 @@ export function useKhShopping() {
   const keep = (name: string, value: unknown) => {
     if (keeping()) writeStored(userId(), name, value);
   };
-  const queue = ref<QueuedOp[]>([]); // read by start(), when the session is settled
+  const { queue, madeIds } = outbox;
   const unanswered = ref(false); // the last request got no answer
   const offline = computed(() => keeping() && (!online.value || unanswered.value));
-  // The ids the server gave to items made offline, for changes that were queued against their local ids
-  const madeIds = new Map<string, string>();
-  let flushing = false;
-  let onItsWay: QueuedOp[] = []; // the op being sent has left the queue, but stays on the device until it is answered
 
   function saveQueue(next: QueuedOp[]) {
     queue.value = next;
-    keep(NAME.queue, [...onItsWay, ...next]);
+    keep(NAME.queue, [...outbox.onItsWay, ...next]);
   }
 
   const saveList = () => {
@@ -110,7 +106,9 @@ export function useKhShopping() {
   function showStored(fromAddress: string | null) {
     if (!keeping()) return;
     if (auth.user.value) rememberUser(userId());
-    if (!queue.value.length) queue.value = readStored<QueuedOp[]>(userId(), NAME.queue, []);
+    if (outbox.userId !== userId()) queue.value = []; // what another person left waits on the device for them
+    outbox.userId = userId();
+    if (!queue.value.length && !outbox.sending) queue.value = readStored<QueuedOp[]>(userId(), NAME.queue, []);
     const stored = readStored<ShoppingListSummary[]>(userId(), NAME.lists, []);
     if (!stored.length) return;
     lists.value = stored;
@@ -146,7 +144,7 @@ export function useKhShopping() {
    */
   async function reload(quiet = false) {
     if (!list.value) return;
-    if (queue.value.length || flushing) return flush();
+    if (queue.value.length || outbox.sending) return flush();
     const mine = ++asked;
     const { data, error } = await api.shopping.lists.getOne(list.value.id);
     if (mine !== asked) return;
@@ -185,6 +183,8 @@ export function useKhShopping() {
   /** Loads the lists and opens the one from the address, the last used or the first; with none, READY says so. */
   async function start(fromAddress: string | null) {
     showStored(fromAddress);
+    // The visit before may still be sending: its changes are in the stored list, but not in the server's yet
+    if (list.value) await outbox.sending;
     await loadLists();
     const id = pickListId(lists.value.map(entry => entry.id), fromAddress, lastList());
     if (id) await select(id);
@@ -192,24 +192,25 @@ export function useKhShopping() {
     void linkFoods();
   }
 
-  /** The id the server knows an item by: items made offline get theirs when their add has been sent. */
-  const serverId = (id: string) => madeIds.get(id) ?? id;
+  /** Notes the ID the server gave to an item made here, also in the changes that wait for it, which may outlive this visit. */
+  function made(tempId: string, id: string) {
+    madeIds.set(tempId, id);
+    saveQueue(queue.value.map(op => (op.kind !== "add" && op.itemId === tempId ? { ...op, itemId: id } : op)));
+  }
 
   /** Writes the changed fields on top of the item as the server has it now; no answer, a vanished item or a refusal come back as the outcome. */
   async function sendChange(id: string, changes: Fields): Promise<Outcome> {
-    const real = serverId(id);
-    if (isLocalId(real)) return "gone";
-    const { data: fresh, error } = await api.shopping.items.getOne(real);
+    if (isLocalId(id)) return "gone"; // its add was refused
+    const { data: fresh, error } = await api.shopping.items.getOne(id);
     if (!fresh) return failure(error);
-    const { error: refused } = await api.shopping.items.updateOne(real, { ...fresh, ...changes });
+    const { error: refused } = await api.shopping.items.updateOne(id, { ...fresh, ...changes });
     return refused ? failure(refused) : "done";
   }
 
   /** Deletes the item; one that is gone already is as good as deleted. */
   async function sendRemove(id: string): Promise<Outcome> {
-    const real = serverId(id);
-    if (isLocalId(real)) return "gone";
-    const { error } = await api.shopping.items.deleteOne(real);
+    if (isLocalId(id)) return "gone";
+    const { error } = await api.shopping.items.deleteOne(id);
     return error ? failure(error) : "done";
   }
 
@@ -236,26 +237,26 @@ export function useKhShopping() {
     const tile: Tile = { name: food.name, emoji: "", foodId: food.id, labelId: food.labelId };
     const there = existingFor(tile, fresh.listItems, fields, units.value);
     if (there) {
-      madeIds.set(op.tempId, there.item.id); // later changes of the local item belong to it
+      made(op.tempId, there.item.id); // later changes of the local item belong to it
       return sendChange(there.item.id, there.changes);
     }
     const { data, error: refused } = await api.shopping.items.createMany([newItem(op.listId, food, fields, nextPosition(fresh.listItems))]);
     if (refused) return failure(refused);
     const created = (data as ShoppingListItemsCollectionOut | null)?.createdItems[0];
-    if (created) madeIds.set(op.tempId, created.id);
+    if (created) made(op.tempId, created.id);
     return "done";
   }
 
   /** Sends one op; it stays on the device until it is answered, so closing the app meanwhile loses nothing. */
   function sendOp(op: QueuedOp): Promise<Outcome> {
-    onItsWay = [op];
+    outbox.onItsWay = [op];
     saveQueue(queue.value);
     return op.kind === "change" ? sendChange(op.itemId, op.changes) : op.kind === "remove" ? sendRemove(op.itemId) : sendAdd(op);
   }
 
   /** Saves the queue after an answer: the op that was sent is no longer on its way. */
   function settleQueue(next: QueuedOp[]) {
-    onItsWay = [];
+    outbox.onItsWay = [];
     saveQueue(next);
   }
 
@@ -265,14 +266,14 @@ export function useKhShopping() {
    * for later (the offline add-on is off) it is tried once and a failure is reported.
    */
   async function flush() {
-    if (flushing || !queue.value.length || (keeping() && !online.value)) return;
-    flushing = true;
+    if (outbox.sending || !queue.value.length || (keeping() && !online.value)) return;
+    outbox.sending = replay({ get: () => queue.value, set: settleQueue }, sendOp);
     let refused: number;
     try {
-      refused = await replay({ get: () => queue.value, set: settleQueue }, sendOp);
+      refused = await outbox.sending;
     }
     finally {
-      flushing = false;
+      outbox.sending = null;
       settleQueue(queue.value);
     }
     unanswered.value = queue.value.length > 0;
@@ -288,11 +289,12 @@ export function useKhShopping() {
   });
 
   /** Whether an article written down now is only put into the queue: the network is away, or earlier changes wait or are being sent (the order stays). */
-  const queueing = () => keeping() && (flushing || queue.value.length > 0 || !online.value);
+  const queueing = () => keeping() && (!!outbox.sending || queue.value.length > 0 || !online.value);
 
   /** Puts OP behind the changes that wait and sends them all in order; without an answer they stay for later. */
-  async function send(op: QueuedOp) {
-    saveQueue(enqueue(queue.value, op));
+  async function send(op: Exclude<QueuedOp, { kind: "add" }>) {
+    // the screen may still show an item by its local id after the server gave it one
+    saveQueue(enqueue(queue.value, { ...op, itemId: madeIds.get(op.itemId) ?? op.itemId }));
     await flush();
   }
 

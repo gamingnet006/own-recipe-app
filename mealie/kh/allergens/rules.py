@@ -67,8 +67,8 @@ def text_has(text: str, key: str) -> bool:
 
 def foods_in(text: str) -> list[str]:
     """TEXT parted into the foods it names, normalized, so that a word like "vegan" counts for its own food only:
-    "Butter oder Pflanzenmargarine" has milk. A section of nothing but such words describes the food before it
-    ("Butter (vegan)")."""
+    "Butter oder Pflanzenmargarine" has milk. A section of nothing but such words describes the food right before it
+    ("Butter (vegan)") and none further up: a warning too many is better than one too few."""
     foods: list[str] = []
     for section in _SECTION.split(_NOT_IN_IT.sub(" ", _normalized(text))):
         if foods and section.strip() and _BARE.fullmatch(section):

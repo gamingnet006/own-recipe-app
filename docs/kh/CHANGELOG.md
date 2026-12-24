@@ -21,12 +21,13 @@ Notable changes per release. Every release is a git tag with the app image in GH
   about 200 more words in both languages. The tag suggestions had the same faults with meat.
 - QR codes (D115): the switch "QR-Code bei jedem Rezept" in the cookbook editor and on the recipe card, off at first.
   Each code holds a lasting share token of the recipe, so deleting it in the share dialog revokes it. `GET
-  /api/kh/print/r/<token>` answers with the PDF while share links are on (`KH_SHARE_LINKS` and the add-on), else it leads
-  to the recipe page and its login. The zip behind a share link now needs share links or a login too.
+  /api/kh/print/r/<token>` answers with the PDF while share links are on (`KH_SHARE_LINKS` and the add-on), else it
+  leads to the recipe page and its login. The zip behind a share link now needs share links or a login too.
 - Shopping list: every change goes through one queue and stays on the device until the server has answered it; 502 to
-  504 and Cloudflare's 520 to 530 count as "not reachable". Two quick changes of an item both stay, a line typed offline
-  is read by the server when it is sent, shared lists contain what was changed offline, and closing the detail sheet no
-  longer writes an old note over another person's new one.
+  504 and Cloudflare's 520 to 530 count as "not reachable". Two quick changes of an item both stay, leaving the page
+  while it is still sending sends nothing twice, a line typed offline is read by the server when it is sent, and shared
+  lists contain what was changed offline. In the detail sheet a chip's word such as "klein" stays in the note while
+  typing goes on, and closing it no longer writes an old note over another person's new one.
 - Amounts: an amount in another unit than its line scales in its own; a lone number no longer jumps to another number
   after an edit; "1 Springform" is no pan of 1 cm.
 - Cookbook and planner: the fan-oven value is printed again; when the recipe list cannot be read the book shows an error
@@ -34,16 +35,17 @@ Notable changes per release. Every release is a git tag with the app image in GH
   field; a device stuck in the hidden day view of the planner leaves it.
 - Intake: Gemini's 400 for an unknown key moves on to the next provider; the source link stays after waiting for the AI,
   for further dishes and for a text shared with a link; Facebook links keep the parameters that name the post; own
-  recordings are transcribed in the language of the person who made them; a cut-off photo is refused with the normal message; a running
-  recording survives a tap on another source; a failed change stops the approval; "Add steps" leaves no empty step.
+  recordings are transcribed in the language of the person who made them; a cut-off photo is refused with the normal
+  message; a running recording survives a tap on another source; a failed change stops the approval; "Add steps" leaves
+  no empty step.
 - Accounts and notices: dissolving a link or deleting the main person signs the linked account out everywhere, a new
   password ends the sessions in linked accounts, a right taken away is gone there at once; moving the evening reminder
-  to an earlier time no longer sends it twice; "today" in wishes and the week suggestion follows the clock on the wall; two quick taps on the add-ons
-  or notifications page both stay; more refusals in the reader's language.
-- Operation (D114): `kh/ops/restore_test.sh on|off|status`; the USB and cloud copies no longer report "up" to the monitor
-  when the newest backup is old; `update.sh` names the new version last, so an update cut off by a power failure heals
-  itself; a slow first start is no failure for 10 minutes; the release workflow names both architectures only when both
-  passed; `install.sh` reads "~/..." as the home folder.
+  to an earlier time no longer sends it twice; "today" in wishes and the week suggestion follows the clock on the wall;
+  two quick taps on the add-ons or notifications page both stay; more refusals in the reader's language.
+- Operation (D114): `kh/ops/restore_test.sh on|off|status`; the USB and cloud copies no longer report "up" to the
+  monitor when the newest backup is old; `update.sh` names the new version last, so an update cut off by a power failure
+  heals itself; a slow first start is no failure for 10 minutes; the release workflow names both architectures only when
+  both passed; `install.sh` reads "~/..." as the home folder.
 - Screen readers: about 60 icon buttons of Mealie's pages have a name, also those that lose their text on a phone;
   `<html lang>` follows the language on the screen; a test names every icon button without a name.
 - Type check at every push (job "KH type check"): none of our files may have an error, Mealie's files no new one

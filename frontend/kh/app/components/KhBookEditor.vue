@@ -343,14 +343,17 @@ const book = computed(() => ({
 }));
 
 // The recipes' QR codes (D115): each holds a link from the server, asked for once the switch is on. Nothing prints
-// before they are there, or a book would come out without them.
+// before they are there, or a book would come out without them. A recipe that was deleted gets none.
 const address = welcomeAddress($khFeatures.baseUrl, window.location.origin);
 const codes = ref<Record<string, string>>({}); // by recipe slug
 const codesBusy = ref(false);
 const codesFailed = ref(false);
-const canPrint = computed(() => !state.value.empty && !!state.value.entries.length && !codesBusy.value);
+const canPrint = computed(() => !state.value.empty && !!state.value.entries.length && !(settings.value.qr && (codesBusy.value || codesFailed.value)));
 const printedSlugs = computed(() => state.value.entries.map(entry => entry.recipe.slug ?? ""));
+/** Asks for the links that are missing, one request at a time so that no recipe gets two. */
 async function loadCodes() {
+  if (codesBusy.value) return;
+  codesFailed.value = false; // also when the recipe that failed is out of the book by now
   const missing = printedSlugs.value.filter(slug => !codes.value[slug]);
   if (!settings.value.qr || !missing.length) return;
   codesBusy.value = true;
@@ -358,6 +361,8 @@ async function loadCodes() {
   codesBusy.value = false;
   codesFailed.value = !data;
   for (const [slug, token] of Object.entries(data ?? {})) codes.value[slug] = printCodeUrl(address, token);
+  // recipes that came into the book meanwhile
+  if (data && printedSlugs.value.some(slug => !codes.value[slug] && !missing.includes(slug))) await loadCodes();
 }
 watch(() => [settings.value.qr, printedSlugs.value.join()].join(), loadCodes, { immediate: true });
 

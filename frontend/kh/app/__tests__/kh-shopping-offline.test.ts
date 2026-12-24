@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { khAddons } from "../composables/use-kh-addons";
 import { useKhShopping } from "../composables/use-kh-shopping";
-import { clearStored, enqueue, isLocalId, lastUser, newLocalId, noAnswer, readStored, rememberUser, replay, writeStored, type QueuedOp } from "../lib/shopping-offline";
+import { clearStored, enqueue, isLocalId, lastUser, newLocalId, noAnswer, outbox, readStored, rememberUser, replay, writeStored, type QueuedOp } from "../lib/shopping-offline";
 
 const api = vi.hoisted(() => ({
   shopping: {
@@ -47,6 +47,12 @@ describe("enqueue", () => {
   test("merges a second change of the same item into its first", () => {
     const queue = enqueue(enqueue([change("a", { checked: true, note: "x" })], change("b", { quantity: 2 })), change("a", { note: "y" }));
     expect(queue).toEqual([change("a", { checked: true, note: "y" }), change("b", { quantity: 2 })]);
+  });
+
+  test("merges into the newest change when one that got no answer waits before it", () => {
+    const tick = change("a", { checked: true });
+    const untick = change("a", { checked: false });
+    expect(enqueue([tick, untick], change("a", { checked: true, note: "x" }))).toEqual([tick, change("a", { checked: true, note: "x" })]);
   });
 
   test("merges a change of an item still to be added into the add", () => {
@@ -195,9 +201,17 @@ async function opened(items: unknown[] = [item()]) {
   return shopping;
 }
 
+/** The app is closed and started again: only what the device keeps is left. */
+function restart() {
+  Object.assign(outbox, { userId: "", onItsWay: [], sending: null });
+  outbox.queue.value = [];
+  outbox.madeIds.clear();
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  restart();
   khAddons.enabled.offline = true;
   foods.value = [
     { id: "f1", name: "Milch", pluralName: null, labelId: null },
@@ -390,6 +404,51 @@ describe("the page offline", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
+  test("the page left and opened again while an add is being sent does not send it a second time", async () => {
+    const shopping = await opened([]);
+    api.shopping.lists.getOne.mockResolvedValue(networkDown);
+    api.shopping.items.createMany.mockResolvedValue(networkDown);
+    await shopping.addTile({ name: "Butter", emoji: "", foodId: "f2", labelId: null });
+    await settle();
+    api.shopping.lists.getOne.mockResolvedValue({ data: listWith([]) });
+    api.shopping.items.createMany.mockClear();
+    let release: (value: unknown) => void = () => {};
+    const created = { data: { createdItems: [item({ id: "real", foodId: "f2" })], updatedItems: [] } };
+    api.shopping.items.createMany.mockReturnValueOnce(new Promise((resolve) => { release = resolve; })).mockResolvedValue(created);
+    const sending = shopping.reload(true);
+    await settle();
+    const again = useKhShopping();
+    const starting = again.start(null);
+    await settle();
+    api.shopping.lists.getOne.mockResolvedValue({ data: listWith([item({ id: "real", foodId: "f2" })]) });
+    release(created);
+    await Promise.all([sending, starting]);
+    expect(api.shopping.items.createMany).toHaveBeenCalledOnce();
+    expect(again.items.value.map(entry => entry.id)).toEqual(["real"]); // loaded after the add was through
+    expect(queueOnDisk()).toEqual([]);
+  });
+
+  test("a change of an item made offline survives closing the app right after its add was sent", async () => {
+    const shopping = await opened([]);
+    api.shopping.lists.getOne.mockResolvedValue(networkDown);
+    api.shopping.items.createMany.mockResolvedValue(networkDown);
+    const added = await shopping.addTile({ name: "Butter", emoji: "", foodId: "f2", labelId: null });
+    await settle();
+    let release: (value: unknown) => void = () => {};
+    api.shopping.lists.getOne.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    api.shopping.items.createMany.mockResolvedValue({ data: { createdItems: [item({ id: "real", foodId: "f2" })], updatedItems: [] } });
+    api.shopping.items.getOne.mockReturnValue(new Promise(() => {})); // the app is closed before this one is answered
+    void shopping.reload(true);
+    await shopping.check(added!);
+    release({ data: listWith([]) });
+    await vi.waitFor(() => expect(api.shopping.items.getOne).toHaveBeenCalledWith("real"));
+    restart();
+    api.shopping.items.getOne.mockReset().mockResolvedValue({ data: item({ id: "real", foodId: "f2" }) });
+    await opened([item({ id: "real", foodId: "f2" })]);
+    expect(api.shopping.items.updateOne).toHaveBeenCalledWith("real", expect.objectContaining({ checked: true }));
+    expect(queueOnDisk()).toEqual([]);
+  });
+
   test("an add merged into an article that is there by then lets later changes of the local item reach that one", async () => {
     const shopping = await opened([]);
     api.shopping.lists.getOne.mockResolvedValue(networkDown);
@@ -513,6 +572,30 @@ describe("the page offline", () => {
     await again.start(null);
     vi.stubGlobal("useMealieAuth", () => ({ user: { value: { id: "u1", householdSlug: "home" } } }));
     expect(again.items.value).toEqual([]);
+  });
+});
+
+describe("another person on the same device", () => {
+  test("does not send what the one before left behind", async () => {
+    const shopping = await opened();
+    api.shopping.items.getOne.mockResolvedValue(networkDown);
+    await shopping.check(shopping.items.value[0]!);
+    api.shopping.items.getOne.mockClear();
+    vi.stubGlobal("useMealieAuth", () => ({ user: { value: { id: "u2", householdSlug: "home" } } }));
+    await opened();
+    vi.stubGlobal("useMealieAuth", () => ({ user: { value: { id: "u1", householdSlug: "home" } } }));
+    expect(api.shopping.items.getOne).not.toHaveBeenCalled();
+    expect(queueOnDisk()).toEqual([change("i1", { checked: true })]); // it waits for its own person
+  });
+
+  test("signing out forgets what was still waiting", async () => {
+    const shopping = await opened();
+    api.shopping.items.getOne.mockResolvedValue(networkDown);
+    await shopping.check(shopping.items.value[0]!);
+    api.shopping.items.getOne.mockClear();
+    clearStored();
+    await opened();
+    expect(api.shopping.items.getOne).not.toHaveBeenCalled();
   });
 });
 

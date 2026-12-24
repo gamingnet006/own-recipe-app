@@ -100,11 +100,50 @@ describe("the recipes' QR codes", () => {
     expect(pdfButton(wrapper).attributes("disabled")).toBeUndefined();
   });
 
-  test("a failed request is said and can be tried again", async () => {
-    post.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+  test("a recipe that comes into the book meanwhile gets its code too before anything prints", async () => {
+    const answers: ((_: unknown) => void)[] = [];
+    post.mockImplementation(() => new Promise(resolve => answers.push(resolve)));
     const { wrapper, pages } = editor({ qr: true });
     await flushPromises();
+    await wrapper.setProps({ recipes: [recipe, { id: "r2", slug: "suppe", name: "Suppe", recipeServings: 4, recipeCategory: [] } as never] });
+    await flushPromises();
+    expect(post).toHaveBeenCalledOnce(); // asked for one after the other, so no recipe gets two links
+    answers[0]!({ data: { brot: "t1" }, error: null });
+    await flushPromises();
+    expect(post).toHaveBeenLastCalledWith("/api/kh/print/links", { slugs: ["suppe"] });
+    expect(pdfButton(wrapper).attributes("disabled")).toBeDefined();
+    answers[1]!({ data: {}, error: null }); // deleted by now: the server leaves it out and nobody asks again
+    await flushPromises();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(pages().codes).toEqual({ brot: CODE });
+    expect(pdfButton(wrapper).attributes("disabled")).toBeUndefined();
+  });
+
+  test("a recipe whose code cannot be loaded no longer stops the print once it is out of the book", async () => {
+    const { wrapper } = editor({ qr: true });
+    await flushPromises();
+    post.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+    await wrapper.setProps({ recipes: [recipe, { id: "r2", slug: "suppe", name: "Suppe", recipeServings: 4, recipeCategory: [] } as never] });
+    await flushPromises();
+    expect(pdfButton(wrapper).attributes("disabled")).toBeDefined();
+    await wrapper.setProps({ recipes: [recipe] });
+    await flushPromises();
+    expect(wrapper.text()).not.toContain("Die QR-Codes ließen sich nicht laden.");
+    expect(pdfButton(wrapper).attributes("disabled")).toBeUndefined();
+  });
+
+  test("a failed request is said and can be tried again", async () => {
+    post.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+    const { settings, wrapper, pages } = editor({ qr: true });
+    await flushPromises();
     expect(wrapper.text()).toContain("Die QR-Codes ließen sich nicht laden.");
+    expect(pdfButton(wrapper).attributes("disabled")).toBeDefined(); // a book would come out without them
+    settings.qr = false;
+    await flushPromises();
+    expect(pdfButton(wrapper).attributes("disabled")).toBeUndefined();
+    post.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+    settings.qr = true;
+    await flushPromises();
     await wrapper.findAll("button").find(button => button.text() === "Erneut versuchen")!.trigger("click");
     await flushPromises();
     expect(wrapper.text()).not.toContain("Die QR-Codes ließen sich nicht laden.");
