@@ -14,7 +14,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Neu, Bedienungshilfen:** VoiceOver und andere Vorleser nennen jeden Symbol-Knopf beim Namen und lesen die Seite in der richtigen Sprache.
 - **Repariert, Eingang:** Ein falscher Gemini-Schlüssel hält die anderen KI-Anbieter nicht mehr auf. Der Link zur Quelle bleibt immer am Rezept, und beim Prüfen geht keine getippte Zeile mehr verloren.
 - **Repariert, Mengen und Kochbuch:** „500 ml“ von „1 l Milch“ wird bei doppelter Menge zu „1 l“, nicht mehr zu „1 ml“. Der Umluft-Wert steht wieder im gedruckten Buch, und die Einstellungen eines Rezepts im Buch überstehen das Umbenennen.
-- **Sicherheit:** Wer ein verknüpftes Konto trennt oder sein Passwort ändert, beendet damit auch die Anmeldungen dort; entzogene Rechte gelten sofort. Ein gescheitertes Backup bleibt gemeldet, und ein Stromausfall mitten im Update lässt Kochheft nicht mehr ausgeschaltet zurück. Aktualisiert sind Python 3.14.11, Node 26.15.1, pypdf 7.4.2, axios 1.22.0 und rclone 1.76.1.
+- **Sicherheit:** Wer ein verknüpftes Konto trennt oder sein Passwort ändert, beendet damit auch die Anmeldungen dort; entzogene Rechte gelten sofort. Wer nur einen Teilen-Link hat, bekommt keine Kommentare und Namen aus der Familie mehr mitgeschickt. Ein gescheitertes Backup bleibt gemeldet, und ein Stromausfall mitten im Update lässt Kochheft nicht mehr ausgeschaltet zurück. Aktualisiert sind Python 3.14.11, Node 26.15.1, pypdf 7.4.2, axios 1.22.0 und rclone 1.76.1.
 
 - Allergens: a line is parted into its foods first, so a word like "vegan" or "gluten-free" cancels only the food it
   stands with; food name and note are both read; a recipe used as an ingredient is searched with its own corrections;
@@ -22,7 +22,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - QR codes (D115): the switch "QR-Code bei jedem Rezept" in the cookbook editor and on the recipe card, off at first.
   Each code holds a lasting share token of the recipe, so deleting it in the share dialog revokes it. `GET
   /api/kh/print/r/<token>` answers with the PDF while share links are on (`KH_SHARE_LINKS` and the add-on), else it
-  leads to the recipe page and its login. The zip behind a share link now needs share links or a login too.
+  leads to the recipe page and its login.
+- Share links: the zip behind one needs share links or a login too, and a visitor no longer receives the comments with
+  the names and user names of the family (the page never showed them, but its data and the zip held them).
 - Shopping list: every change goes through one queue and stays on the device until the server has answered it; 502 to
   504 and Cloudflare's 520 to 530 count as "not reachable". Two quick changes of an item both stay, leaving the page
   while it is still sending sends nothing twice, a line typed offline is read by the server when it is sent, and shared

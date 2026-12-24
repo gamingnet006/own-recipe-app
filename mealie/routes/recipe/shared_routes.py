@@ -28,7 +28,11 @@ logger = get_logger()
     response_model=RecipeOut,
     dependencies=[Depends(require_share_links), Depends(require_household_share_links)],
 )
-def get_shared_recipe(token_id: UUID4, session: Session = Depends(generate_session)) -> RecipeOut:
+def get_shared_recipe(
+    token_id: UUID4,
+    session: Session = Depends(generate_session),
+    user: PrivateUser | None = Depends(try_get_current_user),
+) -> RecipeOut:
     db = get_repositories(session, group_id=None, household_id=None)
 
     token_summary = db.recipe_share_tokens.get_one(token_id)
@@ -44,7 +48,12 @@ def get_shared_recipe(token_id: UUID4, session: Session = Depends(generate_sessi
     if token_summary is None:
         raise not_found("Token Not Found")
 
-    return token_summary.recipe
+    recipe = token_summary.recipe
+    # KH: comments carry the names and user names of the family; a visitor with the link does not get them
+    if user is None or user.group_id != recipe.group_id:
+        recipe.comments = []
+
+    return recipe
 
 
 @router.get("/shared/{token_id}/zip", response_class=FileResponse)
@@ -60,7 +69,7 @@ def get_shared_recipe_as_zip(
         require_share_links()
         require_household_share_links(token_id, session)
 
-    recipe = get_shared_recipe(token_id=token_id, session=session)
+    recipe = get_shared_recipe(token_id=token_id, session=session, user=user)
     image_asset = recipe.image_dir.joinpath(RecipeImageTypes.original.value)
 
     with get_temporary_zip_path(auto_unlink=False) as temp_path:

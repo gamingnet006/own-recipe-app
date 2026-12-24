@@ -1,9 +1,12 @@
 """KH: tests for the Mealie parts Kochheft hides (PLAN.md phase 1): share links stay off unless
 KH_SHARE_LINKS=true, and new groups are private and show no Mealie announcements."""
 
+import json
 import re
 from collections.abc import Generator
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -94,6 +97,26 @@ def test_recipe_download_needs_the_login_when_off(
     assert guest.get(url).status_code == 404
     share_links(True)
     assert guest.get(url).status_code == 200
+
+
+def test_a_visitor_with_a_share_link_gets_no_comments(
+    api_client: TestClient, unique_user: TestUser, g2_user: TestUser, share_token: str, share_links
+):
+    """Comments carry the family's names, user names and who is an admin. The page never showed them to a visitor, but
+    the data behind it and the download did."""
+    share_links(True)
+    url = api_routes.recipes_shared_token_id(share_token)
+    recipe = api_client.get(url, headers=unique_user.token).json()
+    comment = {"recipeId": recipe["id"], "text": "Nur für uns"}
+    assert api_client.post(api_routes.comments, json=comment, headers=unique_user.token).status_code == 201
+
+    guest = TestClient(api_client.app)  # the shared client keeps the cookies of every login
+    assert guest.get(url).json()["comments"] == []
+    assert guest.get(url, headers=g2_user.token).json()["comments"] == []  # another group's account is a visitor too
+    download = ZipFile(BytesIO(guest.get(api_routes.recipes_shared_token_id_zip(share_token)).content))
+    assert json.loads(download.read(f"{recipe['slug']}.json"))["comments"] == []
+
+    assert [c["text"] for c in guest.get(url, headers=unique_user.token).json()["comments"]] == ["Nur für uns"]
 
 
 def test_shared_recipe_is_visible_when_on(api_client: TestClient, share_token: str, share_links):
