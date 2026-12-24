@@ -1359,6 +1359,16 @@
           "title": "Backup test once a month",
           "text": "After kh/ops/restore_test.sh on, the server restores the newest backup as a trial about once a month at night and reports whether everything is there. Your recipes are not touched."
         }
+      },
+      "v1-19": {
+        "page": {
+          "title": "QR code opens the recipe page",
+          "text": "Whoever scans a printed code now gets the recipe page instead of a PDF file: read, convert, cook with timers, print it or copy the link. Nobody has to sign in for that."
+        },
+        "photos": {
+          "title": "Photos for visitors",
+          "text": "Through share links and codes a photo now shows only if you took it yourselves. You say so on the recipe: menu ⋯, then Print, and turn on “The photo is ours”."
+        }
       }
     },
     "notifications": {

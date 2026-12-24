@@ -1359,6 +1359,16 @@
           "title": "Backup-Test einmal im Monat",
           "text": "Nach kh/ops/restore_test.sh on spielt der Server etwa einmal im Monat nachts das neueste Backup zur Probe ein und meldet, ob alles da ist. Deine Rezepte bleiben dabei unberührt."
         }
+      },
+      "v1-19": {
+        "page": {
+          "title": "QR-Code öffnet die Rezeptseite",
+          "text": "Wer einen gedruckten Code scannt, bekommt jetzt die Rezeptseite statt einer PDF-Datei: lesen, umrechnen, mit Timern kochen, drucken oder den Link kopieren. Eine Anmeldung braucht niemand dafür."
+        },
+        "photos": {
+          "title": "Fotos für Besucher",
+          "text": "Über Teilen-Links und Codes sieht man ein Foto nur noch, wenn es von euch ist. Das sagst du am Rezept: Menü ⋯, dann Drucken, dort „Foto ist von uns“ einschalten."
+        }
       }
     },
     "notifications": {

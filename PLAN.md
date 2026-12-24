@@ -447,6 +447,10 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **Typprüfung bei jedem Push:** Job „KH type check“; unsere Dateien fehlerfrei, Mealies bekannte Fehler gezählt in `frontend/kh/type-errors.json`.
 - [x] **Programmversionen** aktualisiert: Python, Node, pypdf, axios, rclone; Mealies Reparatur #8940 übernommen.
 
+**v1.19: Rezeptseite hinter QR-Code und Teilen-Link** (Nutzer 24.12.2026: „Ja, Rezeptseite“; veröffentlicht am 24.12.2026)
+- [x] **Der gedruckte QR-Code öffnet die Rezeptseite** statt eines PDFs (D115); Besucher rechnen um, kochen, drucken und kopieren den Link ohne Anmeldung, Fotos nur mit „Foto ist von uns“.
+- [x] **Teilen-Links ohne Angaben aus der Familie**, auch bei Rezepten, die als Zutat dienen; **„PDF herunterladen“ in der Sprache der App**; Restore-Test um 5:15 Uhr (D114).
+
 - [x] **Mealie 3.33 übernehmen (Sicherheitsupdate orjson)** (Nutzer 15.12.2026: „alles einmal patchen“). Erledigt mit v1.10.4 (15.12.2026): orjson über meteorjson ersetzt, dompurify, filelock, lxml-html-clean neu, cloudflared 2026.12.0; yt-dlp bleibt draußen (D5).
 - [x] **Nach v1.10.1: Mealie 3.32 übernehmen** (Nutzer 06.12.2026: „als eigenen Schritt“). Erledigt mit v1.10.3 (12.12.2026), yt-dlp bleibt draußen (D5). 143 Änderungen seit 3.31: neue Filter im Rezept-Finder und Essensplan, gemerkte Filter, Favoriten als Filter, Bilder aus der Zwischenablage, Deziliter, Essensplan-Reihenfolge per Ziehen, Import aus PDF/Word (überschneidet sich mit unseren Entwürfen), viele Fehlerbehebungen. Sicherheitsupdates bis auf filelock und vue-i18n waren schon drin; diese zwei kommen mit v1.10.1. Eigener Merge mit Tests und Release.
 

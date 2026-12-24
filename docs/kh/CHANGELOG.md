@@ -4,6 +4,31 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [v1.19] - 2026-12-24
+
+**Kurz gesagt:**
+- **Neu, QR-Code und Teilen-Links:** Wer einen gedruckten Code scannt, bekommt jetzt die Rezeptseite statt einer PDF-Datei. Ohne Anmeldung geht dort lesen, umrechnen, mit Timern kochen, drucken und den Link kopieren. Angemeldete landen in ihrem normalen Rezept. Schon gedruckte Codes bleiben gültig.
+- **Geändert, Fotos:** Über Teilen-Links und Codes erscheinen Fotos nur noch, wenn beim Rezept **Foto ist von uns** an ist (Rezept → **⋯** → **Drucken**). Bisher zeigten Teilen-Links jedes Foto.
+- **Repariert, PDF:** „PDF herunterladen“ kommt jetzt in der Sprache der App. Überschriften wie „Zutaten“ standen dort immer auf Englisch.
+- **Sicherheit:** Teilen-Links schicken jetzt wirklich keine Kommentare und Namen aus der Familie mehr mit. v1.18 hatte das schon versprochen, es galt aber nur für das Rezept selbst: Die Kommentare eines Rezepts, das darin als Zutat steckt, kamen noch an, ebenso die Haushalte bei Lebensmitteln und Küchengeräten.
+- **Betrieb:** Der monatliche Restore-Test läuft um 5:15 Uhr statt um 5 Uhr, wenn manche Server für Systemupdates neu starten. Ist er bei dir schon an, übernimmt `kh/ops/restore_test.sh on` die neue Zeit.
+
+- QR codes and share links (D115): `GET /api/kh/print/r/<token>` leads a visitor to `/g/<group>/shared/r/<token>` and a
+  member of the group to the recipe itself; with share links off it still asks for the login, and a deleted link says
+  so. The PDF made for the code is gone.
+- The page behind a link, for readers without a login: ranges such as "2-3" and the amounts in the steps (`GET
+  /api/kh/amounts/shared/<token>`), "Print" and "Copy link" in the menu, the timer bar (a timer tapped there was neither
+  shown nor rang), no back arrow, and no links from ingredients and timers to pages that ask for the login.
+- Photos for visitors (D43): the main photo, the attachments and pictures in the texts show with the mark "The photo is
+  ours"; a recipe used as an ingredient goes by its own mark. Without it the answer holds another recipe id, because
+  Mealie serves photos by id without a login, and the preview in messengers shows Kochheft's icon.
+- Share links and their zip hold no comments, extras, households or owner's id any more, nested recipes, foods and
+  tools included.
+- "Download PDF" asks for the language of the app; before, the browser's list of languages matched none the server
+  knows, so it fell back to English.
+- Restore test (D114) at 5:15; `restore_test.sh on` moves a job that is already set up.
+- No database migration. Two "Neu in Kochheft" cards, `NEWS_VERSION` 1.19.
+
 ## [v1.18] - 2026-12-24
 
 **Kurz gesagt:**
