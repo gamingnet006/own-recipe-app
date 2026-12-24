@@ -8,9 +8,11 @@ from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.schemas import StepAmountOut
 from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps, name_stems, recheck_link
+from mealie.kh.features.settings import get_kh_settings
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
 from mealie.services.parser_services._base import DataMatcher
-from tests.kh.amounts.helpers import amounts_of, approve, approved, build_recipe, recognized
+from tests.kh.amounts.helpers import AMOUNTS, amounts_of, approve, approved, build_recipe, recognized
+from tests.utils import api_routes
 from tests.utils.fixture_schemas import TestUser
 
 
@@ -84,6 +86,23 @@ def test_the_views_get_the_shares(api_client: TestClient, unique_user: TestUser)
     recipe["recipeInstructions"][0]["text"] = "Die Milch mit den Eiern verquirlen."
     recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
     assert amounts_of(api_client, unique_user, recipe)["stepShares"] == []
+
+
+def test_a_visitor_gets_the_amounts_by_the_share_link(
+    api_client: TestClient, unique_user: TestUser, german: DataMatcher, fake_ai, monkeypatch: pytest.MonkeyPatch
+):
+    """Without a login the page behind a share link shows ranges and the amounts in the steps like the family's."""
+    recipe = approved(api_client, unique_user, fake_ai)
+    token = api_client.post(api_routes.shared_recipes, json={"recipeId": recipe["id"]}, headers=unique_user.token)
+    url = f"{AMOUNTS}/shared/{token.json()['id']}"
+    guest = TestClient(api_client.app)  # the shared client keeps the cookies of every login
+    amounts = guest.get(url).json()
+    assert amounts["extras"] and amounts["stepAmounts"]
+    assert amounts == amounts_of(api_client, unique_user, recipe)
+    assert guest.get(f"{AMOUNTS}/{recipe['id']}").status_code == 401  # by its id only for the family
+    assert guest.get(f"{AMOUNTS}/shared/{uuid4()}").status_code == 404
+    monkeypatch.setattr(get_kh_settings(), "share_links", False)
+    assert guest.get(url).status_code == 404
 
 
 def linked_names(german: DataMatcher, lines: list[str], steps: list[str]) -> list[list[str]]:

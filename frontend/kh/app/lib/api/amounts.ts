@@ -74,6 +74,11 @@ export class KhAmountsApi extends BaseAPI {
     return await this.requests.get<KhAmounts>(`/api/kh/amounts/${recipeId}`);
   }
 
+  /** The amounts of the recipe behind the share link TOKEN, without a login (D115). */
+  async getShared(token: string) {
+    return await this.requests.get<KhAmounts>(`/api/kh/amounts/shared/${token}`);
+  }
+
   /** Reads a typed shopping line (D60) with the group's units and foods. */
   async parseLine(text: string) {
     return await this.requests.post<KhShoppingLine, { text: string }>("/api/kh/amounts/parse-line", { text });

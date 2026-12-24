@@ -15,6 +15,7 @@ describe("offlineCaching", () => {
     expect(matches(recipeRule, "/api/kh/amounts/abc")).toBe(true);
     expect(matches(recipeRule, "/api/recipes")).toBe(false);
     expect(matches(recipeRule, "/api/recipes/x/comments")).toBe(false);
+    for (const path of ["recipes", "kh/amounts"]) expect(matches(recipeRule, `/api/${path}/shared/t1`)).toBe(false); // a visitor's
   });
 
   test("saves the signed-in user in a cache of its own, so that a start without network still has one (D63) and the recipes can never push it out", () => {

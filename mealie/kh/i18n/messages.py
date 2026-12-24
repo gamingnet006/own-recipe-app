@@ -44,8 +44,8 @@ MESSAGES: dict[str, dict[Locale, str]] = {
         "en-US": "The PDF could not be made. Please try again.",
     },
     "print_code_gone": {
-        "de-DE": "Dieses Rezept gibt es nicht mehr, oder sein Code wurde gelöscht.",
-        "en-US": "This recipe no longer exists, or its code was deleted.",
+        "de-DE": "Dieses Rezept gibt es nicht mehr, oder der Link dazu gilt nicht mehr.",
+        "en-US": "This recipe no longer exists, or its link is no longer valid.",
     },
     "recipe_not_yours": {"de-DE": "Dieses Rezept darfst du nicht ändern", "en-US": "You may not change this recipe"},
     "heir_same_household": {

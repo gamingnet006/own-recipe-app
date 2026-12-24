@@ -6,14 +6,17 @@ import re
 from collections.abc import Generator
 from io import BytesIO
 from pathlib import Path
+from uuid import UUID
 from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
 
-from mealie.core.config import get_app_settings
+from mealie.core.config import get_app_dirs, get_app_settings
 from mealie.kh.features.settings import DEFAULT_CLOCK_SHORTCUT_URL, DEFAULT_SHORTCUT_URLS, KhSettings, get_kh_settings
 from mealie.routes import spa
+from tests.kh.books.test_kh_books_routes import set_flag
+from tests.kh.drafts.helpers import png
 from tests.utils import api_routes
 from tests.utils.factories import random_string
 from tests.utils.fixture_schemas import TestUser
@@ -156,6 +159,97 @@ def test_a_visitor_learns_nothing_about_the_family(
 
     family = guest.get(url, headers=headers).text
     assert [secret for secret in secrets if secret not in family] == []
+
+
+def add_photo(api_client: TestClient, user: TestUser, slug: str) -> None:
+    """Gives the recipe SLUG a photo, not marked as ours."""
+    photo = {"files": {"image": ("a.png", png(60, 40), "image/png")}, "data": {"extension": "png"}}
+    assert api_client.put(api_routes.recipes_slug_image(slug), **photo, headers=user.token).status_code == 200
+
+
+def test_a_visitor_sees_photos_only_when_they_are_ours(
+    api_client: TestClient, unique_user: TestUser, share_token: str, share_links
+):
+    """As in print (D43): the recipe's photo, its further ones and those in its texts. A recipe used as an ingredient
+    goes by its own mark."""
+    share_links(True)
+    headers, url = unique_user.token, api_routes.recipes_shared_token_id(share_token)
+    slug = api_client.get(url, headers=headers).json()["slug"]
+    linked = api_client.post(api_routes.recipes, json={"name": random_string()}, headers=headers).json()
+    add_photo(api_client, unique_user, linked)
+    linked_recipe = api_client.get(api_routes.recipes_slug(linked), headers=headers).json()
+    changes = {
+        "recipeIngredient": [{"quantity": 1, "referencedRecipe": linked_recipe}],
+        "recipeInstructions": [
+            {"text": 'Rühren.<img src="/api/media/a.png" height="100%"/>'},
+            {"text": "![](b.png)Ruhen.![Teig][c]"},
+        ],
+    }
+    assert api_client.patch(api_routes.recipes_slug(slug), json=changes, headers=headers).status_code == 200
+    add_photo(api_client, unique_user, slug)
+    asset = {"data": {"name": "Anschnitt", "icon": "mdi-file", "extension": "png"}, "files": {"file": png(60, 40)}}
+    assert api_client.post(api_routes.recipes_slug_assets(slug), **asset, headers=headers).status_code == 200
+
+    guest = TestClient(api_client.app)  # the shared client keeps the cookies of every login
+
+    ids = [api_client.get(url, headers=headers).json()["id"], linked_recipe["id"]]
+
+    def photos(**login) -> tuple[bool, int, list[str], bool, bool, list[bool]]:
+        """What of the photos arrives: the main one, how many further ones, the steps, the linked one, the zip's, and
+        each recipe's id, at which its photo opens without a login."""
+        answer = guest.get(url, **login)
+        recipe = answer.json()
+        zipped = ZipFile(BytesIO(guest.get(api_routes.recipes_shared_token_id_zip(share_token), **login).content))
+        return (
+            bool(recipe["image"]),
+            len(recipe["assets"]),
+            [step["text"] for step in recipe["recipeInstructions"]],
+            bool(recipe["recipeIngredient"][0]["referencedRecipe"]["image"]),
+            "original.webp" in zipped.namelist(),
+            [recipe_id in answer.text for recipe_id in ids],
+        )
+
+    steps = [step["text"] for step in changes["recipeInstructions"]]
+    assert photos() == (False, 0, ["Rühren.", "Ruhen."], False, False, [False, False])
+    assert photos(headers=headers) == (True, 1, steps, True, True, [True, True])
+    set_flag(api_client, unique_user, slug)
+    assert photos() == (True, 1, steps, False, True, [True, False])
+
+
+def test_a_visitor_gets_a_lasting_id_that_is_nobodys(api_client: TestClient, share_token: str, share_links):
+    """The same at every visit, so ticked ingredients stay ticked; one that an import of the zip accepts; and no folder
+    is made for it on the server."""
+    share_links(True)
+    guest = TestClient(api_client.app)
+    ids = {guest.get(api_routes.recipes_shared_token_id(share_token)).json()["id"] for _ in range(2)}
+    assert guest.get(api_routes.recipes_shared_token_id_zip(share_token)).status_code == 200
+    assert [UUID(recipe_id).version for recipe_id in ids] == [4]
+    assert not get_app_dirs().RECIPE_DATA_DIR.joinpath(ids.pop()).exists()
+
+
+@pytest.mark.asyncio
+async def test_the_preview_of_a_share_link(
+    api_client: TestClient, unique_user: TestUser, share_token: str, share_links
+):
+    """What a messenger shows of the link: our photo or else Kochheft's icon, never someone else's photo, and the
+    address that opens without a login."""
+    share_links(True)
+    spa.__contents = "<!DOCTYPE html><html><head></head><body></body></html>"
+    group = unique_user.repos.groups.get_by_slug_or_id(unique_user.group_id)
+    recipe = api_client.get(api_routes.recipes_shared_token_id(share_token), headers=unique_user.token).json()
+    add_photo(api_client, unique_user, recipe["slug"])
+
+    async def preview() -> str:
+        unique_user.repos.session.expire_all()  # the photo and its mark came over the API
+        answer = await spa.serve_shared_recipe_with_meta(group.slug, share_token, session=unique_user.repos.session)
+        return answer.body.decode()
+
+    foreign, photo = await preview(), f"/api/media/recipes/{recipe['id']}/images/original.webp"
+    assert photo not in foreign and "mealie-recipes" not in foreign
+    assert f'{get_app_settings().BASE_URL}/icons/android-chrome-512x512.png"' in foreign
+    assert f'{get_app_settings().BASE_URL}/g/{group.slug}/shared/r/{share_token}"' in foreign
+    set_flag(api_client, unique_user, recipe["slug"])
+    assert photo in await preview()
 
 
 def test_shared_recipe_is_visible_when_on(api_client: TestClient, share_token: str, share_links):

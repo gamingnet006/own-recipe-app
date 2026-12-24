@@ -16,7 +16,9 @@ from mealie.core.config import get_app_settings
 from mealie.core.dependencies.dependencies import try_get_current_user
 from mealie.db.db_setup import generate_session
 from mealie.kh.addons.service import addon_enabled
+from mealie.kh.books.links import linked_page
 from mealie.kh.features.settings import require_share_links
+from mealie.kh.features.visitor import clear_for_visitor
 from mealie.kh.shopping.manifest import serve_shopping_manifest  # KH: own home-screen app for the shopping page (D60)
 from mealie.repos.public_visibility import is_recipe_publicly_visible
 from mealie.repos.repository_factory import AllRepositories
@@ -148,15 +150,16 @@ def inject_recipe_json(contents: str, schema: dict) -> str:
     return contents.replace("</head>", schema_as_html_tag + "\n</head>", 1)
 
 
-def content_with_meta(group_slug: str, recipe: RecipeOut) -> str:
+def content_with_meta(group_slug: str, recipe: RecipeOut, path: str | None = None) -> str:
     # Inject meta tags
-    recipe_url = f"{__app_settings.BASE_URL}/g/{group_slug}/r/{recipe.slug}"
+    # KH: PATH is the page behind a share link; saved from there, the recipe's own page would ask for the login
+    recipe_url = f"{__app_settings.BASE_URL}{path or f'/g/{group_slug}/r/{recipe.slug}'}"
     if recipe.image:
         image_url = (
             f"{__app_settings.BASE_URL}/api/media/recipes/{recipe.id}/images/original.webp?version={recipe.image}"
         )
     else:
-        image_url = "https://raw.githubusercontent.com/mealie-recipes/mealie/9571816ac4eed5beacfc0abf6c03eff1427fd0eb/frontend/static/icons/android-chrome-512x512.png"
+        image_url = f"{__app_settings.BASE_URL}/icons/android-chrome-512x512.png"  # KH: Kochheft's icon, not Mealie's
 
     ingredients: list[str] = []
     for ing in recipe.recipe_ingredient:
@@ -274,10 +277,13 @@ async def serve_shared_recipe_with_meta(group_slug: str, token_id: str, session:
         if token_summary is None or token_summary.is_expired:
             raise Exception("Token Not Found")
         # KH: the household's add-on switch (D46)
-        if not addon_enabled(session, token_summary.recipe.household_id, "share_links"):
+        recipe = token_summary.recipe
+        if not addon_enabled(session, recipe.household_id, "share_links"):
             raise Exception("Share links are switched off")
 
-        return Response(content_with_meta(group_slug, token_summary.recipe), media_type="text/html")
+        clear_for_visitor(session, recipe)  # KH: a messenger's preview shows no photo that is not ours (D43)
+        path = linked_page(group_slug, token_id)
+        return Response(content_with_meta(group_slug, recipe, path), media_type="text/html")
 
     except Exception:
         return response_404()

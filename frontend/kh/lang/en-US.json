@@ -279,6 +279,7 @@
       "more": "Increase amount",
       "cook": "Start cooking",
       "add-to-list": "Add to shopping list",
+      "copy-link": "Copy link",
       "time-hint": "With this much more or less, baking and cooking times often change."
     },
     "ai": {
@@ -481,8 +482,8 @@
       "all-recipes": "For all recipes",
       "oven": "Fan-oven brackets",
       "qr": "QR code with each recipe",
-      "qr-hint-pdf": "Whoever scans the code with a phone gets the latest version of the recipe as a PDF, without signing in.",
-      "qr-hint-login": "The code opens the latest version of the recipe in @:{'kh.app.name'}, after signing in. As a PDF and without signing in, it works once share links are on (More → Settings → Add-ons), for codes already printed too.",
+      "qr-hint-open": "Whoever scans the code with a phone opens the latest version of the recipe, without signing in: to read, convert, cook and print it.",
+      "qr-hint-login": "The code opens the latest version of the recipe in @:{'kh.app.name'}, after signing in. Without signing in, it works once share links are on (More → Settings → Add-ons), for codes already printed too.",
       "qr-hint-address": "The codes lead to {address}. If that address changes, they no longer open anything.",
       "qr-failed": "The QR codes could not be loaded.",
       "qr-label": "QR code for {name}",
@@ -1352,7 +1353,7 @@
         },
         "qr": {
           "title": "QR code in the printed cookbook",
-          "text": "One switch in the cookbook editor gives every recipe a code. It opens the latest version in @:{'kh.app.name'}, or as a PDF without signing in when share links are on."
+          "text": "One switch in the cookbook editor gives every recipe a code. It opens the latest version in @:{'kh.app.name'}, without signing in when share links are on."
         },
         "backuptest": {
           "title": "Backup test once a month",

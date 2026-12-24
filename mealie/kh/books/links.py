@@ -1,5 +1,6 @@
 """KH: the links in the QR codes of printed recipes (D115). Each is one of Mealie's share tokens without an end, so it
-needs no table of its own, and deleting it in the share dialog revokes the printed code."""
+needs no table of its own, and deleting it in the share dialog revokes the printed code. A share link sent to somebody
+is such a token too, only with an end; both open the same page."""
 
 from datetime import UTC, datetime
 
@@ -34,6 +35,11 @@ def recipe_links(session: Session, group_id: UUID4, slugs: list[str]) -> dict[st
             session.add(tokens[recipe_id])
     session.commit()  # gives the new ones their ids
     return {slug: tokens[recipe_id].id for slug, recipe_id in recipes}
+
+
+def linked_page(group_slug: str, token_id: UUID4 | str) -> str:
+    """The path of the page behind the link TOKEN_ID, which opens without a login while share links are on."""
+    return f"/g/{group_slug}/shared/r/{token_id}"
 
 
 def linked_recipe(session: Session, token_id: UUID4) -> RecipeOut | None:

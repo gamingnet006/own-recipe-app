@@ -6,11 +6,11 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from pydantic import UUID4
 from sqlalchemy.orm import Session
 
+from mealie.core.dependencies import try_get_current_user
 from mealie.core.root_logger import get_logger
 from mealie.db.db_setup import generate_session
 from mealie.kh.addons.service import addon_enabled
-from mealie.kh.books.links import linked_recipe, recipe_links
-from mealie.kh.books.recipe_pdf import recipe_pdf
+from mealie.kh.books.links import linked_page, linked_recipe, recipe_links
 from mealie.kh.books.schemas import BookPdf, BookSettings, PrintLinks, RecipeFlags
 from mealie.kh.books.service import (
     font_file,
@@ -22,14 +22,15 @@ from mealie.kh.books.service import (
     store_image,
 )
 from mealie.kh.features.settings import get_kh_settings
+from mealie.kh.features.visitor import is_visitor
 from mealie.kh.i18n.messages import request_locale, say
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base import BaseUserController, controller
-from mealie.routes._base.pdf import pdf_file_response
 from mealie.routes._base.routers import UserAPIRouter
 from mealie.schema.cookbook import CookBookOut
 from mealie.schema.recipe.recipe import RecipeOut
 from mealie.schema.response import ErrorResponse
+from mealie.schema.user.user import PrivateUser
 from mealie.services.recipe.recipe_service import RecipeService
 from mealie.services.urls import recipe_url
 
@@ -42,20 +43,24 @@ GONE_PAGE = """<!doctype html><html lang="{lang}"><meta charset="utf-8">
 
 
 @public_router.get("/print/r/{token_id}", response_class=Response)
-def open_print_code(token_id: UUID4, request: Request, session: Session = Depends(generate_session)) -> Response:
-    """What the QR code of a printed recipe opens (D115): the recipe as it is now, as a PDF without a login while the
-    recipe's household has share links on, else its page, which asks for the login."""
-    locale = request_locale(session, None, request)
+def open_print_code(
+    token_id: UUID4,
+    request: Request,
+    session: Session = Depends(generate_session),
+    user: PrivateUser | None = Depends(try_get_current_user),
+) -> Response:
+    """Where the QR code of a printed recipe leads (D115), so codes on paper follow every change: the family to the
+    recipe's own page, a visitor to the one without a login while the recipe's household has share links on, else to
+    the recipe's own page too, which asks for the login."""
     recipe = linked_recipe(session, token_id)
     if recipe is None:
+        locale = request_locale(session, None, request)
         page = GONE_PAGE.format(lang=locale, text=say("print_code_gone", locale))
         return HTMLResponse(page, status.HTTP_404_NOT_FOUND)
-    if not addon_enabled(session, recipe.household_id, "share_links"):
-        group = get_repositories(session, group_id=None, household_id=None).groups.get_one(recipe.group_id)
-        return RedirectResponse(recipe_url(group.slug, recipe.slug, base_url=""))
-    response = pdf_file_response(recipe_pdf(session, recipe, locale), recipe.slug, inline=True)
-    response.headers["Cache-Control"] = "private, no-cache"  # the next scan shows the next change
-    return response
+    group = get_repositories(session, group_id=None, household_id=None).groups.get_one(recipe.group_id)
+    if is_visitor(user, recipe) and addon_enabled(session, recipe.household_id, "share_links"):
+        return RedirectResponse(linked_page(group.slug, token_id))
+    return RedirectResponse(recipe_url(group.slug, recipe.slug, base_url=""))
 
 
 @controller(router)

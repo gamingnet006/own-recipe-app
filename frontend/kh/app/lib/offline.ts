@@ -41,7 +41,7 @@ export function offlineCaching(): RuntimeCaching[] {
   return [
     {
       // One recipe and its amounts: the network wins, the saved copy answers when there is none.
-      urlPattern: /\/api\/(?:recipes\/[^/?]+|kh\/amounts\/.*)$/,
+      urlPattern: /\/api\/(?:recipes|kh\/amounts)\/[^/?]+$/,
       handler: "NetworkFirst",
       options: {
         cacheName: OFFLINE.recipes.name,

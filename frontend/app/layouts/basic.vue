@@ -3,6 +3,7 @@
     <TheSnackbar />
 
     <AppHeader :menu="false" />
+    <KhTimers compact /> <!-- KH: a visitor with a share link cooks with timers too (D115) -->
     <v-main>
       <v-scroll-x-transition>
         <div>

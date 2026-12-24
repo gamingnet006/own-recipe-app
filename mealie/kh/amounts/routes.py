@@ -1,13 +1,18 @@
 """KH: the amounts' route under /api/kh/amounts (D39): a saved recipe's range ends, fixed lines and step links, for
-every member of its group."""
+every member of its group and for visitors with its share link."""
 
-from fastapi import HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import UUID4
+from sqlalchemy.orm import Session
 
+from mealie.db.db_setup import generate_session
+from mealie.kh.addons.service import require_household_share_links
 from mealie.kh.amounts.line import parse_shopping_line
 from mealie.kh.amounts.parse import ensure_extra_units
 from mealie.kh.amounts.schemas import AmountsOut, ShoppingLineIn, ShoppingLineOut
 from mealie.kh.amounts.service import load_amounts
+from mealie.kh.books.links import linked_recipe
+from mealie.kh.features.settings import require_share_links
 from mealie.kh.i18n.messages import request_locale, say
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base import BaseUserController, controller
@@ -16,6 +21,22 @@ from mealie.schema.response import ErrorResponse
 from mealie.services.parser_services._base import DataMatcher
 
 router = UserAPIRouter(prefix="/amounts")
+public_router = APIRouter(prefix="/amounts")  # the page behind a share link opens without a login
+
+
+@public_router.get(
+    "/shared/{token_id}",
+    response_model=AmountsOut,
+    dependencies=[Depends(require_share_links), Depends(require_household_share_links)],
+)
+def shared_amounts(token_id: UUID4, session: Session = Depends(generate_session)) -> AmountsOut:
+    """The amounts of the recipe behind a share link or a printed code (D115), so its page reads like the family's;
+    404 once the link is gone or share links are off."""
+    recipe = linked_recipe(session, token_id)
+    if recipe is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ErrorResponse.respond("Recipe not found"))
+    repos = get_repositories(session, group_id=recipe.group_id, household_id=None)
+    return load_amounts(session, recipe, DataMatcher(repos).units_by_alias)
 
 
 @controller(router)

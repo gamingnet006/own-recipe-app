@@ -43,6 +43,7 @@
 import type { RecipeIngredient } from "~/lib/api/types/household";
 import { useIngredientTextParser } from "~/composables/recipes";
 import RecipeIngredientSubstitutions from "~/components/Domain/Recipe/RecipeIngredientSubstitutions.vue";
+import { useKhShared } from "~~/kh/app/composables/use-kh-shared"; // KH: explicit, vitest has no Nuxt auto-imports
 
 interface Props {
   ingredient: RecipeIngredient;
@@ -59,7 +60,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const route = useRoute();
 const auth = useMealieAuth();
-const groupSlug = computed(() => route.params.groupSlug || auth.user?.value?.groupSlug || "");
+const { visitor } = useKhShared();
+// KH: without a group no link: a visitor with a share link reads a linked recipe's name, its page asks for the login (D115)
+const groupSlug = computed(() => visitor.value ? "" : route.params.groupSlug || auth.user?.value?.groupSlug || "");
 const { useParsedIngredientText } = useIngredientTextParser();
 
 const parsedIng = computed(() => {

@@ -279,6 +279,7 @@
       "more": "Menge erhöhen",
       "cook": "Kochen starten",
       "add-to-list": "Auf die Einkaufsliste",
+      "copy-link": "Link kopieren",
       "time-hint": "Bei so viel mehr oder weniger ändern sich Back- und Garzeiten oft."
     },
     "ai": {
@@ -481,8 +482,8 @@
       "all-recipes": "Für alle Rezepte",
       "oven": "Umluft-Klammern",
       "qr": "QR-Code bei jedem Rezept",
-      "qr-hint-pdf": "Wer den Code mit dem Handy scannt, bekommt den neuesten Stand des Rezepts als PDF, ohne Anmeldung.",
-      "qr-hint-login": "Der Code öffnet den neuesten Stand des Rezepts in @:{'kh.app.name'}, mit Anmeldung. Als PDF und ohne Anmeldung geht es, sobald die Teilen-Links an sind (Mehr → Einstellungen → Zusatzfunktionen), auch bei schon gedruckten Codes.",
+      "qr-hint-open": "Wer den Code mit dem Handy scannt, öffnet den neuesten Stand des Rezepts, ohne Anmeldung: zum Lesen, Umrechnen, Kochen und Drucken.",
+      "qr-hint-login": "Der Code öffnet den neuesten Stand des Rezepts in @:{'kh.app.name'}, mit Anmeldung. Ohne Anmeldung geht es, sobald die Teilen-Links an sind (Mehr → Einstellungen → Zusatzfunktionen), auch bei schon gedruckten Codes.",
       "qr-hint-address": "Die Codes führen zu {address}. Ändert sich diese Adresse, öffnen sie nichts mehr.",
       "qr-failed": "Die QR-Codes ließen sich nicht laden.",
       "qr-label": "QR-Code zu {name}",
@@ -1352,7 +1353,7 @@
         },
         "qr": {
           "title": "QR-Code im gedruckten Kochbuch",
-          "text": "Mit einem Schalter im Kochbuch-Editor bekommt jedes Rezept einen Code. Er öffnet den neuesten Stand in @:{'kh.app.name'}, oder als PDF ohne Anmeldung, wenn die Teilen-Links an sind."
+          "text": "Mit einem Schalter im Kochbuch-Editor bekommt jedes Rezept einen Code. Er öffnet den neuesten Stand in @:{'kh.app.name'}, ohne Anmeldung, wenn die Teilen-Links an sind."
         },
         "backuptest": {
           "title": "Backup-Test einmal im Monat",

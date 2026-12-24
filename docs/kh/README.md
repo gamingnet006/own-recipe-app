@@ -273,9 +273,10 @@ Kochheft legt beim ersten Mal 24 Start-Schlagworte an (Frühstück, Suppe, veget
 - Lange Rezepte laufen im Druck auf die nächste Seite weiter; in der Vorschau ist so eine Seite länger.
 - Ein einzelnes Rezept druckst du als Rezeptkarte: Rezeptmenü **⋯** → **Drucken** (mit Formatwahl).
 - **QR-Code bei jedem Rezept** (D115, im Editor unter **Für alle Rezepte**, anfangs aus; auch auf der Rezeptkarte): Wer den gedruckten Code scannt, sieht das Rezept so, wie es heute ist, mit allen Änderungen seit dem Druck.
-  - Sind die Teilen-Links an, kommt ein **PDF ohne Anmeldung**. Dafür setzt der Admin `KH_SHARE_LINKS=true` in `kh/ops/.env`, startet Kochheft neu und schaltet unter **Mehr → Einstellungen → Zusatzfunktionen** **Öffentliche Teilen-Links** ein. Dann steht im Rezeptmenü auch **Teilen**.
+  - Sind die Teilen-Links an, öffnet der Code die **Rezeptseite ohne Anmeldung**: zum Lesen, Umrechnen und Kochen. Über **⋯** druckt man sie oder kopiert den Link, um ihn aufzuheben. Fotos zeigt sie nur, wenn beim Rezept **Foto ist von uns** an ist (Rezeptmenü **⋯** → **Drucken**, oder im Kochbuch-Editor), Kommentare und Namen nie. Wer im Browser angemeldet ist, landet gleich in seinem normalen Rezept.
+  - Dafür setzt der Admin `KH_SHARE_LINKS=true` in `kh/ops/.env`, startet Kochheft neu und schaltet unter **Mehr → Einstellungen → Zusatzfunktionen** **Öffentliche Teilen-Links** ein. Dann steht im Rezeptmenü auch **Teilen**; diese Links öffnen dieselbe Seite.
   - Sind sie aus (Standard), öffnet der Code die Rezeptseite und fragt vorher nach der Anmeldung. Schon gedruckte Codes gehen mit, wenn du die Teilen-Links später ein- oder ausschaltest.
-  - Das PDF zeigt die Portionen des Rezepts, nicht die im Buch eingestellten.
+  - Die Seite beginnt mit den Portionen des Rezepts, nicht mit den im Buch eingestellten.
   - Einen einzelnen Code ungültig machen: Teilen-Links einschalten, im Rezeptmenü **Teilen** öffnen und den Eintrag löschen, der bis zum Jahr 2999 gilt. Beim nächsten Druck bekommt das Rezept einen neuen Code.
   - Die Codes führen zur Adresse von Kochheft. Ändert sie sich, öffnen gedruckte Codes nichts mehr; druck deshalb erst, wenn die Adresse feststeht.
 
@@ -635,7 +636,7 @@ Was Kochheft nach draußen schickt. Telemetrie gibt es keine.
 | Backup in der Cloud (D102, aus, bis du es einschaltest) | das neueste Backup einmal pro Woche, nur verschlüsselt (mit dem Schlüssel der USB-Kopie), samt gesperrtem Schlüssel und Anleitung | dein eigenes Cloud-Laufwerk, standardmäßig Google Drive (Zugriff `drive.file`, Kochheft sieht nur seine eigenen Dateien), über rclone | `kh/ops/cloud_backup.sh off` |
 | Meldungen | ob Backup, Kopie und Update geklappt haben | dein Uptime Kuma | Push-Adressen in `kh/ops/.env` leer lassen |
 | Mail-Versand (D53, nur wenn eingerichtet) | Willkommens-, Bestätigungs- und Passwort-Mails mit Name, Benutzername und Link | dein Mail-Anbieter (`KH_SMTP_*`) und das Postfach der Person | `KH_SMTP_HOST` leer lassen |
-| Gedruckte QR-Codes und Teilen-Links (D115, aus, bis du sie einschaltest) | nur auf Abruf: das eine Rezept (mit Rezepten, die darin als Zutat stecken), ohne Anmeldung, an jeden, der den Code oder den Link hat | wer den Code scannt oder den Link öffnet | Zusatzfunktion **Öffentliche Teilen-Links** aus; dann fragt der Code nach der Anmeldung |
+| Gedruckte QR-Codes und Teilen-Links (D115, aus, bis du sie einschaltest) | nur auf Abruf: das eine Rezept (mit Rezepten, die darin als Zutat stecken; Fotos nur mit **Foto ist von uns**), ohne Anmeldung, an jeden, der den Code oder den Link hat | wer den Code scannt oder den Link öffnet | Zusatzfunktion **Öffentliche Teilen-Links** aus; dann fragt der Code nach der Anmeldung |
 | Nährwerte | die Zutatennamen, nur zum Abgleich mit der Tabelle in deinem eigenen Kochheft | nirgends: Die BLS-Tabelle (CC BY 4.0) liegt im Image | – |
 | Videolinks (Instagram, TikTok, YouTube, Facebook), ohne die zwei Zusätze darunter | nichts: Kochheft ruft sie nicht ab und lädt keine Videos (D5); du fügst die Beschreibung ein oder lädst einen Screenshot hoch | niemand | – |
 | YouTube-Links mit eigenem Schlüssel (D111, aus, bis du ihn einträgst) | die Video-Kennung und dein Schlüssel; zurück kommen Titel und Beschreibung | Google (YouTube Data API v3); im Profil „lokal“ gesperrt | `KH_YOUTUBE_API_KEY` leer lassen |
@@ -896,9 +897,10 @@ On first start Cookbook creates 24 starter tags (Breakfast, Soup, Vegetarian, Qu
 - Long recipes run on to the next page in print; in the preview such a page is longer.
 - A single recipe prints as a recipe card: recipe menu **⋯** → **Print** (with the format choice).
 - **QR code with each recipe** (D115, in the editor under **For all recipes**, off at first; on the recipe card too): whoever scans the printed code sees the recipe as it is today, with every change since it was printed.
-  - With share links on, a **PDF without signing in** comes. For that the admin sets `KH_SHARE_LINKS=true` in `kh/ops/.env`, restarts Cookbook and turns on **Public share links** under **More → Settings → Add-ons**. The recipe menu then shows **Share** too.
+  - With share links on, the code opens the **recipe page without signing in**: to read, convert and cook. Under **⋯** it can be printed, or its link copied to keep it. It shows photos only when **The photo is ours** is on for the recipe (recipe menu **⋯** → **Print**, or in the cookbook editor), comments and names never. Whoever is signed in in that browser lands in their normal recipe.
+  - For that the admin sets `KH_SHARE_LINKS=true` in `kh/ops/.env`, restarts Cookbook and turns on **Public share links** under **More → Settings → Add-ons**. The recipe menu then shows **Share** too; those links open the same page.
   - With them off (the default), the code opens the recipe page and asks for the sign-in first. Codes already printed follow when you turn share links on or off later.
-  - The PDF shows the recipe's own servings, not those set in the book.
+  - The page starts with the recipe's own servings, not those set in the book.
   - To make a single code invalid: turn share links on, open **Share** in the recipe menu and delete the entry that is valid until the year 2999. The next print gives the recipe a new code.
   - The codes lead to Cookbook's address. If it changes, printed codes no longer open anything, so print once the address is settled.
 
@@ -1250,7 +1252,7 @@ What Cookbook sends out. There is no telemetry.
 | Backup in the cloud (D102, off until you switch it on) | the newest backup once a week, encrypted only (with the USB copy's key), with the locked key and the guide | your own cloud drive, by default Google Drive (access `drive.file`, Kochheft sees only its own files), through rclone | `kh/ops/cloud_backup.sh off` |
 | Reports | whether backup, copy and update worked | your Uptime Kuma | leave the push addresses in `kh/ops/.env` empty |
 | Mail sending (D53, only when set up) | welcome, confirm and password mails with name, user name and link | your mail provider (`KH_SMTP_*`) and the person's mailbox | leave `KH_SMTP_HOST` empty |
-| Printed QR codes and share links (D115, off until you turn them on) | only when opened: that one recipe (with recipes that are ingredients in it), without signing in, to anyone who has the code or the link | whoever scans the code or opens the link | turn the add-on **Public share links** off; the code then asks for the sign-in |
+| Printed QR codes and share links (D115, off until you turn them on) | only when opened: that one recipe (with recipes that are ingredients in it; photos only with **The photo is ours**), without signing in, to anyone who has the code or the link | whoever scans the code or opens the link | turn the add-on **Public share links** off; the code then asks for the sign-in |
 | Nutrition | the ingredient names, only to match them with the table inside your own Cookbook | nowhere: the BLS table (CC BY 4.0) ships in the image | – |
 | Video links (Instagram, TikTok, YouTube, Facebook), without the two extras below | nothing: Cookbook does not fetch them and does not download videos (D5); you paste the description or upload a screenshot | nobody | – |
 | YouTube links with your own key (D111, off until you set it) | the video id and your key; title and description come back | Google (YouTube Data API v3); blocked in the profile "lokal" | leave `KH_YOUTUBE_API_KEY` empty |

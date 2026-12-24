@@ -151,7 +151,7 @@ def test_get_recipe_from_token(api_client: TestClient, unique_user: TestUser, sl
     assert response.status_code == 200
 
     response_data = response.json()
-    assert response_data["id"] == str(recipe.id)
+    assert response_data["slug"] == recipe.slug  # KH: not the id, at which a photo that is not ours would open (D115)
 
 
 def test_get_recipe_from_expired_token_deletes_token_and_returns_404(

@@ -156,6 +156,6 @@ describe("the recipes' QR codes", () => {
     expect(locked).toContain("mit Anmeldung");
     expect(locked).toContain("https://kochheft.example");
     shareLinks(true);
-    expect(editor({ qr: true }).wrapper.text()).toContain("als PDF, ohne Anmeldung");
+    expect(editor({ qr: true }).wrapper.text()).toContain("öffnet den neuesten Stand des Rezepts, ohne Anmeldung");
   });
 });

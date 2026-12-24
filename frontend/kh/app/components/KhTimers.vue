@@ -1,5 +1,5 @@
 <!-- KH: the running timers (D42): a list under the step in cook mode, a thin bar on every page (`compact`, mounted in
-the default layout). A timer that has run out rings, wherever the user is, until "Aus" is tapped. -->
+both layouts). A timer that has run out rings, wherever the user is, until "Aus" is tapped. -->
 <template>
   <v-footer
     v-if="rows.length && !(compact && timersListedInStep)"
@@ -10,7 +10,7 @@ the default layout). A timer that has run out rings, wherever the user is, until
     :aria-label="$t('kh.timer.list')"
   >
     <div v-for="row in rows" :key="row.timer.id" class="d-flex align-center ga-2" :class="{ 'text-primary': row.done }">
-      <NuxtLink v-if="isOtherRecipe(row.timer)" :to="timerRecipePath(groupSlug, row.timer)" class="flex-grow-1 text-truncate py-3">
+      <NuxtLink v-if="leadsElsewhere(row.timer)" :to="timerRecipePath(groupSlug, row.timer)" class="flex-grow-1 text-truncate py-3">
         {{ row.timer.label }}
       </NuxtLink>
       <span v-else class="flex-grow-1 text-truncate">{{ row.timer.label }}</span>
@@ -48,12 +48,14 @@ the default layout). A timer that has run out rings, wherever the user is, until
 <script setup lang="ts">
 import { computed } from "vue";
 import { useKhOn } from "../composables/use-kh-addons";
+import { useKhShared } from "../composables/use-kh-shared";
 import { clockTimerUrl, formatTimeLeft, timerRecipePath, timersListedInStep, useKhAlarm, useKhClockSetting, useKhTimers, type KhTimer } from "../composables/use-kh-timers";
 
 defineProps<{ compact?: boolean }>();
 
 const route = useRoute();
 const auth = useMealieAuth();
+const { visitor } = useKhShared();
 const { timers, tick, left, done, pause, resume, stop, extend } = useKhTimers();
 
 // `tick` makes the list read the clock again every second.
@@ -67,9 +69,9 @@ const khOn = useKhOn();
 
 const groupSlug = computed(() => (route.params.groupSlug as string) || auth.user.value?.groupSlug || "");
 
-/** Whether TIMER belongs to a recipe other than the one on screen. */
-function isOtherRecipe(timer: KhTimer): boolean {
-  return timer.recipeSlug !== route.params.slug;
+/** Whether TIMER belongs to a recipe other than the one on screen; a visitor's recipe page would ask for the login. */
+function leadsElsewhere(timer: KhTimer): boolean {
+  return !visitor.value && timer.recipeSlug !== route.params.slug;
 }
 
 /** Hands a timer with SECONDS left to the clock app through the Shortcut; ours keeps running. */

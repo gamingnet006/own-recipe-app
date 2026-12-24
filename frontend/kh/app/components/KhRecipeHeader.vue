@@ -1,5 +1,6 @@
 <!-- KH: the calm head of the recipe view (D38): the photo with back, favorite and the menu ⋯ of Mealie's actions, the
-title with its origin, the times as tiles and the amount with − and +. -->
+title with its origin, the times as tiles and the amount with − and +. A visitor with a share link has no way back and
+prints or keeps the page itself (D115). -->
 <template>
   <div class="d-print-none">
     <!-- the large photos: the main one, then the extra photos of the recipe; Mealie's lightbox has the arrows, the
@@ -19,6 +20,7 @@ title with its origin, the times as tiles and the amount with − and +. -->
       <v-icon v-else :icon="$globals.icons.silverwareForkKnife" size="32" class="opacity-60" />
       <div class="kh-photo__bar">
         <v-btn
+          v-if="!visitor"
           icon
           :size="44"
           variant="flat"
@@ -72,6 +74,12 @@ title with its origin, the times as tiles and the amount with − and +. -->
                 :href="original"
                 target="_blank"
                 rel="noopener noreferrer"
+              />
+              <v-list-item
+                v-if="!isOwnGroup"
+                :prepend-icon="$globals.icons.contentCopy"
+                :title="$t('kh.recipe.copy-link')"
+                @click="copyLink"
               />
             </v-list>
             <!-- Mealie's own actions; "Share" shows only with share links on (KH_SHARE_LINKS) -->
@@ -164,6 +172,8 @@ import { useKhOn } from "../composables/use-kh-addons";
 import { useKhOnline } from "../composables/use-kh-connection";
 import { useKhCanEdit } from "../composables/use-kh-can-edit";
 import { recipeTimes, scaleBase, scaleLabel, scalesAmounts, sourceLink, stepScale } from "../composables/use-kh-recipe";
+import { copyText } from "../composables/use-kh-recipe-text";
+import { useKhShared } from "../composables/use-kh-shared";
 import { timeHint } from "../lib/amounts";
 import KhOriginBadge from "./KhOriginBadge.vue";
 import KhScaleSheet from "./KhScaleSheet.vue";
@@ -176,6 +186,7 @@ import { useRecipeLightboxItems } from "~/composables/recipe-page/use-recipe-lig
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useScaledAmount } from "~/composables/recipes/use-scaled-amount";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
+import { alert } from "~/composables/use-toast";
 import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 
@@ -188,6 +199,7 @@ const i18n = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { isOwnGroup } = useLoggedInState();
+const { visitor } = useKhShared();
 const { recipeImage, recipeSmallImage } = useStaticRoutes(); // the small photo is the one the offline cache keeps
 const { imageKey } = usePageState(props.recipe.slug);
 
@@ -236,10 +248,17 @@ function back() {
   else router.push(`/g/${route.params.groupSlug as string}`);
 }
 
+/** Puts the page's address on the clipboard, so a reader without a login can keep it. */
+async function copyLink() {
+  const copied = await copyText(window.location.origin + route.path);
+  if (copied) alert.success(i18n.t("recipe-share.recipe-link-copied-message"));
+  else alert.error(i18n.t("general.clipboard-copy-failure"));
+}
+
 /** The recipe card (D43) with the servings chosen here, instead of printing this page; the browser's own print while
- * the family cookbook is switched off (D46). */
+ * the family cookbook is switched off (D46) and for readers without a login, which the card asks for. */
 function print() {
-  if (!khOn.value.books) {
+  if (!khOn.value.books || !isOwnGroup.value) {
     window.print();
     return;
   }

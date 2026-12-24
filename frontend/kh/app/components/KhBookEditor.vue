@@ -189,7 +189,7 @@ on the right, which stays in view while the settings scroll. In "book" mode the 
         <v-switch v-if="khOn.oven" v-model="settings.oven" color="primary" :label="$t('kh.book.oven')" hide-details />
         <v-switch v-model="settings.qr" color="primary" :label="$t('kh.book.qr')" hide-details />
         <p v-if="settings.qr" class="text-caption text-medium-emphasis">
-          {{ $t(khOn.shareLinks ? "kh.book.qr-hint-pdf" : "kh.book.qr-hint-login") }}
+          {{ $t(khOn.shareLinks ? "kh.book.qr-hint-open" : "kh.book.qr-hint-login") }}
           {{ $t("kh.book.qr-hint-address", { address }) }}
         </p>
         <v-alert v-if="settings.qr && codesFailed" type="error" variant="tonal" class="mt-2">

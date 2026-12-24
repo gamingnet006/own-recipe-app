@@ -222,7 +222,25 @@ test("several links in one step", () => {
   expect(step(text, [link(0, "250 g"), link(15, "2 EL", "zucker")], 2)).toBe("500 g Mehl und 4 EL Zucker");
 });
 
+/** Opens the page of ROUTE without a login. */
+function openPage(route: object) {
+  vi.stubGlobal("useRoute", () => route);
+  vi.stubGlobal("useMealieAuth", () => ({ loggedIn: { value: false } }));
+}
+
+test("a visitor's amounts come by the share link, the family's by the recipe", async () => {
+  getMock.mockReset().mockResolvedValue({ data: null });
+  openPage({ name: "g-groupSlug-shared-r-id", params: { groupSlug: "home", id: "t1" } });
+  useKhAmounts(() => ({ id: "r1" }));
+  expect(getMock).toHaveBeenLastCalledWith("/api/kh/amounts/shared/t1");
+  openPage({ name: "g-groupSlug-r-slug", params: { groupSlug: "home", slug: "brot" } });
+  useKhAmounts(() => ({ id: "r1" }));
+  expect(getMock).toHaveBeenLastCalledWith("/api/kh/amounts/r1");
+});
+
 test("the amounts load when the recipe opens and again after a save, the newest answer wins", async () => {
+  openPage({ params: {} });
+  getMock.mockReset();
   const answers: ((value: unknown) => void)[] = [];
   getMock.mockImplementation(() => new Promise(resolve => answers.push(resolve)));
   const recipe = reactive({ id: "r1", dateUpdated: "1" });

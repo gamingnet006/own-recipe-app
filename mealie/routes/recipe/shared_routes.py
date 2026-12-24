@@ -11,7 +11,7 @@ from mealie.core.root_logger import get_logger
 from mealie.db.db_setup import generate_session
 from mealie.kh.addons.service import require_household_share_links
 from mealie.kh.features.settings import require_share_links
-from mealie.kh.features.visitor import clear_family
+from mealie.kh.features.visitor import clear_for_visitor, is_visitor
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base.permissions import not_found
 from mealie.schema.recipe import RecipeOut
@@ -50,9 +50,9 @@ def get_shared_recipe(
         raise not_found("Token Not Found")
 
     recipe = token_summary.recipe
-    # KH: a visitor with the link gets the recipe, but no names, comments or households of the family
-    if user is None or user.group_id != recipe.group_id:
-        clear_family(recipe)
+    # KH: a visitor with the link gets the recipe, but nothing about the family and no photo that is not ours
+    if is_visitor(user, recipe):
+        clear_for_visitor(session, recipe)
 
     return recipe
 
@@ -71,13 +71,14 @@ def get_shared_recipe_as_zip(
         require_household_share_links(token_id, session)
 
     recipe = get_shared_recipe(token_id=token_id, session=session, user=user)
-    image_asset = recipe.image_dir.joinpath(RecipeImageTypes.original.value)
+    # KH: a visitor's recipe has no photo that is not ours, and then an id for which no folder must be made
+    image_asset = recipe.image_dir.joinpath(RecipeImageTypes.original.value) if recipe.image else None
 
     with get_temporary_zip_path(auto_unlink=False) as temp_path:
         with ZipFile(temp_path, "w") as myzip:
             myzip.writestr(f"{recipe.slug}.json", recipe.model_dump_json())
 
-            if image_asset.is_file():
+            if image_asset and image_asset.is_file():
                 myzip.write(image_asset, arcname=image_asset.name)
 
         return FileResponse(

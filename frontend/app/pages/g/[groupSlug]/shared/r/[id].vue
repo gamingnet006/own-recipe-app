@@ -35,7 +35,9 @@ const { data: recipe } = await useAsyncData("recipe", async () => {
 
   if (error) {
     console.error("error loading recipe -> ", error);
-    router.push(`/g/${groupSlug.value}`);
+    // KH: a link kept for long may be gone: the server says so, the group's page would only ask for a login (D115)
+    if (error.response?.status === 404) await navigateTo(`/api/kh/print/r/${recipeId}`, { external: true, replace: true });
+    else router.push(`/g/${groupSlug.value}`);
   }
 
   if (data) {
