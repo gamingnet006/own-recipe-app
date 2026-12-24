@@ -166,9 +166,9 @@ test('a recipe goes onto the shopping list', async ({ page }) => {
         // with one list the dialog goes straight to the ingredients
         await page.getByRole('button', { name: /^(Add to List|Zur Einkaufsliste hinzufügen)$/ }).click();
         await page.goto('/einkauf');
-        // a tile per line: the name (with the unit while the installation has no units yet) and the amount below
-        await expect(page.getByText(/Mehl$/).first()).toBeVisible();
-        await expect(page.getByText('200', { exact: true })).toBeVisible();
+        // a tile per line: the name and the amount with its unit below, also while the installation has no units yet
+        await expect(page.getByText('Mehl', { exact: true })).toBeVisible();
+        await expect(page.getByText('200 g', { exact: true })).toBeVisible();
     }
     finally {
         await page.request.delete(`/api/households/shopping/lists/${list.id}`);
