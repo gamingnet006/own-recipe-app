@@ -21,7 +21,7 @@ JOB_SCRIPT=restore_test.sh
 JOB_LABEL=kuechenhelfer.restore-test  # launchd label of the nightly job on macOS
 JOB_MARK='# kh-restore-test'
 JOB_HOUR=5  # after the update at 4:00; most nights the job only sees that no test is due
-JOB_MINUTE=0
+JOB_MINUTE=15  # not on the hour, when a server may restart itself for its system updates and cut the test off
 JOB_PUSH_SETTING=KH_BACKUP_PUSH_URL  # the same Uptime Kuma monitor as the backup
 LOG=restore_test.log
 PASSED=.restore_test.passed  # an empty file with the time of the last passed test
@@ -164,7 +164,7 @@ run_cmd() {  # [--scheduled]
 turn_on() {
   [ -f "$ENV_FILE" ] || fail "$(pwd)/$ENV_FILE fehlt (Vorlage: .env.example)"
   schedule_job "$(pwd)" || fail "der Job ließ sich nicht eintragen"
-  echo "Restore-Test an: etwa einmal im Monat nachts um 5 Uhr. Der erste läuft jetzt, das dauert ein paar Minuten."
+  echo "Restore-Test an: etwa einmal im Monat nachts um 5:15 Uhr. Der erste läuft jetzt, das dauert ein paar Minuten."
   run_cmd
 }
 

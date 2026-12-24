@@ -101,7 +101,7 @@ kh/ops/release.sh <version>
 kh/ops/upgrade_test.sh <old-image> <new-image>
 # Restore test: restore the newest or the given backup with restore.sh into a throwaway install, compare recipes and files (port 9191)
 kh/ops/restore_test.sh [backup.zip]
-# Restore test by itself, about once a month at 5 am (D114), reports to the backup's monitor
+# Restore test by itself, about once a month at 5:15 am (D114), reports to the backup's monitor
 kh/ops/restore_test.sh on|off|status|run [--scheduled]
 # Tests of the ops scripts (also run in CI)
 sh kh/ops/backup/test_backup.sh && sh kh/ops/test_update.sh && sh kh/ops/test_release.sh && sh kh/ops/test_upgrade.sh && sh kh/ops/test_restore.sh && sh kh/ops/test_install.sh && sh kh/ops/test_tunnel.sh && sh kh/ops/test_auto_update.sh && sh kh/ops/test_backup_copy.sh && sh kh/ops/test_cloud_backup.sh

@@ -563,7 +563,7 @@ Mit einer eigenen Aufnahme von etwa 1 Minute misst es auch die Spracherkennung: 
   - `KH_UPDATE_PUSH_URL`
   - Danach `docker compose -f kh/ops/docker-compose.yml up -d backup`.
 - **Backup prüfen:** `kh/ops/restore_test.sh` spielt das neueste Backup in eine Wegwerf-Installation ein und vergleicht Rezepte und Dateien.
-  - Von allein, etwa einmal im Monat nachts um 5 Uhr (D114): `kh/ops/restore_test.sh on` (aus: `off`, Stand: `status`). Klappt es einmal nicht, versucht er es jede Nacht wieder und meldet das an `KH_BACKUP_PUSH_URL`.
+  - Von allein, etwa einmal im Monat nachts um 5:15 Uhr (D114): `kh/ops/restore_test.sh on` (aus: `off`, Stand: `status`). Klappt es einmal nicht, versucht er es jede Nacht wieder und meldet das an `KH_BACKUP_PUSH_URL`.
   - Die Wegwerf-Installation erreicht nur dieser Rechner, und sie kommt nicht ins Internet: Sie schickt also keine Mitteilungen und fragt keine KI.
 - **Kopie auf einen USB-Stick** (D32): Jede Nacht um 3:45 Uhr kommen die neuen Backups auf ein zweites Laufwerk, zum Beispiel einen USB-Stick mit exFAT. Beim Einrichten wählst du, ob sie ein Passwort bekommen (D33). Mit Passwort sind sie verschlüsselt, und das Passwort wird nirgends gespeichert: Vergisst du es, sind die Kopien verloren. Ohne Passwort sind es normale Mealie-Backups.
   1. Am Mac braucht der nächtliche Job einmal Festplattenvollzugriff, sonst sperrt macOS den Stick: Systemeinstellungen → Sicherheit & Datenschutz → Datenschutz → Festplattenvollzugriff → „+“ → ⇧⌘G → `/bin/dash`. Auf einem Mac startet sonst kaum etwas `dash`, die Freigabe bleibt also bei diesem Job.
@@ -1178,7 +1178,7 @@ With your own recording of about 1 minute it also measures speech recognition: `
   - `KH_UPDATE_PUSH_URL`
   - Then run `docker compose -f kh/ops/docker-compose.yml up -d backup`.
 - **Check a backup:** `kh/ops/restore_test.sh` restores the newest backup into a throwaway install and compares recipes and files.
-  - By itself, about once a month at 5 am (D114): `kh/ops/restore_test.sh on` (off: `off`, state: `status`). When a test fails it is repeated every night and reported to `KH_BACKUP_PUSH_URL`.
+  - By itself, about once a month at 5:15 am (D114): `kh/ops/restore_test.sh on` (off: `off`, state: `status`). When a test fails it is repeated every night and reported to `KH_BACKUP_PUSH_URL`.
   - Only this machine reaches the throwaway install, and it has no way to the internet, so it sends no messages and asks no AI.
 - **Copy to a USB stick** (D32): every night at 3:45 am the new backups go to a second drive such as a USB stick with exFAT. When you set it up, you choose whether they get a password (D33). With a password they are encrypted and the password is stored nowhere: if you forget it, the copies are lost. Without one they are normal Mealie backups.
   1. On a Mac the nightly job needs Full Disk Access once, or macOS locks the stick: System Preferences → Security & Privacy → Privacy → Full Disk Access → "+" → ⇧⌘G → `/bin/dash`. Hardly anything else on a Mac starts `dash`, so the permission stays with this job.

@@ -59,7 +59,7 @@ job() {  # [--scheduled]; prints the exit code and what happened
   : > "$calls"; rc=0; (cd "$ops" && run_cmd "$@") >/dev/null 2>&1 || rc=$?
   echo "$rc $(tr '\n' ' ' < "$calls")"
 }
-check "cron line at 5:00" "$(cron_line /srv/kh/ops)" "0 5 * * * '/srv/kh/ops/restore_test.sh' run --scheduled >> '/srv/kh/ops/restore_test.log' 2>&1 # kh-restore-test"
+check "cron line at 5:15" "$(cron_line /srv/kh/ops)" "15 5 * * * '/srv/kh/ops/restore_test.sh' run --scheduled >> '/srv/kh/ops/restore_test.log' 2>&1 # kh-restore-test"
 check "never passed: tests" "$(job --scheduled)" "0 tested push up "
 check "passed this month: nothing to do" "$(job --scheduled)" "0 "
 check "by hand it always tests" "$(job)" "0 tested push up "
