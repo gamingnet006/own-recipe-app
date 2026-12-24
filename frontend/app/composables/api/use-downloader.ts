@@ -6,7 +6,9 @@ export function useDownloader() {
   async function download(url: string, filename: string): Promise<boolean> {
     let blob: Blob;
     try {
-      blob = await $fetch<Blob>(url, { responseType: "blob" });
+      // KH: past the API client, so without this the browser's own list of languages went along, which the server does
+      // not know, and every PDF came out in English
+      blob = await $fetch<Blob>(url, { responseType: "blob", headers: { "Accept-Language": useGlobalI18n().locale.value } });
     }
     catch (error) {
       console.error("Download failed", error);
