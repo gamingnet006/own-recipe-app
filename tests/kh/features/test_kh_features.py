@@ -119,6 +119,45 @@ def test_a_visitor_with_a_share_link_gets_no_comments(
     assert [c["text"] for c in guest.get(url, headers=unique_user.token).json()["comments"]] == ["Nur für uns"]
 
 
+def test_a_visitor_learns_nothing_about_the_family(
+    api_client: TestClient, unique_user: TestUser, share_token: str, share_links
+):
+    """Neither from a linked recipe nor from the foods and tools: comments, who has what at home, what other programs
+    stored, and the owner's id, which opens the profile picture."""
+    share_links(True)
+    headers, home = unique_user.token, unique_user.repos.households.get_one(unique_user.household_id).slug
+    url = api_routes.recipes_shared_token_id(share_token)
+    recipe = api_client.get(url, headers=headers).json()
+    food = {"name": random_string(), "householdsWithIngredientFood": [home]}
+    food = api_client.post(api_routes.foods, json=food, headers=headers).json()
+    tool = {"name": random_string(), "householdsWithTool": [home]}
+    tool = api_client.post(api_routes.organizers_tools, json=tool, headers=headers).json()
+    linked = api_client.post(api_routes.recipes, json={"name": random_string()}, headers=headers).json()
+
+    def fill(slug: str, **more) -> dict:
+        """The recipe SLUG with the food, the tool, an extra and MORE."""
+        lines = [{"quantity": 1, "food": food}, *more.pop("lines", [])]
+        changes = {"recipeIngredient": lines, "tools": [tool], "extras": {"geheim": "EXTRA"}, **more}
+        answer = api_client.patch(api_routes.recipes_slug(slug), json=changes, headers=headers)
+        assert answer.status_code == 200
+        return answer.json()
+
+    comment = {"recipeId": fill(linked)["id"], "text": "Nur für uns"}
+    assert api_client.post(api_routes.comments, json=comment, headers=headers).status_code == 201
+    linked_recipe = api_client.get(api_routes.recipes_slug(linked), headers=headers).json()
+    fill(recipe["slug"], lines=[{"quantity": 1, "referencedRecipe": linked_recipe}])
+
+    secrets = ["Nur für uns", unique_user.username, unique_user.full_name, home, "EXTRA", str(unique_user.user_id)]
+    guest = TestClient(api_client.app)  # the shared client keeps the cookies of every login
+    zipped = ZipFile(BytesIO(guest.get(api_routes.recipes_shared_token_id_zip(share_token)).content))
+    for seen in (guest.get(url).text, zipped.read(f"{recipe['slug']}.json").decode()):
+        assert linked_recipe["name"] in seen and food["name"] in seen and tool["name"] in seen
+        assert [secret for secret in secrets if secret in seen] == []
+
+    family = guest.get(url, headers=headers).text
+    assert [secret for secret in secrets if secret not in family] == []
+
+
 def test_shared_recipe_is_visible_when_on(api_client: TestClient, share_token: str, share_links):
     share_links(True)
     assert api_client.get(api_routes.recipes_shared_token_id(share_token)).status_code == 200

@@ -11,6 +11,7 @@ from mealie.core.root_logger import get_logger
 from mealie.db.db_setup import generate_session
 from mealie.kh.addons.service import require_household_share_links
 from mealie.kh.features.settings import require_share_links
+from mealie.kh.features.visitor import clear_family
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base.permissions import not_found
 from mealie.schema.recipe import RecipeOut
@@ -49,9 +50,9 @@ def get_shared_recipe(
         raise not_found("Token Not Found")
 
     recipe = token_summary.recipe
-    # KH: comments carry the names and user names of the family; a visitor with the link does not get them
+    # KH: a visitor with the link gets the recipe, but no names, comments or households of the family
     if user is None or user.group_id != recipe.group_id:
-        recipe.comments = []
+        clear_family(recipe)
 
     return recipe
 
