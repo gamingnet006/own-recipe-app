@@ -441,7 +441,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] **Rezept-Link aus der Videobeschreibung** (D112).
 - [x] **Einfügen-Knöpfe und Aufnahme im Eingang:** „Einfügen“ bei Link und Text, Foto aus der Zwischenablage, bei Audio/Video direkt aufnehmen (Dateien aus der Zwischenablage gibt der Browser nicht her).
 
-**v1.18: Sicherheits- und Fehler-Update** (Nutzer 23.12.2026: „behebe bitte einmal alle Fehler und die Sachen, die du hinzufügen würdest“; eine Version, vor dem Release fragen)
+**v1.18: Sicherheits- und Fehler-Update** (Nutzer 23.12.2026: „behebe bitte einmal alle Fehler und die Sachen, die du hinzufügen würdest“; eine Version, veröffentlicht am 24.12.2026)
 - [x] **Alle Befunde der Prüfung vom 23.12.2026** repariert: Allergene, Mengen, Einkaufsliste, Kochbuch und Planer, Eingang und KI-Liste, Konten und Mitteilungen, Backup-Alarm und Update; Einzelheiten im CHANGELOG.
 - [x] **Restore-Test einmal im Monat** (D114), **QR-Code im gedruckten Kochbuch** (D115), **neue Artikel ohne Netz eintippen**, **Namen für alle Symbol-Knöpfe** (VoiceOver).
 - [x] **Typprüfung bei jedem Push:** Job „KH type check“; unsere Dateien fehlerfrei, Mealies bekannte Fehler gezählt in `frontend/kh/type-errors.json`.
