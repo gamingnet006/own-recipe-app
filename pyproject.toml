@@ -18,9 +18,9 @@ dependencies = [
     "httpx==0.29.0",
     "lxml==6.2.1",
     # meteorjson-orjson redirects `import orjson` to meteorjson, a patched fork of orjson.
+    # KH: orjson itself is not installed next to it (Mealie does): no package needs it, and 3.13.0 has known security holes.
     "meteorjson==3.13.0",
     "meteorjson-orjson==0.1.0",
-    "orjson==3.13.0",
     "pydantic==2.14.4",
     "pyhumps==3.8.0",
     "python-dateutil==4.0.0",

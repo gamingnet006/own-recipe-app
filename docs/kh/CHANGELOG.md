@@ -8,10 +8,15 @@ Notable changes per release. Every release is a git tag with the app image in GH
 
 **Kurz gesagt:**
 - **Repariert, Backups:** Ein Backup lässt sich jetzt auch wiederherstellen, wenn in einem Bereich der Datenbank nur noch Reste gelöschter Dinge stehen, zum Beispiel nach dem Löschen eines Haushalts mit eigenen Zusatzfunktionen. Bisher brach das Wiederherstellen dort ab, und Kochheft war danach leer.
+- **Sicherheit:** Der alte Baustein orjson mit bekannten Lücken ist jetzt ganz entfernt. Kochheft nutzt schon seit v1.10.4 einen reparierten Ersatz, das alte Paket lag nur noch ungenutzt daneben. Zwei Werkzeuge, die nur beim Bauen gebraucht werden (node-forge, tar), sind auf neuerem Stand.
 - **Anleitung:** Neu ist „Zu Hause auch ohne Internet“: wie Kochheft im eigenen WLAN aufgeht, wenn der Tunnel-Link nicht erreichbar ist, und was dort anders ist.
 
 - Restoring a backup: a table whose rows all point at something deleted stays empty. Mealie's restore inserted one blank
   row instead, failed on it and left a database without recipes and accounts.
+- Security: orjson 3.13.0 is no longer installed next to meteorjson, the patched fork Cookbook has used since v1.10.4
+  (GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p, GHSA-xx49-6mph-j9xm, GHSA-x24x-6cph-g679). A test keeps it out.
+- Build tools, not part of the image: node-forge 1.4.5 and tar 8.2.1. Their newest fixes and the one for minimatch
+  follow once they are past our five-day waiting period for new packages.
 - Guide: opening Cookbook at home without the internet, next to the tunnel (`KH_BIND`).
 - No database migration, no new settings.
 
