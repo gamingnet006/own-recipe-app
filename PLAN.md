@@ -402,7 +402,7 @@ Ideen, umgesetzt am 19.11.2026 (D56–D59):
 - [x] 15. Umzug des Mac mini auf Ubuntu Server 24.04 LTS (02.12.2026 erledigt, Benutzer `homelab`, Stromausfall-Test bestanden). Befunde: `tunnel.sh on` wartete nicht auf ein bereites Kochheft (behoben in v1.9.1); Host-Jobs lösen `uptime-kuma` in `KH_BACKUP_PUSH_URL` nicht auf (auf dem Mini per `/etc/hosts` gelöst); Ubuntu-Installer: `admin` ist reserviert, Zeitzone steht auf UTC.
 - [x] 16. Echter Restore-Test mit dem aktuellen Backup auf dem Mini (02.12.2026 bestanden).
 - [x] 17. Entfällt durch den Umzug (02.12.2026). Übergangsweise auf macOS: Firewall an, SSH nur mit Schlüssel (Nutzer, mit Admin-Passwort).
-- [x] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook.
+- [x] 18. Port 9091 nur noch lokal (`KH_BIND=127.0.0.1`); alle Geräte nutzen den Tunnel-Link, auch das MacBook. Seit 30.12.2026 auf Wunsch des Nutzers wieder auch im Heimnetz (`KH_BIND=0.0.0.0`), damit es ohne Internet geht; der Tunnel-Link bleibt der normale Weg.
 - [x] 19. Docker-Logs begrenzen.
 - [x] 20. USB-Backup verschlüsselt (02.12.2026, Passwort beim Nutzer).
 - [x] 21. Uptime Kuma: Alarm per E-Mail statt ntfy (02.12.2026, vom Nutzer eingerichtet; Monitor auf den Tunnel-Link).
