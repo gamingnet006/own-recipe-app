@@ -13,7 +13,10 @@ import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from mealie.core.config import get_app_settings
+from mealie.db.db_setup import session_context
 from mealie.db.models._model_base import SqlAlchemyBase
+from mealie.db.models.users.users import User
+from mealie.kh.addons.models import KhHouseholdAddons
 from mealie.kh.drafts.files import drafts_root
 from mealie.services.backups_v2 import alchemy_exporter
 from mealie.services.backups_v2.alchemy_exporter import AlchemyExporter
@@ -71,6 +74,22 @@ def test_drafts_survive_backup_and_restore(api_client: TestClient, unique_user: 
 
     assert [get_draft(api_client, unique_user, draft).json() for draft in drafts] == before
     assert api_client.get(f"{DRAFTS}/{drafts[0]}/originals/1", headers=unique_user.token).status_code == 200
+
+
+def test_restore_copes_with_a_table_of_leftovers_only(unique_user: TestUser):
+    """A deleted household leaves its add-on row behind, because SQLite in Mealie checks no foreign keys. Where such
+    rows were all a table held, the restore inserted a blank row instead, failed and left an empty database."""
+    exporter = AlchemyExporter(get_app_settings().DB_URL)
+    dump = exporter.dump()
+    people = len(dump["users"])
+    dump["kh_household_addons"] = [{"id": str(uuid4()), "household_id": str(uuid4()), "flags": {}}]
+
+    exporter.drop_all()
+    exporter.restore(dump)
+
+    with session_context() as session:
+        assert session.scalar(sa.select(sa.func.count()).select_from(KhHouseholdAddons)) == 0
+        assert session.scalar(sa.select(sa.func.count()).select_from(User)) == people > 0
 
 
 def test_restore_builds_every_branch_the_backup_was_on(monkeypatch):

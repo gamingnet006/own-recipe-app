@@ -4,6 +4,15 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Repariert, Backups:** Ein Backup lässt sich jetzt auch wiederherstellen, wenn in einem Bereich der Datenbank nur noch Reste gelöschter Dinge stehen, zum Beispiel nach dem Löschen eines Haushalts mit eigenen Zusatzfunktionen. Bisher brach das Wiederherstellen dort ab, und Kochheft war danach leer.
+
+- Restoring a backup: a table whose rows all point at something deleted stays empty. Mealie's restore inserted one blank
+  row instead, failed on it and left a database without recipes and accounts.
+- No database migration.
+
 ## [v1.19] - 2026-12-24
 
 **Kurz gesagt:**

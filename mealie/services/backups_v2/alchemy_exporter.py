@@ -259,7 +259,8 @@ class AlchemyExporter(BaseService):
                     rows = self.clean_rows(db_dump, table, rows)
 
                     connection.execute(table.delete())
-                    connection.execute(insert(table), rows)
+                    if rows:  # KH: an empty list inserts one blank row, which fails and leaves an empty database
+                        connection.execute(insert(table), rows)
                 if self.engine.dialect.name == "postgresql":
                     # Restore postgres sequence numbers
                     sequences = [
