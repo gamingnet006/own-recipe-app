@@ -4,6 +4,14 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Sicherheit:** Drei Werkzeuge, die nur beim Bauen gebraucht werden (minimatch, node-forge, tar), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
+
+- Build tools, not part of the image: minimatch 11.0.25, node-forge 1.5.0 and tar 8.2.2, taken before the end of our
+  five-day waiting period. The exception names these versions only.
+
 ## [v1.19.1] - 2026-12-30
 
 **Kurz gesagt:**
