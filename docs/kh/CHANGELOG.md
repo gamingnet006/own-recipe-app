@@ -4,14 +4,16 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.19.1] - 2026-12-30
 
 **Kurz gesagt:**
 - **Repariert, Backups:** Ein Backup lässt sich jetzt auch wiederherstellen, wenn in einem Bereich der Datenbank nur noch Reste gelöschter Dinge stehen, zum Beispiel nach dem Löschen eines Haushalts mit eigenen Zusatzfunktionen. Bisher brach das Wiederherstellen dort ab, und Kochheft war danach leer.
+- **Anleitung:** Neu ist „Zu Hause auch ohne Internet“: wie Kochheft im eigenen WLAN aufgeht, wenn der Tunnel-Link nicht erreichbar ist, und was dort anders ist.
 
 - Restoring a backup: a table whose rows all point at something deleted stays empty. Mealie's restore inserted one blank
   row instead, failed on it and left a database without recipes and accounts.
-- No database migration.
+- Guide: opening Cookbook at home without the internet, next to the tunnel (`KH_BIND`).
+- No database migration, no new settings.
 
 ## [v1.19] - 2026-12-24
 
