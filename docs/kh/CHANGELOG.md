@@ -11,7 +11,8 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Neu, wer hat’s eingestellt:** Hinter jedem Rezeptnamen steht in Klammern der Vorname, in der Übersicht und im Rezept. Beim Prüfen eines Entwurfs steht über „Wohin kommt das Rezept?“, wer es eingestellt hat. Besucher mit einem Teilen-Link sehen keine Namen.
 - **Neu, Schlagwörter:** In der Übersicht zeigt jedes Rezept alle seine Schlagwörter statt nur zwei. Die Auswahllisten für Kategorien und Schlagwörter haben rechts einen Balken zum Scrollen, der immer zu sehen ist, auch am iPhone.
 - **Repariert, Fotos aus Notizen:** Kommt beim Teilen einer Notiz nur der Text an, sagt Kochheft das jetzt und nimmt das Foto beim Prüfen noch an. Bisher fehlte es ohne ein Wort. Bei Entwürfen aus Text ist das Foto, das im Eingang zu sehen war, jetzt auch beim Prüfen zu sehen.
-- **Repariert, ohne Netz:** Kochheft geht jetzt auch ohne Empfang auf, mit Rezepten, Woche und Einkaufsliste. So stand es schon in der Anleitung, im fertigen Kochheft klappte es aber nicht. Es hilft auch bei sehr schwachem Empfang und wenn Kochheft selbst gerade aus ist. Favoriten, Kochbücher und gemeldete Fehler sagen ohne Netz jetzt „Geht nur mit Verbindung“, statt so zu tun, als gäbe es keine.
+- **Repariert, ohne Netz:** Kochheft geht jetzt auch ohne Empfang auf, mit Rezepten, Woche und Einkaufsliste. So stand es schon in der Anleitung, im fertigen Kochheft klappte es aber nicht. Es hilft auch bei sehr schwachem Empfang und wenn Kochheft selbst gerade aus ist. Favoriten, Kochbücher und gemeldete Fehler sagen ohne Netz jetzt „Geht nur mit Verbindung“, statt so zu tun, als gäbe es keine. Nach diesem Update ist dafür einmal nötig: Kochheft eine Minute offen lassen, ganz schließen, wieder öffnen und noch eine Minute offen lassen.
+- **Repariert, Updates und mehrere Handys:** Kam ein Update, während Kochheft offen war, lud die Seite neu, und getippter Text war weg. Jetzt wartet die neue Version, bis du die App ganz schließt. Öffneten drei neue Geräte im selben WLAN Kochheft gleichzeitig, sperrte der Schutz gegen zu viele Anfragen sie bis zu eine Minute lang aus. Auch das ist behoben.
 - **Repariert, Kleinigkeiten:** Steht ein Emoji im Schritt, rechnet die Menge dahinter wieder mit. Ein Tipp auf ein Schlagwort in einem Kochbuch zeigt die passenden Rezepte (bisher tat er nichts). Im Zeitstrahl am Handy sind die Rezepte nicht mehr abgeschnitten, und Texte kleben nicht mehr an den Feldern darunter.
 - **Sicherheit:** Drei Werkzeuge, die nur beim Bauen gebraucht werden (minimatch, node-forge, tar), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
 
@@ -27,13 +28,16 @@ Notable changes per release. Every release is a git tag with the app image in GH
   `POST /api/kh/drafts/<id>/originals`.
 - Scrollbar in the lists for categories, tags and the bar's places, because iOS cannot keep its own visible.
 - Start without a network (D94): Mealie names "/" as the page to fall back on but no longer ships it, so the service
-  worker stopped before our caching rules and nothing was kept. Now the app opens from the device when the server gives
-  no answer, needs more than 4 seconds, or only a gateway's error page arrives (Cloudflare while the server is off). What
-  the app asks for at its start is kept as well, already on the first visit. Share links are left out. A new version of
-  Kochheft waits until the app is closed, instead of reloading an open page and what was typed there.
+  worker stopped before our caching rules: it kept the app's files, but no page and no answer of the server. Now the app
+  opens from the device when the server gives no answer, needs more than 4 seconds, or only a gateway's error page
+  arrives (Cloudflare while the server is off). What the app asks for at its start is kept as well, already on the first
+  visit. Share links are left out. Needed once after this update: open Cookbook, wait a minute, close it completely and
+  open it again, because the old service worker stays in charge until then.
+- A new version waits until the app is closed. Until now an update reloaded an open page after a second, and what was
+  typed there was lost.
 - The brake per sender address (D101) counts the app's own files (`/_nuxt/`) on their own, three times
-  `KH_RATE_LIMIT_MINUTE`: a device now loads about 600 of them at its first visit and after an update, and three phones
-  behind one address would have locked each other out for a minute.
+  `KH_RATE_LIMIT_MINUTE`: a device loads about 600 of them at its first visit, and three new phones behind one address
+  locked each other out for up to a minute.
 - Favorites, cookbooks, reported errors and an empty shopping list say that they need a connection instead of "none
   yet"; the shopping list no longer asks for a first store then. The click test in CI covers a start without a network.
 - Repaired: amounts after an emoji or, for visitors, after a photo in a step scale again (the server counts an emoji as
