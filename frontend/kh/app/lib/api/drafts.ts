@@ -27,7 +27,8 @@ export interface KhDraftWarning {
     | "no_steps"
     | "servings_guessed"
     | "read_without_ai" // D106: a note, the caption reader read it and an AI could read it again
-    | "several_dishes"; // D110: one dish of a source with several; name is how many
+    | "several_dishes" // D110: one dish of a source with several; name is how many
+    | "photo_missing"; // a shared note had a photo that did not come along
   name: string;
   recipeSlug: string | null;
   draftId: string | null;
@@ -134,6 +135,13 @@ export class KhDraftsApi extends BaseAPI {
   /** Changes the name, one ingredient line or one step of a ready draft's recipe; answers the draft as it is now. */
   async edit(id: string, body: KhDraftEdit) {
     return await this.requests.patch<KhDraft, KhDraftEdit>(`${drafts}/${id}/recipe`, body, OWN_ERRORS);
+  }
+
+  /** Adds photos to a ready draft, behind the ones it has; without any, the first becomes the cover. */
+  async addOriginals(id: string, photos: File[]) {
+    const form = new FormData();
+    photos.forEach(photo => form.append("images", photo));
+    return await this.requests.post<KhDraft, FormData>(`${drafts}/${id}/originals`, form, OWN_ERRORS);
   }
 
   /** Puts a ready draft's photos in a new order (their current numbers from 1); the first becomes the cover. */

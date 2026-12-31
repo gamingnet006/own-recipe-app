@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 from mealie.kh.drafts.pdf import PdfBudget, read_pdf
+from mealie.kh.drafts.photo_marks import without_photo_marks
 from mealie.kh.drafts.schemas import SkippedFile
 from mealie.kh.features.settings import KhSettings
 
@@ -22,11 +23,12 @@ CHUNK = 64 * 1024  # unpacked piece by piece, so a bomb is stopped at the limit 
 @dataclass
 class FileItem:
     """One future draft: a text (with the photo of the same name, if any) or photos alone (a scanned PDF brings
-    several); NAME is the file's."""
+    several); NAME is the file's. PHOTO_MISSING: the text is a note that says a photo was in it."""
 
     name: str
     text: str | None = None
     photos: list[bytes] = field(default_factory=list)
+    photo_missing: bool = False
 
 
 @dataclass
@@ -87,6 +89,7 @@ def _add_text(
     content: FileContent, texts: dict[tuple[PurePosixPath, str], FileItem], name: str, text: str, limit: int
 ) -> None:
     """Adds TEXT as an item of its own, or skips it as empty or too long; it can be given a photo of its name."""
+    text, photo_missing = without_photo_marks(text)
     text = text.strip()
     if not text:
         _skip(content, name, "empty")
@@ -94,7 +97,7 @@ def _add_text(
         _skip(content, name, "text_too_long")
     else:
         path = PurePosixPath(name)
-        item = FileItem(name=name, text=text)
+        item = FileItem(name=name, text=text, photo_missing=photo_missing)
         texts[(path.parent, path.stem.lower())] = item
         content.items.append(item)
 

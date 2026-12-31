@@ -141,7 +141,7 @@ export const useGroupRecipeActions = function (
     }
   };
 
-  if (!groupRecipeActions.value && !loading.value) {
+  if (auth.user.value && !groupRecipeActions.value && !loading.value) { // KH: a visitor's request would only fail (D115)
     refreshGroupRecipeActions();
   };
 

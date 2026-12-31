@@ -1,11 +1,12 @@
 <!-- KH: the bar at the bottom on phones and upright iPads (D38): recipes, the intake with its number of drafts,
-the shopping list, the week and More, from the shared list of destinations. -->
+the shopping list, the week and More, or what the person put there (D116), from the shared list of destinations. -->
 <template>
   <v-bottom-navigation
     :model-value="active"
     grow
     color="primary"
     class="d-print-none"
+    :style="{ '--kh-places': targets.length }"
     :aria-label="$t('kh.nav.main')"
   >
     <v-btn
@@ -46,12 +47,14 @@ function icon(name: string): string {
 </script>
 
 <style scoped>
-/* Five tabs must fit a 375 px phone: Vuetify's 80 px minimum would overflow, so the tabs shrink with their labels */
+/* Five tabs must fit a phone: Vuetify's 80 px minimum would overflow, so the tabs shrink with their labels. The longest
+label ("Schlagwörter") is 6.7 times as wide as its type is high, so it fits with 100vw / 6.7 divided by the places */
 .v-bottom-navigation :deep(.v-btn) {
   min-width: 0;
   padding-inline: 2px;
 }
 .v-bottom-navigation :deep(.v-btn span) {
-  font-size: 0.7rem;
+  font-size: min(0.7rem, 14.5vw / var(--kh-places));
+  white-space: nowrap;
 }
 </style>

@@ -6,6 +6,9 @@ import { describe, expect, test } from "vitest";
 import { defineComponent, h, nextTick, ref, type Ref } from "vue";
 import {
   activeTab,
+  backTarget,
+  BAR_ENTRIES,
+  barChoices,
   barTargets,
   type KhNavTarget,
   moreLayout,
@@ -31,8 +34,8 @@ function text(key: string): unknown {
 }
 
 function everyTarget(): KhNavTarget[] {
-  const { plan, collection, settings, help } = moreSections("familie", "u1");
-  const all = [...barTargets("familie"), ...sidebarTargets("familie"), ...plan,
+  const { plan, collection, settings, help } = moreSections("familie");
+  const all = [...barTargets("familie"), ...barChoices("familie"), ...sidebarTargets("familie"), ...plan,
     ...collection, ...settings, ...help];
   all.push(...Object.values(settingsSections({ canOrganize: true, admin: true, linked: true }, "familie")).flat());
   return all.flatMap(target => [target, ...(target.children ?? [])]);
@@ -60,16 +63,16 @@ describe("destinations", () => {
   });
 
   test("More has one row to the settings, and Report and About under help (D76, D97)", () => {
-    const { settings, help } = moreSections("familie", "u1");
+    const { settings, help } = moreSections("familie");
     expect(settings.map(target => [target.key, target.to])).toEqual([["settings", "/g/familie/einstellungen"]]);
     expect(help.map(target => [target.key, target.to])).toEqual([["report", "/g/familie/fehler-melden"], ["about", "/g/familie/ueber"]]);
   });
 
   test("More holds what the bar does not have", () => {
-    const { plan, collection } = moreSections("familie", "u1");
+    const { plan, collection } = moreSections("familie");
     expect(plan.map(target => target.key)).toEqual(["mealplan", "cookbooks", "finder"]);
     expect(collection.map(target => target.key)).toEqual(["favorites", "categories", "tags", "tools", "timeline", "duplicates", "nutrition", "tolerance"]);
-    expect(collection[0]!.to).toBe("/user/u1/favorites");
+    expect(collection[0]!.to).toBe("/g/familie/favoriten");
   });
 
   test("the settings page lists what each person may open (wave 2)", () => {
@@ -116,7 +119,7 @@ describe("destinations", () => {
       .toEqual(["recipes", "intake", "shopping", "more"]); // the planner off leaves the bar at four
     expect(sidebarTargets("familie", off).map(target => target.key))
       .toEqual(["recipes", "intake", "cookbooks", "finder", "organizers", "timeline", "more"]);
-    const { plan, collection } = moreSections("familie", "u1", off);
+    const { plan, collection } = moreSections("familie", off);
     expect(plan.map(target => target.key)).toEqual(["cookbooks", "finder"]);
     expect(collection.map(target => target.key)).toEqual(["favorites", "categories", "tags", "tools", "timeline"]);
   });
@@ -124,7 +127,7 @@ describe("destinations", () => {
   test("the planner stays without the shopping list", () => {
     const off = { ...DEFAULT_ADDONS, shopping: false };
     expect(sidebarTargets("familie", off).map(target => target.key)).toContain("mealplan");
-    expect(moreSections("familie", "u1", off).plan.map(target => target.key)).toContain("mealplan");
+    expect(moreSections("familie", off).plan.map(target => target.key)).toContain("mealplan");
   });
 
   test("hidden entries leave the side menu, recipes and More stay (D58)", () => {
@@ -143,7 +146,7 @@ describe("destinations", () => {
   });
 
   test("an intake or shopping list hidden from the side menu is listed under More", () => {
-    const { plan } = moreSections("familie", "u1", DEFAULT_ADDONS, ["intake", "shopping", "finder"]);
+    const { plan } = moreSections("familie", DEFAULT_ADDONS, ["intake", "shopping", "finder"]);
     expect(plan.map(target => [target.key, target.to])).toEqual([
       ["intake", "/g/familie/drafts"],
       ["shopping", "/einkauf"],
@@ -151,7 +154,7 @@ describe("destinations", () => {
       ["cookbooks", "/g/familie/sammlungen"],
       ["finder", "/g/familie/recipes/finder"],
     ]);
-    expect(moreSections("familie", "u1", { ...DEFAULT_ADDONS, shopping: false }, ["shopping"]).plan.map(target => target.key))
+    expect(moreSections("familie", { ...DEFAULT_ADDONS, shopping: false }, ["shopping"]).plan.map(target => target.key))
       .not.toContain("shopping");
   });
 
@@ -161,7 +164,7 @@ describe("destinations", () => {
     expect(keys(sidebarTargets("familie", DEFAULT_ADDONS, ["shopping"], true))).toEqual(["recipes", "shopping", "mealplan", "more"]);
     const off = { ...DEFAULT_ADDONS, shopping: false, planner: false };
     expect(keys(barTargets("familie", off, true))).toEqual(["recipes", "more"]);
-    const more = moreSections("familie", "u1", DEFAULT_ADDONS, ["shopping"], true);
+    const more = moreSections("familie", DEFAULT_ADDONS, ["shopping"], true);
     expect(keys(more.plan)).toEqual(["intake", "mealplan", "cookbooks", "finder"]); // the intake moves here
     expect(keys(more.collection)).toContain("timeline");
   });
@@ -220,6 +223,46 @@ describe("side menu", () => {
     wide.value = true;
     await nextTick();
     expect(open.value).toBe(true);
+  });
+});
+
+describe("the bar a person arranged", () => {
+  const keys = (targets: KhNavTarget[]) => targets.map(target => target.key);
+  const own = ["categories", "favorites", "shopping"];
+
+  test("shows their entries in their order, More always last, in the simple view, too", () => {
+    for (const simple of [false, true]) {
+      expect(keys(barTargets("familie", DEFAULT_ADDONS, simple, own))).toEqual([...own, "more"]);
+    }
+  });
+
+  test("leaves out the entry of a switched-off add-on, and does not offer it", () => {
+    const off = { ...DEFAULT_ADDONS, shopping: false, planner: false };
+    expect(keys(barTargets("familie", off, false, own))).toEqual(["categories", "favorites", "more"]);
+    expect(keys(barChoices("familie", DEFAULT_ADDONS))).toEqual([...BAR_ENTRIES]);
+    expect(keys(barChoices("familie", off))).toEqual(BAR_ENTRIES.filter(key => key !== "shopping" && key !== "mealplan"));
+  });
+
+  test("More lists what the bar no longer has", () => {
+    expect(keys(moreSections("familie", DEFAULT_ADDONS, [], false, own).plan))
+      .toEqual(["recipes", "intake", "mealplan", "cookbooks", "finder"]);
+  });
+
+  test("a page belongs to its tab, or to More without one", () => {
+    const tab = (path: string) => activeTab(path, "familie", DEFAULT_ADDONS, false, own);
+    expect(tab("/g/familie/recipes/categories")).toBe("categories");
+    expect(tab("/g/familie/favoriten")).toBe("favorites");
+    expect(tab("/g/familie/recipes/categories/kuchen")).toBe("categories");
+    expect(tab("/shopping-lists/abc")).toBe("shopping");
+    expect(["/g/familie", "/g/familie/r/kuchen", "/g/familie/drafts", "/household/mealplan/planner/view"].map(tab)).toEqual(Array(4).fill("more"));
+  });
+
+  test("the back arrow follows the bar", () => {
+    const back = (path: string) => backTarget(path, "familie", false, DEFAULT_ADDONS, false, own);
+    expect(back("/g/familie/recipes/categories")).toBeNull();
+    expect(back("/g/familie/recipes/categories/kuchen")).toBe("/g/familie/recipes/categories");
+    expect(back("/g/familie/drafts")).toBe("/g/familie/more");
+    expect(back("/g/familie")).toBeNull(); // the app opens here, so there is nothing to go back to
   });
 });
 

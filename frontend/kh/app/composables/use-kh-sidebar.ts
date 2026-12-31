@@ -1,8 +1,9 @@
-// KH: the side-menu entries a person hid (D58) and their simple view switch (D79) as one shared state, loaded once per
-// user like the add-on switches. The menus read khSidebar.hidden and .simple; nothing hidden and simple off until the
-// answer has arrived. The language and the colour the person chose (null: none yet) travel with them.
+// KH: the side-menu entries a person hid (D58), their simple view switch (D79) and their bar at the bottom (D116) as one
+// shared state, loaded once per user like the add-on switches. The menus read khSidebar.hidden, .simple and .bar; nothing
+// hidden, simple off and the usual bar (null) until the answer has arrived. The language and the colour the person chose
+// (null: none yet) travel with them.
 import type { Composer } from "vue-i18n";
-import { KhNavigationApi } from "../lib/api/navigation";
+import { KhNavigationApi, type KhNavigationChange } from "../lib/api/navigation";
 import { asKhAccent, type KhAccent } from "../lib/accent-colours";
 import { asKhUnitStyle, khUnitStyle, type KhUnitStyle } from "../lib/unit-style";
 import { asKhLocale, type KhLocale } from "../lib/locale";
@@ -10,7 +11,14 @@ import { useRequests } from "~/composables/api/api-client";
 import { useGlobalI18n } from "~/composables/use-global-i18n";
 import { alert } from "~/composables/use-toast";
 
-export const khSidebar = reactive({ hidden: [] as string[], simple: false, locale: null as KhLocale | null, accent: null as KhAccent | null, userId: null as string | null });
+export const khSidebar = reactive({
+  hidden: [] as string[],
+  simple: false,
+  bar: null as string[] | null,
+  locale: null as KhLocale | null,
+  accent: null as KhAccent | null,
+  userId: null as string | null,
+});
 
 // When the last load failed, and for whom: every navigation runs the route guard, and a down server should not be
 // asked on each of them.
@@ -25,6 +33,7 @@ let newest = 0; // the number of the latest save, to tell whether a finished one
 export function resetKhSidebar(): void {
   khSidebar.hidden = [];
   khSidebar.simple = false;
+  khSidebar.bar = null;
   khSidebar.locale = null;
   khSidebar.accent = null;
   khUnitStyle.value = null;
@@ -43,6 +52,7 @@ export async function loadKhSidebarFor(userId: string, i18n?: Composer): Promise
   if (data) {
     khSidebar.hidden = data.hidden;
     khSidebar.simple = data.simple;
+    khSidebar.bar = data.bar ?? null; // an answer kept for offline use may be older than the bar
     khSidebar.locale = asKhLocale(data.locale);
     khSidebar.accent = asKhAccent(data.accent);
     khUnitStyle.value = asKhUnitStyle(data.units);
@@ -73,62 +83,52 @@ export function saveKhSidebar(hidden: string[]): Promise<void> {
   return saves;
 }
 
-/** Switches the simple view on or off: shown at once, stored with the current list; a failure is reported and the
- * switch goes back. */
+/** Stores one changed part with the current list, after the saves before it; a failure is reported and UNDO brings the
+ * old value back. */
+function store(change: KhNavigationChange, undo: () => void): Promise<void> {
+  saves = saves.then(async () => {
+    const api = new KhNavigationApi(useRequests());
+    const { data } = await api.put(khSidebar.hidden, change);
+    if (data) void api.get(); // so that the answer kept for a start without a network (lib/offline.ts) is the new one
+    else {
+      alert.error(useGlobalI18n().t("events.something-went-wrong"));
+      undo();
+    }
+  });
+  return saves;
+}
+
+/** Switches the simple view on or off; like the next ones it shows at once. */
 export function saveKhSimple(simple: boolean): Promise<void> {
   const previous = khSidebar.simple;
   khSidebar.simple = simple;
-  saves = saves.then(async () => {
-    const { data } = await new KhNavigationApi(useRequests()).put(khSidebar.hidden, simple);
-    if (!data) {
-      alert.error(useGlobalI18n().t("events.something-went-wrong"));
-      khSidebar.simple = previous;
-    }
-  });
-  return saves;
+  return store({ simple }, () => (khSidebar.simple = previous));
 }
 
-/** Keeps the language the person chose on their account (shown at once, stored with the current list); a failure is
- * reported and the stored choice stays as it was. */
+/** Keeps what the person put into the bar at the bottom, in this order; an empty list brings the usual bar back. */
+export function saveKhBar(bar: string[]): Promise<void> {
+  const previous = khSidebar.bar;
+  khSidebar.bar = bar.length ? bar : null;
+  return store({ bar }, () => (khSidebar.bar = previous));
+}
+
+/** Keeps the language the person chose on their account. */
 export function saveKhLocale(locale: KhLocale): Promise<void> {
   const previous = khSidebar.locale;
   khSidebar.locale = locale;
-  saves = saves.then(async () => {
-    const { data } = await new KhNavigationApi(useRequests()).put(khSidebar.hidden, undefined, locale);
-    if (!data) {
-      alert.error(useGlobalI18n().t("events.something-went-wrong"));
-      khSidebar.locale = previous;
-    }
-  });
-  return saves;
+  return store({ locale }, () => (khSidebar.locale = previous));
 }
 
-/** Keeps the person's own colour on their account (null: follow the installation's); shown at once, a failure is
- * reported and the old colour comes back. */
+/** Keeps the person's own colour on their account (null: follow the installation's). */
 export function saveKhAccent(accent: KhAccent | null): Promise<void> {
   const previous = khSidebar.accent;
   khSidebar.accent = accent;
-  saves = saves.then(async () => {
-    const { data } = await new KhNavigationApi(useRequests()).put(khSidebar.hidden, undefined, undefined, accent ?? "installation");
-    if (!data) {
-      alert.error(useGlobalI18n().t("events.something-went-wrong"));
-      khSidebar.accent = previous;
-    }
-  });
-  return saves;
+  return store({ accent: accent ?? "installation" }, () => (khSidebar.accent = previous));
 }
 
-/** Keeps how the person wants units shown on their account (null: as stored per unit); shown at once, a failure is
- * reported and the old choice comes back. */
+/** Keeps how the person wants units shown on their account (null: as stored per unit). */
 export function saveKhUnitStyle(units: KhUnitStyle | null): Promise<void> {
   const previous = khUnitStyle.value;
   khUnitStyle.value = units;
-  saves = saves.then(async () => {
-    const { data } = await new KhNavigationApi(useRequests()).put(khSidebar.hidden, undefined, undefined, undefined, units ?? "default");
-    if (!data) {
-      alert.error(useGlobalI18n().t("events.something-went-wrong"));
-      khUnitStyle.value = previous;
-    }
-  });
-  return saves;
+  return store({ units: units ?? "default" }, () => (khUnitStyle.value = previous));
 }

@@ -135,6 +135,10 @@
         "body": "@:{'kh.app.name'} read the recipe from the text itself, without asking the AI. If something looks wrong, the AI can read it again.",
         "read": "Read again with AI"
       },
+      "photo-missing-banner": {
+        "title": "A photo is missing",
+        "body": "The note had a picture that did not come along when it was shared. Add it here: in the note you can copy it or save it to your photos."
+      },
       "no-steps-banner": {
         "title": "No instructions found",
         "body": "The video and its description contain no steps. Watch the video yourself and add the steps.",
@@ -145,6 +149,10 @@
         "unused": "{n} ingredient is not used in any step | {n} ingredients are not used in any step",
         "show": "Show",
         "hide": "Hide"
+      },
+      "who": {
+        "title": "Who added the recipe?",
+        "hint": "The first name will stand in brackets behind the recipe's name."
       },
       "where": {
         "title": "Where does the recipe go?",
@@ -238,12 +246,16 @@
       "long": "Long",
       "hint": "How units show in recipes, on the shopping list and in print: short (tbsp, g, ml) or long (tablespoon, gram, millilitre). Short unless you choose otherwise."
     },
+    "favorites": {
+      "empty": "No favorites yet. Tap the heart on a recipe and it shows up here."
+    },
     "nav": {
       "customize": "Customize",
       "intake": "Intake",
       "shopping": "Shopping list",
       "more": "More",
       "finder": "What can I cook?",
+      "finder-short": "What to cook",
       "main": "Main menu",
       "intake-count": "Intake ({count})",
       "intake-waiting": "Intake, 1 draft waiting | Intake, {count} drafts waiting",
@@ -263,6 +275,11 @@
       "sidebar": "Side menu",
       "in-sidebar": "In the side menu",
       "sidebar-hint": "Without a tick, the function is only under More, not in the side menu.",
+      "bar": "Bar at the bottom",
+      "bar-hint": "Choose what stands at the bottom. If an entry already stands in another place, the two swap. “More” always stays on the far right.",
+      "bar-place": "Place {place}",
+      "bar-empty": "Empty",
+      "bar-reset": "Back to the usual bar",
       "mealplan": "Meal plan",
       "week": "Week",
       "settings": "Settings",
@@ -271,6 +288,7 @@
       "wizard": "Setup assistant"
     },
     "recipe": {
+      "added-by": "Added by {name}",
       "servings": "serving | servings",
       "actions": "More actions",
       "mark-cooked": "Mark as cooked",
@@ -821,7 +839,7 @@
         "shopping": {
           "title": "Shopping list",
           "text": "The shopping list covers the lists, the tab in the bottom bar and the \"Add to shopping list\" buttons on recipes.",
-          "gone": "Switched off, the tab, pages, menu entries and buttons disappear; the bar then has three places. Your lists stay saved."
+          "gone": "Switched off, the tab, pages, menu entries and buttons disappear; the bar then has one place less. Your lists stay saved."
         },
         "planner": {
           "title": "Meal planner",
@@ -1368,6 +1386,20 @@
         "photos": {
           "title": "Photos for visitors",
           "text": "Through share links and codes a photo now shows only if you took it yourselves. You say so on the recipe: menu ⋯, then Print, and turn on “The photo is ours”."
+        }
+      },
+      "v1-20": {
+        "bar": {
+          "title": "Your own bar at the bottom",
+          "text": "On the phone you decide what stands at the bottom: categories instead of the week, for example, or your favorites. You find it under More, Settings, “Bar at the bottom”. “More” always stays on the far right."
+        },
+        "addedby": {
+          "title": "Who added it?",
+          "text": "Behind each recipe’s name it now says in brackets who added the recipe. In the overview you also see all tags of a recipe."
+        },
+        "notephoto": {
+          "title": "Photos from notes",
+          "text": "If a photo does not come along when you share a note, Cookbook tells you so in the review. You add it right there."
         }
       }
     },

@@ -1,7 +1,8 @@
-<!-- KH: what a draft was made from (phase 2): its photos, its text or its link. The text is shown as plain
-text, and only an http(s) link becomes clickable, so nothing handed in can run in the page. -->
+<!-- KH: what a draft was made from (phase 2): its photos (a text can have one too, it becomes the recipe photo), then its
+text or its link. The text is shown as plain text, and only an http(s) link becomes clickable, so nothing handed in can
+run in the page. -->
 <template>
-  <div v-if="draft.sourceType === 'image'" class="d-flex flex-column ga-2">
+  <div class="d-flex flex-column ga-2">
     <p v-if="canOrder" class="text-caption">
       {{ $t("kh.drafts.photo-first-hint") }}
     </p>
@@ -18,18 +19,19 @@ text, and only an http(s) link becomes clickable, so nothing handed in can run i
         @order="order => reorder(order)"
       />
     </div>
+    <KhDraftAddPhoto v-if="draft.status === 'ready'" :draft-id="draft.id" @added="emit('changed', $event)" />
+    <div v-if="draft.sourceText" class="kh-source-text">
+      {{ draft.sourceText }}
+    </div>
+    <a
+      v-else-if="webLink"
+      :href="draft.sourceUrl ?? undefined"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-break"
+    >{{ draft.sourceUrl }}</a>
+    <span v-else class="text-break">{{ draft.sourceUrl }}</span>
   </div>
-  <div v-else-if="draft.sourceType === 'text'" class="kh-source-text">
-    {{ draft.sourceText }}
-  </div>
-  <a
-    v-else-if="webLink"
-    :href="draft.sourceUrl ?? undefined"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="text-break"
-  >{{ draft.sourceUrl }}</a>
-  <span v-else class="text-break">{{ draft.sourceUrl }}</span>
 </template>
 
 <script setup lang="ts">
@@ -39,7 +41,7 @@ import { alert } from "~/composables/use-toast";
 import { validators } from "~/composables/use-validators";
 
 const props = defineProps<{ draft: KhDraft }>();
-const emit = defineEmits<{ reordered: [draft: KhDraft] }>();
+const emit = defineEmits<{ changed: [draft: KhDraft] }>();
 
 const i18n = useI18n();
 const api = useKhDraftsApi();
@@ -51,7 +53,7 @@ const photoUrl = (n: number) => `${api.originalUrl(props.draft.id, n)}?v=${props
 /** Sends the new order of the photos (old positions from 0) and shows the draft as the server has it now. */
 async function reorder(order: number[]) {
   const { data, error } = await api.reorderOriginals(props.draft.id, order.map(position => position + 1));
-  if (data) emit("reordered", data);
+  if (data) emit("changed", data);
   else alert.error(errorText(requestError(error).code, i18n.t));
 }
 const webLink = computed(() => validators.url(props.draft.sourceUrl) === true);

@@ -135,6 +135,10 @@
         "body": "@:{'kh.app.name'} hat das Rezept selbst aus dem Text gelesen, ohne die KI zu fragen. Sieht etwas falsch aus, kann die KI es noch einmal lesen.",
         "read": "Mit KI neu lesen"
       },
+      "photo-missing-banner": {
+        "title": "Ein Foto fehlt",
+        "body": "In der Notiz war ein Bild, das beim Teilen nicht mitgekommen ist. Füge es hier hinzu: In der Notiz kannst du es kopieren oder in deine Fotos sichern."
+      },
       "no-steps-banner": {
         "title": "Keine Anleitung gefunden",
         "body": "Im Video und in der Beschreibung stehen keine Arbeitsschritte. Schau dir das Video selbst an und trag die Schritte ein.",
@@ -145,6 +149,10 @@
         "unused": "{n} Zutat kommt in keinem Schritt vor | {n} Zutaten kommen in keinem Schritt vor",
         "show": "Anzeigen",
         "hide": "Verbergen"
+      },
+      "who": {
+        "title": "Wer hat das Rezept eingestellt?",
+        "hint": "Der Vorname steht später in Klammern hinter dem Rezeptnamen."
       },
       "where": {
         "title": "Wohin kommt das Rezept?",
@@ -238,12 +246,16 @@
       "long": "Lang",
       "hint": "So stehen Einheiten in Rezepten, auf der Einkaufsliste und im Druck: kurz (EL, g, ml) oder lang (Esslöffel, Gramm, Milliliter). Ohne Wahl gilt kurz."
     },
+    "favorites": {
+      "empty": "Noch keine Favoriten. Tippe bei einem Rezept auf das Herz, dann steht es hier."
+    },
     "nav": {
       "customize": "Anpassen",
       "intake": "Eingang",
       "shopping": "Einkaufsliste",
       "more": "Mehr",
       "finder": "Was kann ich kochen?",
+      "finder-short": "Was kochen?",
       "main": "Hauptmenü",
       "intake-count": "Eingang ({count})",
       "intake-waiting": "Eingang, 1 Entwurf wartet | Eingang, {count} Entwürfe warten",
@@ -263,6 +275,11 @@
       "sidebar": "Seitenleiste",
       "in-sidebar": "In der Seitenleiste",
       "sidebar-hint": "Ohne Haken steht die Funktion nur unter Mehr, nicht in der Seitenleiste.",
+      "bar": "Leiste unten",
+      "bar-hint": "Such dir aus, was unten steht. Steht ein Eintrag schon auf einem anderen Platz, tauschen die beiden. „Mehr“ bleibt immer ganz rechts.",
+      "bar-place": "Platz {place}",
+      "bar-empty": "Leer",
+      "bar-reset": "Zurück zur üblichen Leiste",
       "mealplan": "Essensplan",
       "week": "Woche",
       "settings": "Einstellungen",
@@ -271,6 +288,7 @@
       "wizard": "Einrichtungs-Assistent"
     },
     "recipe": {
+      "added-by": "Eingestellt von {name}",
       "servings": "Portion | Portionen",
       "actions": "Weitere Aktionen",
       "mark-cooked": "Als gekocht markieren",
@@ -821,7 +839,7 @@
         "shopping": {
           "title": "Einkaufsliste",
           "text": "Zur Einkaufsliste gehören die Listen, der Reiter in der unteren Leiste und die Knöpfe „Auf die Einkaufsliste“ an den Rezepten.",
-          "gone": "Ausgeschaltet verschwinden Reiter, Seiten, Menüpunkte und Knöpfe; die Leiste hat dann drei Plätze. Eure Listen bleiben gespeichert."
+          "gone": "Ausgeschaltet verschwinden Reiter, Seiten, Menüpunkte und Knöpfe; die Leiste hat dann einen Platz weniger. Eure Listen bleiben gespeichert."
         },
         "planner": {
           "title": "Essensplaner",
@@ -1368,6 +1386,20 @@
         "photos": {
           "title": "Fotos für Besucher",
           "text": "Über Teilen-Links und Codes sieht man ein Foto nur noch, wenn es von euch ist. Das sagst du am Rezept: Menü ⋯, dann Drucken, dort „Foto ist von uns“ einschalten."
+        }
+      },
+      "v1-20": {
+        "bar": {
+          "title": "Deine eigene Leiste unten",
+          "text": "Am Handy legst du selbst fest, was unten steht: zum Beispiel Kategorien statt Woche oder deine Favoriten. Das geht unter Mehr, Einstellungen, „Leiste unten“. „Mehr“ bleibt immer ganz rechts."
+        },
+        "addedby": {
+          "title": "Wer hat’s eingestellt?",
+          "text": "Hinter jedem Rezeptnamen steht jetzt in Klammern, wer das Rezept hinzugefügt hat. In der Übersicht siehst du außerdem alle Schlagwörter eines Rezepts."
+        },
+        "notephoto": {
+          "title": "Fotos aus Notizen",
+          "text": "Kommt beim Teilen einer Notiz das Foto nicht mit, sagt Kochheft dir das beim Prüfen. Dort fügst du es gleich hinzu."
         }
       }
     },

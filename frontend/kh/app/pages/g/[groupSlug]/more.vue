@@ -129,7 +129,7 @@ const tourOpen = ref(false); // shown again any time, without a call to the serv
 const newsOpen = ref(false); // all versions any time, without a call to the server (D69)
 const allNews = computed(() => forAddons(WHATS_NEW, khAddons.enabled, !!auth.user.value?.admin));
 
-const lists = computed(() => moreSections(route.params.groupSlug as string, auth.user.value?.id ?? ""));
+const lists = computed(() => moreSections(route.params.groupSlug as string));
 const guide = computed(() => guidePath(route.params.groupSlug as string));
 const layout = computed(() => moreLayout(khSidebar.simple));
 const showFolded = ref(false); // "Show more" in the simple view

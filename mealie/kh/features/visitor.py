@@ -7,6 +7,7 @@ from uuid import UUID, uuid4, uuid5
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from mealie.kh.amounts.schemas import StepAmountOut
 from mealie.kh.books.service import own_photo_slugs
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.user.user import PrivateUser
@@ -28,6 +29,24 @@ def _nobodys_id(recipe_id: UUID) -> UUID:
     return UUID(bytes=uuid5(recipe_id, "visitor").bytes, version=4)
 
 
+def own_photos(session: Session, recipe: RecipeOut | RecipeDraft) -> bool:
+    """Whether RECIPE's photos are marked as ours, so a visitor sees them too."""
+    if recipe.group_id is None:
+        return False
+    return own_photo_slugs(session, recipe.group_id, [recipe.slug]).get(recipe.slug, False)
+
+
+def links_for_visitor(session: Session, recipe: RecipeOut, links: list[StepAmountOut]) -> None:
+    """Moves LINKS, in place, to where their amounts stand in the steps a visitor gets: with the photos cut out."""
+    if own_photos(session, recipe):
+        return
+    steps = recipe.recipe_instructions or []
+    for link in links:
+        before = steps[link.step].text[: link.start] if link.step < len(steps) else ""
+        gone = len(before) - len(PICTURE.sub("", before))
+        link.start, link.end = link.start - gone, link.end - gone
+
+
 def clear_for_visitor(session: Session, value: object, photos: bool = False) -> None:
     """Takes out of VALUE, in place, what a visitor must not get, and out of everything inside it: a recipe holds the
     whole of a linked recipe, and each food and tool names households. PHOTOS: those of the recipe around VALUE are
@@ -38,8 +57,7 @@ def clear_for_visitor(session: Session, value: object, photos: bool = False) -> 
     if not isinstance(value, BaseModel):
         return
     if isinstance(value, RecipeOut | RecipeDraft):
-        own = own_photo_slugs(session, value.group_id, [value.slug]) if value.group_id else {}
-        photos = own.get(value.slug, False)
+        photos = own_photos(session, value)
         if value.id and not photos:
             value.id = _nobodys_id(value.id)
     for name, field in type(value).model_fields.items():

@@ -181,6 +181,7 @@ import { sharedAddress } from "~~/kh/app/lib/shared-import";
 import { aiHintKey, useKhAiApi } from "~~/kh/app/composables/use-kh-ai";
 import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { useKhOnline } from "~~/kh/app/composables/use-kh-connection";
+import { useKhPaste } from "~~/kh/app/composables/use-kh-paste";
 import { alert } from "~/composables/use-toast";
 import { validators } from "~/composables/use-validators";
 
@@ -192,6 +193,7 @@ const i18n = useI18n();
 const online = useKhOnline(); // an intake needs the server (and its AI)
 const { $globals, $khFeatures } = useNuxtApp();
 const api = useKhDraftsApi();
+const fromClipboard = useKhPaste();
 
 // The hint when no AI provider is set up or free right now (D39), asked once when the intake opens
 const aiHint = ref<string | null>(null);
@@ -268,20 +270,6 @@ watch(recording, (now) => {
   if (recordingUrl.value) URL.revokeObjectURL(recordingUrl.value);
   recordingUrl.value = now ? URL.createObjectURL(now) : "";
 });
-
-/** Runs a paste and says why nothing came: no access (refused, or the iPhone's "Paste" bubble dismissed) or nothing
- * fitting on the clipboard (MISSING). */
-async function fromClipboard<T>(read: () => Promise<T | null>, missing: string): Promise<T | null> {
-  try {
-    const found = await read();
-    if (found) return found;
-    alert.info(i18n.t(missing));
-  }
-  catch {
-    alert.error(i18n.t("kh.drafts.paste-denied"));
-  }
-  return null;
-}
 
 /** Puts the clipboard's link into the field, also out of a short share message; sending stays a tap of its own. */
 async function pasteLink() {

@@ -26,12 +26,20 @@ from mealie.kh.amounts.plausibility import plausibility_warnings
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import read_amounts
 from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption
-from mealie.kh.drafts.dishes import SPLIT_HINT, ask_dishes, capped, is_split, split_by_rules, split_draft
+from mealie.kh.drafts.dishes import ask_dishes, capped, is_split, split_by_rules, split_draft
 from mealie.kh.drafts.duplicates import candidates, find_duplicates, normalize_url
 from mealie.kh.drafts.files import original_path, prepare_original, remove_draft_dir, store_original
 from mealie.kh.drafts.models import KhDraft
 from mealie.kh.drafts.repository import drafts_repo
-from mealie.kh.drafts.schemas import DraftError, DraftOut, DraftSource, DraftStage, DraftStatus, DraftWarning
+from mealie.kh.drafts.schemas import (
+    KEPT_HINTS,
+    DraftError,
+    DraftOut,
+    DraftSource,
+    DraftStage,
+    DraftStatus,
+    DraftWarning,
+)
 from mealie.kh.drafts.text_format import parse_kochheft_text
 from mealie.kh.drafts.translate import in_recipe_language
 from mealie.kh.drafts.video import is_helper_link, is_video_link, recipe_link
@@ -538,7 +546,7 @@ async def _recognize(
             recognized["khAmounts"] = found.model_dump(mode="json", by_alias=True)
             # the dishes of one source share its link, so only title and ingredients tell a duplicate (D110)
             link = None if is_split(draft) else draft.source_url
-            warnings = [warning for warning in draft.warnings if warning.kind == SPLIT_HINT]
+            warnings = [warning for warning in draft.warnings if warning.kind in KEPT_HINTS]
             warnings += find_duplicates(recognized, link, candidates(repos, draft_id), get_kh_settings())
             source = draft.source_text if draft.source_type == DraftSource.text else None
             warnings += plausibility_warnings(recipe, amounts, source)  # what looks wrong (D39)

@@ -25,7 +25,9 @@ async function setup() {
       stubs: {
         VContainer: slotted, VRow: slotted, VCol: slotted, VSpacer: true, VAlert: slotted, VNumberInput: true, VTextField: true,
         VCardText: true, BaseDialog: true, BasePageTitle: true, KhDraftNoSteps: true, KhDraftNoAi: { template: "<i class='ai' @click=\"$emit('ai')\" />" },
-        KhDraftReadBy: true, KhDraftWarnings: true, KhDraftOriginal: true, KhDraftProgress: true, KhDraftWhere: true, KhDraftTags: true,
+        KhDraftReadBy: true, KhDraftWarnings: { props: ["warnings"], template: "<i class='hints'>{{ warnings.map(w => w.kind) }}</i>" },
+        KhDraftOriginal: true, KhDraftProgress: true, KhDraftWhere: true, KhDraftTags: true,
+        KhDraftAddPhoto: { name: "KhDraftAddPhoto", emits: ["added"], template: "<i class='add-photo' />" },
         KhDraftReview: { name: "KhDraftReview", props: ["edit"], template: "<div />" },
         VBtn: { template: "<button><slot /></button>" },
       },
@@ -60,6 +62,23 @@ describe("the review page of a draft", () => {
     await flushPromises();
     await press(wrapper, de.kh.drafts.approve);
     expect(api.approve.mock.calls[0]![2].recipeServings).toBe(12);
+  });
+
+  test("names who added the recipe", async () => {
+    api.get.mockResolvedValue({ data: { ...draft(4), userName: "Anna Beispiel" }, error: null });
+    expect((await setup()).text()).toContain(`${de.kh.drafts.who.title}Anna Beispiel`);
+    api.get.mockResolvedValue({ data: { ...draft(4), userName: "" }, error: null }); // the account is gone
+    expect((await setup()).text()).not.toContain(de.kh.drafts.who.title);
+  });
+
+  test("a note whose photo did not come along says so until the photo is added", async () => {
+    const hint = (kind: string) => ({ kind, name: "", recipeSlug: null, draftId: null });
+    api.get.mockResolvedValue({ data: { ...draft(4), warnings: [hint("photo_missing"), hint("time_unusual")] }, error: null });
+    const wrapper = await setup();
+    expect(wrapper.find(".hints").text()).toBe("[\n  \"time_unusual\"\n]"); // the banner says the other one
+    wrapper.findComponent({ name: "KhDraftAddPhoto" }).vm.$emit("added", { ...draft(4), originalFiles: ["original-1.webp"] });
+    await flushPromises();
+    expect(wrapper.find(".add-photo").exists()).toBe(false);
   });
 
   test("a change that fails on its way stops the saving; the next tap saves", async () => {

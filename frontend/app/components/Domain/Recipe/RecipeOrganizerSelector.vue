@@ -33,6 +33,10 @@
         @click:close="removeByIndex(index)"
       />
     </template>
+    <!-- KH: a scroll bar that is always there, also on an iPhone -->
+    <template #menu-footer>
+      <KhScrollbar />
+    </template>
     <template
       v-if="showAdd"
       #no-data

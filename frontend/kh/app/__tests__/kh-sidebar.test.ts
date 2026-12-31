@@ -2,7 +2,7 @@
 // retried at once, a save is taken over at once and keeps quick changes in order, a failed save brings the old list back,
 // and the route guard loads with the app's i18n and forgets everything when nobody is signed in.
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { khSidebar, loadKhSidebarFor, resetKhSidebar, saveKhLocale, saveKhSidebar, saveKhSimple, saveKhUnitStyle } from "../composables/use-kh-sidebar";
+import { khSidebar, loadKhSidebarFor, resetKhSidebar, saveKhBar, saveKhLocale, saveKhSidebar, saveKhSimple, saveKhUnitStyle } from "../composables/use-kh-sidebar";
 import { khUnitStyle } from "../lib/unit-style";
 
 const get = vi.hoisted(() => vi.fn());
@@ -92,7 +92,7 @@ describe("saveKhSimple", () => {
     const saved = saveKhSimple(true);
     expect(khSidebar.simple).toBe(true);
     await saved;
-    expect(put).toHaveBeenCalledWith(["finder"], true);
+    expect(put).toHaveBeenCalledWith(["finder"], { simple: true });
   });
 
   test("a failed save switches back and tells the person", async () => {
@@ -106,6 +106,39 @@ describe("saveKhSimple", () => {
     get.mockResolvedValue({ data: { hidden: [], simple: true } });
     await loadKhSidebarFor("u1");
     expect(khSidebar.simple).toBe(true);
+  });
+});
+
+describe("saveKhBar", () => {
+  test("is loaded with the list, shown at once and stored; an empty one gives it up", async () => {
+    get.mockResolvedValue({ data: { hidden: ["finder"], bar: ["tags"] } });
+    await loadKhSidebarFor("u1");
+    expect(khSidebar.bar).toEqual(["tags"]);
+    put.mockResolvedValue({ data: {} });
+    const saved = saveKhBar(["favorites", "tags"]);
+    expect(khSidebar.bar).toEqual(["favorites", "tags"]);
+    await saved;
+    expect(put).toHaveBeenLastCalledWith(["finder"], { bar: ["favorites", "tags"] });
+    await saveKhBar([]);
+    expect(put).toHaveBeenLastCalledWith(["finder"], { bar: [] });
+    expect(khSidebar.bar).toBeNull();
+  });
+
+  test("a failed save brings the old bar back and tells the person", async () => {
+    khSidebar.bar = ["tags"];
+    put.mockResolvedValue({ data: null });
+    await saveKhBar(["favorites"]);
+    expect(khSidebar.bar).toEqual(["tags"]);
+    expect(error).toHaveBeenCalled();
+  });
+
+  test("a stored bar is read once more, so the copy for a start without a network has it", async () => {
+    put.mockResolvedValue({ data: null });
+    await saveKhBar(["favorites"]);
+    expect(get).not.toHaveBeenCalled();
+    put.mockResolvedValue({ data: {} });
+    await saveKhBar(["favorites"]);
+    expect(get).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -169,7 +202,7 @@ describe("language", () => {
     khSidebar.hidden = ["finder"];
     put.mockResolvedValue({ data: { hidden: ["finder"], simple: false, locale: "en-US" } });
     await saveKhLocale("en-US");
-    expect(put).toHaveBeenCalledWith(["finder"], undefined, "en-US");
+    expect(put).toHaveBeenCalledWith(["finder"], { locale: "en-US" });
     expect(khSidebar.locale).toBe("en-US");
   });
 
@@ -188,9 +221,9 @@ describe("saveKhUnitStyle", () => {
     const saving = saveKhUnitStyle("short");
     expect(khUnitStyle.value).toBe("short");
     await saving;
-    expect(put.mock.calls[0][4]).toBe("short");
+    expect(put).toHaveBeenLastCalledWith([], { units: "short" });
     await saveKhUnitStyle("long");
-    expect(put.mock.calls[1][4]).toBe("long");
+    expect(put).toHaveBeenLastCalledWith([], { units: "long" });
   });
 
   test("a failed save brings the old choice back and tells the person", async () => {

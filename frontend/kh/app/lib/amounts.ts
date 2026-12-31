@@ -209,6 +209,18 @@ export function timeHint(scale: number): boolean {
   return scale > 2 || scale < 0.5;
 }
 
+/** Those of LINKS whose text still stands at its place in TEXT, with their places as a browser counts them: the server
+ * counts an emoji as one character, a browser as two. */
+function standing<T extends { start: number; end: number; text: string }>(text: string, links: T[]): T[] {
+  const characters = [...text];
+  return links
+    .filter(link => characters.slice(link.start, link.end).join("") === link.text)
+    .map((link) => {
+      const start = characters.slice(0, link.start).join("").length;
+      return { ...link, start, end: start + link.text.length };
+    });
+}
+
 // The review's view of a step's links (A2): which pieces of the text are linked places.
 
 /** A step's text in pieces: plain text, and each linked place with its index in LINKS. A link whose text no longer
@@ -217,10 +229,7 @@ export function stepSegments(
   text: string,
   links: { start: number; end: number; text: string }[],
 ): { text: string; link: number | null }[] {
-  const valid = links
-    .map((link, index) => ({ ...link, index }))
-    .filter(link => text.slice(link.start, link.end) === link.text)
-    .sort((a, b) => a.start - b.start);
+  const valid = standing(text, links.map((link, index) => ({ ...link, index }))).sort((a, b) => a.start - b.start);
   const segments: { text: string; link: number | null }[] = [];
   let at = 0;
   for (const link of valid) {
@@ -261,7 +270,7 @@ export function scaleStepText(
   locale: string,
 ): string {
   if (scale === 1) return text;
-  const valid = links.filter(link => text.slice(link.start, link.end) === link.text).sort((a, b) => b.start - a.start);
+  const valid = standing(text, links).sort((a, b) => b.start - a.start);
   let result = text;
   let limit = text.length; // a link reaching past the one replaced after it overlaps it
   for (const link of valid) {

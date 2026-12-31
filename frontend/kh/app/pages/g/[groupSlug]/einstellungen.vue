@@ -51,6 +51,13 @@ look), "Auf diesem Gerät" (setup, oven, nutrition, timer), "Familie & Verwaltun
         </h3>
         <KhSidebarChoices />
       </div>
+      <!-- KH: phones have the bar at the bottom instead of the side menu (D116) -->
+      <div v-else class="mt-4">
+        <h3 class="text-subtitle-1 font-weight-bold text-medium-emphasis mb-1">
+          {{ $t("kh.nav.bar") }}
+        </h3>
+        <KhBarChoices />
+      </div>
     </section>
 
     <section class="mb-6">

@@ -19,7 +19,11 @@
       closable-chips
       variant="outlined"
       hide-details
-    />
+    >
+      <template #menu-footer>
+        <KhScrollbar />
+      </template>
+    </v-autocomplete>
     <BaseDialog
       v-model="creating.open"
       keep-open

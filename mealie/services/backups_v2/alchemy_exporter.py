@@ -98,6 +98,7 @@ class AlchemyExporter(BaseService):
         "flags",
         "hidden",
         "toggles",
+        "bar",
     }  # KH: kh_drafts, kh_cookbook_print, kh_user_allergies, kh_household_addons, kh_user_navigation (D58),
     # kh_notification_settings (D75)
     """KH: JSON columns, restored as they were saved. Mealie's own tables have none, and walking into one

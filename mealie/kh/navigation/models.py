@@ -1,5 +1,5 @@
 """KH: the table of each person's own view settings: the side-menu entries they hid (D58), the simple view (D79), their
-language, their colour (kh0016) and their unit style (kh0017)."""
+language, their colour (kh0016), their unit style (kh0017) and their bar at the bottom of the phone (kh0023)."""
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column
@@ -25,6 +25,8 @@ class KhUserNavigation(SqlAlchemyBase, BaseMixins):
     accent: Mapped[str | None] = mapped_column(sa.String(20), nullable=True)
     # how units show in recipes: "short" (EL, g) or "long" (Esslöffel, Gramm); None: as stored per unit (kh0017)
     units: Mapped[str | None] = mapped_column(sa.String(10), nullable=True)
+    # what stands in the bar at the bottom before "More", in the person's order; None: the usual bar (kh0023)
+    bar: Mapped[list[str] | None] = mapped_column(sa.JSON(none_as_null=True), nullable=True)
 
     @auto_init()
     def __init__(self, **_) -> None:

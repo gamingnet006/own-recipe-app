@@ -1,4 +1,4 @@
-"""KH: reading and storing a person's own side menu (D58) and simple view switch (D79)."""
+"""KH: reading and storing a person's own side menu (D58), simple view switch (D79) and bar at the bottom (D116)."""
 
 import sqlalchemy as sa
 from pydantic import UUID4
@@ -15,7 +15,7 @@ def _row(session: Session, user_id: UUID4) -> KhUserNavigation | None:
 
 
 def load_navigation(session: Session, user_id: UUID4) -> NavigationSettings:
-    """The user's hidden entries, simple view switch, language and colour (nothing hidden, off, none, none if unset)."""
+    """The user's hidden entries and the other parts (nothing hidden, the switch off and no own choice if unset)."""
     row = _row(session, user_id)
     return NavigationSettings(
         hidden=list(row.hidden) if row else [],
@@ -23,6 +23,7 @@ def load_navigation(session: Session, user_id: UUID4) -> NavigationSettings:
         locale=known_locale(row.locale if row else None),
         accent=known_accent(row.accent if row else None),
         units=row.units if row and row.units in ("short", "long") else None,  # type: ignore[arg-type]
+        bar=row.bar if row else None,
     )
 
 
@@ -34,6 +35,7 @@ def save_navigation(
     locale: str | None = None,
     accent: str | None = None,
     units: str | None = None,
+    bar: list[str] | None = None,
 ) -> None:
     """Stores the given parts for the user (None keeps the stored part). Commits."""
     row = _row(session, user_id)
@@ -50,6 +52,8 @@ def save_navigation(
         row.accent = None if accent == FOLLOW_INSTALLATION else accent
     if units is not None:
         row.units = None if units == "default" else units
+    if bar is not None:
+        row.bar = bar or None
     session.commit()
 
 

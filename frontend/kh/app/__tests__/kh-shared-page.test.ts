@@ -19,9 +19,10 @@ import en from "../../lang/en-US.json";
 const nothing = vi.hoisted(() => ({ default: { render: () => null } }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const getShared = vi.hoisted(() => vi.fn());
+const get = vi.hoisted(() => vi.fn(() => Promise.resolve({ data: { r1: "Anna" } }))); // who added which recipe
 vi.mock("~/composables/use-toast", () => ({ alert: toast }));
 vi.mock("~/composables/use-locales", () => ({ useLocales: () => ({ locales: [], locale: ref("en-US") }) }));
-vi.mock("~/composables/api/api-client", () => ({ usePublicApi: () => ({ shared: { getShared } }), useRequests: () => ({}) }));
+vi.mock("~/composables/api/api-client", () => ({ usePublicApi: () => ({ shared: { getShared } }), useRequests: () => ({ get }) }));
 vi.mock("~/composables/api", () => ({ useStaticRoutes: () => ({ recipeImage: vi.fn(), recipeSmallImage: vi.fn() }) }));
 vi.mock("../composables/use-kh-can-edit", () => ({ useKhCanEdit: () => false }));
 vi.mock("../components/KhOriginBadge.vue", () => nothing);
@@ -67,7 +68,7 @@ beforeEach(() => {
 describe("the head of the recipe", () => {
   function head() {
     const wrapper = mount(KhRecipeHeader, {
-      props: { recipe: makeRecipe({ slug: "brot", recipeServings: 4 }) as never, scale: 1 },
+      props: { recipe: makeRecipe({ id: "r1", name: "Brot", slug: "brot", recipeServings: 4 }) as never, scale: 1 },
       global: {
         mocks: { $globals: { icons: {} } },
         stubs: {
@@ -79,6 +80,7 @@ describe("the head of the recipe", () => {
       },
     });
     return {
+      name: () => wrapper.get("h1").text(),
       back: () => wrapper.find("[aria-label='Back']"),
       copyLink: () => wrapper.findAll("button").find(button => button.text() === "Copy link"),
       print: () => wrapper.find(".print").trigger("click"),
@@ -103,6 +105,18 @@ describe("the head of the recipe", () => {
     await copyLink()!.trigger("click");
     await flushPromises();
     expect(toast.error).toHaveBeenCalledExactlyOnceWith("Failed to copy to the clipboard.");
+  });
+
+  test("only the family reads who added the recipe", async () => {
+    open(SHARED, false);
+    const visitor = head();
+    await flushPromises();
+    expect(visitor.name()).toBe("Brot");
+    expect(get).not.toHaveBeenCalled();
+    open(RECIPE, true);
+    const family = head();
+    await flushPromises();
+    expect(family.name()).toBe("Brot (Anna)");
   });
 
   test("a visitor has no way back: there is only the login", () => {

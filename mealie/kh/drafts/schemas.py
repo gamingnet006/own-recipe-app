@@ -78,10 +78,15 @@ class DraftWarning(MealieModel):
         "servings_guessed",
         "read_without_ai",  # D106: the caption reader read it, an AI could read it again
         "several_dishes",  # D110: one dish of a source with several; NAME is how many
+        "photo_missing",  # a shared note had a photo that did not come along
     ]
     name: str
     recipe_slug: str | None = None
     draft_id: UUID4 | None = None
+
+
+# hints from the intake, not from the recognition: they stay when a draft is recognized (again)
+KEPT_HINTS = ("several_dishes", "photo_missing")
 
 
 class DraftOut(MealieModel):

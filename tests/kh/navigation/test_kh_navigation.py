@@ -1,6 +1,6 @@
-"""KH: tests for each person's own side menu (D58) and the
-simple view switch (D79): nothing hidden by default, the round trip, unknown keys refused,
-other users unaffected, and the row gone when the user is deleted."""
+"""KH: tests for each person's own side menu (D58), the simple view switch (D79) and the own bar at the bottom: nothing
+hidden by default, the round trip, unknown keys refused, other users unaffected, and the row gone when the user is
+deleted."""
 
 from collections.abc import Generator
 from uuid import uuid4
@@ -29,10 +29,10 @@ def hidden_of(api_client: TestClient, user: TestUser) -> list[str]:
 def nothing_hidden(api_client: TestClient, unique_user: TestUser, household_member: TestUser) -> Generator[None]:
     """The users live for the whole module: every test starts and ends with the default."""
     for user in (unique_user, household_member):
-        put(api_client, user, [], simple=False)
+        put(api_client, user, [], simple=False, bar=[])
     yield
     for user in (unique_user, household_member):
-        put(api_client, user, [], simple=False)
+        put(api_client, user, [], simple=False, bar=[])
 
 
 def test_default_hides_nothing(api_client: TestClient, unique_user: TestUser):
@@ -42,6 +42,7 @@ def test_default_hides_nothing(api_client: TestClient, unique_user: TestUser):
         "locale": None,
         "accent": None,
         "units": None,
+        "bar": None,
     }
 
 
@@ -53,6 +54,7 @@ def test_round_trip_without_duplicates_in_the_menus_order(api_client: TestClient
         "locale": None,
         "accent": None,
         "units": None,
+        "bar": None,
     }
     assert hidden_of(api_client, unique_user) == ["finder", "timeline"]
     assert put(api_client, unique_user, []).json() == {
@@ -61,6 +63,7 @@ def test_round_trip_without_duplicates_in_the_menus_order(api_client: TestClient
         "locale": None,
         "accent": None,
         "units": None,
+        "bar": None,
     }
 
 
@@ -69,6 +72,23 @@ def test_unknown_or_fixed_keys_are_refused(api_client: TestClient, unique_user: 
     put(api_client, unique_user, ["finder"])
     assert put(api_client, unique_user, [key]).status_code == 422
     assert hidden_of(api_client, unique_user) == ["finder"]
+
+
+def test_the_own_bar_keeps_its_order_until_it_is_given_up(api_client: TestClient, unique_user: TestUser):
+    bar = ["categories", "recipes", "favorites"]
+    assert put(api_client, unique_user, [], bar=[*bar, "recipes"]).json()["bar"] == bar  # an entry stands there once
+    # a request without a bar keeps it, as for the other parts
+    assert put(api_client, unique_user, ["finder"], simple=True).json()["bar"] == bar
+    assert put(api_client, unique_user, [], bar=[]).json()["bar"] is None
+
+
+@pytest.mark.parametrize("bar", [["more"], ["nonsense"], ["recipes", "intake", "shopping", "mealplan", "favorites"]])
+def test_a_bar_with_unknown_or_too_many_entries_is_refused(
+    api_client: TestClient, unique_user: TestUser, bar: list[str]
+):
+    put(api_client, unique_user, [], bar=["tags"])
+    assert put(api_client, unique_user, [], bar=bar).status_code == 422
+    assert api_client.get(NAVIGATION, headers=unique_user.token).json()["bar"] == ["tags"]
 
 
 def test_other_users_are_unaffected(api_client: TestClient, unique_user: TestUser, household_member: TestUser):
@@ -83,6 +103,7 @@ def test_simple_view_is_stored_and_kept_by_a_hidden_only_request(api_client: Tes
         "locale": None,
         "accent": None,
         "units": None,
+        "bar": None,
     }
     # an older client sends no "simple": the stored switch stays
     assert put(api_client, unique_user, []).json() == {
@@ -91,6 +112,7 @@ def test_simple_view_is_stored_and_kept_by_a_hidden_only_request(api_client: Tes
         "locale": None,
         "accent": None,
         "units": None,
+        "bar": None,
     }
     assert api_client.get(NAVIGATION, headers=unique_user.token).json()["simple"] is True
 

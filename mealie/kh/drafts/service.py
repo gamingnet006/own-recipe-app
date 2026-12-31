@@ -5,6 +5,7 @@ recipe whose origin it then stays."""
 from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 import sqlalchemy as sa
@@ -16,11 +17,12 @@ from sqlalchemy.orm import Session
 from mealie.db.models._model_utils.datetime import get_utc_now
 from mealie.kh.amounts.schemas import DraftAmounts
 from mealie.kh.amounts.service import save_amounts
-from mealie.kh.drafts.dishes import SPLIT_HINT, is_split
+from mealie.kh.drafts.dishes import is_split
 from mealie.kh.drafts.duplicates import candidates, find_duplicates, normalize_url
 from mealie.kh.drafts.edit import edit_ingredient, edit_name, edit_step
 from mealie.kh.drafts.file_import import read_file
 from mealie.kh.drafts.files import (
+    next_original,
     original_path,
     prepare_original,
     remove_draft_dir,
@@ -28,9 +30,11 @@ from mealie.kh.drafts.files import (
     store_original,
 )
 from mealie.kh.drafts.models import KhDraft
+from mealie.kh.drafts.photo_marks import without_photo_marks
 from mealie.kh.drafts.recognize import NO_STAGE, set_fields
 from mealie.kh.drafts.repository import drafts_repo
 from mealie.kh.drafts.schemas import (
+    KEPT_HINTS,
     ApproveIn,
     ApproveOut,
     DraftEditIn,
@@ -59,6 +63,9 @@ from mealie.services.recipe.recipe_service import RecipeService
 
 MAX_NOTE = 200  # longest file name kept as a draft's note
 MAX_FOLDER = 100  # longest Notes folder name kept on a shared draft
+# One change of originals at a time: two at once would start from the same list, and one photo would be lost.
+# ponytail: one lock for all drafts of the one process Kochheft runs in; with several, lock the draft's row
+_originals_lock = Lock()
 
 
 def bad_request(code: str) -> HTTPException:
@@ -127,24 +134,33 @@ class DraftService:
         caption: str | None = None,
     ) -> DraftOut:
         """Stores a new draft as working, with its originals or its recording; the route starts the recognition.
-        CAPTION is the text that came with photos (a shared note): it is kept as the draft's text and read with them."""
-        url, text = (url or "").strip() or None, (text or "").strip() or None
+        CAPTION is the text that came with photos (a shared note): it is kept as the draft's text and read with them.
+        A note whose photo did not come along gets a hint that says so."""
+        (text, photo_missing), (caption, _) = without_photo_marks(text or ""), without_photo_marks(caption or "")
+        url, text = (url or "").strip() or None, text.strip() or None
         source = self._source(url, text, images, media)
         url = clean_link(url) if url else None  # the recipe's source never carries tracking parameters
         if caption and len(caption) > self.settings.draft_max_text:
             raise bad_request("text_too_long")
-        try:
-            prepared = [prepare_original(upload.file.read(), self.settings.draft_max_image_mb) for upload in images]
-        except ValueError as error:
-            raise bad_request(str(error)) from error
+        prepared = self._prepared(images)
         note = Path(media.filename or "").name[:MAX_NOTE] if media else None
-        draft = self._insert(source, url, text or caption, note)
+        draft = self._insert(source, url, text or caption or None, note, photo_missing and not images)
         if media:
             self._keep_recording(draft.id, media)
         return self._keep_originals(draft, prepared)
 
-    def _insert(self, source: DraftSource, url: str | None, text: str | None, note: str | None) -> DraftOut:
+    def _prepared(self, uploads: list[UploadFile]) -> list[Image.Image]:
+        """The uploaded photos, checked and ready to store; 400 when one cannot be used."""
+        try:
+            return [prepare_original(upload.file.read(), self.settings.draft_max_image_mb) for upload in uploads]
+        except ValueError as error:
+            raise bad_request(str(error)) from error
+
+    def _insert(
+        self, source: DraftSource, url: str | None, text: str | None, note: str | None, photo_missing: bool
+    ) -> DraftOut:
         """The new working draft's row, without originals."""
+        hints = [DraftWarning(kind="photo_missing", name="")] if photo_missing else []
         return self.repo.create(
             {
                 "group_id": self.user.group_id,
@@ -156,6 +172,7 @@ class DraftService:
                 "source_url_normalized": normalize_url(url) if url else None,
                 "source_text": text,
                 "source_note": note,
+                "warnings": [hint.model_dump(mode="json", by_alias=True) for hint in hints],
             }
         )
 
@@ -194,7 +211,8 @@ class DraftService:
                     continue
                 photos = []
             source = DraftSource.text if item.text else DraftSource.image
-            draft = self._insert(source, None, item.text, Path(item.name).name[:MAX_NOTE])
+            note = Path(item.name).name[:MAX_NOTE]
+            draft = self._insert(source, None, item.text, note, item.photo_missing and not photos)
             created.append(self._keep_originals(draft, photos))
         return FileImportOut(created=created, skipped=content.skipped)
 
@@ -300,8 +318,7 @@ class DraftService:
                 recipe=None,
                 ai_model=None,
                 ai_local=None,
-                # the hint that the draft is one dish of several stays (D110)
-                warnings=[w.model_dump(mode="json", by_alias=True) for w in draft.warnings if w.kind == SPLIT_HINT],
+                warnings=[w.model_dump(mode="json", by_alias=True) for w in draft.warnings if w.kind in KEPT_HINTS],
             )
         )
         self.session.commit()
@@ -343,17 +360,34 @@ class DraftService:
     def reorder_originals(self, draft_id: UUID4, order: list[int]) -> DraftOut:
         """Puts a ready or failed draft's originals in the given order (current numbers from 1); the first becomes the
         cover and the first photo of a retry."""
-        draft = self.get(draft_id)
-        if draft.status not in (DraftStatus.ready, DraftStatus.failed):
-            raise conflict("not_ready")
-        if sorted(order) != list(range(1, len(draft.original_files) + 1)):
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": "bad_order"})
-        names = [draft.original_files[n - 1] for n in order]
-        # written only while the draft is still open, so a racing approval or retry keeps its cover
+        with _originals_lock:
+            draft = self.get(draft_id)
+            if draft.status not in (DraftStatus.ready, DraftStatus.failed):
+                raise conflict("not_ready")
+            if sorted(order) != list(range(1, len(draft.original_files) + 1)):
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": "bad_order"})
+            return self._change_originals(draft_id, original_files=[draft.original_files[n - 1] for n in order])
+
+    def add_originals(self, draft_id: UUID4, uploads: list[UploadFile]) -> DraftOut:
+        """Puts photos behind a ready draft's originals, e.g. the one a shared note came without; the hint that a photo
+        is missing goes. A failed draft waits for its retry: reading a video link again would replace the photos."""
+        with _originals_lock:
+            draft = self.get(draft_id)
+            if draft.status != DraftStatus.ready:
+                raise conflict("not_ready")
+            if len(draft.original_files) + len(uploads) > self.settings.draft_max_images:
+                raise bad_request("too_many_images")
+            first = next_original(draft.original_files)
+            names = [store_original(draft_id, n, image) for n, image in enumerate(self._prepared(uploads), start=first)]
+            hints = [w.model_dump(mode="json", by_alias=True) for w in draft.warnings if w.kind != "photo_missing"]
+            return self._change_originals(draft_id, original_files=[*draft.original_files, *names], warnings=hints)
+
+    def _change_originals(self, draft_id: UUID4, **values: Any) -> DraftOut:
+        """Writes VALUES only while the draft is still open, so a racing approval or retry keeps its cover."""
         written = self.session.execute(
             sa.update(KhDraft)
             .where(KhDraft.id == draft_id, KhDraft.status.in_((DraftStatus.ready, DraftStatus.failed)))
-            .values(original_files=names)
+            .values(**values)
         )
         self.session.commit()
         if written.rowcount == 0:  # type: ignore[attr-defined]

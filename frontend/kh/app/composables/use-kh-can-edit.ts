@@ -11,7 +11,7 @@ import type { RecipeOut } from "~/lib/api/types/recipe";
 export function useKhCanEdit(recipe: NoUndefinedField<RecipeOut>) {
   const { user } = usePageUser();
   const recipeHousehold = ref<HouseholdSummary>();
-  if (user) {
+  if (user.id) { // without a login Mealie gives a user of empty fields
     useUserApi().households.getOne(recipe.householdId).then(({ data }) => {
       recipeHousehold.value = data || undefined;
     });

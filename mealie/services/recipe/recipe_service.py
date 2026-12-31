@@ -154,17 +154,10 @@ class RecipeService(RecipeServiceBase):
     def can_lock_unlock(self, recipe: RecipeOut) -> bool:
         return recipe.user_id == self.user.id
 
-    def check_assets(self, recipe: RecipeOut, original_slug: str) -> None:
-        """Checks if the recipe slug has changed, and if so moves the assets to a new file with the new slug."""
-        if original_slug != recipe.slug:
-            current_dir = self.directories.RECIPE_DATA_DIR.joinpath(original_slug)
-
-            try:
-                copytree(current_dir, recipe.directory, dirs_exist_ok=True)
-                self.logger.debug(f"Renaming Recipe Directory: {original_slug} -> {recipe.slug}")
-            except FileNotFoundError:
-                self.logger.error(f"Recipe Directory not Found: {original_slug}")
-
+    def check_assets(self, recipe: RecipeOut) -> None:
+        """Deletes the files of assets the recipe no longer has."""
+        # KH: a folder is named by the recipe's id, so a new slug moves nothing; looking for one named by the old slug
+        # only logged an error with every renamed recipe
         all_asset_files = [x.file_name for x in recipe.assets]
 
         for file in recipe.asset_dir.iterdir():
@@ -792,7 +785,7 @@ class RecipeService(RecipeServiceBase):
         recheck_amounts(self.repos.session, recipe, update_data.recipe_instructions or [], new_data)
         # KH: the books' settings follow a new name (D43)
         rename_recipe(self.repos.session, new_data.group_id, recipe.slug, new_data.slug)
-        self.check_assets(new_data, recipe.slug)
+        self.check_assets(new_data)
         return new_data
 
     def update_recipe_image(self, slug: str, image: bytes, extension: str):
@@ -827,7 +820,7 @@ class RecipeService(RecipeServiceBase):
         # KH: the books' settings follow a new name (D43)
         rename_recipe(self.repos.session, new_data.group_id, recipe.slug, new_data.slug)
 
-        self.check_assets(new_data, recipe.slug)
+        self.check_assets(new_data)
         return new_data
 
     def update_last_made(self, slug_or_id: str | UUID, timestamp: datetime | None) -> RecipeOut:

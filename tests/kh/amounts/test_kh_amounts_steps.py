@@ -1,13 +1,14 @@
 """KH: tests for amounts in the step text (v0.2 plan 2, task 5, A2, D19): an ingredient's amount or a part of it is
 linked where the step names it, other numbers stay free, links follow an edited text, and the review can unlink."""
 
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from mealie.kh.amounts.schemas import StepAmountOut
 from mealie.kh.amounts.steps import link_all_steps, link_quantities, link_steps, name_stems, recheck_link
+from mealie.kh.books.service import set_own_photo
 from mealie.kh.features.settings import get_kh_settings
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
 from mealie.services.parser_services._base import DataMatcher
@@ -103,6 +104,27 @@ def test_a_visitor_gets_the_amounts_by_the_share_link(
     assert guest.get(f"{AMOUNTS}/shared/{uuid4()}").status_code == 404
     monkeypatch.setattr(get_kh_settings(), "share_links", False)
     assert guest.get(url).status_code == 404
+
+
+@pytest.mark.parametrize("ours", [False, True])
+def test_a_visitors_amounts_stand_where_the_page_shows_them(
+    api_client: TestClient, unique_user: TestUser, german: DataMatcher, fake_ai, ours: bool
+):
+    """A photo inside a step's text is cut out for a visitor unless it is ours, so the amounts after it move up."""
+    recipe = approved(api_client, unique_user, fake_ai)
+    linked = amounts_of(api_client, unique_user, recipe)["stepAmounts"][0]
+    step = recipe["recipeInstructions"][linked["step"]]
+    step["text"] = f"![Teig](/api/media/teig.webp) 🔥 {step['text']}"
+    recipe = api_client.put(f"/api/recipes/{recipe['slug']}", json=recipe, headers=unique_user.token).json()
+    set_own_photo(unique_user.repos.session, UUID(recipe["id"]), ours)
+    token = api_client.post(api_routes.shared_recipes, json={"recipeId": recipe["id"]}, headers=unique_user.token)
+    guest = TestClient(api_client.app)
+    page = guest.get(f"/api/recipes/shared/{token.json()['id']}").json()
+    amounts = guest.get(f"{AMOUNTS}/shared/{token.json()['id']}").json()["stepAmounts"]
+    assert ("![Teig]" in page["recipeInstructions"][linked["step"]]["text"]) is ours
+    assert amounts
+    for link in amounts:
+        assert page["recipeInstructions"][link["step"]]["text"][link["start"] : link["end"]] == link["text"]
 
 
 def linked_names(german: DataMatcher, lines: list[str], steps: list[str]) -> list[list[str]]:

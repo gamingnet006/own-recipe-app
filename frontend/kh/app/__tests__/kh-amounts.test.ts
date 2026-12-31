@@ -222,6 +222,15 @@ test("several links in one step", () => {
   expect(step(text, [link(0, "250 g"), link(15, "2 EL", "zucker")], 2)).toBe("500 g Mehl und 4 EL Zucker");
 });
 
+test("an emoji before an amount counts as one character, as on the server", () => {
+  const text = "🔥 250 g Mehl und 2 EL Zucker"; // Python counts "🔥" once, a browser twice
+  const found = [link(2, "250 g"), link(17, "2 EL", "zucker")];
+  expect(step(text, found, 2)).toBe("🔥 500 g Mehl und 4 EL Zucker");
+  expect(stepSegments(text, found).map(part => [part.text, part.link])).toEqual([
+    ["🔥 ", null], ["250 g", 0], [" Mehl und ", null], ["2 EL", 1], [" Zucker", null],
+  ]);
+});
+
 /** Opens the page of ROUTE without a login. */
 function openPage(route: object) {
   vi.stubGlobal("useRoute", () => route);

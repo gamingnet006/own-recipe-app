@@ -22,6 +22,13 @@ recognized (one below the other on a phone, side by side from iPad width), then 
       <v-alert v-if="dishes" type="info" variant="tonal" density="compact" class="mb-3">
         {{ $t("kh.drafts.several-dishes", { n: dishes }) }}
       </v-alert>
+      <!-- a shared note had a photo that did not come along -->
+      <v-alert v-if="photoMissing" type="warning" variant="tonal" class="mb-4" :title="$t('kh.drafts.photo-missing-banner.title')">
+        <p class="mb-3">
+          {{ $t("kh.drafts.photo-missing-banner.body") }}
+        </p>
+        <KhDraftAddPhoto :draft-id="draft.id" @added="draft = $event" />
+      </v-alert>
       <BasePageTitle divider>
         <template #title>
           {{ draftTitle(draft) || $t(sourceKey(draft)) }}
@@ -63,7 +70,7 @@ recognized (one below the other on a phone, side by side from iPad width), then 
           <h2 class="text-h6 mb-2">
             {{ $t("kh.drafts.original") }}
           </h2>
-          <KhDraftOriginal :draft="draft" @reordered="draft = $event" />
+          <KhDraftOriginal :draft="draft" @changed="draft = $event" />
         </v-col>
         <v-col :cols="columns">
           <h2 class="text-h6 mb-2">
@@ -116,6 +123,15 @@ recognized (one below the other on a phone, side by side from iPad width), then 
         </v-col>
       </v-row>
 
+      <div v-if="draft.status === 'ready' && draft.userName" class="mt-6">
+        <h3 class="text-h6 mb-1">
+          {{ $t("kh.drafts.who.title") }}
+        </h3>
+        <p>{{ draft.userName }}</p>
+        <p class="text-body-2 text-medium-emphasis">
+          {{ $t("kh.drafts.who.hint") }}
+        </p>
+      </div>
       <KhDraftWhere
         v-if="draft.status === 'ready' && changes"
         v-model="categories"
@@ -207,9 +223,11 @@ const { $globals } = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
 const review = ref<{ jump: (target: KhJump) => void } | null>(null);
-// the banners above show these three
-const listedWarnings = computed(
-  () => draft.value?.warnings.filter(warning => !["no_steps", "read_without_ai", "several_dishes"].includes(warning.kind)) ?? [],
+// the banners above show these
+const BANNERS = ["no_steps", "read_without_ai", "several_dishes", "photo_missing"];
+const listedWarnings = computed(() => draft.value?.warnings.filter(warning => !BANNERS.includes(warning.kind)) ?? []);
+const photoMissing = computed(
+  () => draft.value?.status === "ready" && draft.value.warnings.some(warning => warning.kind === "photo_missing"),
 );
 const dishes = computed(() => draft.value?.warnings.find(warning => warning.kind === "several_dishes")?.name);
 const display = useDisplay();

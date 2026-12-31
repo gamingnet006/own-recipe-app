@@ -14,7 +14,9 @@
         {{ $t("general.discard-changes-description") }}
       </v-card-text>
     </BaseDialog>
+    <!-- KH: not for visitors behind a share link (D115): it loads all units and foods, which needs a login -->
     <RecipePageParseDialog
+      v-if="isOwnGroup"
       :model-value="isParsing"
       :ingredients="recipe.recipeIngredient"
       :width="$vuetify.display.smAndDown ? '100%' : '80%'"

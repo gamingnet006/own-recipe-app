@@ -125,7 +125,8 @@ def is_split(draft: DraftOut) -> bool:
 
 def split_draft(session: Session, draft: DraftOut, texts: list[str]) -> tuple[DraftOut, list[UUID4]]:
     """DRAFT keeps the first dish's text; a new working draft with the same link, owner and cover is made for each
-    other dish. All carry the hint with the number of dishes. Returns the updated draft and the new drafts' ids."""
+    other dish. All carry the hint with the number of dishes, DRAFT next to the hints it has. Returns the updated draft
+    and the new drafts' ids."""
     repo = drafts_repo(session, draft.group_id, draft.household_id)
     hint = [DraftWarning(kind=SPLIT_HINT, name=str(len(texts))).model_dump(mode="json", by_alias=True)]
     others: list[UUID4] = []
@@ -147,6 +148,7 @@ def split_draft(session: Session, draft: DraftOut, texts: list[str]) -> tuple[Dr
         if draft.original_files:
             shutil.copytree(draft_dir(draft.id), draft_dir(other.id), dirs_exist_ok=True)
         others.append(other.id)
-    session.execute(sa.update(KhDraft).where(KhDraft.id == draft.id).values(source_text=texts[0], warnings=hint))
+    hints = [warning.model_dump(mode="json", by_alias=True) for warning in draft.warnings] + hint
+    session.execute(sa.update(KhDraft).where(KhDraft.id == draft.id).values(source_text=texts[0], warnings=hints))
     session.commit()
     return repo.get_one(draft.id) or draft, others

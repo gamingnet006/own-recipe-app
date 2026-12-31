@@ -1,4 +1,4 @@
-// KH: the API of a person's own side menu (D58) as a Mealie API class; the type is written by hand
+// KH: the API of a person's own side menu (D58) and bar at the bottom (D116) as a Mealie API class; the types are written by hand
 // (mealie/kh/navigation).
 import { BaseAPI } from "~/lib/api/base/base-clients";
 import type { KhAccent } from "../accent-colours";
@@ -16,6 +16,18 @@ export interface KhNavigationSettings {
   accent: KhAccent | null;
   /** How units show in recipes; null: as stored per unit. */
   units: KhUnitStyle | null;
+  /** What stands in the bar at the bottom before More, in this order; null: the usual entries. */
+  bar: string[] | null;
+}
+
+/** The parts a request can change besides the hidden entries; one left out stays as stored. "installation" gives the own
+ * colour up, "default" the unit style, an empty list the own bar. */
+export interface KhNavigationChange {
+  simple?: boolean;
+  locale?: KhLocale;
+  accent?: KhAccent | "installation";
+  units?: KhUnitStyle | "default";
+  bar?: string[];
 }
 
 export class KhNavigationApi extends BaseAPI {
@@ -24,13 +36,9 @@ export class KhNavigationApi extends BaseAPI {
     return await this.requests.get<KhNavigationSettings>("/api/kh/navigation");
   }
 
-  /** Stores the own hidden entries; without SIMPLE, LOCALE or ACCENT the stored parts stay ("installation" gives the
-   * own colour up, "default" the unit style). */
-  async put(hidden: string[], simple?: boolean, locale?: KhLocale, accent?: KhAccent | "installation", units?: KhUnitStyle | "default") {
-    return await this.requests.put<KhNavigationSettings, { hidden: string[]; simple?: boolean; locale?: KhLocale; accent?: KhAccent | "installation"; units?: KhUnitStyle | "default" }>(
-      "/api/kh/navigation",
-      { hidden, simple, locale, accent, units },
-    );
+  /** Stores the own hidden entries and the parts of CHANGE. */
+  async put(hidden: string[], change: KhNavigationChange = {}) {
+    return await this.requests.put<KhNavigationSettings, KhNavigationChange & { hidden: string[] }>("/api/kh/navigation", { hidden, ...change });
   }
 
   /** The admin reads a person's simple view switch. */

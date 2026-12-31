@@ -13,6 +13,7 @@ from mealie.kh.amounts.schemas import AmountsOut, ShoppingLineIn, ShoppingLineOu
 from mealie.kh.amounts.service import load_amounts
 from mealie.kh.books.links import linked_recipe
 from mealie.kh.features.settings import require_share_links
+from mealie.kh.features.visitor import links_for_visitor
 from mealie.kh.i18n.messages import request_locale, say
 from mealie.repos.all_repositories import get_repositories
 from mealie.routes._base import BaseUserController, controller
@@ -36,7 +37,9 @@ def shared_amounts(token_id: UUID4, session: Session = Depends(generate_session)
     if recipe is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, ErrorResponse.respond("Recipe not found"))
     repos = get_repositories(session, group_id=recipe.group_id, household_id=None)
-    return load_amounts(session, recipe, DataMatcher(repos).units_by_alias)
+    amounts = load_amounts(session, recipe, DataMatcher(repos).units_by_alias)
+    links_for_visitor(session, recipe, amounts.step_amounts)
+    return amounts
 
 
 @controller(router)

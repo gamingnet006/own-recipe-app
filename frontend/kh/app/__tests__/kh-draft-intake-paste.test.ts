@@ -1,7 +1,7 @@
 // KH: the intake's paste buttons and recording: a link out of a share message, text added below, a copied picture
 // among the photos, a message when nothing fits or access is refused, and record-or-file for audio. The clipboard,
 // the server and the recorder are fakes.
-import { config, flushPromises, mount } from "@vue/test-utils";
+import { config, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { createI18n } from "vue-i18n";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createVuetify } from "vuetify";
@@ -32,6 +32,7 @@ const icons = new Proxy({}, { get: () => "icon" });
 config.global.plugins = [];
 URL.createObjectURL = () => "blob:x"; // jsdom has no previews
 URL.revokeObjectURL = () => {};
+enableAutoUnmount(afterEach); // a preview left behind keeps asking for its size after the file is done
 
 function setup() {
   const i18n = createI18n({ legacy: false, locale: "de", messages: { de } });

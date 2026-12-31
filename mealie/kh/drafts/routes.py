@@ -137,8 +137,11 @@ class KhDraftsController(_DraftsBase):
             household=self.household,
             translator=self.translator,
         )
+        photo_missing = any(hint.kind == "photo_missing" for draft in result.created for hint in draft.warnings)
         return ShareOut(
-            created=result.created, skipped=result.skipped, message=share_confirmation(len(result.created), locale)
+            created=result.created,
+            skipped=result.skipped,
+            message=share_confirmation(len(result.created), locale, photo_missing=photo_missing),
         )
 
     @router.get("", response_model=list[DraftOut])
@@ -179,6 +182,11 @@ class KhDraftsController(_DraftsBase):
     def discard(self, draft_id: UUID4) -> None:
         """Deletes a ready or failed draft and its files."""
         self.service.discard(draft_id)
+
+    @router.post("/{draft_id}/originals", response_model=DraftOut)
+    def add_originals(self, draft_id: UUID4, images: list[UploadFile] = File(...)) -> DraftOut:
+        """Adds photos to a ready draft, behind the ones it has; without any, the first becomes the cover."""
+        return self.service.add_originals(draft_id, images)
 
     @router.put("/{draft_id}/originals/order", response_model=DraftOut)
     def reorder_originals(self, draft_id: UUID4, data: OriginalsOrderIn) -> DraftOut:

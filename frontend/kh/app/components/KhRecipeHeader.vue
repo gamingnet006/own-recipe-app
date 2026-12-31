@@ -102,6 +102,7 @@ prints or keeps the page itself (D115). -->
     <section class="px-4 pt-4">
       <h1 class="text-headline-small font-weight-bold text-wrap">
         {{ recipe.name }}
+        <KhAddedBy v-if="isOwnGroup" :recipe-id="recipe.id" class="font-weight-regular" />
       </h1>
       <SafeMarkdown v-if="recipe.description" :source="recipe.description" class="mt-2" />
     </section>
@@ -175,6 +176,7 @@ import { recipeTimes, scaleBase, scaleLabel, scalesAmounts, sourceLink, stepScal
 import { copyText } from "../composables/use-kh-recipe-text";
 import { useKhShared } from "../composables/use-kh-shared";
 import { timeHint } from "../lib/amounts";
+import KhAddedBy from "./KhAddedBy.vue";
 import KhOriginBadge from "./KhOriginBadge.vue";
 import KhScaleSheet from "./KhScaleSheet.vue";
 import RecipeImageLightbox from "~/components/Domain/Recipe/RecipeImageLightbox.vue";

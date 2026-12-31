@@ -38,5 +38,6 @@ defineProps<{
 
 .kh-row-card {
   flex: 0 0 180px;
+  height: auto !important; /* the card's own 100 % would keep the row from stretching all cards to the highest one */
 }
 </style>

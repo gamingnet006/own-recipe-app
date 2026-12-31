@@ -4,6 +4,7 @@ each of our functions adds its routes here."""
 from fastapi import APIRouter, Depends
 
 from mealie.kh.accounts import routes as accounts
+from mealie.kh.addedby import routes as addedby
 from mealie.kh.addons import routes as addons
 from mealie.kh.addons.guards import require_addon
 from mealie.kh.ai import routes as ai
@@ -51,6 +52,7 @@ router.include_router(notifications.router, tags=["KH: Notifications"])
 router.include_router(amounts.router, tags=["KH: Amounts"])
 router.include_router(amounts.public_router, tags=["KH: Amounts"])
 router.include_router(cooked.router, tags=["KH: Cooked"])
+router.include_router(addedby.router, tags=["KH: Added by"])
 router.include_router(books.router, tags=["KH: Books"], dependencies=[Depends(require_addon("books"))])
 router.include_router(books.public_router, tags=["KH: Books"])
 router.include_router(duplicates.router, tags=["KH: Duplicates"], dependencies=[Depends(require_addon("duplicates"))])

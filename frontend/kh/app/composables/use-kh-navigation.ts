@@ -17,12 +17,15 @@ export type KhNavKey = "recipes" | "intake" | "shopping" | "more" | "mealplan" |
  * (mealie/kh/navigation/schemas.py). Recipes and More always stay. */
 export const HIDEABLE_ENTRIES = ["intake", "shopping", "mealplan", "cookbooks", "finder", "organizers", "timeline"] as const;
 
+/** What a person may put into the bar at the bottom (D116) and how many places it has before More, which always comes
+ * last; the server holds the same (mealie/kh/navigation/schemas.py). */
+export const BAR_ENTRIES = ["recipes", "intake", "shopping", "mealplan", "favorites", "categories", "tags", "cookbooks", "finder", "timeline", "tools"] as const;
+export const BAR_PLACES = 4;
+
 // What the simple view (D79) keeps in the bar and the side menu; the rest stays reachable under More
 const SIMPLE_MENU: readonly KhNavKey[] = ["recipes", "shopping", "mealplan", "more"];
 
 export type MoreSection = "plan" | "collection" | "settings" | "help" | "account";
-
-export type KhTab = "recipes" | "intake" | "shopping" | "mealplan" | "more";
 
 // The planner page (D70, D76: its own tab in the bar)
 const PLANNER_PAGE = "/household/mealplan";
@@ -39,8 +42,8 @@ export interface KhNavTarget {
 
 type Targets = Record<Exclude<KhNavKey, "organizers">, KhNavTarget>;
 
-/** Every destination, with the group's and the user's part of the path filled in. */
-function allTargets(groupSlug: string, userId: string): Targets {
+/** Every destination, with the group's part of the path filled in. */
+function allTargets(groupSlug: string): Targets {
   const group = `/g/${groupSlug}`;
   const target = (key: KhNavKey, to: string, icon: string, title: string): KhNavTarget => ({ key, to, icon, title });
   return {
@@ -51,7 +54,7 @@ function allTargets(groupSlug: string, userId: string): Targets {
     mealplan: target("mealplan", `${PLANNER_PAGE}/planner/view`, "calendarMultiselect", "kh.nav.mealplan"),
     cookbooks: target("cookbooks", `${group}/sammlungen`, "book", "kh.collections.title"),
     finder: target("finder", `${group}/recipes/finder`, "search", "kh.nav.finder"),
-    favorites: target("favorites", `/user/${userId}/favorites`, "heart", "general.favorites"),
+    favorites: target("favorites", `${group}/favoriten`, "heart", "general.favorites"),
     categories: target("categories", `${group}/recipes/categories`, "categories", "sidebar.categories"),
     tags: target("tags", `${group}/recipes/tags`, "tags", "sidebar.tags"),
     tools: target("tools", `${group}/recipes/tools`, "potSteam", "tool.tools"),
@@ -82,26 +85,31 @@ function allTargets(groupSlug: string, userId: string): Targets {
   };
 }
 
+/** The entries a person can put into the bar at the bottom, with names that fit there; those of a switched-off add-on
+ * are missing. ON is the household's add-on switches (D46), by default the shared state; the next functions use it alike. */
+export function barChoices(groupSlug: string, on: KhAddonFlags = khAddons.enabled): KhNavTarget[] {
+  const all = allTargets(groupSlug);
+  all.mealplan = { ...all.mealplan, icon: "calendar", title: "kh.nav.week" };
+  all.finder = { ...all.finder, title: "kh.nav.finder-short" };
+  return BAR_ENTRIES
+    .filter(key => (key !== "shopping" || on.shopping) && (key !== "mealplan" || on.planner))
+    .map(key => all[key]);
+}
+
 /**
- * The tabs of the bar at the bottom: recipes, intake, shopping list, week (the planner, D76) and More; a tab of a
- * switched-off add-on is missing, so the bar has three to five places; in the simple view (D79) the intake is left out
- * (it is under More). ON is the household's add-on switches (D46), by default the shared state; the next functions use
- * it alike.
+ * The tabs of the bar at the bottom: the ones the person arranged (OWN, D116), else recipes, intake, shopping list and
+ * week (the planner, D76), without the intake in the simple view (D79, it is under More); More always comes last. A tab
+ * of a switched-off add-on is missing.
  */
 export function barTargets(
   groupSlug: string,
   on: KhAddonFlags = khAddons.enabled,
   simple: boolean = khSidebar.simple,
+  own: readonly string[] | null = khSidebar.bar,
 ): KhNavTarget[] {
-  const all = allTargets(groupSlug, "");
-  const week = { ...all.mealplan, icon: "calendar", title: "kh.nav.week" };
-  return [
-    all.recipes,
-    ...(simple ? [] : [all.intake]),
-    ...(on.shopping ? [all.shopping] : []),
-    ...(on.planner ? [week] : []),
-    all.more,
-  ];
+  const choices = barChoices(groupSlug, on);
+  const keys = own ?? ["recipes", ...(simple ? [] : ["intake"]), "shopping", "mealplan"];
+  return [...keys.flatMap(key => choices.find(target => target.key === key) ?? []), allTargets(groupSlug).more];
 }
 
 /** Mealie's side menu from 840 px: the bar's destinations and More's, with the organizers grouped as in Mealie; More
@@ -113,7 +121,7 @@ export function sidebarTargets(
   hidden: readonly string[] = khSidebar.hidden,
   simple: boolean = khSidebar.simple,
 ): KhNavTarget[] {
-  const all = allTargets(groupSlug, "");
+  const all = allTargets(groupSlug);
   const organizers: KhNavTarget = {
     key: "organizers",
     to: all.categories.to,
@@ -141,21 +149,23 @@ export function sidebarChoices(groupSlug: string, on: KhAddonFlags = khAddons.en
 
 /** What the More page lists (D76): planning, the user's collection, the one row to the settings page and the help
  * pages (the tour, set-up and news rows are dialogs and pages of their own, only Report and About are destinations). An intake or
- * shopping list missing from the side menu (hidden, D58, or left out by the simple view, D79) is listed under planning,
- * so it stays reachable on a wide screen. */
+ * shopping list missing from the side menu (hidden, D58, or left out by the simple view, D79) or from the bar (D116) is
+ * listed under planning, and so are the recipes without a tab, so everything stays reachable on every screen. */
 export function moreSections(
   groupSlug: string,
-  userId: string,
   on: KhAddonFlags = khAddons.enabled,
   hidden: readonly string[] = khSidebar.hidden,
   simple: boolean = khSidebar.simple,
+  own: readonly string[] | null = khSidebar.bar,
 ): { plan: KhNavTarget[]; collection: KhNavTarget[]; settings: KhNavTarget[]; help: KhNavTarget[] } {
-  const all = allTargets(groupSlug, userId);
-  const inMenu = (key: KhNavKey) => (simple ? SIMPLE_MENU.includes(key) : !hidden.includes(key));
+  const all = allTargets(groupSlug);
+  const bar = barTargets(groupSlug, on, simple, own).map(target => target.key);
+  const everywhere = (key: KhNavKey) => bar.includes(key) && (simple ? SIMPLE_MENU.includes(key) : !hidden.includes(key));
   return {
     plan: [
-      ...(inMenu("intake") ? [] : [all.intake]),
-      ...(on.shopping && !inMenu("shopping") ? [all.shopping] : []),
+      ...(everywhere("recipes") ? [] : [all.recipes]),
+      ...(everywhere("intake") ? [] : [all.intake]),
+      ...(on.shopping && !everywhere("shopping") ? [all.shopping] : []),
       ...(on.planner ? [all.mealplan] : []),
       all.cookbooks,
       all.finder,
@@ -192,7 +202,7 @@ export function settingsSections(
   groupSlug: string,
   on: KhAddonFlags = khAddons.enabled,
 ): { me: KhNavTarget[]; device: KhNavTarget[]; family: KhNavTarget[]; advanced: KhNavTarget[] } {
-  const all = allTargets(groupSlug, "");
+  const all = allTargets(groupSlug);
   const admin = !!user.admin;
   return {
     me: [all.profileEdit, ...(on.allergens ? [all.tolerance] : []), all.notifications, ...(user.linked ? [all.switch] : [])],
@@ -212,26 +222,32 @@ export function settingsSections(
   };
 }
 
-/** The tab of the bar a page belongs to; whatever is not recipes, intake, shopping list or week sits under More. */
+/** The tab of BAR a page belongs to: its own page and those below it; whatever has no tab sits under More, the last one. */
+function tabOf(path: string, groupSlug: string, bar: KhNavTarget[]): KhNavTarget {
+  const group = `/g/${groupSlug}`;
+  const within = (base: string) => path === base || path.startsWith(`${base}/`);
+  return bar.find(({ key, to }) => {
+    if (key === "recipes") return path === group || path === `${group}/` || path.startsWith(`${group}/r/`);
+    if (key === "shopping") return within(to) || within(CLASSIC_SHOPPING);
+    return within(key === "mealplan" ? PLANNER_PAGE : to);
+  }) ?? bar.at(-1)!;
+}
+
+/** The key of the tab a page belongs to, for the bar to mark it. */
 export function activeTab(
   path: string,
   groupSlug: string,
   on: KhAddonFlags = khAddons.enabled,
   simple: boolean = khSidebar.simple,
-): KhTab {
-  const group = `/g/${groupSlug}`;
-  const within = (base: string) => path === base || path.startsWith(`${base}/`);
-  if (path === group || path === `${group}/` || path.startsWith(`${group}/r/`)) return "recipes";
-  if (!simple && within(`${group}/drafts`)) return "intake"; // the simple view has no intake tab (D79)
-  if (within(SHOPPING_PAGE) || within(CLASSIC_SHOPPING)) return "shopping";
-  if (on.planner && within(PLANNER_PAGE)) return "mealplan";
-  return "more";
+  own: readonly string[] | null = khSidebar.bar,
+): KhNavKey {
+  return tabOf(path, groupSlug, barTargets(groupSlug, on, simple, own)).key;
 }
 
 /**
  * Where the back arrow of a sub-page goes when there is no history (page opened directly), or null when the page gets
- * no arrow: the tabs of the bar, More, cook mode, and the recipe view and shared recipes, which bring their own. The
- * fallback is the page of the tab the path belongs to (More for everything under More).
+ * no arrow: the recipes, where the app opens, the tabs of the bar, More, cook mode, and the recipe view and shared
+ * recipes, which bring their own. The fallback is the page of the tab the path belongs to (More for everything under More).
  */
 export function backTarget(
   path: string,
@@ -239,14 +255,15 @@ export function backTarget(
   cook: boolean,
   on: KhAddonFlags = khAddons.enabled,
   simple: boolean = khSidebar.simple,
+  own: readonly string[] | null = khSidebar.bar,
 ): string | null {
   const group = `/g/${groupSlug}`;
+  const bar = barTargets(groupSlug, on, simple, own);
   const clean = path.length > 1 ? path.replace(/\/$/, "") : path;
   const recipeView = clean.startsWith(`${group}/r/`) && !clean.startsWith(`${group}/r/create`);
-  const topLevel = barTargets(groupSlug, on, simple).some(target => target.to === clean);
+  const topLevel = clean === group || bar.some(target => target.to === clean);
   if (cook || topLevel || recipeView || clean.startsWith(`${group}/shared/`)) return null;
-  const all = allTargets(groupSlug, "");
-  return all[activeTab(clean, groupSlug, on, simple)].to;
+  return tabOf(clean, groupSlug, bar).to;
 }
 
 /** Mealie's side menu: open while the screen is wide, also after an iPad is turned to landscape. */

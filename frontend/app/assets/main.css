@@ -65,7 +65,10 @@
   background-color: rgb(var(--v-theme-primary)) !important;
 }
 
-p {
-  margin-top: 0;
-  margin-bottom: 0;
+/* KH: in Vuetify's lowest layer, so that a paragraph's own spacing (mb-4) counts again */
+@layer vuetify-core.reset {
+  p {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
 }

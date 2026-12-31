@@ -1,12 +1,14 @@
 <template>
   <!-- Wrap v-hover with a div to provide a proper DOM element for the transition -->
-  <div>
+  <!-- KH: with every tag and the whole name the cards of a row differ, so each one fills the height of its row -->
+  <div class="h-100">
     <v-hover
       v-slot="{ isHovering, props: hoverProps }"
       :open-delay="50"
     >
       <v-card
         v-bind="hoverProps"
+        class="h-100 d-flex flex-column"
         :class="{ 'on-hover': isHovering }"
         :style="{ cursor }"
         :elevation="isHovering ? 12 : 2"
@@ -16,6 +18,7 @@
       >
         <RecipeCardImage
           small
+          class="flex-grow-0"
           :icon-size="imageHeight"
           :height="imageHeight"
           :slug="slug"
@@ -36,18 +39,20 @@
             </div>
           </v-expand-transition>
         </RecipeCardImage>
-        <v-card-title class="px-4" style="font-size: 1.25rem;">
+        <!-- KH: the whole name (text-wrap) and who added the recipe -->
+        <v-card-title class="px-4 text-wrap" style="font-size: 1.25rem;">
           {{ name }}
+          <KhAddedBy v-if="isOwnGroup" :recipe-id="recipeId" class="text-body-large" />
         </v-card-title>
 
         <div class="recipe-card-footer">
+          <!-- KH: every tag, not only the first two -->
           <RecipeChips
             v-if="tags.length > 0"
             class="recipe-card-tags px-4"
             :truncate="false"
             :items="tags"
             :title="false"
-            :limit="2"
             small
             url-prefix="tags"
             @item-selected="(item, urlPrefix) => $emit('itemSelected', item, urlPrefix)"
@@ -174,6 +179,7 @@ const cursor = computed(() => showRecipeContent.value ? "pointer" : "auto");
   overflow-wrap: anywhere;
 }
 .recipe-card-footer {
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -181,7 +187,7 @@ const cursor = computed(() => showRecipeContent.value ? "pointer" : "auto");
 }
 .recipe-card-tags {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap; /* KH: every tag shows */
   gap: 4px;
   min-width: 0;
   overflow: hidden;

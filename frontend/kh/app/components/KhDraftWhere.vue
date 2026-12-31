@@ -21,7 +21,11 @@ one adds its category, and a new cookbook makes its category first. -->
       variant="outlined"
       hide-details
       class="mb-3"
-    />
+    >
+      <template #menu-footer>
+        <KhScrollbar />
+      </template>
+    </v-autocomplete>
     <v-select
       :model-value="cookbookId"
       :items="cookbookItems"

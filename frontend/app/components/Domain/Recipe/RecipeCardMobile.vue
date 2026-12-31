@@ -1,5 +1,6 @@
 <template>
-  <div :style="`height: ${height}px;`">
+  <!-- KH: the card grows with its tags and name instead of cutting them off (min-height, not height) -->
+  <div>
     <v-expand-transition>
       <v-card
         :ripple="false"
@@ -9,7 +10,7 @@
         ]"
         :style="{ cursor }"
         hover
-        height="100%"
+        :min-height="height"
         :to="$attrs.selected ? undefined : recipeRoute"
         @click="$emit('selected')"
       >
@@ -47,13 +48,15 @@
                 :recipe-id="recipeId"
                 :image-version="image"
                 width="125"
-                :height="height"
+                :min-height="height"
               />
             </slot>
           </template>
           <div class="pl-4 d-flex flex-column justify-space-between align-stretch pr-2">
-            <v-list-item-title class="mt-3 mb-1 text-top text-truncate w-100">
+            <!-- KH: the whole name (text-wrap) and who added the recipe -->
+            <v-list-item-title class="mt-3 mb-1 text-top text-wrap w-100">
               {{ name }}
+              <KhAddedBy v-if="isOwnGroup" :recipe-id="recipeId" class="text-body-medium" />
             </v-list-item-title>
             <v-list-item-subtitle class="ma-0 text-top">
               <SafeMarkdown v-if="description" :source="description" />
@@ -65,13 +68,13 @@
             </v-list-item-subtitle>
             <div
               class="d-flex flex-nowrap justify-start ma-0 pt-2 pb-0"
-              style="overflow-x: hidden; overflow-y: hidden; white-space: nowrap; min-height: 38px;"
+              style="min-height: 38px;"
             >
+              <!-- KH: every tag, not only the first two -->
               <RecipeChips
                 :truncate="true"
                 :items="tags"
                 :title="false"
-                :limit="2"
                 small
                 url-prefix="tags"
                 @item-selected="(item, urlPrefix) => $emit('itemSelected', item, urlPrefix)"

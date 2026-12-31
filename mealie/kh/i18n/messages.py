@@ -131,6 +131,10 @@ MESSAGES: dict[str, dict[Locale, str]] = {
     "share_failed": {"de-DE": "Das hat nicht geklappt: {reason}.", "en-US": "That did not work: {reason}."},
     "share_done_one": {"de-DE": "Ist im Eingang: {count} Entwurf", "en-US": "It is in the inbox: {count} draft"},
     "share_done_many": {"de-DE": "Ist im Eingang: {count} Entwürfe", "en-US": "It is in the inbox: {count} drafts"},
+    "share_photo_missing": {
+        "de-DE": "Ein Foto kam nicht mit, du kannst es beim Prüfen hinzufügen.",
+        "en-US": "A photo did not come along; you can add it when you review the draft.",
+    },
     "skip_other": {"de-DE": "Kochheft kann damit nichts anfangen", "en-US": "Cookbook cannot do anything with it"},
     "skip_too_large": {"de-DE": "zu groß", "en-US": "too large"},
     "skip_not_an_image": {"de-DE": "kein Foto", "en-US": "not a photo"},

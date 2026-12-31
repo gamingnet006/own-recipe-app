@@ -124,9 +124,11 @@ def classify_share(files: list[SharedFile], text: str | None, url: str | None) -
     return ShareDecision(ShareKind.link, in_url[0]) if in_url else None
 
 
-def share_confirmation(created: int, locale: Locale = DEFAULT_LOCALE) -> str:
-    """The sentence the shortcut says after a share made `created` drafts (D88), in LOCALE."""
-    return say("share_done_one" if created == 1 else "share_done_many", locale, count=created)
+def share_confirmation(created: int, locale: Locale = DEFAULT_LOCALE, *, photo_missing: bool = False) -> str:
+    """The sentence the shortcut says after a share made `created` drafts (D88), in LOCALE; PHOTO_MISSING adds that a
+    note's photo did not come along."""
+    done = say("share_done_one" if created == 1 else "share_done_many", locale, count=created)
+    return f"{done}. {say('share_photo_missing', locale)}" if photo_missing else done
 
 
 def skip_reason(reason: str, locale: Locale = DEFAULT_LOCALE) -> str:

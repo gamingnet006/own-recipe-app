@@ -62,6 +62,11 @@ def prepare_original(data: bytes, max_mb: int) -> Image.Image:
     return upright if upright.mode in ("RGB", "RGBA") else upright.convert("RGB")
 
 
+def next_original(names: list[str]) -> int:
+    """The first number after the ones in NAMES; reordering changes their order, not their names."""
+    return max((int(name.removeprefix("original-").removesuffix(".webp")) for name in names), default=0) + 1
+
+
 def store_original(draft_id: UUID4 | str, n: int, image: Image.Image) -> str:
     """Saves a prepared image as original-<n>.webp in the draft's folder and returns the file name."""
     folder = draft_dir(draft_id)

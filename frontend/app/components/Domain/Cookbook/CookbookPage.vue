@@ -78,6 +78,7 @@
       </v-sheet>
 
       <v-container class="pa-0">
+        <!-- KH: a tag on a card leads to all recipes with it, before it did nothing here -->
         <RecipeCardSection
           class="mb-5 mx-1"
           :recipes="recipes"
@@ -86,6 +87,7 @@
           @replace-recipes="replaceRecipes"
           @append-recipes="appendRecipes"
           @delete="removeRecipe"
+          @item-selected="(item, type) => router.push(`/g/${groupSlug}?${type}=${item.id}`)"
         />
       </v-container>
     </v-container>

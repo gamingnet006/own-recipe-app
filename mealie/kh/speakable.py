@@ -14,6 +14,7 @@ from mealie.kh.i18n.messages import say
 SPEAKABLE_PATHS = {"/api/kh/shopping/add", "/api/kh/drafts/share"}
 CODE_KEYS = {  # codes of the drafts service that can end a share, and the sentence (in messages.py) each one gets
     "video_link": "code_video_link",
+    "no_source": "share_nothing_usable",  # e.g. a note that held only a photo, and the photo did not come along
     "too_large": "code_too_large",
     "file_too_large": "code_too_large",
     "zip_too_large": "code_too_large",
