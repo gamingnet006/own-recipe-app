@@ -9,7 +9,7 @@ off, delete, copy as text for whoever fixes them, or pass on to the developers o
     </BasePageTitle>
 
     <p v-if="loaded && !reports.length" class="text-body-1 text-medium-emphasis">
-      {{ $t("kh.report.none") }}
+      {{ $t(failed ? "events.something-went-wrong" : "kh.report.none") }}
     </p>
     <v-switch
       v-if="reports.some(report => report.done)"
@@ -76,6 +76,7 @@ useSeoMeta({ title: i18n.t("kh.report.list-title") });
 const api = new KhReportsApi(useRequests());
 const reports = ref<KhReport[]>([]);
 const loaded = ref(false);
+const failed = ref(false);
 const showDone = ref(false);
 const shown = computed(() => reports.value.filter(report => showDone.value || !report.done));
 
@@ -84,6 +85,7 @@ const when = (date: Date) => date.toLocaleString(i18n.locale.value, { dateStyle:
 onMounted(async () => {
   const { data } = await api.list();
   reports.value = data ?? [];
+  failed.value = !data;
   loaded.value = true;
 });
 

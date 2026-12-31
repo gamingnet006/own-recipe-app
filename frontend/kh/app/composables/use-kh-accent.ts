@@ -5,8 +5,9 @@ import { khSidebar } from "./use-kh-sidebar";
 import { asKhAccent, chooseAccent, personAccent, readAccentCache, themeColours, writeAccentCache, type KhAccent, type KhAccentCache } from "../lib/accent-colours";
 
 const KH_ACCENT_URL = "/api/kh/onboarding/accent";
-// An unreachable server must not hold the start of the app back for long
-const KH_ACCENT_TIMEOUT_MS = 4000;
+// An unreachable server must not hold the start of the app back for long; a second more than the service worker waits
+// (lib/offline.ts), so that its saved answer still counts
+const KH_ACCENT_TIMEOUT_MS = 5000;
 
 /** The installation's colour (null: none chosen yet or not known). */
 export const khInstallationAccent = ref<KhAccent | null>(null);

@@ -1,7 +1,10 @@
 // KH: fills the offline cache in the background: after sign-in and whenever the server is back, the household's recipes
-// (text, amounts, the one small main photo) that are new or changed are loaded once, so they open without a network.
+// (text, amounts, the one small main photo) that are new or changed are loaded once, so they open without a network,
+// and with them what the app itself needs to start. The service worker keeps it all, so nothing is loaded without one.
+import { useEventListener } from "@vueuse/core";
 import { KhAmountsApi } from "../lib/api/amounts";
 import { KhWishesApi } from "../lib/api/wishes";
+import { START_ANSWERS } from "../lib/offline";
 import { syncRecipes, weekRanges, type Known, type PrefetchRecipe } from "../lib/offline-prefetch";
 import { firstDayOfWeek } from "../lib/week-start";
 import { readStored, writeStored } from "../lib/shopping-offline";
@@ -19,8 +22,9 @@ export function useKhOfflineSync(): void {
   const auth = useMealieAuth();
   const online = useKhOnline();
   const api = useUserApi();
-  const amounts = new KhAmountsApi(useRequests());
-  const wishes = new KhWishesApi(useRequests());
+  const requests = useRequests();
+  const amounts = new KhAmountsApi(requests);
+  const wishes = new KhWishesApi(requests);
   const { recipeSmallImage } = useStaticRoutes();
   const { household } = useHouseholdSelf();
   const i18n = useI18n();
@@ -28,7 +32,6 @@ export function useKhOfflineSync(): void {
 
   /** Whether the saved copy of the recipe (its text, amounts and photo) is still in the browser's caches. */
   async function cached(recipe: PrefetchRecipe): Promise<boolean> {
-    if (typeof caches === "undefined") return true; // nothing to check where there is no cache storage
     const urls = [api.recipes.itemRoute(recipe.slug), `/api/kh/amounts/${recipe.id}`];
     if (recipe.image) urls.push(recipeSmallImage(recipe.id, recipe.image));
     return (await Promise.all(urls.map(url => caches.match(url)))).every(Boolean);
@@ -55,8 +58,11 @@ export function useKhOfflineSync(): void {
     const userId = auth.user.value?.id;
     // the add-ons are loaded for this user first, so that "offline" switched off by the household is respected
     if (running || !userId || khAddons.userId !== userId || !khAddons.enabled.offline || !online.value) return;
+    if (!navigator.serviceWorker?.controller) return; // not yet (the first visit), or never (an address without https)
     running = true;
     try {
+      // on the first visit and after a sign-in the app had asked for these before they could be kept
+      await Promise.all(START_ANSWERS.map(path => requests.get(`/api/${path}`)));
       const { data } = await api.recipes.getAll(1, -1);
       if (!data) return;
       const known = await syncRecipes(data.items, readStored<Known>(userId, KNOWN, {}), load, () => !online.value, cached);
@@ -70,5 +76,6 @@ export function useKhOfflineSync(): void {
 
   const start = () => setTimeout(() => void run(), START_DELAY_MS);
   onKhReconnect(start);
+  useEventListener(navigator.serviceWorker, "controllerchange", start); // the first visit: from now on it keeps things
   watch(() => [auth.user.value?.id, khAddons.userId, khAddons.enabled.offline], start, { immediate: true });
 }

@@ -7,13 +7,19 @@ type RuntimeCaching = NonNullable<NonNullable<ModuleOptions["workbox"]>["runtime
 
 const DAY_SECONDS = 24 * 3600;
 
-/** The caches and their limits. session: the signed-in user, alone so that no recipe can push it out; recipes: a
+/** What the app asks the server at its start (paths below /api/): the installation's colour, the switches, Mealie's own
+ * data, the signed-in user and their menus. Without the user nobody is signed in, without Mealie's data nothing shows. */
+export const START_ANSWERS = [
+  "kh/onboarding/accent", "kh/features", "app/about", "users/self", "kh/addons", "kh/navigation", "app/about/startup-info",
+];
+
+/** The caches and their limits. session: the answers above, alone so that no recipe can push them out; recipes: a
  * household's recipes with their amounts, two entries of a few KB each, so 2000 entries serve 1000 recipes; pages: the
- * lists the pages read (recipe lists, meal plan, wishes); images: only each recipe's main photo in the small size, small
- * webp of about 30 to 60 KB, so 1000 of them stay near 30 to 60 MB, and the oldest go first. A recipe waits 4 s for the network before the
- * saved copy answers, so weak Wi-Fi does not leave the page empty. */
+ * lists the pages read (recipe lists, who added a recipe, meal plan, wishes); images: only each recipe's main photo in
+ * the small size, small webp of about 30 to 60 KB, so 1000 of them stay near 30 to 60 MB, and the oldest go first. A
+ * recipe waits 4 s for the network before the saved copy answers, so weak Wi-Fi does not leave the page empty. */
 export const OFFLINE = {
-  session: { name: "kh-session", maxEntries: 3 },
+  session: { name: "kh-session", maxEntries: START_ANSWERS.length },
   recipes: { name: "kh-recipes", maxEntries: 2000, networkTimeoutSeconds: 4 },
   pages: { name: "kh-pages", maxEntries: 60 },
   images: { name: "kh-recipe-images", maxEntries: 1000, maxAgeSeconds: 30 * DAY_SECONDS },
@@ -34,11 +40,53 @@ const listKeyPlugin = {
   },
 };
 
+/** The service worker's own note for the rule of the app's start: when the server last gave no answer. */
+type Note = { khNoAnswerAt?: number };
+
+/** What counts as no answer, as in noAnswer() of the shopping list: besides a failed request an error page from the way
+ * to the server (502 to 504, and Cloudflare's 520 to 530), so the saved copy shows then too. Whenever a saved copy had to
+ * do, that is noted. */
+const noAnswerPlugin = {
+  fetchDidSucceed: async ({ response }: { response: Response }) => {
+    if (response.status > 500) throw new Error(`No answer from the server, only an error page (${response.status})`);
+    return response;
+  },
+  cachedResponseWillBeUsed: async ({ cachedResponse }: { cachedResponse?: Response }) => {
+    if (cachedResponse) (globalThis as Note).khNoAnswerAt = Date.now();
+    return cachedResponse;
+  },
+};
+
 /** The caching rules for Mealie's service worker. Workbox tests a RegExp against the whole address and writes the
- * rules into the service worker file, so they are unanchored RegExp values that use no variable of this file. Only
- * GET (Workbox's default) and status 200 are stored. */
+ * rules into the service worker file as text, so they are unanchored RegExp values and functions that use no variable of
+ * this file. Only GET (Workbox's default) and status 200 are stored. */
 export function offlineCaching(): RuntimeCaching[] {
   return [
+    {
+      // A page of the app: always fresh from the server; without an answer, or after 4 s on a weak network, the app's empty
+      // shell opens and shows the page itself. Every prerendered page is that shell, and the one stored with the app's
+      // files fits them; "login" stands for all, because Mealie leaves "/" out of the stored files. Without the answers
+      // of the last start (signed out, or the add-on is off) the app would stay empty: then the browser says what is wrong.
+      // So it does for a visitor's share link: nothing of a visitor is stored, and the app would lead away from the link.
+      urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/(?:api|docs)|\/shared\/r\//.test(url.pathname),
+      handler: async ({ request }) => {
+        const answer = fetch(request);
+        const tooLate = new Promise<undefined>(resolve => setTimeout(resolve, 4000));
+        const page = await Promise.race([answer, tooLate]).catch(() => undefined);
+        if (page && page.status <= 500) return page; // above: see noAnswerPlugin
+        (globalThis as Note).khNoAnswerAt = Date.now();
+        const canStart = await caches.match("api/app/about");
+        return (canStart && await caches.match("login", { ignoreSearch: true })) ?? answer;
+      },
+    },
+    {
+      // The app asks for its START_ANSWERS (and the person's first steps) one after the other. Waiting 4 s for each would
+      // leave the screen empty for half a minute, so for 10 s after the server gave no answer they come from the device
+      // at once, or fail at once. (The first of them waits where the page itself is among the app's files, like /einkauf.)
+      urlPattern: ({ url }) => Date.now() - ((globalThis as Note).khNoAnswerAt ?? 0) < 10_000
+        && /\/api\/(?:users\/self|kh\/(?:navigation|features|addons|onboarding\/(?:me|accent))|app\/about(?:\/startup-info)?)$/.test(url.href),
+      handler: async ({ request }) => (await caches.match(request)) ?? Response.error(),
+    },
     {
       // One recipe and its amounts: the network wins, the saved copy answers when there is none.
       urlPattern: /\/api\/(?:recipes|kh\/amounts)\/[^/?]+$/,
@@ -47,18 +95,19 @@ export function offlineCaching(): RuntimeCaching[] {
         cacheName: OFFLINE.recipes.name,
         networkTimeoutSeconds: OFFLINE.recipes.networkTimeoutSeconds,
         expiration: { maxEntries: OFFLINE.recipes.maxEntries },
+        plugins: [noAnswerPlugin],
         cacheableResponse: { statuses: [200] },
       },
     },
     {
       // What the list pages, the week and the wish list read; every variant a person opened (filters, weeks) is kept.
-      urlPattern: /\/api\/(?:recipes\?|households\/mealplans\?|kh\/wishes$)/,
+      urlPattern: /\/api\/(?:recipes\?|households\/mealplans\?|kh\/(?:wishes|recipes\/added-by)$)/,
       handler: "NetworkFirst",
       options: {
         cacheName: OFFLINE.pages.name,
         networkTimeoutSeconds: OFFLINE.recipes.networkTimeoutSeconds,
         expiration: { maxEntries: OFFLINE.pages.maxEntries },
-        plugins: [listKeyPlugin],
+        plugins: [listKeyPlugin, noAnswerPlugin],
         cacheableResponse: { statuses: [200] },
       },
     },
@@ -74,14 +123,14 @@ export function offlineCaching(): RuntimeCaching[] {
       },
     },
     {
-      // The signed-in user (D63: without it a cold start with no network has no user, so the shopping page could not open
-      // its stored lists), in a cache of its own that the recipes cannot fill up.
-      urlPattern: /\/api\/users\/self$/,
+      // What the app asks at its start, in a cache of its own that the recipes cannot fill up (D63, D116).
+      urlPattern: new RegExp(`/api/(?:${START_ANSWERS.join("|")})$`),
       handler: "NetworkFirst",
       options: {
         cacheName: OFFLINE.session.name,
         networkTimeoutSeconds: OFFLINE.recipes.networkTimeoutSeconds,
         expiration: { maxEntries: OFFLINE.session.maxEntries },
+        plugins: [noAnswerPlugin],
         cacheableResponse: { statuses: [200] },
       },
     },

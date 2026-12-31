@@ -1,9 +1,21 @@
-// KH: tests for reporting problems (D97): the report as text to copy, the form filled in from a red hint, and the
-// two destinations in the navigation.
-import { describe, expect, test } from "vitest";
+// KH: tests for reporting problems (D97): the report as text to copy, the form filled in from a red hint, the list's
+// "none" and the two destinations in the navigation.
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, test, vi } from "vitest";
 import { moreSections, settingsSections } from "../composables/use-kh-navigation";
 import type { KhReport } from "../lib/api/reports";
 import { githubIssueUrl, reportAsText, reportLink, reportPrefill } from "../lib/reports";
+import KhReportList from "../pages/g/[groupSlug]/fehler.vue";
+import mealieTexts from "~/lang/messages/en-US.json";
+import { i18n } from "~/tests/setup";
+import khTexts from "../../lang/en-US.json";
+
+const getMock = vi.hoisted(() => vi.fn());
+vi.mock("~/composables/api/api-client", () => ({ useRequests: () => ({ get: getMock }) }));
+i18n.global.mergeLocaleMessage("en-US", khTexts);
+vi.stubGlobal("definePageMeta", () => {});
+vi.stubGlobal("useSeoMeta", () => {});
+vi.stubGlobal("useNuxtApp", () => ({ $globals: { icons: {} }, $khFeatures: { sourceUrl: "" } }));
 
 const report: KhReport = {
   id: "r1", kind: "bug", reporter: "Anna", text: "Der Timer klingelt nicht.", page: "/g/home/r/kuchen", version: "v1.8",
@@ -24,6 +36,22 @@ describe("reportAsText", () => {
 
   test("leaves out a missing page", () => {
     expect(reportAsText({ ...report, page: null }, t, () => "")).not.toContain("kh.report.page");
+  });
+});
+
+describe("the list", () => {
+  /** What the page says after the server's ANSWER. */
+  async function textFor(answer: object) {
+    getMock.mockResolvedValue(answer);
+    const stubs = { VContainer: { template: "<div><slot /></div>" }, BasePageTitle: true, KhDevReportDialog: true };
+    const wrapper = mount(KhReportList, { global: { stubs } });
+    await flushPromises();
+    return wrapper.text();
+  }
+
+  test("says that there are none only when the server said so", async () => {
+    expect(await textFor({ data: [] })).toBe(khTexts.kh.report.none);
+    expect(await textFor({ data: null, error: new Error("Network Error") })).toBe(mealieTexts.events["something-went-wrong"]);
   });
 });
 
@@ -82,7 +110,7 @@ describe("githubIssueUrl", () => {
 
 describe("navigation", () => {
   test("everyone can report under Help", () => {
-    expect(moreSections("home", "u1").help.map(target => target.key)).toContain("report");
+    expect(moreSections("home").help.map(target => target.key)).toContain("report");
   });
 
   test("only admins see the reports", () => {

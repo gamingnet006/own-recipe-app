@@ -622,10 +622,19 @@ describe("the page opens from the device", () => {
     expect(readStored<{ foods: { name: string }[] }>("u1", "catalog", { foods: [] }).foods.map(food => food.name)).toEqual(["Milch", "Butter"]);
   });
 
-  test("with nothing stored the failure is reported as before", async () => {
+  test("with nothing stored the failure is reported as before, and the page knows why it is empty", async () => {
     api.shopping.lists.getAll.mockResolvedValue(networkDown);
-    await useKhShopping().start(null);
+    const shopping = useKhShopping();
+    await shopping.start(null);
     expect(toast.error).toHaveBeenCalled();
+    expect(shopping.offline.value).toBe(true);
+  });
+
+  test("only the server can say that there is no store yet, so nobody is asked for a first one without a connection", async () => {
+    api.shopping.lists.getAll.mockResolvedValue(networkDown);
+    expect(await useKhShopping().start(null)).toBe(false);
+    api.shopping.lists.getAll.mockResolvedValue({ data: { items: [] } });
+    expect(await useKhShopping().start(null)).toBe(true);
   });
 
   test("with the add-on off nothing is stored or queued", async () => {

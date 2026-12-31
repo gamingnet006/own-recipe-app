@@ -31,9 +31,10 @@ async function redirectPublicUserToDefaultGroup() {
 
 useAsyncData(useAsyncKey(), async () => {
   if (groupSlug.value) {
-    const data = await $axios.get<AppStartupInfo>("/api/app/about/startup-info");
-    const isDemo = data.data.isDemo;
-    const isFirstLogin = data.data.isFirstLogin;
+    // KH: without an answer (no network) the start page opens all the same
+    const data = await $axios.get<AppStartupInfo>("/api/app/about/startup-info").catch(() => null);
+    const isDemo = data?.data.isDemo;
+    const isFirstLogin = data?.data.isFirstLogin;
     const defaultActivityRoute = getDefaultActivityRoute(
       activityPreferences.value.defaultActivity,
       groupSlug.value,

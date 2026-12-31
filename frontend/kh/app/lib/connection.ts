@@ -7,7 +7,8 @@ export const CHECK_INTERVAL_MS = 25_000;
  * own "offline" event is trusted at once. */
 export const FAILED_CHECKS_BEFORE_OFFLINE = 2;
 const PING_TIMEOUT_MS = 8000;
-const PING_PATH = "/api/app/about"; // Mealie's cheapest public answer
+// Mealie's cheapest public answer; "?ping" keeps the check apart from the copy stored for a start without a network
+const PING_PATH = "/api/app/about?ping";
 
 /** Whether the server answers well at BASE (the sub path of the app, "" at the root); never throws. */
 export async function pingServer(base: string, fetcher: typeof fetch = fetch): Promise<boolean> {

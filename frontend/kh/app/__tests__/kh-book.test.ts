@@ -230,6 +230,14 @@ describe("loading a cookbook", () => {
     expect(await loadCookbookBook("kuchen", "h1")).toBe("error");
   });
 
+  test("only a cookbook the server does not know is missing; one that cannot be asked for is an error", async () => {
+    serve(stored());
+    userApi.cookbooks.getOne.mockResolvedValue({ data: null, error: new Error("Network Error") });
+    expect(await loadCookbookBook("kuchen", "h1")).toBe("error");
+    userApi.cookbooks.getOne.mockResolvedValue({ data: null, error: { response: { status: 404 } } });
+    expect(await loadCookbookBook("kuchen", "h1")).toBeNull();
+  });
+
   test("a list of recipes that cannot be read is an error, never an empty book", async () => {
     serve(stored());
     userApi.recipes.getAll.mockResolvedValue({ data: null, error: new Error("down") });

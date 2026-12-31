@@ -10,6 +10,8 @@ import type { Composer } from "vue-i18n";
 
 export const khOnboarding = reactive({ status: null as KhOnboardingStatus | null, userId: "" });
 
+const STATUS_TIMEOUT_MS = 4000;
+
 /** I18N: the app's own instance, needed in a route guard, where useI18n() throws (vue-i18n error 26). */
 export function useKhOnboarding(i18n?: Composer) {
   const api = () => new KhOnboardingApi(useRequests(i18n));
@@ -21,11 +23,12 @@ export function useKhOnboarding(i18n?: Composer) {
     khOnboarding.status = data ?? null;
   }
 
-  /** Loads the status once per user. */
+  /** Loads the status once per user. The first page waits for it, so a server that does not answer holds it for a few
+   * seconds only; a late answer still counts. */
   async function loadFor(userId: string): Promise<void> {
     if (khOnboarding.userId === userId) return;
     khOnboarding.userId = userId;
-    await refresh();
+    await Promise.race([refresh(), new Promise(resolve => setTimeout(resolve, STATUS_TIMEOUT_MS))]);
   }
 
   /** Forgets the cached status (another person signed in, or a mail link was used). */

@@ -170,26 +170,31 @@ export function useKhShopping() {
     rememberList(id);
   }
 
-  async function loadLists() {
+  /** Loads the lists; says whether the server answered. */
+  async function loadLists(): Promise<boolean> {
     const { data, error } = await api.shopping.lists.getAll(1, -1);
     if (data) {
       lists.value = data.items;
       keep(NAME.lists, data.items);
+      return true;
     }
-    else if (noAnswer(error) && keeping() && lists.value.length) unanswered.value = true; // the stored lists stay
-    else fail();
+    if (noAnswer(error)) unanswered.value = true;
+    if (!offline.value || !lists.value.length) fail(); // otherwise the stored lists stay
+    return false;
   }
 
-  /** Loads the lists and opens the one from the address, the last used or the first; with none, READY says so. */
-  async function start(fromAddress: string | null) {
+  /** Loads the lists and opens the one from the address, the last used or the first. Says whether there is no store yet:
+   * only the server can know that, a failed request does not mean it. */
+  async function start(fromAddress: string | null): Promise<boolean> {
     showStored(fromAddress);
     // The visit before may still be sending: its changes are in the stored list, but not in the server's yet
     if (list.value) await outbox.sending;
-    await loadLists();
+    const answered = await loadLists();
     const id = pickListId(lists.value.map(entry => entry.id), fromAddress, lastList());
     if (id) await select(id);
     ready.value = true;
     void linkFoods();
+    return answered && !lists.value.length;
   }
 
   /** Notes the ID the server gave to an item made here, also in the changes that wait for it, which may outlive this visit. */

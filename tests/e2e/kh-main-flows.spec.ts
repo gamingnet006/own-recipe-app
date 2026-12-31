@@ -1,6 +1,7 @@
 // KH: click test of Kochheft's main flows (v1.14) against a fresh installation: the first sign-in with its dialogs, a
 // pasted text with two dishes becoming two drafts and a recipe without AI (D106, D110), a photo without AI and its note,
-// a recipe photo in the large view, cook mode, the shopping list and the cookbook PDF.
+// a recipe photo in the large view, cook mode, a recipe without a network, an update while someone types, the shopping
+// list and the cookbook PDF.
 // Runs in CI (kh-ci.yml, job e2e); the recipes are self-written. Labels match English or German, the installation's
 // language decides.
 import { readFile } from 'node:fs/promises';
@@ -41,6 +42,15 @@ Zubereitung:
 async function signIn(page: Page) {
     const login = await page.request.post('/api/auth/token', { form: { username, password } });
     expect(login.ok()).toBeTruthy();
+}
+
+/** Opens the inbox with its form: with drafts waiting it sits folded under "Add recipe"; without any it opens by itself
+ * once they are loaded. */
+async function openAddForm(page: Page) {
+    await page.goto('/g/home/drafts');
+    await page.waitForLoadState('networkidle');
+    const add = page.locator('.v-expansion-panel-title', { hasText: /^(Add recipe|Rezept hinzufügen)$/ });
+    if ((await add.getAttribute('aria-expanded')) !== 'true') await add.click();
 }
 
 /** A recipe made through the API with three ingredients and two steps. */
@@ -102,11 +112,7 @@ test('a pasted text with two dishes becomes two drafts, and one becomes a recipe
 
 test('a photo without AI lands in the inbox with a clear note', async ({ page }) => {
     await signIn(page);
-    await page.goto('/g/home/drafts');
-    // with drafts waiting the form sits folded under "Add recipe"; without any it opens by itself once they are loaded
-    await page.waitForLoadState('networkidle');
-    const add = page.locator('.v-expansion-panel-title', { hasText: /^(Add recipe|Rezept hinzufügen)$/ });
-    if ((await add.getAttribute('aria-expanded')) !== 'true') await add.click();
+    await openAddForm(page);
     // the photo button opens the camera or photo library right away
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: /^(Photo or screenshot|Foto oder Screenshot)$/ }).click();
@@ -154,6 +160,47 @@ test('cook mode walks through the steps', async ({ page }) => {
     finally {
         await page.request.delete(`/api/recipes/${slug}`);
     }
+});
+
+test('a recipe opened before is there without a network', async ({ page, context }) => {
+    test.slow(); // the service worker loads the whole app before it takes over
+    await signIn(page);
+    const slug = await makeRecipe(page, `Offlinetest ${Date.now()}`);
+    const loaded = page.getByRole('button', { name: /^(Start cooking|Kochen starten)$/ });
+    try {
+        await page.goto(`/g/home/r/${slug}`);
+        await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+        await page.reload(); // the first visit came before the service worker, this one is kept
+        await expect(loaded).toBeVisible();
+        await context.setOffline(true);
+        await page.goto(`/g/home/r/${slug}`);
+        await expect(loaded).toBeVisible();
+        await page.goto('/'); // where the app's icon leads
+        await expect(page).toHaveURL(/\/g\/home/);
+    }
+    finally {
+        await context.setOffline(false);
+        await page.request.delete(`/api/recipes/${slug}`);
+    }
+});
+
+test('an update waits until the app is closed and leaves a half-typed recipe alone', async ({ page }) => {
+    test.slow(); // see above
+    await signIn(page);
+    await openAddForm(page);
+    await page.getByRole('button', { name: /^Text$/ }).click();
+    const text = page.getByLabel(/^(Recipe text|Rezepttext)$/);
+    await text.fill('Half a recipe');
+    const waits = await page.evaluate(async () => {
+        const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+        await navigator.serviceWorker.ready;
+        const registration = await navigator.serviceWorker.register('/sw.js?new'); // another address counts as a new version
+        while (registration.installing) await pause(100);
+        await pause(3000); // one that does not wait has taken over and reloaded the page by now
+        return !!registration.waiting;
+    });
+    expect(waits).toBe(true);
+    await expect(text).toHaveValue('Half a recipe');
 });
 
 test('a recipe goes onto the shopping list', async ({ page }) => {

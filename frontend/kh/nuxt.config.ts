@@ -36,5 +36,11 @@ export default defineNuxtConfig({
   },
   // The last recipes and their photos stay available offline (D42); merged into Mealie's workbox settings
   // and the push messages of "Mitteilungen" are handled by public/kh-push.js (D75)
-  pwa: { workbox: { runtimeCaching: offlineCaching(), globIgnores: ["**/vosk-*.js"], importScripts: ["/kh-push.js"] } },
+  pwa: {
+    workbox: { runtimeCaching: offlineCaching(), globIgnores: ["**/vosk-*.js"], importScripts: ["/kh-push.js"] },
+    // Mealie names "/" as the page to open offline but leaves it out of the stored files. That error ends the service
+    // worker's script before our rules, so nothing opened offline; our first rule opens the pages instead. Switched off
+    // here, because Nuxt drops an empty value when it merges the settings.
+    integration: { beforeBuildServiceWorker: ({ workbox }) => { workbox.navigateFallback = null; } },
+  },
 });

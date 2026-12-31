@@ -1,6 +1,6 @@
 // KH: tests for accounts without e-mail and first sign-in (D53): placeholder addresses, the redirect to the first
 // steps, the server's error text, and that choosing a password sets the new token.
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { failureText, isPlaceholderEmail, onboardingRedirect, shownEmail } from "../lib/onboarding";
 import { khOnboarding, useKhOnboarding } from "../composables/use-kh-onboarding";
 
@@ -76,6 +76,22 @@ describe("useKhOnboarding", () => {
     await useKhOnboarding().loadFor("u1");
     expect(khOnboarding.status).toBeNull();
     expect(errorSpy).toHaveBeenCalled();
+  });
+
+  test("a server that does not answer holds the app's start for 4 seconds only; a late answer still counts", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    let answer = (_: object) => {};
+    getMock.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const goesOn = vi.fn();
+    void useKhOnboarding().loadFor("u1").then(goesOn);
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(goesOn).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(goesOn).toHaveBeenCalled();
+    answer({ data: status(true, false) });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(khOnboarding.status?.mustChangePassword).toBe(true);
   });
 
   test("choosing the password sets the new token before the status is read again", async () => {

@@ -26,7 +26,7 @@ async function fetchTheme(buildId: string): Promise<ThemeConfig | undefined> {
   const route = themeRequestUrl(buildId); // KH: a new release asks anew despite the week-long cache (D38)
 
   try {
-    const response = await fetch(route);
+    const response = await fetch(route, { signal: AbortSignal.timeout(4000) }); // KH: a weak network must not hold the start
     const data = await response.json();
     return data as ThemeConfig;
   }

@@ -142,6 +142,6 @@ describe("pingServer", () => {
   test("asks the cheap about address fresh, with a time limit", async () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true });
     await pingServer("/sub", fetcher);
-    expect(fetcher).toHaveBeenCalledWith("/sub/api/app/about", expect.objectContaining({ cache: "no-store", signal: expect.anything() }));
+    expect(fetcher).toHaveBeenCalledWith("/sub/api/app/about?ping", expect.objectContaining({ cache: "no-store", signal: expect.anything() }));
   });
 });

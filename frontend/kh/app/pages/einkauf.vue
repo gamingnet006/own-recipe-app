@@ -138,6 +138,9 @@ items to put back, and all foods by department of the store. Tap a red tile = bo
     </template>
 
     <v-progress-linear v-else-if="!ready" indeterminate class="mt-6" />
+    <p v-else-if="offline" class="text-center text-medium-emphasis py-8">
+      {{ $t("kh.connection.needs") }}
+    </p>
 
     <v-navigation-drawer v-model="drawer" temporary location="left" width="280">
       <v-list>
@@ -341,8 +344,7 @@ useEventListener(document, "visibilitychange", refresh);
 useIntervalFn(refresh, REFRESH_MS);
 
 onMounted(async () => {
-  await start(typeof route.query.liste === "string" ? route.query.liste : null);
-  if (!list.value) pickerOpen.value = true;
+  pickerOpen.value = await start(typeof route.query.liste === "string" ? route.query.liste : null);
 });
 
 // the manifest of this page makes "Add to Home Screen" a shopping app of its own

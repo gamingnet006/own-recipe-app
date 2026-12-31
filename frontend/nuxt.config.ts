@@ -228,7 +228,7 @@ export default defineNuxtConfig({
 
   // PWA module configuration: https://vite-pwa-org.netlify.app/frameworks/nuxt.html
   pwa: {
-    registerType: "autoUpdate",
+    registerType: "prompt", // KH: a new version waits until the app is closed; "autoUpdate" reloads the page while someone types
     devOptions: {
       enabled: false,
       suppressWarnings: true,
@@ -239,7 +239,7 @@ export default defineNuxtConfig({
       globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
       globIgnores: ["404.html", "200.html", "index.html"],
       cleanupOutdatedCaches: true,
-      skipWaiting: true,
+      skipWaiting: false, // KH: see registerType
       clientsClaim: true,
     },
     client: {

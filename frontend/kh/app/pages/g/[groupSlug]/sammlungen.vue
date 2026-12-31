@@ -19,9 +19,9 @@ cookbook page). Creating and reordering stay on Mealie's management page, reache
     </v-list>
     <div v-else class="text-center text-medium-emphasis py-8">
       <p class="mb-4">
-        {{ $t("kh.collections.empty") }}
+        {{ $t(online ? "kh.collections.empty" : "kh.connection.needs") }}
       </p>
-      <v-btn v-if="canOrganize" color="primary" :prepend-icon="$globals.icons.createAlt" :to="`${manageTo}?new=1`">
+      <v-btn v-if="canOrganize && online" color="primary" :prepend-icon="$globals.icons.createAlt" :to="`${manageTo}?new=1`">
         {{ $t("kh.collections.new") }}
       </v-btn>
     </div>
@@ -32,6 +32,7 @@ cookbook page). Creating and reordering stay on Mealie's management page, reache
 import { useCookbookStore } from "~/composables/store/use-cookbook-store";
 import { useCookbookPreferences } from "~/composables/use-users/preferences";
 import type { ButtonOption } from "~/components/global/BaseMenu.vue";
+import { useKhOnline } from "../../../composables/use-kh-connection";
 import { collectionMenu, collectionRows } from "../../../lib/collections";
 
 definePageMeta({
@@ -44,6 +45,7 @@ const router = useRouter();
 const auth = useMealieAuth();
 const route = useRoute();
 const { store } = useCookbookStore();
+const online = useKhOnline(); // without a connection an empty list does not mean that there are none
 const preferences = useCookbookPreferences();
 
 const groupSlug = computed(() => (route.params.groupSlug as string) || auth.user.value?.groupSlug || "");

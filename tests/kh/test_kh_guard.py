@@ -1,5 +1,5 @@
 """KH: the guard at the web entrance (D101): security headers on every answer, HSTS only on HTTPS, and the brake per
-sender address (general and at login), counted per Cloudflare address and reset every minute."""
+sender address (general, for the app's files and at login), counted per Cloudflare address and reset every minute."""
 
 from fastapi.testclient import TestClient
 from starlette.applications import Starlette
@@ -15,6 +15,7 @@ def guarded(every: int, login: int) -> TestClient:
         routes=[
             Route("/", lambda _: PlainTextResponse("ok")),
             Route("/api/auth/token", lambda _: PlainTextResponse("token"), methods=["POST"]),
+            Route("/_nuxt/app.js", lambda _: PlainTextResponse("script")),
             Route("/own", lambda _: PlainTextResponse("own", headers={"Referrer-Policy": "no-referrer"})),
         ]
     )
@@ -53,6 +54,12 @@ def test_general_brake_and_off_switch():
     client = guarded(3, 0)
     assert [client.get("/").status_code for _ in range(4)] == [200, 200, 200, 429]
     assert all(guarded(0, 0).get("/").status_code == 200 for _ in range(50))
+
+
+def test_the_apps_own_files_have_a_share_of_their_own():
+    client = guarded(2, 0)
+    assert [client.get("/_nuxt/app.js").status_code for _ in range(7)] == [200] * 6 + [429]
+    assert [client.get("/").status_code for _ in range(3)] == [200, 200, 429]  # a device loading them locks nobody out
 
 
 def test_the_window_starts_fresh_every_minute():

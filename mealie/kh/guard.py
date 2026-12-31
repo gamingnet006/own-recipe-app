@@ -23,6 +23,10 @@ HEADERS: list[tuple[bytes, bytes]] = [
 HSTS = (b"strict-transport-security", b"max-age=31536000")  # only on HTTPS, else a LAN install could lock itself out
 # Where a guess costs a password or sends mail: these get the tight brake on top of the general one
 LOGIN_PATHS = frozenset({"/api/auth/token", "/api/users/forgot-password", "/api/users/reset-password"})
+# The app's scripts and styles count on their own: a device loads about 600 of them at once to work offline (D94), so
+# a few phones behind one address would use up everybody's share. Three times the general limit serves six a minute
+APP_FILES = "/_nuxt/"
+APP_FILES_FACTOR = 3
 
 
 class MinuteWindow:
@@ -44,7 +48,8 @@ class MinuteWindow:
 
 def sender(scope: Scope, headers: dict[bytes, bytes]) -> str:
     """The sender address: Cloudflare's CF-Connecting-IP when present, else the direct peer."""
-    # ponytail: trusts the header; fine while the port is only reachable through the tunnel or locally (D101)
+    # ponytail: trusts the header from anybody, so somebody in the home network (KH_BIND) could dodge the brake with it;
+    # Mealie still locks an account after five wrong passwords. If that is not enough, trust only the tunnel's address
     forwarded = headers.get(b"cf-connecting-ip")
     if forwarded:
         return forwarded.decode("latin-1").strip()
@@ -59,6 +64,7 @@ class KhGuardMiddleware:
     def __init__(self, app: ASGIApp, every_minute: int, login_minute: int) -> None:
         self.app = app
         self.every = MinuteWindow(every_minute)
+        self.app_files = MinuteWindow(every_minute * APP_FILES_FACTOR)
         self.login = MinuteWindow(login_minute)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -68,7 +74,8 @@ class KhGuardMiddleware:
             return
         headers = dict(scope["headers"])
         address, now = sender(scope, headers), time.time()
-        if not self.every.allow(address, now) or (scope["path"] in LOGIN_PATHS and not self.login.allow(address, now)):
+        general = self.app_files if scope["path"].startswith(APP_FILES) else self.every
+        if not general.allow(address, now) or (scope["path"] in LOGIN_PATHS and not self.login.allow(address, now)):
             await too_many(send, headers, now)
             return
         https = scope.get("scheme") == "https" or headers.get(b"x-forwarded-proto") == b"https"
