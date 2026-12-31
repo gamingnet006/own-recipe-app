@@ -4,6 +4,14 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
+## [Unreleased]
+
+**Kurz gesagt:**
+- **Sicherheit:** glob, ein Werkzeug, das nur beim Bauen gebraucht wird, ist jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
+
+- Build tools, not part of the image: glob 14.0.9 (GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v). The list of files the app
+  keeps for the time offline is the same as in v1.20.
+
 ## [v1.20] - 2026-12-31
 
 **Kurz gesagt:**
