@@ -7,10 +7,11 @@ allowBuilds:
 # KH: security fixes for transitive packages (Dependabot alerts, 2026-11-28); drop an entry once upstream ships the fix
 overrides:
   'tinypool@<2.1.2': ^2.1.2
-  'glob@>=9 <14.0.9': ^14.0.9
+  'glob@>=9 <15.0.14': ^15.0.14
   'minimatch@>=7 <11.0.25': ^11.0.25
   'uuid@<11.1.1': ^11.1.1
-  'ws@<8.23.0': ^8.23.0
+  'ws@<8.23.4': ^8.23.4
+  'js-yaml@>=4 <4.3.3': ^4.3.3
   'terser@<5.51.3': ^5.51.3
   'node-forge@<1.5.0': ^1.5.0
   'cross-spawn@<7.1.1': ^7.1.1
@@ -20,9 +21,7 @@ overrides:
   '@intlify/shared@<11.4.22': ^11.4.22
 # KH: new packages must be at least 5 days old (7200 minutes), matching the 5-day exclude-newer of pyproject.toml
 minimumReleaseAge: 7200
-# KH: security fixes taken before that on purpose (30.12.2026); all four are old enough from 2 January 2027, drop them then
+# KH: security fixes taken before that on purpose (30.12.2026); both are old enough from 2 January 2027, drop them then
 minimumReleaseAgeExclude:
-  - '@isaacs/nonrecursive-glob-match@1.1.13'
-  - 'minimatch@11.0.25'
   - 'node-forge@1.5.0'
   - 'tar@8.2.2'

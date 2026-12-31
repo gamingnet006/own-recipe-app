@@ -7,10 +7,10 @@ Notable changes per release. Every release is a git tag with the app image in GH
 ## [Unreleased]
 
 **Kurz gesagt:**
-- **Sicherheit:** glob, ein Werkzeug, das nur beim Bauen gebraucht wird, ist jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
+- **Sicherheit:** Drei Werkzeuge, die nur beim Entwickeln und Bauen gebraucht werden (glob, ws, js-yaml), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
 
-- Build tools, not part of the image: glob 14.0.9 (GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v). The list of files the app
-  keeps for the time offline is the same as in v1.20.
+- Build tools, not part of the image: glob 15.0.15, ws 8.23.4 and js-yaml 4.3.3 (nine advisories). The built pages and
+  the list of files the app keeps for the time offline are the same as in v1.20.
 
 ## [v1.20] - 2026-12-31
 
