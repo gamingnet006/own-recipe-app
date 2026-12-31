@@ -4,11 +4,45 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.20] - 2026-12-31
 
 **Kurz gesagt:**
+- **Neu, eigene Leiste unten:** Unter **Mehr → Einstellungen → Leiste unten** legt jede Person selbst fest, was am Handy unten steht und in welcher Reihenfolge, zum Beispiel Kategorien statt Woche oder die Favoriten. **Mehr** bleibt immer ganz rechts.
+- **Neu, wer hat’s eingestellt:** Hinter jedem Rezeptnamen steht in Klammern der Vorname, in der Übersicht und im Rezept. Beim Prüfen eines Entwurfs steht über „Wohin kommt das Rezept?“, wer es eingestellt hat. Besucher mit einem Teilen-Link sehen keine Namen.
+- **Neu, Schlagwörter:** In der Übersicht zeigt jedes Rezept alle seine Schlagwörter statt nur zwei. Die Auswahllisten für Kategorien und Schlagwörter haben rechts einen Balken zum Scrollen, der immer zu sehen ist, auch am iPhone.
+- **Repariert, Fotos aus Notizen:** Kommt beim Teilen einer Notiz nur der Text an, sagt Kochheft das jetzt und nimmt das Foto beim Prüfen noch an. Bisher fehlte es ohne ein Wort. Bei Entwürfen aus Text ist das Foto, das im Eingang zu sehen war, jetzt auch beim Prüfen zu sehen.
+- **Repariert, ohne Netz:** Kochheft geht jetzt auch ohne Empfang auf, mit Rezepten, Woche und Einkaufsliste. So stand es schon in der Anleitung, im fertigen Kochheft klappte es aber nicht. Es hilft auch bei sehr schwachem Empfang und wenn Kochheft selbst gerade aus ist. Favoriten, Kochbücher und gemeldete Fehler sagen ohne Netz jetzt „Geht nur mit Verbindung“, statt so zu tun, als gäbe es keine.
+- **Repariert, Kleinigkeiten:** Steht ein Emoji im Schritt, rechnet die Menge dahinter wieder mit. Ein Tipp auf ein Schlagwort in einem Kochbuch zeigt die passenden Rezepte (bisher tat er nichts). Im Zeitstrahl am Handy sind die Rezepte nicht mehr abgeschnitten, und Texte kleben nicht mehr an den Feldern darunter.
 - **Sicherheit:** Drei Werkzeuge, die nur beim Bauen gebraucht werden (minimatch, node-forge, tar), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
 
+- The bar at the bottom (D116): four places per person before More, chosen from eleven destinations; an entry chosen twice
+  swaps places. Stored with the account (`kh_user_navigation.bar`), so it is the same on every phone, and cached for the
+  time offline. Recipes, intake or shopping list are listed under More when they are not in the bar. The favorites have a
+  page of their own, `/g/<group>/favoriten`.
+- Who added a recipe (D117): `GET /api/kh/recipes/added-by` names whoever handed in the draft, else the recipe's owner,
+  by first name, or by full name where two people share it. Only for members of the group.
+- Recipe cards show every tag; cards in a sideways row stay equally high.
+- A photo missing from a shared text (D118): iOS leaves an empty box (U+FFFC) where a note's photo was. Cookbook takes it
+  out of the text, says so in the shortcut's answer and in the review, and takes photos for a draft that is already read:
+  `POST /api/kh/drafts/<id>/originals`.
+- Scrollbar in the lists for categories, tags and the bar's places, because iOS cannot keep its own visible.
+- Start without a network (D94): Mealie names "/" as the page to fall back on but no longer ships it, so the service
+  worker stopped before our caching rules and nothing was kept. Now the app opens from the device when the server gives
+  no answer, needs more than 4 seconds, or only a gateway's error page arrives (Cloudflare while the server is off). What
+  the app asks for at its start is kept as well, already on the first visit. Share links are left out. A new version of
+  Kochheft waits until the app is closed, instead of reloading an open page and what was typed there.
+- The brake per sender address (D101) counts the app's own files (`/_nuxt/`) on their own, three times
+  `KH_RATE_LIMIT_MINUTE`: a device now loads about 600 of them at its first visit and after an update, and three phones
+  behind one address would have locked each other out for a minute.
+- Favorites, cookbooks, reported errors and an empty shopping list say that they need a connection instead of "none
+  yet"; the shopping list no longer asks for a first store then. The click test in CI covers a start without a network.
+- Repaired: amounts after an emoji or, for visitors, after a photo in a step scale again (the server counts an emoji as
+  one character, a browser as two); a tag on a card in a cookbook opens the recipes with it; cards in the timeline are
+  not cut off on phones; spacing between texts and the fields below them; a refused screen lock is a hint instead of an
+  error in the console.
+- Fewer false alarms in the log: "No response returned." when a browser leaves before a file has started, and "Recipe
+  Directory not Found" for every renamed recipe. A visitor's page sends no more requests that need a login.
+- Database migration kh0023: one new, empty column, `bar`.
 - Build tools, not part of the image: minimatch 11.0.25, node-forge 1.5.0 and tar 8.2.2, taken before the end of our
   five-day waiting period. The exception names these versions only.
 
