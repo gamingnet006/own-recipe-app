@@ -1,6 +1,6 @@
 """KH: tests for the first-sign-in tour (D59): the admin sets it for a user, the person's own status reports it, and
 finishing or skipping clears it. Only the admin may set it. Also "Neu in Kochheft" (D69): which version a person has
-seen, and that a new person starts with the newest one as seen."""
+seen, and that the list of versions fits the changelog."""
 
 import re
 from collections.abc import Callable, Generator
@@ -93,13 +93,26 @@ def test_tour_done_without_a_tour_is_harmless(api_client: TestClient, unique_use
 
 
 NEWS_SEEN = "/api/kh/onboarding/news-seen"
-WHATS_NEW_TS = Path(__file__).parents[3] / "frontend/kh/app/lib/whats-new.ts"
+REPO = Path(__file__).parents[3]
+WHATS_NEW_TS = REPO / "frontend/kh/app/lib/whats-new.ts"
 
 
 def test_the_backend_knows_the_newest_news_version_the_frontend_lists_first():
     """Both lists must agree, or a new person would see news for a version the tour already covers (or none)."""
     first = re.search(r'version:\s*"([^"]+)"', WHATS_NEW_TS.read_text())
     assert first and first.group(1) == NEWS_VERSION
+
+
+def test_every_news_version_has_the_day_of_its_release():
+    """Who gets a summary instead of the cards depends on that day (D121). Only the newest may not be out yet."""
+    source = WHATS_NEW_TS.read_text()
+    news = re.findall(r'version: "([^"]+)",\s+date: "([^"]+)"', source)
+    assert len(news) == source.count('version: "')
+    changelog = (REPO / "docs/kh/CHANGELOG.md").read_text()
+    released = dict(re.findall(r"^## \[v([\d.]+)\] - (\d{4}-\d\d-\d\d)$", changelog, re.MULTILINE))
+    newest = news[0][0]
+    assert dict(news) == {version: released.get(version, dict(news)[newest]) for version, _ in news}
+    assert all(version in released for version, _ in news[1:])
 
 
 def test_news_seen_starts_empty_and_is_saved(api_client: TestClient, unique_user: TestUser):
@@ -111,17 +124,13 @@ def test_news_seen_starts_empty_and_is_saved(api_client: TestClient, unique_user
 def test_news_seen_is_per_person_and_needs_a_sign_in(api_client: TestClient, unique_user: TestUser, make_user):
     other = make_user()
     api_client.post(NEWS_SEEN, json={"version": "0.5"}, headers=unique_user.token)
-    assert api_client.get(ME, headers=other["headers"]).json()["newsSeen"] == NEWS_VERSION
+    assert api_client.get(ME, headers=other["headers"]).json()["newsSeen"] is None
     api_client.cookies.clear()  # the sign-in of make_user also set a session cookie
     assert api_client.post(NEWS_SEEN, json={"version": "1.3"}).status_code == 401
 
 
 def test_news_seen_refuses_an_overlong_version(api_client: TestClient, unique_user: TestUser):
     assert api_client.post(NEWS_SEEN, json={"version": "1" * 21}, headers=unique_user.token).status_code == 422
-
-
-def test_an_admin_created_user_has_the_newest_news_as_seen(api_client: TestClient, make_user):
-    assert api_client.get(ME, headers=make_user()["headers"]).json()["newsSeen"] == NEWS_VERSION
 
 
 def test_tour_and_news_finished_at_once_both_count(session, unique_user: TestUser, monkeypatch):

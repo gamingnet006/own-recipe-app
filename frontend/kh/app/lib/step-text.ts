@@ -3,6 +3,7 @@
 import { parseTimes, type KhTime } from "./times";
 import { ovenBrackets, type Oven } from "./oven";
 import { splitUnitWord } from "./shopping-items";
+import { splitPictures, withPictures } from "./step-pictures";
 import { applyMarks, thermomixMarks, type KhMark } from "./thermomix";
 import { khAmounts, khShareNote, khStepRefIds, khStepShare, khStepText, type KhStepRefs } from "./amounts-store";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
@@ -64,9 +65,10 @@ function withGenitive(names: string[]): string[] {
 /** What the text right before the first appearance of one of NAMES in TEXT says about the part: a fraction of the
  * whole, REST, or null; END is where the name ends. Null if the name does not appear. */
 function partNamed(text: string, names: string[]): { part: number | typeof REST | null; end: number } | null {
-  const match = wholeWord(withGenitive(names)).exec(text);
+  const words = readable(text);
+  const match = wholeWord(withGenitive(names)).exec(words);
   if (!match) return null;
-  const before = text.slice(0, match.index);
+  const before = words.slice(0, match.index);
   const gap = `(?:\\s+\\p{L}+){0,${PHRASE_GAP_WORDS}}\\s+$`;
   const ends = (words: string) => new RegExp(`(?<![\\p{L}\\d])(?:${words})${gap}`, "iu").test(before);
   const phrase = FRACTION_PHRASES.find(([words]) => ends(words));
@@ -121,7 +123,7 @@ function settingMarks(text: string, steps: StepReferences[]): KhMark[] {
  * "kh-time" span), the settings of a Thermomix with their symbols, the bracket for the reader's OVEN behind each oven
  * temperature (none for null), and amounts behind the names of ingredients that only this step uses and that have no
  * step amount (LINKEDIDS) in it already. An ingredient of several steps gets an amount where the text
- * names its share ("die Hälfte des Mehls"). Markdown stays as written. */
+ * names its share ("die Hälfte des Mehls"). The pictures stand above or below the words. Markdown stays as written. */
 export function stepDisplay(
   place: number,
   text: string,
@@ -130,7 +132,8 @@ export function stepDisplay(
   linkedIds: Set<string>,
   oven: Oven | null = null,
 ): { html: string; times: KhTime[] } {
-  const words = readable(text);
+  const { words: written, pictures } = splitPictures(text);
+  const words = readable(written);
   const times = parseTimes(words);
   const settings = settingMarks(words, steps);
   const inSetting = (at: number) => settings.some(({ start, end }) => start < at && at <= end);
@@ -148,7 +151,7 @@ export function stepDisplay(
   for (const { at, text: bracket } of oven ? ovenBrackets(words, oven) : []) {
     if (!inSetting(at)) insert(at, ` <span class="kh-amount">${bracket.trimStart()}</span>`);
   }
-  return { html: applyMarks(text, marks), times };
+  return { html: withPictures(applyMarks(written, marks), pictures), times };
 }
 
 /** The index of the time (among the ".kh-time" elements of CONTAINER) that TARGET lies in; -1 if it lies in none. */
@@ -229,8 +232,8 @@ export function khStepTimes(place: number, step: RecipeStep, recipe: RecipeOut, 
 /** Step STEP at place PLACE of RECIPE at SCALE as Mealie's own print view shows it: scaled amounts and the symbols of
  * Thermomix settings, without our amounts in parentheses and timers. */
 export function khStepPrint(place: number, step: RecipeStep, recipe: RecipeOut, scale: number): string {
-  const text = khStepText(place, step.text, recipe.recipeIngredient ?? [], scale);
-  return applyMarks(text, settingMarks(readable(text), recipe.recipeInstructions ?? []));
+  const { words, pictures } = splitPictures(khStepText(place, step.text, recipe.recipeIngredient ?? [], scale));
+  return withPictures(applyMarks(words, settingMarks(readable(words), recipe.recipeInstructions ?? [])), pictures);
 }
 
 /** The one entry point for every view: step STEP at place PLACE of RECIPE at SCALE, with the amounts of

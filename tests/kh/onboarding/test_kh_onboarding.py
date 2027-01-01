@@ -15,6 +15,7 @@ from mealie.kh.accounts.models import KhAccountLink
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.onboarding.mails import send_account_mail
 from mealie.kh.onboarding.models import KhAccountSettings, KhAccountToken, KhUserOnboarding
+from mealie.kh.onboarding.news import NEWS_VERSION
 from mealie.services.email import EmailService
 from tests import utils
 from tests.utils import api_routes
@@ -146,6 +147,27 @@ def test_welcome_link_sets_password_and_is_single_use(api_client: TestClient, sm
     assert api_client.post(WELCOME, json={"token": token, "password": NEW_PASSWORD}).status_code == 400
 
 
+@pytest.mark.parametrize("way", ["own password", "welcome link", "reset link"])
+def test_only_what_comes_after_the_first_sign_in_is_news(
+    api_client: TestClient, smtp, admin_token, make_user, session, way: str
+):
+    """An account may wait for months until the person signs in; what came out meanwhile is no news to them (D121)."""
+    smtp(True)
+    user = make_user(utils.random_email())
+    session.execute(sa.update(KhUserOnboarding).where(KhUserOnboarding.user_id == user["id"]).values(news_seen="1.2"))
+    session.commit()
+    if way == "own password":
+        headers = sign_in(api_client, user["username"], "useruser")
+        assert api_client.post(PASSWORD, json={"password": NEW_PASSWORD}, headers=headers).status_code == 200
+    elif way == "welcome link":
+        token = token_of(smtp.sent[0][1].button_link)
+        assert api_client.post(WELCOME, json={"token": token, "password": NEW_PASSWORD}).status_code == 200
+    else:
+        reset_password(api_client, admin_token, user["email"])
+    headers = sign_in(api_client, user["username"], NEW_PASSWORD)
+    assert api_client.get(ME, headers=headers).json()["newsSeen"] == NEWS_VERSION
+
+
 def test_expired_welcome_link(api_client: TestClient, smtp, make_user, session):
     smtp(True)
     make_user(utils.random_email())
@@ -226,18 +248,21 @@ def test_blank_email_keeps_the_placeholder(api_client: TestClient, admin_token, 
     assert api_client.get(api_routes.users_self, headers=headers).json()["email"] == stored
 
 
-def test_mealie_password_reset_ends_the_first_step(api_client: TestClient, admin_token, make_user):
-    user = make_user(utils.random_email())
-    reset = api_client.post(
-        api_routes.admin_users_password_reset_token, json={"email": user["email"]}, headers=admin_token
-    )
+def reset_password(api_client: TestClient, admin_token, email: str) -> None:
+    """Sets NEW_PASSWORD through Mealie's own reset link, made by the admin."""
+    reset = api_client.post(api_routes.admin_users_password_reset_token, json={"email": email}, headers=admin_token)
     body = {
         "token": reset.json()["token"],
-        "email": user["email"],
+        "email": email,
         "password": NEW_PASSWORD,
         "passwordConfirm": NEW_PASSWORD,
     }
     assert api_client.post(api_routes.users_reset_password, json=body).status_code == 200
+
+
+def test_mealie_password_reset_ends_the_first_step(api_client: TestClient, admin_token, make_user):
+    user = make_user(utils.random_email())
+    reset_password(api_client, admin_token, user["email"])
     assert (
         api_client.get(ME, headers=sign_in(api_client, user["username"], NEW_PASSWORD)).json()["mustChangePassword"]
         is False

@@ -4,27 +4,28 @@ import type { KhOnboardingStatus } from "./api/onboarding";
 
 export interface KhTourStep {
   /** Key of the texts under kh.tour.steps. */
-  key: "welcome" | "intake" | "recipes" | "cook" | "shopping" | "cookbooks" | "phone" | "guide";
+  key: "welcome" | "intake" | "recipes" | "cook" | "shopping" | "week" | "cookbooks" | "guide";
   /** Name of one of Mealie's icons ($globals.icons) */
   icon: string;
   /** The add-on that has to be on for the step to show. */
   addon?: keyof KhAddonFlags;
-  /** A button on the step that finishes the tour: "setup" opens the setup page (D68), "guide" the short guide (D109). */
-  action?: "setup" | "guide";
+  /** A button on the step that finishes the tour and opens the short guide (D109). */
+  action?: "guide";
 }
 
+// Setting up the device is no step: the start page asks for it right after the tour (D121)
 export const TOUR_STEPS: KhTourStep[] = [
   { key: "welcome", icon: "wave" },
   { key: "intake", icon: "import" },
   { key: "recipes", icon: "silverwareForkKnife" },
   { key: "cook", icon: "chefHat" },
   { key: "shopping", icon: "formatListCheck", addon: "shopping" },
+  { key: "week", icon: "calendar", addon: "planner" },
   { key: "cookbooks", icon: "book", addon: "books" },
-  { key: "phone", icon: "cellphone", action: "setup" },
   { key: "guide", icon: "help", action: "guide" },
 ];
 
-/** The steps to show: those whose add-on is on (shopping list and family cookbook can be switched off, D46). */
+/** The steps to show: those whose add-on is on (D46). */
 export function tourSteps(on: KhAddonFlags): KhTourStep[] {
   return TOUR_STEPS.filter(step => !step.addon || on[step.addon]);
 }

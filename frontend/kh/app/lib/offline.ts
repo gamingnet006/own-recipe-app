@@ -15,9 +15,10 @@ export const START_ANSWERS = [
 
 /** The caches and their limits. session: the answers above, alone so that no recipe can push them out; recipes: a
  * household's recipes with their amounts, two entries of a few KB each, so 2000 entries serve 1000 recipes; pages: the
- * lists the pages read (recipe lists, who added a recipe, meal plan, wishes); images: only each recipe's main photo in
- * the small size, small webp of about 30 to 60 KB, so 1000 of them stay near 30 to 60 MB, and the oldest go first. A
- * recipe waits 4 s for the network before the saved copy answers, so weak Wi-Fi does not leave the page empty. */
+ * lists the pages read (recipe lists, who added a recipe, meal plan, wishes); images: each recipe's main photo in the
+ * small size, small webp of about 30 to 60 KB, so 1000 of them stay near 30 to 60 MB, and the few photos of its steps
+ * (D120, some 300 KB each); the oldest go first. A recipe waits 4 s for the network before the saved copy answers, so
+ * weak Wi-Fi does not leave the page empty. */
 export const OFFLINE = {
   session: { name: "kh-session", maxEntries: START_ANSWERS.length },
   recipes: { name: "kh-recipes", maxEntries: 2000, networkTimeoutSeconds: 4 },
@@ -112,9 +113,10 @@ export function offlineCaching(): RuntimeCaching[] {
       },
     },
     {
-      // Only the recipe's main photo in the small size (min-original; not the big original, not the timeline's extra
-      // photos). A photo never changes under its address (the version is in it), so the saved one is used first.
-      urlPattern: /\/api\/media\/recipes\/[^/]+\/images\/min-original\.webp/,
+      // The recipe's main photo in the small size (min-original; not the big original, not the timeline's extra photos)
+      // and the photos of its steps (D120). A photo never changes under its address (the version or the time it was added
+      // is in it), so the saved one is used first.
+      urlPattern: /\/api\/media\/recipes\/[^/]+\/(?:images\/min-original\.webp|assets\/[^/]+\.(?:jpe?g|png|webp|gif)$)/,
       handler: "CacheFirst",
       options: {
         cacheName: OFFLINE.images.name,

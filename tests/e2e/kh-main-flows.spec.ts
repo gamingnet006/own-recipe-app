@@ -1,7 +1,7 @@
 // KH: click test of Kochheft's main flows (v1.14) against a fresh installation: the first sign-in with its dialogs, a
 // pasted text with two dishes becoming two drafts and a recipe without AI (D106, D110), a photo without AI and its note,
-// a recipe photo in the large view, cook mode, a recipe without a network, an update while someone types, the shopping
-// list and the cookbook PDF.
+// a recipe photo in the large view, cook mode, pictures at a step (D120), a recipe without a network, an update while
+// someone types, the shopping list and the cookbook PDF.
 // Runs in CI (kh-ci.yml, job e2e); the recipes are self-written. Labels match English or German, the installation's
 // language decides.
 import { readFile } from 'node:fs/promises';
@@ -156,6 +156,56 @@ test('cook mode walks through the steps', async ({ page }) => {
         await expect(page.getByText(/^(Step 1 of 2|Schritt 1 von 2)$/)).toBeVisible();
         await page.getByRole('button', { name: /^(Next|Weiter)$/ }).click();
         await expect(page.getByText(/^(Step 2 of 2|Schritt 2 von 2)$/)).toBeVisible();
+    }
+    finally {
+        await page.request.delete(`/api/recipes/${slug}`);
+    }
+});
+
+test('a step gets a drawing and an own photo while cooking, and another photo in the editor', async ({ page }) => {
+    await signIn(page);
+    const slug = await makeRecipe(page, `Bildertest ${Date.now()}`);
+    try {
+        await page.goto(`/g/home/r/${slug}?cook=true`);
+        await page.getByRole('button', { name: /^(Add a picture|Bild hinzufügen)$/ }).click();
+        await page.getByRole('button', { name: /^(Fold in|Unterheben)$/ }).click();
+        const change = page.getByRole('button', { name: /^(Change pictures|Bilder ändern)$/ });
+        await change.click();
+        const choosePhoto = async () => {
+            const chooser = page.waitForEvent('filechooser');
+            await page.getByRole('button', { name: /^(Take or choose a photo|Eigenes Foto aufnehmen)/ }).click();
+            await (await chooser).setFiles(IMAGE);
+        };
+        await choosePhoto();
+        // both are saved at once, so they are there after a new start of the page, and both files arrive
+        const pictures = page.locator('.kh-cook .kh-pictures img');
+        await expect(pictures).toHaveCount(2);
+        await page.reload();
+        await expect(pictures).toHaveCount(2);
+        for (const picture of await pictures.all()) {
+            await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        }
+        // the editor: the photo goes with its file, and "Save" waits for the new one, which takes its time here
+        const saved = async () => {
+            const { assets, recipeInstructions } = await (await page.request.get(`/api/recipes/${slug}`)).json();
+            return { files: assets.map((asset: { fileName: string }) => asset.fileName), text: recipeInstructions[0].text };
+        };
+        const first = (await saved()).files[0];
+        await page.route(/\/assets$/, async (route) => {
+            await new Promise(done => setTimeout(done, 1500));
+            await route.continue();
+        });
+        await page.goto(`/g/home/r/${slug}?edit=true`);
+        await change.click();
+        const remove = page.getByRole('dialog').getByRole('button', { name: /^(Remove|Entfernen)$/ });
+        await remove.last().click(); // the photo, behind the drawing; it asks once more
+        await remove.last().click();
+        await choosePhoto();
+        await page.getByRole('button', { name: /^(Save|Speichern)$/ }).first().click();
+        await expect.poll(async () => {
+            const { files, text } = await saved();
+            return [files.length, files[0] !== first, text.includes(files[0]), text.match(/<img/g)?.length];
+        }).toEqual([1, true, true, 2]);
     }
     finally {
         await page.request.delete(`/api/recipes/${slug}`);

@@ -65,9 +65,9 @@ purifier.addHook("uponSanitizeAttribute", (_node, data) => {
 });
 
 // KH: Kochheft's own marks in step texts keep their class, and only exactly these: a tapped time starts a timer, an
-// amount in brackets is styled (D39, D42), a Thermomix setting gets its symbol (D119). Any other class value is still
-// dropped, as above.
-const KH_STEP_CLASS = /^(?:kh-amount|kh-time(?: kh-tm-time)?|kh-tm-[a-z]+)$/;
+// amount in brackets is styled (D39, D42), a Thermomix setting gets its symbol (D119), the pictures of a step stand in a
+// frame (D120). Any other class value is still dropped, as above.
+const KH_STEP_CLASS = /^(?:kh-amount|kh-time(?: kh-tm-time)?|kh-tm-[a-z]+|kh-pictures|kh-drawing)$/;
 purifier.addHook("uponSanitizeAttribute", (_node, data) => {
   if (data.attrName === "class" && KH_STEP_CLASS.test(data.attrValue)) {
     data.forceKeepAttr = true;

@@ -390,15 +390,26 @@
                   v-if="isEditForm"
                   @click="$emit('click-instruction-field', `${index}.text`)"
                 >
+                  <!-- KH: the text field has the words only, the pictures of the step stand below it (D120) -->
                   <MarkdownEditor
-                    v-model="instructionList[index]['text']"
                     v-model:preview="previewStates[index]"
+                    :model-value="splitPictures(step.text).words"
                     class="mb-2"
                     :display-preview="false"
                     :textarea="{
                       hint: $t('recipe.attach-images-hint'),
                       persistentHint: true,
                     }"
+                    @update:model-value="step.text = joinPictures($event, splitPictures(step.text).pictures)"
+                  />
+                  <KhStepPictures
+                    class="mb-3"
+                    previews
+                    :text="step.text"
+                    :busy="loadingStates[index]"
+                    @add="step.text = withPicture(step.text, $event)"
+                    @photo="handleImageDrop(index, [$event])"
+                    @remove="khRemovePicture(step, $event)"
                   />
                   <div
                     v-if="step.ingredientReferences && step.ingredientReferences.length"
@@ -531,6 +542,9 @@ import { khStepLines, khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: 
 import { useKhTimeTap } from "~~/kh/app/composables/use-kh-time-tap"; // KH: tap a time to start a timer (D42)
 import { useKhOven } from "~~/kh/app/lib/oven"; // KH: fan-oven bracket in the steps (D43)
 import KhStepPhotos from "~~/kh/app/components/KhStepPhotos.vue"; // KH: tap a step photo to see it large
+import KhStepPictures from "~~/kh/app/components/KhStepPictures.vue"; // KH: photos and drawings at a step (D120)
+import { useKhStepPictures } from "~~/kh/app/composables/use-kh-step-pictures"; // KH: D120
+import { joinPictures, keptAssets, photoTag, splitPictures, STEP_PHOTO, withPicture, withoutPicture } from "~~/kh/app/lib/step-pictures"; // KH: D120
 import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on switches (D46)
 import { mergeSteps, undoStepMerge, type StepMerge } from "~/lib/recipe/instruction-merge";
 import CookTime from "./CookTime.vue";
@@ -698,7 +712,7 @@ function openReferenceDialog(idx: number) {
     return;
   }
 
-  activeText.value = step.text;
+  activeText.value = splitPictures(step.text).words; // KH: a picture's name is no ingredient (D120)
   setUsedIngredients();
   activeRefs.value = (step.ingredientReferences ?? []).map(ref => ref.referenceId ?? "");
   activeNoteReferenceIds.value = (step.noteReferences ?? [])
@@ -956,6 +970,7 @@ const drag = ref(false);
 // Image Uploader
 const api = useUserApi();
 const { recipeAssetPath } = useStaticRoutes();
+const khPictures = useKhStepPictures(); // KH: D120
 
 const loadingStates = ref<{ [key: number]: boolean }>({});
 
@@ -970,22 +985,18 @@ async function handleImageDrop(index: number, files: File[]) {
     return;
   }
 
+  const step = instructionList.value[index]!; // KH: its place may be another by the time the picture arrives (D120)
   loadingStates.value[index] = true;
 
-  const { data } = await api.recipes.createAsset(props.recipe.slug, {
-    name: file.name,
-    icon: "mdi-file-image",
-    file,
-    extension: file.name.split(".").pop() || "",
-  });
+  const data = await khPictures.upload(props.recipe.slug, file); // KH: made smaller first, and says what fails (D120)
 
   loadingStates.value[index] = false;
 
   if (!data) {
-    return; // TODO: Handle error
+    return;
   }
 
-  embedAsset(index, data);
+  embedAsset(step, data);
 }
 
 /**
@@ -993,9 +1004,10 @@ async function handleImageDrop(index: number, files: File[]) {
  * fetches the image on our behalf.
  */
 async function handleImageUrlDrop(index: number, url: string) {
+  const step = instructionList.value[index]!; // KH: as above
   loadingStates.value[index] = true;
 
-  const { data } = await api.recipes.createAssetFromUrl(props.recipe.slug, url);
+  const { data } = await khPictures.whileBusy(() => api.recipes.createAssetFromUrl(props.recipe.slug, url)); // KH: "Save" waits for it
 
   loadingStates.value[index] = false;
 
@@ -1004,7 +1016,7 @@ async function handleImageUrlDrop(index: number, url: string) {
     return;
   }
 
-  embedAsset(index, data);
+  embedAsset(step, data);
 }
 
 /**
@@ -1015,11 +1027,22 @@ function notifyUnsupportedDrop() {
   alert.error(i18n.t("recipe.image-drop-unsupported"));
 }
 
-function embedAsset(index: number, asset: RecipeAsset) {
-  emit("update:assets", [...(assets.value ?? []), asset]);
+function embedAsset(step: RecipeStep, asset: RecipeAsset) {
+  if (!isEditForm.value) return; // KH: the editor was left without saving while the picture was on its way
+  if (!instructionList.value.includes(step)) { // KH: the step was deleted or merged meanwhile
+    alert.error(i18n.t("recipe.failed-to-attach-image"));
+    return;
+  }
+  emit("update:assets", [...(assets.value ?? []), { ...asset, icon: STEP_PHOTO }]); // KH: goes with the picture (D120)
   const assetUrl = recipeAssetPath(props.recipe.id, asset.fileName as string);
-  const text = `<img src="${assetUrl}" height="100%" width="100%"/>`;
-  instructionList.value[index].text += text;
+  step.text = withPicture(step.text, photoTag(assetUrl)); // KH: behind the words and the other pictures (D120)
+}
+
+/** KH: takes the picture TAG off STEP, a photo with its file; both are final with "Save" (D120). */
+function khRemovePicture(step: RecipeStep, tag: string) {
+  const before = step.text;
+  step.text = withoutPicture(before, tag);
+  emit("update:assets", keptAssets({ ...props.recipe, recipeInstructions: instructionList.value, assets: assets.value }, before));
 }
 
 function openImageUpload(index: number) {

@@ -140,6 +140,12 @@ describe("cook keys", () => {
     return { step: cook.step.value, event };
   };
 
+  test("a key pressed in an open window moves nothing", () => {
+    const overlay = document.body.appendChild(document.createElement("div"));
+    overlay.className = "v-overlay";
+    expect(press("ArrowRight", overlay.appendChild(document.createElement("button"))).step).toBe(2);
+    overlay.remove();
+  });
   test("arrows and the space bar move between steps", () => {
     expect(press("ArrowRight").step).toBe(3);
     expect(press("ArrowLeft").step).toBe(1);

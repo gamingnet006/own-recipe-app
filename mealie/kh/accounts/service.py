@@ -12,21 +12,16 @@ from sqlalchemy.orm import Session
 from mealie.core.security import security
 from mealie.db.models.household import Household
 from mealie.db.models.users.users import User
-from mealie.kh.accounts.models import KhAccountLink
+from mealie.kh.accounts.models import KhAccountLink, primary_id_of
 from mealie.kh.accounts.schemas import AccountOut, PersonOut
 from mealie.kh.allergens.models import KhUserAllergies
 from mealie.kh.i18n.locale import Locale
 from mealie.kh.i18n.messages import say
 from mealie.kh.notifications.service import delete_user_notifications
+from mealie.kh.onboarding.models import KhUserOnboarding
 from mealie.repos.all_repositories import AllRepositories
 from mealie.routes.users._helpers import permission_attrs
 from mealie.schema.user.user import UserIn
-
-
-def _primary_id(session: Session, user_id: UUID4) -> UUID4:
-    """The person's primary account: the one linked accounts point to, or the account itself."""
-    primary = session.execute(sa.select(KhAccountLink.primary_user_id).where(KhAccountLink.user_id == user_id))
-    return primary.scalar_one_or_none() or user_id
 
 
 def person_users(session: Session, primary_id: UUID4) -> list[User]:
@@ -50,7 +45,7 @@ def _account(user: User, current_id: UUID4 | None = None) -> AccountOut:
 
 def person_of(session: Session, user_id: UUID4) -> list[User]:
     """All accounts of the person USER_ID belongs to, the primary one first (just USER_ID's account for most)."""
-    return person_users(session, _primary_id(session, user_id))
+    return person_users(session, primary_id_of(session, user_id))
 
 
 def accounts_of(session: Session, user_id: UUID4) -> list[AccountOut]:
@@ -114,14 +109,14 @@ def _free_username(session: Session, base: str) -> str:
 
 
 def link_account(repos: AllRepositories, primary_id: UUID4, household_id: UUID4, locale: Locale) -> AccountOut:
-    """Creates the person's account in HOUSEHOLD with the primary's permissions and allergies, and links it. A refusal
-    is in LOCALE, here and below."""
+    """Creates the person's account in HOUSEHOLD with the primary's permissions and allergies (and whether these were
+    asked for already), and links it. A refusal is in LOCALE, here and below."""
     session = repos.session
     primary = session.get(User, primary_id)
     household = session.get(Household, household_id)
     if primary is None or household is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, say("link_missing", locale))
-    if _primary_id(session, primary_id) != primary_id:
+    if primary_id_of(session, primary_id) != primary_id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, say("link_of_linked", locale))
     if any(user.household_id == household_id for user in person_users(session, primary_id)):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, say("link_exists", locale))
@@ -144,6 +139,9 @@ def link_account(repos: AllRepositories, primary_id: UUID4, household_id: UUID4,
     ).scalar_one_or_none()
     if allergies is not None:
         session.add(KhUserAllergies(session=session, user_id=created.id, allergens=list(allergies.allergens)))
+    asked = sa.select(KhUserOnboarding.intolerances_asked).where(KhUserOnboarding.user_id == primary_id)
+    if session.execute(asked).scalar_one_or_none():
+        session.add(KhUserOnboarding(session=session, user_id=created.id, intolerances_asked=True))
     session.commit()
     return _account(session.get(User, created.id))  # type: ignore[arg-type]
 
@@ -160,7 +158,7 @@ def unlink_account(session: Session, user_id: UUID4, locale: Locale) -> None:
 def prepare_switch(session: Session, current_id: UUID4, target_id: UUID4, locale: Locale) -> None:
     """Checks that TARGET belongs to the current account's person (404 otherwise, which does not reveal whether the
     account exists) and copies the primary's permissions onto it, so they stay the same in every household."""
-    primary_id = _primary_id(session, current_id)
+    primary_id = primary_id_of(session, current_id)
     users = {user.id: user for user in person_users(session, primary_id)}
     if target_id not in users:
         raise HTTPException(status.HTTP_404_NOT_FOUND, say("account_missing", locale))

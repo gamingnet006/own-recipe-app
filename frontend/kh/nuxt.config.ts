@@ -6,11 +6,13 @@ import { offlineCaching } from "./app/lib/offline";
 
 export default defineNuxtConfig({
   // The font of the look "Salbei" (D38); a path from this layer, because "~" is Mealie's app folder
-  // and the family cookbook's printout (D43) and the symbols of Thermomix settings (D119), after the two they change
+  // and the family cookbook's printout (D43), the symbols of Thermomix settings (D119) and the pictures of the steps
+  // (D120), after the two they change
   css: [
     fileURLToPath(new URL("./app/assets/kh-theme.css", import.meta.url)),
     fileURLToPath(new URL("./app/assets/kh-print.css", import.meta.url)),
     fileURLToPath(new URL("./app/assets/kh-thermomix.css", import.meta.url)),
+    fileURLToPath(new URL("./app/assets/kh-step-pictures.css", import.meta.url)),
   ],
   // KH: the voice recognizer is 5.8 MB (WebAssembly inside); its chunk gets a name the precache can skip, so it is
   // only fetched when somebody switches voice commands on (P7.5).

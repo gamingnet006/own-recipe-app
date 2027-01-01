@@ -3,7 +3,7 @@ import type { KhAddonFlags } from "./addons";
 
 export interface KhGuideSection {
   /** Key of the texts under kh.guide.sections: a title and the lines of the text, one per line break. */
-  key: "add" | "find" | "cook" | "shopping" | "week" | "cookbooks" | "share" | "help";
+  key: "add" | "find" | "cook" | "shopping" | "week" | "cookbooks" | "share" | "settings" | "help";
   /** Name of one of Mealie's icons ($globals.icons). */
   icon: string;
   /** The add-on that has to be on for the section to show. */
@@ -18,6 +18,7 @@ export const GUIDE_SECTIONS: KhGuideSection[] = [
   { key: "week", icon: "calendar", addon: "planner" },
   { key: "cookbooks", icon: "book", addon: "books" },
   { key: "share", icon: "shareVariant" },
+  { key: "settings", icon: "cog" },
   { key: "help", icon: "alertCircle" },
 ];
 

@@ -1,6 +1,7 @@
 // KH: the family cookbook's pure logic (D43): default settings, which recipes go into a book, in what order and
 // with which number, photo and servings, and what the editor shows. No Vue, no requests.
 import type { KhBookRecipeSettings, KhBookSettings, KhRecipeFlags } from "./api/books";
+import { withoutPhotos } from "./step-pictures";
 import type { RecipeOut } from "~/lib/api/types/recipe";
 
 /** How long after the last change the editor saves the settings. */
@@ -67,10 +68,12 @@ export function bookRecipes(recipes: RecipeOut[], settings: KhBookSettings, flag
   const compare = settings.order === "alpha" ? (a: RecipeOut, b: RecipeOut) => collator.compare(a.name ?? "", b.name ?? "") : byCategoryThenTitle;
   return [...included].sort(compare).map((recipe, index) => {
     const own = recipeSettings(settings, recipe.slug ?? "");
+    const ours = !!flags[recipe.slug ?? ""]?.ownPhoto; // holds for the photos in its steps too (D120)
+    const steps = recipe.recipeInstructions?.map(step => ({ ...step, text: withoutPhotos(step.text) }));
     return {
       number: index + 1,
-      recipe,
-      photo: own.photo && !!flags[recipe.slug ?? ""]?.ownPhoto && !!recipe.image,
+      recipe: ours ? recipe : { ...recipe, recipeInstructions: steps },
+      photo: own.photo && ours && !!recipe.image,
       servings: own.servings ?? recipe.recipeServings ?? 0,
     };
   });

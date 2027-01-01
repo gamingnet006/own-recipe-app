@@ -95,18 +95,16 @@ and the account, so a phone reaches everything the side menu holds on bigger scr
 
     <KhDeleteAccountDialog v-model="deleteOpen" />
     <KhTour v-model="tourOpen" />
-    <KhNews v-model="newsOpen" :news="allNews" />
+    <KhNewsList v-model="newsOpen" />
   </v-container>
 </template>
 
 <script setup lang="ts">
 import { useKhAppName } from "~~/kh/app/composables/use-kh-app-name";
 import { moreLayout, moreSections } from "~~/kh/app/composables/use-kh-navigation";
-import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { khSidebar } from "~~/kh/app/composables/use-kh-sidebar";
 import { SETUP_PATH } from "~~/kh/app/lib/device-setup";
 import { guidePath } from "~~/kh/app/lib/guide";
-import { forAddons, WHATS_NEW } from "~~/kh/app/lib/whats-new";
 import { alert } from "~/composables/use-toast";
 
 definePageMeta({
@@ -127,7 +125,6 @@ const appName = useKhAppName();
 const deleteOpen = ref(false);
 const tourOpen = ref(false); // shown again any time, without a call to the server (D59)
 const newsOpen = ref(false); // all versions any time, without a call to the server (D69)
-const allNews = computed(() => forAddons(WHATS_NEW, khAddons.enabled, !!auth.user.value?.admin));
 
 const lists = computed(() => moreSections(route.params.groupSlug as string));
 const guide = computed(() => guidePath(route.params.groupSlug as string));

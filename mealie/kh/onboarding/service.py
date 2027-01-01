@@ -16,7 +16,7 @@ from mealie.core.config import get_app_dirs, get_app_settings
 from mealie.core.root_logger import get_logger
 from mealie.core.security import hash_password
 from mealie.db.models.users.users import User
-from mealie.kh.accounts.models import KhAccountLink
+from mealie.kh.accounts.models import primary_id_of
 from mealie.kh.allergens.profile import save_allergies
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.locale import DEFAULT_LOCALE, Locale, accept_language_locale, installation_locale
@@ -84,10 +84,15 @@ def _save_row(session: Session, user_id: UUID4, **values: object) -> None:
 
 def mark_new_user(session: Session, user_id: UUID4) -> None:
     """Makes the person choose their own password at the first sign-in."""
-    row = _row_for(session, user_id)
-    row.must_change_password = True
-    row.news_seen = NEWS_VERSION  # the tour introduces a new person, the news are for those who knew the app (D69)
+    _row_for(session, user_id).must_change_password = True
     session.commit()
+
+
+def _end_first_step(row: KhUserOnboarding) -> None:
+    """The person chose their own password and starts now: only what comes after today is news to them, however long
+    the account waited (D69, D121)."""
+    row.must_change_password = False
+    row.news_seen = NEWS_VERSION
 
 
 def _hash(token: str) -> str:
@@ -142,9 +147,12 @@ def _email_required(session: Session) -> bool:
 
 
 def status_of(session: Session, user: User) -> OnboardingStatus:
-    """What the person still has to do. Without mail sending nobody is asked for an address."""
+    """What the person still has to do. Without mail sending nobody is asked for an address. The tour and the news
+    belong to the person, so every linked account shows the primary's (D121)."""
     row = _onboarding_row(session, user.id)
-    linked = session.execute(sa.select(KhAccountLink.id).where(KhAccountLink.user_id == user.id)).first() is not None
+    primary_id = primary_id_of(session, user.id)
+    linked = primary_id != user.id
+    person = _onboarding_row(session, primary_id) if linked else row
     unverified = is_placeholder(user.email) or (row.verified_email if row else None) != user.email
     # admins are never asked: the one who turns the switch on must not be locked out by it
     needs_email = (
@@ -157,8 +165,8 @@ def status_of(session: Session, user: User) -> OnboardingStatus:
         must_change_password=bool(row and row.must_change_password),
         needs_email=needs_email,
         pending_email=pending,
-        tour=bool(row and row.tour),
-        news_seen=row.news_seen if row else None,
+        tour=bool(person and person.tour),
+        news_seen=person.news_seen if person else None,
         intolerances_asked=bool(row and row.intolerances_asked),
     )
 
@@ -183,7 +191,7 @@ def set_own_password(session: Session, user: User, password: str, locale: Locale
     if row is None or not row.must_change_password:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, say("password_not_due", locale))
     _store_password(session, user.id, password, locale)
-    row.must_change_password = False
+    _end_first_step(row)
     _drop_tokens(session, user.id, "welcome")
     session.commit()
 
@@ -245,7 +253,7 @@ def accept_welcome(session: Session, token: str, password: str, locale: Locale) 
     row = _welcome_token(session, token, locale)
     _store_password(session, row.user_id, password, locale)
     onboarding = _row_for(session, row.user_id)
-    onboarding.must_change_password = False
+    _end_first_step(onboarding)
     onboarding.verified_email = row.email
     session.delete(row)
     session.commit()
@@ -273,21 +281,21 @@ def after_password_reset(session: Session, user_id: UUID4) -> None:
     """A reset through Mealie's link means the person chose a password, so the first-sign-in step is done."""
     row = _onboarding_row(session, user_id)
     if row is not None and row.must_change_password:
-        row.must_change_password = False
+        _end_first_step(row)
     _drop_tokens(session, user_id, "welcome")
     session.commit()
 
 
 def set_tour(session: Session, user_id: UUID4, tour: bool, locale: Locale = DEFAULT_LOCALE) -> None:
-    """Sets or clears the first-sign-in tour of a user (D59); 404 for an unknown user. Commits."""
+    """Sets or clears the first-sign-in tour of the user's person (D59); 404 for an unknown user. Commits."""
     if session.get(User, user_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, say("user_missing", locale))
-    _save_row(session, user_id, tour=tour)
+    _save_row(session, primary_id_of(session, user_id), tour=tour)
 
 
 def set_news_seen(session: Session, user_id: UUID4, version: str) -> None:
     """Remembers the newest "Neu in Kochheft" version the person has seen (D69). Commits."""
-    _save_row(session, user_id, news_seen=version)
+    _save_row(session, primary_id_of(session, user_id), news_seen=version)
 
 
 def set_intolerances_asked(session: Session, user_id: UUID4) -> None:

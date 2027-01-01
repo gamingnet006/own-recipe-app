@@ -1,6 +1,7 @@
 """KH: asks Mealie's own organizer step (the AI) which of the group's existing tags fit a saved recipe. It never
-creates tags (create_new_organizers stays False) and sends only the recipe's name, description and texts."""
+creates tags (create_new_organizers stays False) and sends only the recipe's name, description and words."""
 
+from mealie.kh.pictures import without_pictures
 from mealie.kh.tags.schemas import TagRef
 from mealie.lang.providers import Translator
 from mealie.repos.repository_factory import AllRepositories
@@ -21,7 +22,10 @@ async def ai_tags(repos: AllRepositories, translator: Translator, recipe: Recipe
         name=recipe.name,
         description=recipe.description,
         recipe_ingredient=recipe.recipe_ingredient,
-        recipe_instructions=recipe.recipe_instructions,
+        recipe_instructions=[
+            step.model_copy(update={"text": without_pictures(step.text).strip()})
+            for step in recipe.recipe_instructions or []
+        ],
     )
     ctx = WorkflowContext(
         input=WorkflowInput(),

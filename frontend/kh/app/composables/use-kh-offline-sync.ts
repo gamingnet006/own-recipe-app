@@ -1,11 +1,13 @@
 // KH: fills the offline cache in the background: after sign-in and whenever the server is back, the household's recipes
-// (text, amounts, the one small main photo) that are new or changed are loaded once, so they open without a network,
-// and with them what the app itself needs to start. The service worker keeps it all, so nothing is loaded without one.
+// (text, amounts, the one small main photo, the photos of the steps) that are new or changed are loaded once, so they
+// open without a network, and with them what the app itself needs to start. The service worker keeps it all, so nothing
+// is loaded without one.
 import { useEventListener } from "@vueuse/core";
 import { KhAmountsApi } from "../lib/api/amounts";
 import { KhWishesApi } from "../lib/api/wishes";
 import { START_ANSWERS } from "../lib/offline";
 import { syncRecipes, weekRanges, type Known, type PrefetchRecipe } from "../lib/offline-prefetch";
+import { pictureAttribute, splitPictures } from "../lib/step-pictures";
 import { firstDayOfWeek } from "../lib/week-start";
 import { readStored, writeStored } from "../lib/shopping-offline";
 import { khAddons } from "./use-kh-addons";
@@ -37,10 +39,13 @@ export function useKhOfflineSync(): void {
     return (await Promise.all(urls.map(url => caches.match(url)))).every(Boolean);
   }
 
-  /** Loads one recipe, its amounts and its photo through the service worker, which keeps them. */
+  /** Loads one recipe, its amounts, its photo and those of its steps through the service worker, which keeps them. */
   async function load(recipe: PrefetchRecipe): Promise<boolean> {
     const [detail, extra] = await Promise.all([api.recipes.getOne(recipe.slug), amounts.get(recipe.id)]);
-    if (recipe.image) await fetch(recipeSmallImage(recipe.id, recipe.image)).catch(() => null);
+    const pictures = (detail.data?.recipeInstructions ?? []).flatMap(step => splitPictures(step.text).pictures);
+    const photos = pictures.map(tag => pictureAttribute(tag, "src")).filter(src => src.startsWith("/api/media/"));
+    if (recipe.image) photos.push(recipeSmallImage(recipe.id, recipe.image));
+    await Promise.all(photos.map(src => fetch(src).catch(() => null)));
     return !!detail.data && !!extra.data;
   }
 

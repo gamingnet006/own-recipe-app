@@ -7,15 +7,15 @@ import khTexts from "../../lang/en-US.json";
 import khTextsDe from "../../lang/de-DE.json";
 
 describe("guideSections", () => {
-  test("has the eight sections in order", () => {
+  test("has the nine sections in order", () => {
     expect(guideSections(DEFAULT_ADDONS).map(section => section.key)).toEqual(
-      ["add", "find", "cook", "shopping", "week", "cookbooks", "share", "help"],
+      ["add", "find", "cook", "shopping", "week", "cookbooks", "share", "settings", "help"],
     );
   });
 
   test("leaves out shopping, week and cookbooks while their add-ons are off", () => {
     const off = { ...DEFAULT_ADDONS, shopping: false, planner: false, books: false };
-    expect(guideSections(off).map(section => section.key)).toEqual(["add", "find", "cook", "share", "help"]);
+    expect(guideSections(off).map(section => section.key)).toEqual(["add", "find", "cook", "share", "settings", "help"]);
   });
 });
 

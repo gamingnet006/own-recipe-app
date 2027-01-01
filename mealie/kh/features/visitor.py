@@ -1,7 +1,6 @@
 """KH: what a visitor with a share link or a printed code gets of a recipe: the recipe itself, nothing about the family
 behind it, and photos only where they are marked as ours, as in every printout (D43)."""
 
-import re
 from uuid import UUID, uuid4, uuid5
 
 from pydantic import BaseModel
@@ -9,13 +8,13 @@ from sqlalchemy.orm import Session
 
 from mealie.kh.amounts.schemas import StepAmountOut
 from mealie.kh.books.service import own_photo_slugs
+from mealie.kh.pictures import without_photos
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.user.user import PrivateUser
 
 # Emptied wherever they stand: names and user names, who has a food or tool at home, what other programs stored
 FAMILY_FIELDS = {"comments", "extras", "households_with_ingredient_food", "households_with_tool"}
 PHOTO_FIELDS = {"image", "assets"}
-PICTURE = re.compile(r"!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|<img\b[^>]*>", re.IGNORECASE)  # a photo inside a step's text
 
 
 def is_visitor(user: PrivateUser | None, recipe: RecipeOut) -> bool:
@@ -43,7 +42,7 @@ def links_for_visitor(session: Session, recipe: RecipeOut, links: list[StepAmoun
     steps = recipe.recipe_instructions or []
     for link in links:
         before = steps[link.step].text[: link.start] if link.step < len(steps) else ""
-        gone = len(before) - len(PICTURE.sub("", before))
+        gone = len(before) - len(without_photos(before))
         link.start, link.end = link.start - gone, link.end - gone
 
 
@@ -67,6 +66,6 @@ def clear_for_visitor(session: Session, value: object, photos: bool = False) -> 
         elif name == "user_id":
             setattr(value, name, uuid4())  # nobody's: the owner's id opens their profile picture without a login
         elif type(part) is str and not photos:
-            setattr(value, name, PICTURE.sub("", part))
+            setattr(value, name, without_photos(part))
         else:
             clear_for_visitor(session, part, photos)

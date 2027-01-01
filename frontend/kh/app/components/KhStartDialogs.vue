@@ -4,7 +4,8 @@ startDialog() for the order. The setup question is asked once per person and dev
   <div>
     <KhTour v-model="showTour" @done="onTourDone" />
     <KhIntolerancesDialog v-if="showIntolerances" v-model="showIntolerances" />
-    <KhNews v-model="showNews" :news="news" @done="onNewsDone" />
+    <KhNewsList v-if="away" v-model="showNews" :unseen="news" @done="onNewsDone" />
+    <KhNews v-else v-model="showNews" :news="news" @done="onNewsDone" />
     <KhCards
       v-model="showAddress"
       :cards="addressCards"
@@ -43,7 +44,7 @@ import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { khOnboarding, useKhOnboarding } from "~~/kh/app/composables/use-kh-onboarding";
 import { detectDevice, familyOf, parseAnswer, SETUP_PATH, shouldAskDevice } from "~~/kh/app/lib/device-setup";
 import { type KhStartDialog, startDialog } from "~~/kh/app/lib/start-dialog";
-import { bringsTour, unseenNews, WHATS_NEW } from "~~/kh/app/lib/whats-new";
+import { bringsTour, unseenNews, wantsSummary, WHATS_NEW } from "~~/kh/app/lib/whats-new";
 
 const i18n = useI18n();
 const userId = useMealieAuth().user.value?.id ?? "";
@@ -65,6 +66,7 @@ function storedAnswer() {
 // The news are read once when the start page opens; a finished dialog is skipped by startDialog() and the next follows
 const newsSeen = khOnboarding.status?.newsSeen ?? null;
 const news = unseenNews(newsSeen, WHATS_NEW, khAddons.enabled, !!useMealieAuth().user.value?.admin);
+const away = wantsSummary(news, Date.now()); // one page instead of the cards (D121)
 // A version that brings the tour shows it instead of its cards (D109)
 const newTour = bringsTour(newsSeen, WHATS_NEW);
 const { $khFeatures, $globals } = useNuxtApp();
@@ -86,7 +88,7 @@ const dueDialog = () => startDialog({
   status: khOnboarding.status,
   signedIn: !!userId,
   allergensOn: khAddons.enabled.allergens,
-  hasNews: news.length > 0 && !newTour,
+  hasNews: news.length > 0,
   newTour,
   addressChanged: addressCardDue($khFeatures.addressChangedAt, storedSeen()),
   askDevice: shouldAskDevice(storedAnswer(), device, navigator.userAgent, Date.now()),
@@ -118,10 +120,10 @@ const addressCards = [{
   actionLabel: i18n.t("kh.setup.start"),
 }];
 
-/** The tour was finished or skipped; when it came as news (D109), those count as seen too. */
+/** The tour was finished or skipped. It shows the app as it is today, so the news count as seen too (D109, D121). */
 function onTourDone() {
   void useKhOnboarding().finishTour(i18n.t("events.something-went-wrong"));
-  if (newTour) void onNewsDone();
+  void onNewsDone();
 }
 const onNewsDone = () => useKhOnboarding().finishNews(WHATS_NEW[0]!.version, i18n.t("events.something-went-wrong"));
 

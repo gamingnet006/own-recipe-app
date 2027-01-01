@@ -1,8 +1,9 @@
 """KH: the book as a PDF from the server (D100), so every device gets the chosen page size, iPad and Safari too. The
 browser sends the book's pages as the preview renders them; WeasyPrint lays them out with the same print CSS. Only
-recipe photos and the book's own pictures (straight from the data folder), Kochheft's book fonts and the symbols inside
-the print CSS are read; nothing else is fetched."""
+photos of recipes and their steps and the book's own pictures (straight from the data folder), Kochheft's book fonts and
+drawings and the symbols inside the print CSS are read; nothing else is fetched."""
 
+import mimetypes
 import re
 import threading
 from collections.abc import Callable
@@ -14,6 +15,7 @@ from PIL import ImageFile
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
+from mealie.core.config import get_app_settings
 from mealie.kh.books.service import image_path, local_font
 from mealie.routes.media.media_recipe import ImageType
 from mealie.schema.recipe.recipe import RecipeOut
@@ -23,19 +25,25 @@ ImageFile.LOAD_TRUNCATED_IMAGES = False
 
 _UUID = r"[0-9a-fA-F-]{36}"
 _RECIPE_IMAGE = re.compile(rf"^/api/media/recipes/(?P<id>{_UUID})/images/(?P<file>[a-z-]+\.webp)$")
+_STEP_PHOTO = re.compile(rf"^/api/media/recipes/(?P<id>{_UUID})/assets/(?P<file>[\w-]+\.(?:jpe?g|png|webp|gif))$")
+_DRAWING = re.compile(r"^/kh-steps/[a-z-]+\.svg$")  # Kochheft's own (D120), among the files of the app itself
 _BOOK_IMAGE = re.compile(rf"^/api/kh/cookbooks/(?P<id>{_UUID})/print/images/(?P<name>[a-z0-9-]+)$")
 _BASE_URL = "http://kochheft.invalid/"  # relative links resolve against it; it is never fetched
 _render_lock = threading.Lock()  # one book at a time, so a Raspberry Pi is not asked for two at once
 
 
 def local_image(url: str, cookbook_visible: Callable[[UUID], bool]) -> Path | None:
-    """The file behind an image URL of the book, or None: a recipe photo, or an own picture of a cookbook the user may
-    see. Host and query are ignored, so a link never leaves the server."""
+    """The file behind an image URL of the book, or None: a photo of a recipe or of a step, a drawing of Kochheft, or an
+    own picture of a cookbook the user may see. Host and query are ignored, so a link never leaves the server."""
     path = urlsplit(url).path
     if match := _RECIPE_IMAGE.match(path):
         if match["file"] not in {kind.value for kind in ImageType}:
             return None
         return RecipeOut.directory_from_id(UUID(match["id"])) / "images" / match["file"]
+    if match := _STEP_PHOTO.match(path):
+        return RecipeOut.directory_from_id(UUID(match["id"])) / "assets" / match["file"]
+    if _DRAWING.match(path):
+        return Path(get_app_settings().STATIC_FILES) / path.removeprefix("/")
     if match := _BOOK_IMAGE.match(path):
         cookbook_id = UUID(match["id"])
         try:
@@ -57,11 +65,10 @@ class _LocalImages(URLFetcher):
         """The image's or font's bytes; a refused or missing one raises, as WeasyPrint expects."""
         if url.startswith("data:image/svg+xml,"):
             return super().fetch(url, headers)
-        font = local_font(url)
-        file = font or local_image(url, self._cookbook_visible)
+        file = local_font(url) or local_image(url, self._cookbook_visible)
         if file is None or not file.is_file():
             raise PermissionError(f"not a picture or font of this book: {url[:200]}")
-        content_type = "font/woff2" if font else "image/webp"
+        content_type = mimetypes.guess_type(file.name)[0] or ""
         return URLFetcherResponse(url, body=file.read_bytes(), headers={"Content-Type": content_type})
 
 

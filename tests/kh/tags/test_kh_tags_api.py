@@ -1,14 +1,17 @@
 """KH: tests for the tag proposals on recipes without tags and for the tags a draft's review keeps. No real AI."""
 
+import asyncio
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from mealie.kh.ai.errors import QuotaUsedUpError
-from mealie.kh.tags import service
+from mealie.kh.tags import ai, service
 from mealie.kh.tags.schemas import TagRef
+from mealie.lang.providers import get_locale_provider
 from mealie.schema.recipe.recipe_organizers import TagSave
+from mealie.services.recipe.import_workflow.context import WorkflowContext
 from tests.utils import api_routes, random_string
 from tests.utils.fixture_schemas import TestUser
 
@@ -156,6 +159,25 @@ def test_an_unusable_answer_counts_as_asked_and_gives_no_error(
     response = api_client.post(SUGGEST, json={"useAi": True}, headers=unique_user.token)
     assert response.status_code == 200
     assert recipe["id"] in response.json()["askedIds"]  # the page will not send it again
+
+
+def test_the_ai_gets_the_words_of_a_step_without_its_pictures(
+    api_client: TestClient, unique_user: TestUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slug = make_recipe(api_client, unique_user, "Mehl")["slug"]
+    steps = [{"text": 'Mehl sieben.\n\n<img src="/api/media/recipes/r1/assets/foto.jpg" height="100%" width="100%"/>'}]
+    api_client.patch(api_routes.recipes_slug(slug), json={"recipeInstructions": steps}, headers=unique_user.token)
+    sent: list[str] = []
+
+    async def run(_: Any, ctx: WorkflowContext) -> None:
+        sent.append(ai.ResolveOrganizersStep._build_message(ctx))
+
+    monkeypatch.setattr(ai.ResolveOrganizersStep, "run", run)
+    recipe = unique_user.repos.recipes.get_one(slug)
+    assert recipe
+    asyncio.run(ai.ai_tags(unique_user.repos, get_locale_provider("en-US"), recipe))
+    assert sent[0].endswith("Instructions:\nMehl sieben.")
+    assert "<img" in recipe.recipe_instructions[0].text  # the recipe itself keeps its picture
 
 
 def test_apply_with_an_unknown_tag_changes_no_recipe(api_client: TestClient, unique_user: TestUser) -> None:

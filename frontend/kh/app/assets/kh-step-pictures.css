@@ -1,0 +1,67 @@
+/* KH: the pictures above or below the words of a step (D120): in the recipe, in cook mode, on a visitor's page and on
+   paper; the book's PDF gets this file too (book-pdf.ts). Inline blocks, since the PDF lays out a flex row badly. */
+.kh-pictures {
+  --kh-photo-height: min(45vh, 360px);
+  --kh-drawing-width: 320px;
+  margin: 12px 0;
+}
+
+.kh-pictures > * {
+  border-radius: 12px;
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+/* as large as it is within these limits: the tag itself asks for 100 % of both */
+.kh-pictures > img {
+  height: auto;
+  max-height: var(--kh-photo-height);
+  width: auto;
+}
+
+/* White with dark words in the dark theme too, as the lines of the drawing are dark */
+.kh-drawing {
+  background: #fff;
+  border: 1px solid #c9d6c9;
+  box-sizing: border-box;
+  color: #1d1f1d;
+  font-size: calc(1rem * var(--kh-cook-scale, 1));
+  line-height: 1.4;
+  padding: 4px 12px 12px;
+  width: var(--kh-drawing-width);
+}
+
+.kh-drawing > * {
+  display: block;
+  width: 100%;
+}
+
+/* Small on paper: Mealie's print view, and the book with its preview and PDF */
+@media print {
+  .kh-pictures {
+    --kh-photo-height: 45mm;
+    --kh-drawing-width: 45mm;
+  }
+
+  .kh-drawing {
+    font-size: 0.8em;
+  }
+}
+
+.kh-print .kh-pictures {
+  --kh-photo-height: calc(var(--mm) * 45 * var(--scale));
+  --kh-drawing-width: calc(var(--mm) * 45 * var(--scale));
+  margin: calc(var(--mm) * 1.5) 0;
+}
+
+.kh-print .kh-pictures > * {
+  border-radius: calc(var(--mm) * 1.5);
+  margin: 0 calc(var(--mm) * 2) calc(var(--mm) * 1) 0;
+}
+
+.kh-print .kh-drawing {
+  font-size: 0.8em;
+  padding: 0 calc(var(--mm) * 2) calc(var(--mm) * 2);
+}

@@ -93,6 +93,16 @@ Exportiert aus Kochheft
   });
 });
 
+test("pictures stay out of the text, and a step that is only a picture with them (D120)", () => {
+  const drawing = "<img src=\"/kh-steps/fold-in.svg\" alt=\"Unterheben\" title=\"Von unten nach oben.\"/>";
+  const pictured = {
+    name: "Brot", recipeIngredient: [], recipeInstructions: [{ text: drawing }, { text: `Backen.\n\n${drawing}` }],
+    notes: [{ title: "Tipp", text: "Gut![Brot](/brot.jpg)" }],
+  } as unknown as RecipeOut;
+  const text = recipeText(pictured, 1, "de-DE", read);
+  expect(text).toContain("Zubereitung:\n1. Backen.\n\nNotizen:\nTipp\nGut\n");
+});
+
 describe("recipeText in English", () => {
   test("uses English labels and the Cookbook signature", () => {
     const full = { ...recipe, orgURL: "https://example.org/kuchen" } as unknown as RecipeOut;

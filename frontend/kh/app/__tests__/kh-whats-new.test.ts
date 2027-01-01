@@ -1,8 +1,8 @@
-// KH: tests for "Neu in Kochheft" (D69): which versions a person has not seen, add-on filtering, version order, and
-// that every card has its texts in both languages.
+// KH: tests for "Neu in Kochheft" (D69): which versions a person has not seen, add-on filtering, version order, the
+// summary after a long break (D121), and that every card has its texts in both languages.
 import { describe, expect, test } from "vitest";
 import { DEFAULT_ADDONS } from "../lib/addons";
-import { bringsTour, compareVersions, forAddons, newsTextKey, unseenNews, WHATS_NEW, type KhNewsVersion } from "../lib/whats-new";
+import { bringsTour, compareVersions, forAddons, newsSummary, newsTextKey, unseenNews, wantsSummary, WHATS_NEW, type KhNewsVersion } from "../lib/whats-new";
 import { addressCardDue } from "../lib/address-change";
 import { startDialog } from "../lib/start-dialog";
 import khTexts from "../../lang/en-US.json";
@@ -10,9 +10,9 @@ import khTextsDe from "../../lang/de-DE.json";
 
 const card = (key: string, addon?: "shopping") => ({ icon: "wave", key, addon });
 const LIST: KhNewsVersion[] = [
-  { version: "1.10", cards: [card("a")] },
-  { version: "1.9", cards: [card("b")] },
-  { version: "1.3", cards: [card("c", "shopping")] },
+  { version: "1.10", date: "2026-12-06", cards: [card("a")] },
+  { version: "1.9", date: "2026-11-29", cards: [card("b")] },
+  { version: "1.3", date: "2026-11-19", cards: [card("c", "shopping")] },
 ];
 
 describe("compareVersions", () => {
@@ -24,8 +24,8 @@ describe("compareVersions", () => {
 });
 
 describe("unseenNews", () => {
-  test("a person without a seen version gets the two newest", () => {
-    expect(unseenNews(null, LIST, DEFAULT_ADDONS).map(v => v.version)).toEqual(["1.10", "1.9"]);
+  test("a person without a seen version has all of them before them, newest first", () => {
+    expect(unseenNews(null, LIST.toReversed(), DEFAULT_ADDONS).map(v => v.version)).toEqual(["1.10", "1.9", "1.3"]);
   });
 
   test("only versions newer than the seen one", () => {
@@ -41,7 +41,7 @@ describe("unseenNews", () => {
 });
 
 test("admin cards show to admins only, and a version of nothing else is dropped for the others", () => {
-  const admin: KhNewsVersion[] = [{ version: "1.4", cards: [{ icon: "autoFix", key: "wizard", admin: true }] }];
+  const admin: KhNewsVersion[] = [{ version: "1.4", date: "2026-11-19", cards: [{ icon: "autoFix", key: "wizard", admin: true }] }];
   expect(forAddons(admin, DEFAULT_ADDONS)).toEqual([]);
   expect(forAddons(admin, DEFAULT_ADDONS, true)).toEqual(admin);
   expect(unseenNews(null, admin, DEFAULT_ADDONS)).toEqual([]);
@@ -55,21 +55,28 @@ test("the first list entry has 1 to 12 cards and the first card names a text key
 });
 
 test("a version can bring the tour as its news (D109)", () => {
-  const withTour = [...LIST, { version: "1.14", tour: true as const, cards: [card("tour")] }];
+  const withTour = [...LIST, { version: "1.14", date: "2026-12-17", tour: true as const, cards: [card("tour")] }];
   expect(bringsTour(null, withTour)).toBe(true);
   expect(bringsTour("1.13", withTour)).toBe(true);
   expect(bringsTour("1.14", withTour)).toBe(false);
   expect(bringsTour(null, LIST)).toBe(false);
 });
 
-test("the tour still comes when two newer versions push it out of the shown news", () => {
-  const list: KhNewsVersion[] = [
-    { version: "1.16", cards: [card("a")] },
-    { version: "1.15", cards: [card("b")] },
-    { version: "1.14", tour: true, cards: [card("tour")] },
-  ];
-  expect(unseenNews(null, list, DEFAULT_ADDONS).map(v => v.version)).toEqual(["1.16", "1.15"]);
-  expect(bringsTour(null, list)).toBe(true);
+describe("after a long break (D121)", () => {
+  const at = (day: string) => Date.parse(`${day}T12:00Z`);
+
+  test("one summary comes when the oldest unseen version is more than 30 days old", () => {
+    expect(wantsSummary(LIST, at("2026-12-10"))).toBe(false); // 1.3 is 21 days old
+    expect(wantsSummary(LIST, at("2026-12-20"))).toBe(true); // 31 days
+    expect(wantsSummary(LIST.slice(0, 2), at("2026-12-20"))).toBe(false); // who has seen 1.3 was here since
+    expect(wantsSummary([], at("2027-12-20"))).toBe(false);
+  });
+
+  test("it names the first card of every version, then the second ones, six at most", () => {
+    const list = ["1.5", "1.4", "1.3"].map(version => ({ version, date: "2026-11-19", cards: ["a", "b", "c"].map(key => card(key)) }));
+    expect(newsSummary(list).map(line => line.version + line.card.key)).toEqual(["1.5a", "1.4a", "1.3a", "1.5b", "1.4b", "1.3b"]);
+    expect(newsSummary(LIST).map(line => line.card.key)).toEqual(["a", "b", "c"]);
+  });
 });
 
 test("the list holds 1.14, which brings the tour, and nothing older than 1.13 (D109)", () => {
@@ -119,8 +126,12 @@ describe("startDialog", () => {
     const open = { ...status, tour: true, intolerancesAsked: false };
     // the tour stays flagged in the facts: only `done` moves the chain on
     expect(startDialog({ ...facts, status: open, done: ["tour"] })).toBe("intolerances");
-    expect(startDialog({ ...facts, status: open, done: ["tour", "intolerances"] })).toBe("news");
+    expect(startDialog({ ...facts, status: open, done: ["tour", "intolerances"] })).toBe("address");
     expect(startDialog({ ...facts, status: open, done: ["tour", "intolerances", "news", "address", "device"] })).toBeNull();
+  });
+
+  test("no news right after the tour, which shows the app as it is today (D121)", () => {
+    expect(startDialog({ ...facts, addressChanged: false, askDevice: false, done: ["tour"] })).toBeNull();
   });
 
   test("nothing while a first step is open, without a status, or signed out", () => {

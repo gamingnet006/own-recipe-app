@@ -7,6 +7,7 @@ import re
 import stat
 from collections.abc import Callable, Generator
 from datetime import date, datetime, timedelta
+from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
@@ -386,7 +387,8 @@ def test_a_ready_draft_is_announced_to_the_household(api_client: TestClient, fak
 # --- evening reminder and news ----------------------------------------------------------------------------------
 
 
-def plan_for_tomorrow(unique_user: TestUser, title: str) -> None:
+def plan_for_tomorrow(unique_user: TestUser, title: str, recipe_id: UUID | None = None) -> None:
+    """A dish in tomorrow's meal plan: TITLE in words or a recipe."""
     session = unique_user.repos.session
     tomorrow = datetime.now(tzlocal()).date() + timedelta(days=1)
     session.add(
@@ -396,6 +398,7 @@ def plan_for_tomorrow(unique_user: TestUser, title: str) -> None:
             entry_type="dinner",
             title=title,
             text="",
+            recipe_id=recipe_id,
             group_id=unique_user.group_id,
             user_id=unique_user.user_id,
         )
@@ -416,6 +419,20 @@ def test_the_evening_reminder_comes_once_a_day_after_the_chosen_time(
     assert (
         tasks.send_due_evenings(session, today.replace(minute=45) + timedelta(days=1)) == 0
     )  # nothing planned that day
+
+
+def test_the_evening_reminder_reads_the_words_of_a_step_only(api_client: TestClient, fake_push, unique_user: TestUser):
+    """The tip of a drawing at a step (D120) names no work for the day before."""
+    turn_on(api_client, unique_user, eveningTime="19:30")
+    slug = api_client.post("/api/recipes", json={"name": "Hefezopf"}, headers=unique_user.token).json()
+    texts = ("Teig kneten.", "Am Vortag einkaufen.")
+    steps = [{"text": f'{text}\n\n<img src="/kh-steps/let-rise.svg" title="Gern über Nacht."/>'} for text in texts]
+    changes = {"recipeInstructions": steps}
+    recipe = api_client.patch(f"/api/recipes/{slug}", json=changes, headers=unique_user.token).json()
+    plan_for_tomorrow(unique_user, "", UUID(recipe["id"]))
+    today = datetime.now(tzlocal()).replace(hour=19, minute=31, second=0)
+    assert tasks.send_due_evenings(unique_user.repos.session, today) == 1
+    assert fake_push[0][1]["body"] == "Am Vortag vorbereiten: Am Vortag einkaufen"
 
 
 def test_the_evening_reminder_respects_the_switch_and_an_empty_plan(

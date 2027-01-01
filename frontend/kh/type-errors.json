@@ -26,7 +26,7 @@
   "app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageFooter.vue": 1,
   "app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageIngredientEditor.vue": 3,
   "app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageIngredientToolsView.vue": 11,
-  "app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInstructions.vue": 8,
+  "app/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInstructions.vue": 7,
   "app/components/Domain/Recipe/RecipePrintView.vue": 9,
   "app/components/Domain/Recipe/RecipeSuggestion.vue": 4,
   "app/components/Domain/Recipe/RecipeTimeline.vue": 3,

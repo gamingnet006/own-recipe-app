@@ -301,7 +301,7 @@
       "time-hint": "With this much more or less, baking and cooking times often change."
     },
     "ai": {
-      "choice-hint": "How it works: below, use “Create provider” to add a provider with your key, for example Google Gemini (free, step-by-step guide right below). For text and recipes @:{'kh.app.name'} uses the top provider of the list; photos and screenshots are read by the top one that reads images; change the order with the arrows. Audio and video: An audio provider only worked with providers that offer OpenAI's speech-to-text interface (in practice only OpenAI/ChatGPT) and only served the video download @:{'kh.app.name'} does not do. Your own recordings are transcribed by the Whisper add-on instead; it runs locally and needs no key.",
+      "choice-hint": "How it works: below, use “Create provider” to add a provider with your key, for example Google Gemini (free, step-by-step guide right below). For text and recipes @:{'kh.app.name'} uses the top provider of the list; photos and screenshots are read by the top one that reads images; change the order with the arrows. Recordings are transcribed by the Whisper add-on; it runs locally and needs no key.",
       "order-hint": "The AI asks the providers from top to bottom. If one fails, it takes the next.",
       "profile-lokal": "Profile \"lokal\": everything stays in the house. Use only local AI providers (e.g. Ollama), no cloud keys.",
       "move-up": "Move up",
@@ -510,7 +510,7 @@
       "in-book": "in the book",
       "with-photo": "with photo",
       "own-photo": "The photo is ours",
-      "own-photo-hint": "Only for photos you took yourselves",
+      "own-photo-hint": "Only for photos you took yourselves. This includes the photos in the steps.",
       "servings": "Servings",
       "empty": "This cookbook finds no recipes. Adjust the filter in the cookbook.",
       "forbidden": "Only the own household can change this cookbook",
@@ -1016,23 +1016,23 @@
         },
         "recipes": {
           "title": "Find recipes",
-          "text": "Under Recipes you search for a recipe. With − and + you set the servings, and the amounts change with them."
+          "text": "Under Recipes you search for a recipe. With − and + you set the servings, and the amounts change with them. The heart keeps your favorites."
         },
         "cook": {
           "title": "Cooking",
-          "text": "“Start cooking” shows one step after the other in large type. Tap a time such as “10 min” and a timer runs. You make the type larger in the settings."
+          "text": "“Start cooking” shows one step after the other in large type. Tap a time such as “10 min” and a timer runs. You can add a picture to any step. You make the type larger in the settings."
         },
         "shopping": {
           "title": "Shopping list",
           "text": "“Add to shopping list” on a recipe puts the ingredients on the list. There you find tiles per store; tapping one means bought."
         },
+        "week": {
+          "title": "Plan the week",
+          "text": "Under Week (Meal plan in the menu on the left) you set what you eat on which day. “Suggest a week” fills free days with dishes. With “I wish for this” on a recipe you wish for a dish."
+        },
         "cookbooks": {
           "title": "Cookbooks",
           "text": "Under More → Cookbooks you collect recipes. You design a cookbook as the family cookbook and download it as a PDF to print."
-        },
-        "phone": {
-          "title": "Set up @:{'kh.app.name'}",
-          "text": "Icon on the home screen or in the Dock, shopping list as its own icon, shortcuts: done in 2 minutes."
         },
         "guide": {
           "title": "Short guide",
@@ -1302,6 +1302,9 @@
       "title": "New in @:{'kh.app.name'} {version}",
       "done": "Got it",
       "menu": "What's new",
+      "summary-title": "What's new in @:{'kh.app.name'}",
+      "summary": "The main things at a glance. Tap a line to read more. You find everything new under More → Help → What's new.",
+      "version": "Version {version}, {date}",
       "v1-13": {
         "readby": {
           "title": "Who read it?",
@@ -1403,6 +1406,10 @@
         }
       },
       "v1-21": {
+        "steppictures": {
+          "title": "Pictures in the steps",
+          "text": "Add a photo of your own or a drawing to a step, for example folding in or a water bath. It works while cooking and while editing, with “Add a picture”."
+        },
         "symbols": {
           "title": "Thermomix symbols",
           "text": "Settings such as reverse or dough mode now stand in the step with a symbol and the word, in cook mode and on paper too. This also goes for recipes you already have."
@@ -1657,7 +1664,7 @@
         },
         "cook": {
           "title": "Cooking",
-          "text": "“Start cooking” at the bottom of a recipe shows one step after the other in large type. Go on with “Next” or by swiping.\nTap a time such as “10 min” and a timer runs. It rings as long as the app is open.\nAt the end tap “Done – cooked”. That way the family knows what you had last.\nIf the type is too small, make it larger under More → Settings → Type in cooking mode."
+          "text": "“Start cooking” at the bottom of a recipe shows one step after the other in large type. Go on with “Next” or by swiping.\nTap a time such as “10 min” and a timer runs. It rings as long as the app is open.\nUse “Add a picture” to add a photo of your own or a drawing to the step, for example of folding in.\nAt the end tap “Done – cooked”. That way the family knows what you had last.\nIf the type is too small, make it larger under More → Settings → Type in cooking mode."
         },
         "shopping": {
           "title": "Shopping",
@@ -1675,6 +1682,10 @@
           "title": "Sharing",
           "text": "On a recipe, ⋯ → “Share as text” sends the recipe as a message, with the servings you chose.\nYou pass on a whole cookbook in the cookbook with “Export as text files”."
         },
+        "settings": {
+          "title": "Set @:{'kh.app.name'} to your liking",
+          "text": "Under More → Settings you choose the language, the colour, the light or dark look and which notifications you get.\n“Simple view” makes the text larger and shows fewer buttons.\nOn the phone you choose under “Bar at the bottom” what stands there.\n@:{'kh.app.name'} as an icon on the home screen or in the Dock: you do that under More → Help → Set up @:{'kh.app.name'}."
+        },
         "help": {
           "title": "When something does not work",
           "text": "Under More → Help → Report a problem you write briefly what happened, with a screenshot if you like. The admins are told.\nWith a red error message at the top, the “Report” button leads straight there.\nYou can watch the introduction again at any time under More → Help → View the introduction."
@@ -1687,6 +1698,124 @@
       "large": "Large",
       "xlarge": "Very large",
       "hint": "Applies to this device, for example larger for the iPad on the worktop."
+    },
+    "step-pictures": {
+      "title": "Pictures for this step",
+      "add": "Add a picture",
+      "change": "Change pictures",
+      "here": "At this step",
+      "own": "Own photo",
+      "choose": "Take or choose a photo of your own",
+      "fitting": "Fits this step",
+      "all": "All drawings",
+      "remove": "Remove",
+      "remove-photo": "Remove the photo? One added here is deleted with it.",
+      "waiting": "A photo is still on its way. One moment, please.",
+      "unreadable": "This photo cannot be opened here. Please use a JPG or PNG.",
+      "failed": "The picture could not be saved. Are you online?",
+      "changed": "The recipe has been changed in the meantime. Reload the page and try again.",
+      "place": "Pictures in the steps",
+      "below": "Below the text",
+      "above": "Above the text",
+      "place-hint": "Applies to this device: in the recipe, while cooking and when printing.",
+      "drawings": {
+        "fold-in": {
+          "name": "Fold in",
+          "tip": "Lift from the bottom to the top with a spatula, do not stir."
+        },
+        "water-bath": {
+          "name": "Water bath",
+          "tip": "The bowl sits in the steam and does not touch the water."
+        },
+        "toothpick-test": {
+          "name": "Toothpick test",
+          "tip": "Prick the middle: if no batter sticks to it, the cake is done."
+        },
+        "dice-onion": {
+          "name": "Dice an onion",
+          "tip": "Cut lengthwise and across, the root end holds it together."
+        },
+        "separate-eggs": {
+          "name": "Separate eggs",
+          "tip": "Pass the yolk from one shell half to the other while the white runs off."
+        },
+        "stiff-peaks": {
+          "name": "Beat until stiff",
+          "tip": "Done when the peaks hold their shape."
+        },
+        "knead": {
+          "name": "Knead dough",
+          "tip": "Push with the heels of your hands, fold and turn until the dough is smooth."
+        },
+        "let-rise": {
+          "name": "Let dough rise",
+          "tip": "Covered in a warm place until it is about twice the size."
+        },
+        "roll-out": {
+          "name": "Roll out dough",
+          "tip": "From the middle outwards, with a little flour."
+        },
+        "roll-up": {
+          "name": "Roll up",
+          "tip": "Evenly and without squeezing, the seam goes underneath."
+        },
+        "braid": {
+          "name": "Braid dough",
+          "tip": "Lay the outer strands over the middle one in turn."
+        },
+        "grease-tin": {
+          "name": "Grease the tin",
+          "tip": "Brush base, sides and corners thinly with soft butter."
+        },
+        "fill-cups": {
+          "name": "Fill the cups",
+          "tip": "Only two thirds full, the batter still rises."
+        },
+        "piping-bag": {
+          "name": "Piping bag",
+          "tip": "Hold it upright and squeeze evenly from the top."
+        },
+        "sift": {
+          "name": "Sift",
+          "tip": "Shake the sieve gently so that no lumps are left."
+        },
+        "drain": {
+          "name": "Drain",
+          "tip": "Pour away from you, the steam is hot."
+        },
+        "sear": {
+          "name": "Sear",
+          "tip": "Let the pan get hot first and do not overfill it."
+        },
+        "simmer": {
+          "name": "Simmer",
+          "tip": "Small bubbles only, no rolling boil."
+        },
+        "blend": {
+          "name": "Blend",
+          "tip": "Put the blender all the way in before you switch it on, or it splashes."
+        },
+        "bread-coat": {
+          "name": "Coat in breadcrumbs",
+          "tip": "Flour first, then egg, then crumbs, without pressing them on hard."
+        },
+        "layer": {
+          "name": "Layer",
+          "tip": "Fill in by turns and smooth each layer."
+        },
+        "brush": {
+          "name": "Brush",
+          "tip": "Thinly and everywhere, the sides too."
+        },
+        "middle-rack": {
+          "name": "Middle rack",
+          "tip": "The tray or tin goes in the middle of the oven."
+        },
+        "chill": {
+          "name": "Chill",
+          "tip": "Covered, into the fridge."
+        }
+      }
     },
     "labels": {
       "previous-week": "Previous week",

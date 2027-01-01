@@ -1,5 +1,5 @@
-<!-- KH: "Neu in Kochheft" (D69): the cards of the versions NEWS lists, shown through KhCards with the version as the
-header. Finishing or skipping emits "done". -->
+<!-- KH: "Neu in Kochheft" (D69): the cards of the two newest versions in NEWS, shown through KhCards with the version as
+the header. Finishing or skipping emits "done". The full list, with nothing to click through, is KhNewsList. -->
 <template>
   <KhCards
     v-model="open"
@@ -21,7 +21,7 @@ const i18n = useI18n();
 const { $globals } = useNuxtApp();
 const icons = $globals.icons as Record<string, string>;
 
-const cards = computed(() => props.news.flatMap(entry => entry.cards.map(card => ({
+const cards = computed(() => props.news.slice(0, 2).flatMap(entry => entry.cards.map(card => ({
   icon: icons[card.icon] ?? "",
   title: i18n.t(`${newsTextKey(entry.version, card)}.title`),
   text: i18n.t(`${newsTextKey(entry.version, card)}.text`),

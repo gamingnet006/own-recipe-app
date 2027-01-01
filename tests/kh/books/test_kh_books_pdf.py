@@ -3,13 +3,15 @@ read from the data folder, and nothing else fetched, not even a picture of a coo
 
 import io
 from contextlib import closing
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
-from mealie.kh.books.pdf import _LocalImages, local_image
+from mealie.core.config import get_app_settings
+from mealie.kh.books.pdf import _LocalImages, local_image, render_pdf
 from mealie.kh.books.schemas import PDF_HTML_MAX
 from mealie.kh.books.service import image_path, local_font
 from mealie.kh.drafts.files import prepare_original
@@ -46,6 +48,38 @@ def test_recipe_photos_and_visible_book_pictures_only():
     assert local_image(f"/api/kh/cookbooks/{cookbook_id}/print/images/other", lambda _: True) is None
     assert local_image("file:///etc/passwd", lambda _: True) is None
     assert local_image("http://169.254.169.254/latest/meta-data", lambda _: True) is None
+
+
+def test_the_pictures_of_the_steps():
+    """A step's own photo lies with the recipe's files, a drawing (D120) in the app's folder; no other file is read."""
+    assets = f"/api/media/recipes/{(recipe_id := uuid4())}/assets"
+    folder = RecipeOut.directory_from_id(recipe_id) / "assets"
+    photo = "teig-gehen_1a2b.jpg"
+    assert local_image(f"http://kochheft.invalid{assets}/{photo}", lambda _: False) == folder / photo
+    for other in ("rechnung.pdf", "seite.html", "bild.svg", "../images/original.webp", "..%2F..%2Fx.jpg", ".jpg"):
+        assert local_image(f"{assets}/{other}", lambda _: True) is None, other
+    static = Path(get_app_settings().STATIC_FILES)
+    assert local_image("/kh-steps/fold-in.svg", lambda _: False) == static / "kh-steps" / "fold-in.svg"
+    for other in ("/kh-steps/../index.html", "/kh-steps/x/../../y.svg", "/index.html", "/kh-steps/fold-in.png"):
+        assert local_image(other, lambda _: True) is None, other
+
+
+def test_the_pdf_draws_every_drawing_and_a_step_photo(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    public = Path(__file__).parents[3] / "frontend" / "kh" / "public"
+    drawings = sorted((public / "kh-steps").glob("*.svg"))
+    assert len(drawings) == 24
+    monkeypatch.setattr(get_app_settings(), "STATIC_FILES", str(public))
+    photo = RecipeOut.directory_from_id(recipe_id := uuid4()) / "assets" / "foto.png"
+    photo.parent.mkdir(parents=True)
+    photo.write_bytes(png(40, 30))
+    sources = [f"/kh-steps/{drawing.name}" for drawing in drawings]
+    sources.append(f"/api/media/recipes/{recipe_id}/assets/foto.png")
+    images = "".join(f'<img src="{source}" style="width: 30mm">' for source in sources)
+    pdf = render_pdf(document(images), lambda _: False)
+    assert "Failed to load image" not in caplog.text
+    assert len(PdfReader(io.BytesIO(pdf)).pages[0].images) == 1  # the photo; the drawings stay lines
 
 
 def test_only_kochhefts_fonts():

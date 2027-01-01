@@ -68,7 +68,7 @@ export function cookForward(cook: KhCook, close: () => void): void {
 export function handleCookKey(cook: KhCook, event: KeyboardEvent): void {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const target = event.target instanceof HTMLElement ? event.target : null;
-  if (target?.closest("input, textarea, select, [contenteditable]")) return;
+  if (target?.closest("input, textarea, select, [contenteditable], .v-overlay")) return; // typing, or a window is open
   if (event.key === "ArrowRight") cook.next();
   else if (event.key === "ArrowLeft") cook.back();
   else if (event.key === " " && !target?.closest("button, a")) {

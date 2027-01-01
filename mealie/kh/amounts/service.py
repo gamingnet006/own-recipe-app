@@ -29,6 +29,7 @@ from mealie.kh.amounts.steps import (
     yield_from_steps,
 )
 from mealie.kh.i18n.locale import DEFAULT_LOCALE, installation_locale
+from mealie.kh.pictures import without_pictures
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut, RecipeIngredient
@@ -189,6 +190,8 @@ def steps_on_read(
     copy of RECIPE as it is now, with its STORED step links and the group's UNITS; nothing is stored. A share of a line
     typed as text carries where the line's amount stands, for the views."""
     linked = recipe.model_copy(deep=True)
+    for step in linked.recipe_instructions or []:
+        step.text = without_pictures(step.text)
     parse_text_lines(linked, units, {}, locale)  # lines typed as text in the editor ("1 l Milch") get their amount
     link_named_lines(linked, units)  # steps written or changed after saving name their lines too
     # amounts typed into a step after saving ("250 ml Milch") count for the shares; the stored ones win in their step
@@ -241,7 +244,7 @@ def recheck_amounts(session: Session, before: RecipeOut, sent: list[RecipeStep],
     """Follows an edit of a recipe from BEFORE to SAVED: a link moves with its step and its text or goes, and links
     and extras of a line that is gone or has a new quantity or unit go too ("2–3 EL" edited to 4 EL). Commits."""
     places = new_places(before, sent)
-    texts = [step.text for step in saved.recipe_instructions or []]
+    texts = [without_pictures(step.text) for step in saved.recipe_instructions or []]
     references = kept_lines(before, saved)
     lines = {line.reference_id: line for line in saved.recipe_ingredient if line.reference_id in references}
     rows = session.execute(sa.select(KhStepAmount).where(KhStepAmount.recipe_id == saved.id)).scalars().all()

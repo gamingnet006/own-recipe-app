@@ -21,6 +21,7 @@ from tests.utils.fixture_schemas import TestUser
 LIST = "/api/kh/accounts"
 SWITCH = "/api/kh/accounts/switch"
 ADMIN = "/api/kh/admin/accounts"
+ONBOARDING = "/api/kh/onboarding"
 
 
 def bearer(token: str) -> dict[str, str]:
@@ -96,6 +97,41 @@ def test_the_linked_account_copies_permissions_and_allergies(
     finally:
         session.execute(sa.delete(KhUserAllergies).where(KhUserAllergies.user_id == unique_user.user_id))
         session.commit()
+
+
+def test_introduction_and_news_belong_to_the_person(
+    api_client: TestClient, admin_token, unique_user: TestUser, h2_user: TestUser, make_link
+):
+    """Who already knows the app gets no introduction in the second household, and no news twice (D121)."""
+    api_client.post(f"{ONBOARDING}/news-seen", json={"version": "1.2"}, headers=unique_user.token)
+    account = make_link(h2_user.household_id)
+    there = bearer(switch(api_client, unique_user.token, account["userId"]).json()["access_token"])
+    assert api_client.get(f"{ONBOARDING}/me", headers=there).json()["newsSeen"] == "1.2"
+    api_client.post(f"{ONBOARDING}/news-seen", json={"version": "1.3"}, headers=there)
+    assert api_client.get(f"{ONBOARDING}/me", headers=unique_user.token).json()["newsSeen"] == "1.3"
+    tour = f"/api/kh/admin/onboarding/{account['userId']}/tour"
+    assert api_client.post(tour, json={"tour": True}, headers=admin_token).status_code == 200
+    assert api_client.get(f"{ONBOARDING}/me", headers=unique_user.token).json()["tour"] is True
+    api_client.post(f"{ONBOARDING}/tour-done", headers=unique_user.token)
+    assert api_client.get(f"{ONBOARDING}/me", headers=there).json()["tour"] is False
+
+
+def test_the_question_about_intolerances_comes_along_with_their_answer(
+    api_client: TestClient, unique_user: TestUser, h2_user: TestUser, third_household: UUID, make_link
+):
+    """Each account keeps its own intolerances, copied when it is linked. So an answer in one household must not
+    silence the question in the other, where nothing would be marked (D121)."""
+
+    def asked(headers: dict[str, str]) -> bool:
+        return api_client.get(f"{ONBOARDING}/me", headers=headers).json()["intolerancesAsked"]
+
+    early = make_link(h2_user.household_id)
+    there = bearer(switch(api_client, unique_user.token, early["userId"]).json()["access_token"])
+    api_client.post(f"{ONBOARDING}/intolerances-asked", headers=there)
+    assert asked(there) is True and asked(unique_user.token) is False
+    api_client.post(f"{ONBOARDING}/intolerances-asked", headers=unique_user.token)
+    late = make_link(third_household)
+    assert asked(bearer(switch(api_client, unique_user.token, late["userId"]).json()["access_token"])) is True
 
 
 def test_rejected_links(

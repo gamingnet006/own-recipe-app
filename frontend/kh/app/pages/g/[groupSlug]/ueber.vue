@@ -65,15 +65,13 @@ read, and the third-party components from THIRD_PARTY_NOTICES.md. -->
       </p>
     </template>
     <v-progress-linear v-else indeterminate />
-    <KhNews v-model="newsOpen" :news="allNews" />
+    <KhNewsList v-model="newsOpen" />
     <KhDevReportDialog v-model="devOpen" :start="devStart" />
   </v-container>
 </template>
 
 <script setup lang="ts">
-import { khAddons } from "~~/kh/app/composables/use-kh-addons";
 import { KhSystemApi, type KhAbout } from "~~/kh/app/lib/api/system";
-import { forAddons, WHATS_NEW } from "~~/kh/app/lib/whats-new";
 import { useRequests } from "~/composables/api/api-client";
 
 definePageMeta({
@@ -84,13 +82,11 @@ definePageMeta({
 const LEAVES = ["link", "ai", "push", "tunnel", "updates", "github"];
 
 const i18n = useI18n();
-const auth = useMealieAuth();
 const { $khFeatures } = useNuxtApp();
 const readmeUrl = `${$khFeatures.sourceUrl}/blob/main/docs/kh/README.md#${i18n.t("kh.about.readme-anchor")}`;
 const newsOpen = ref(false);
 const devOpen = ref(false);
 const devStart = computed(() => ({ kind: "bug" as const, text: "", version: about.value?.version ?? "", device: navigator.userAgent }));
-const allNews = computed(() => forAddons(WHATS_NEW, khAddons.enabled, !!auth.user.value?.admin));
 useSeoMeta({ title: i18n.t("kh.about.title") });
 
 const about = ref<KhAbout | null>(null);

@@ -55,6 +55,18 @@ test("the first visit loads everything as soon as the service worker is in contr
   expect(get.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining(START_ANSWERS.map(path => `/api/${path}`)));
 });
 
+test("the photos in the steps come along, drawings and pictures from elsewhere do not (D120)", async () => {
+  const pictures = ["/api/media/recipes/1/assets/a.jpg", "/kh-steps/fold-in.svg", "https://example.org/b.jpg"];
+  const text = ["Rühren.", ...pictures.map(src => `<img src="${src}"/>`)].join("\n\n");
+  recipes.getOne.mockResolvedValue({ data: { recipeInstructions: [{ text: "Ruhen." }, { text }] } });
+  const load = vi.fn().mockResolvedValue({});
+  vi.stubGlobal("fetch", load);
+  workers.controller = {};
+  await openApp();
+  await flushPromises();
+  expect(load.mock.calls).toEqual([["/api/media/recipes/1/assets/a.jpg"]]);
+});
+
 test("without service workers (an address without https) nothing is loaded that nothing would keep", async () => {
   Reflect.deleteProperty(navigator, "serviceWorker");
   await openApp();

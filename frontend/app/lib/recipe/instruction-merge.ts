@@ -1,3 +1,4 @@
+import { mergedText } from "~~/kh/app/lib/step-pictures"; // KH: D120
 import type { RecipeStep } from "~/lib/api/types/recipe";
 
 export interface StepMerge {
@@ -34,7 +35,7 @@ export function mergeSteps(steps: RecipeStep[], target: number, source: number):
     sourceStep,
   };
 
-  targetStep.text += " " + sourceStep.text;
+  targetStep.text = mergedText(targetStep.text, sourceStep.text); // KH: the pictures of both behind the words (D120)
   targetStep.ingredientReferences = mergeReferences(targetStep.ingredientReferences, sourceStep.ingredientReferences);
   targetStep.noteReferences = mergeReferences(targetStep.noteReferences, sourceStep.noteReferences);
   steps.splice(source, 1);

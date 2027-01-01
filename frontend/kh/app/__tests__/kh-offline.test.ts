@@ -148,12 +148,13 @@ describe("offlineCaching", () => {
     expect([recipeRule, pagesRule, imageRule, sessionRule].filter(rule => matches(rule, address))).toEqual([]);
   });
 
-  test("saves only the one main photo of a recipe, in the small size", () => {
+  test("saves only the one main photo of a recipe, in the small size, and the photos of its steps (D120)", () => {
     expect(matches(imageRule, "/api/media/recipes/1/images/min-original.webp?rnd=1&version=2")).toBe(true);
     expect(matches(imageRule, "/api/media/recipes/1/images/original.webp")).toBe(false); // too big for a phone cache
     expect(matches(imageRule, "/api/media/recipes/1/images/timeline/9/min-original.webp")).toBe(false); // extra photos
     expect(matches(imageRule, "/api/media/users/1/profile.webp")).toBe(false);
     expect(matches(imageRule, "/api/media/recipes/1/assets/file.pdf")).toBe(false);
+    expect(matches(imageRule, "/api/media/recipes/1/assets/eigenes-foto-1-1-2027-12-30-05.jpg")).toBe(true);
   });
 
   test("saves the lists the pages read: recipe lists, the meal plan and the wishes, but not writes' addresses", () => {

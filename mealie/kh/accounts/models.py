@@ -1,7 +1,8 @@
 """KH: kh_account_links (D52): ties a person's extra accounts, one per household, to the person's primary account."""
 
 import sqlalchemy as sa
-from sqlalchemy.orm import Mapped, mapped_column
+from pydantic import UUID4
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from mealie.db.models._model_base import BaseMixins, SqlAlchemyBase
 from mealie.db.models._model_utils.auto_init import auto_init
@@ -21,3 +22,9 @@ class KhAccountLink(SqlAlchemyBase, BaseMixins):
     @auto_init()
     def __init__(self, **_) -> None:
         pass
+
+
+def primary_id_of(session: Session, user_id: UUID4) -> UUID4:
+    """The person's primary account: the one linked accounts point to, or the account itself."""
+    primary = session.execute(sa.select(KhAccountLink.primary_user_id).where(KhAccountLink.user_id == user_id))
+    return primary.scalar_one_or_none() or user_id

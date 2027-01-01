@@ -167,6 +167,9 @@ def add_photo(api_client: TestClient, user: TestUser, slug: str) -> None:
     assert api_client.put(api_routes.recipes_slug_image(slug), **photo, headers=user.token).status_code == 200
 
 
+DRAWING = '<img src="/kh-steps/fold-in.svg" alt="Unterheben" title="Von unten nach oben."/>'
+
+
 def test_a_visitor_sees_photos_only_when_they_are_ours(
     api_client: TestClient, unique_user: TestUser, share_token: str, share_links
 ):
@@ -183,6 +186,7 @@ def test_a_visitor_sees_photos_only_when_they_are_ours(
         "recipeInstructions": [
             {"text": 'Rühren.<img src="/api/media/a.png" height="100%"/>'},
             {"text": "![](b.png)Ruhen.![Teig][c]"},
+            {"text": DRAWING},  # Kochheft's own (D120), so it stays
         ],
     }
     assert api_client.patch(api_routes.recipes_slug(slug), json=changes, headers=headers).status_code == 200
@@ -210,7 +214,7 @@ def test_a_visitor_sees_photos_only_when_they_are_ours(
         )
 
     steps = [step["text"] for step in changes["recipeInstructions"]]
-    assert photos() == (False, 0, ["Rühren.", "Ruhen."], False, False, [False, False])
+    assert photos() == (False, 0, ["Rühren.", "Ruhen.", DRAWING], False, False, [False, False])
     assert photos(headers=headers) == (True, 1, steps, True, True, [True, True])
     set_flag(api_client, unique_user, slug)
     assert photos() == (True, 1, steps, False, True, [True, False])

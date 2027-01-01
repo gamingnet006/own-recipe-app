@@ -68,6 +68,17 @@ describe("photo and servings", () => {
     expect(photo("own", { image: null })).toBe(false);
     expect(bookRecipes([recipe("own", "x")], settings(), flags)[0]!.photo).toBe(false);
   });
+  test("a photo in a step needs the flag too, Kochheft's own drawings do not (D120)", () => {
+    const drawing = "<img src=\"/kh-steps/fold-in.svg\" alt=\"Unterheben\"/>";
+    const texts = (slug: string) => {
+      const steps = [{ text: `Backen.\n\n<img src="/api/media/recipes/r/assets/a.jpg"/>\n\n${drawing}` }, { text: "Essen." }];
+      return bookRecipes([recipe(slug, slug, undefined, { recipeInstructions: steps })], settings(), flags)[0]!.recipe.recipeInstructions!.map(step => step.text);
+    };
+    expect(texts("own")[0]).toContain("/assets/a.jpg");
+    expect(texts("other")[0]).not.toContain("/assets/");
+    expect(texts("other")[0]).toContain(drawing);
+    expect(texts("other")[1]).toBe("Essen.");
+  });
   test("servings default to the recipe's and can be overridden", () => {
     expect(bookRecipes([recipe("a", "A")], settings(), {})[0]!.servings).toBe(4);
     const entries = bookRecipes([recipe("a", "A")], settings({ recipes: { a: { include: true, photo: false, servings: 6 } } }), {});

@@ -68,6 +68,15 @@ timers and two big buttons. Swiping, the arrow keys and the space bar move betwe
             @click="onStepTextClick($event, cook.step.value, current, recipe, scale)"
           />
         </KhStepPhotos>
+        <KhStepPictures
+          v-if="canEdit && current"
+          class="mt-3"
+          :text="current.text"
+          :busy="pictures.busy.value"
+          @add="takeOver(pictures.add(recipe, cook.step.value, $event))"
+          @photo="takeOver(pictures.addPhoto(recipe, cook.step.value, $event))"
+          @remove="takeOver(pictures.remove(recipe, cook.step.value, $event))"
+        />
       </template>
 
       <KhTimers class="mt-4" />
@@ -114,6 +123,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useEventListener, useLocalStorage, useMediaQuery, useSwipe, useWakeLock } from "@vueuse/core";
 import { cookForward, handleCookKey, showsSegments, type KhCook } from "../composables/use-kh-cook";
 import KhStepPhotos from "./KhStepPhotos.vue";
+import KhStepPictures from "./KhStepPictures.vue";
+import { useKhStepPictures } from "../composables/use-kh-step-pictures";
 import { useKhTimeTap } from "../composables/use-kh-time-tap";
 import { timersListedInStep } from "../composables/use-kh-timers";
 import { useKhOn } from "../composables/use-kh-addons";
@@ -127,7 +138,14 @@ import RecipeIngredients from "~/components/Domain/Recipe/RecipeIngredients.vue"
 import RecipeLastMade from "~/components/Domain/Recipe/RecipeLastMade.vue";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
 
-const props = defineProps<{ recipe: RecipeOut; scale: number; cook: KhCook; ingredientStorageKey?: string }>();
+const props = defineProps<{
+  recipe: RecipeOut;
+  scale: number;
+  cook: KhCook;
+  ingredientStorageKey?: string;
+  canEdit?: boolean;
+  onSaved?: (recipe: RecipeOut) => void; // no event: Vue drops those once cook mode is left, and a photo may take longer
+}>();
 const emit = defineEmits<{ "close": []; "all-steps": [] }>();
 const { isOwnGroup } = useLoggedInState();
 const madeThis = ref(false); // the "I made this" dialog, opened from the last step
@@ -148,6 +166,13 @@ const total = computed(() => steps.value.length);
 const current = computed(() => steps.value[props.cook.step.value]);
 const textParser = useIngredientTextParser(); // made in setup: the computed below may run outside rendering
 const needs = computed(() => (current.value ? khStepNeeds(props.cook.step.value, current.value, props.recipe, props.scale, textParser) : []));
+
+const pictures = useKhStepPictures();
+/** Hands the page the recipe with the changed picture, once it is saved (D120). */
+async function takeOver(saving: Promise<RecipeOut | null>) {
+  const saved = await saving;
+  if (saved) props.onSaved?.(saved);
+}
 
 // A new step starts at the top of the page.
 watch(props.cook.step, () => window.scrollTo({ top: 0 }));

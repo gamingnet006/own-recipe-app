@@ -106,6 +106,22 @@ def test_a_visitor_gets_the_amounts_by_the_share_link(
     assert guest.get(url).status_code == 404
 
 
+def test_a_picture_is_no_word_of_its_step(api_client: TestClient, unique_user: TestUser):
+    """The name and the tip of a drawing (D120) or the file name of a photo link no ingredient and name no share."""
+    slug = api_client.post("/api/recipes", json={"name": f"Biskuit {uuid4()}"}, headers=unique_user.token).json()
+    recipe = api_client.get(f"/api/recipes/{slug}", headers=unique_user.token).json()
+    eggs, flour = str(uuid4()), str(uuid4())
+    recipe["recipeIngredient"] = [{"note": "Eier", "referenceId": eggs}, {"note": "Mehl", "referenceId": flour}]
+    drawing = '<img src="/kh-steps/separate-eggs.svg" alt="Eier trennen" title="Die Hälfte der Eier."/>'
+    photo = f'<img src="/api/media/recipes/{recipe["id"]}/assets/Mehl.jpg" height="100%" width="100%"/>'
+    texts = (f"Alles vorbereiten.\n\n{drawing}", f"Gut rühren.\n\n{photo}", f"Die Eier unterheben.\n\n{drawing}")
+    recipe["recipeInstructions"] = [{"text": text} for text in texts]
+    recipe = api_client.put(f"/api/recipes/{slug}", json=recipe, headers=unique_user.token).json()
+    amounts = amounts_of(api_client, unique_user, recipe)
+    assert [(link["step"], link["referenceId"]) for link in amounts["stepLinks"]] == [(2, eggs)]
+    assert amounts["stepShares"] == []
+
+
 @pytest.mark.parametrize("ours", [False, True])
 def test_a_visitors_amounts_stand_where_the_page_shows_them(
     api_client: TestClient, unique_user: TestUser, german: DataMatcher, fake_ai, ours: bool
@@ -257,6 +273,16 @@ def test_a_number_without_a_unit_stays_with_its_ingredient(text: str, start: int
     link = StepAmountOut(step=0, start=0, end=1, text="2", reference_id=uuid4(), fraction=1)
     moved = recheck_link(text, link, RecipeIngredient(note="Eier"))
     assert (moved.start if moved else None) == start
+
+
+def test_an_amount_in_a_picture_keeps_no_link(api_client: TestClient, unique_user: TestUser, german, fake_ai):
+    """The tip of a drawing may name an amount the step itself names no more (D120)."""
+    recipe = approved(api_client, unique_user, fake_ai)
+    step = recipe["recipeInstructions"][0]
+    drawing = '<img src="/kh-steps/sift.svg" title="2 EL auf einmal."/>'
+    step["text"] = f"{step['text'].replace('2 EL', 'Etwas')}\n\n{drawing}"
+    recipe = api_client.put(f"/api/recipes/{recipe['slug']}", json=recipe, headers=unique_user.token).json()
+    assert [link["text"] for link in amounts_of(api_client, unique_user, recipe)["stepAmounts"]] == ["250 g"]
 
 
 def test_editing_a_recipe_rechecks_the_links(

@@ -6,7 +6,7 @@ import { clearPageState } from "~/composables/recipe-page/shared-state";
 import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { Recipe, RecipeIngredient } from "~/lib/api/types/recipe";
 
-const mocks = vi.hoisted(() => ({ updateOne: vi.fn() }));
+const mocks = vi.hoisted(() => ({ updateOne: vi.fn(), arrived: vi.fn() })); // KH: arrived (D120)
 
 vi.mock("../RecipeIngredients.vue", () => ({ default: { render: () => null } }));
 vi.mock("./RecipePageParts/RecipePageEditorToolbar.vue", () => ({ default: { render: () => null } }));
@@ -42,6 +42,7 @@ vi.mock("~/composables/recipes", () => ({
   useRecipePermissions: () => ({ canEditRecipe: ref(true) }), // KH: useKhCanEdit asks for edit rights
 }));
 vi.mock("~~/kh/app/composables/use-kh-draft-revert", () => ({ useKhDraftRevert: () => ({ saved: vi.fn() }) })); // KH: it asks the API
+vi.mock("~~/kh/app/composables/use-kh-step-pictures", () => ({ useKhStepPictures: () => ({ arrived: mocks.arrived }) })); // KH: same
 vi.mock("~~/kh/app/composables/use-kh-amounts", () => ({ useKhAmounts: vi.fn() })); // KH: it loads the amounts over the real API client
 vi.mock("~/composables/use-households", () => ({
   useHouseholdSelf: () => ({ household: ref(null) }),
@@ -53,6 +54,8 @@ interface RecipePageInstance {
   toggleIsParsing: (value: boolean) => void;
   saveParsedIngredients: (ingredients: NoUndefinedField<RecipeIngredient[]>) => Promise<void>;
   saveRecipe: () => Promise<void>;
+  khEdit: () => Promise<void>; // KH
+  isEditMode: boolean; // KH
 }
 
 describe("RecipePage parsing navigation", () => {
@@ -137,5 +140,31 @@ describe("RecipePage parsing navigation", () => {
 
     expect(replace).toHaveBeenCalledOnce();
     expect(route.query).toEqual({ edit: "true", parse: undefined });
+  });
+
+  // KH: pictures in the steps (D120)
+  test("saves once the photos on their way to a step have arrived", async () => {
+    const { page } = await mountPage();
+    let arrive = () => {};
+    mocks.arrived.mockReturnValueOnce(new Promise<void>(done => (arrive = done)));
+    mocks.updateOne.mockResolvedValue({ data: null, error: null });
+    const saving = page.saveRecipe();
+    await flushPromises();
+    expect(mocks.updateOne).not.toHaveBeenCalled();
+    arrive();
+    await saving;
+    expect(mocks.updateOne).toHaveBeenCalledOnce();
+  });
+
+  test("opens the editor once the photos on their way to a step have arrived", async () => {
+    const { page } = await mountPage({});
+    let arrive = () => {};
+    mocks.arrived.mockReturnValueOnce(new Promise<void>(done => (arrive = done)));
+    const opening = page.khEdit();
+    await flushPromises();
+    expect(page.isEditMode).toBe(false);
+    arrive();
+    await opening;
+    expect(page.isEditMode).toBe(true);
   });
 });

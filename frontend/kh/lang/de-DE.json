@@ -301,7 +301,7 @@
       "time-hint": "Bei so viel mehr oder weniger ändern sich Back- und Garzeiten oft."
     },
     "ai": {
-      "choice-hint": "So geht's: Unten mit „Anbieter erstellen“ einen Anbieter mit deinem Schlüssel eintragen, zum Beispiel Google Gemini (kostenlos, Schritt-für-Schritt-Anleitung gleich hier drunter). Für Text und Rezepte nimmt Kochheft den obersten Anbieter der Liste, Fotos und Screenshots liest der oberste, der Bilder kann; die Reihenfolge änderst du mit den Pfeilen. Audio und Video: Ein Audio-Anbieter ging nur mit Anbietern, die OpenAIs Schnittstelle zum Umwandeln von Sprache haben (praktisch nur OpenAI/ChatGPT), und diente nur dem Video-Download, den Kochheft nicht macht. Eigene Aufnahmen wandelt stattdessen das Zusatzmodul Whisper um; es läuft lokal und braucht keinen Schlüssel.",
+      "choice-hint": "So geht's: Unten mit „Anbieter erstellen“ einen Anbieter mit deinem Schlüssel eintragen, zum Beispiel Google Gemini (kostenlos, Schritt-für-Schritt-Anleitung gleich hier drunter). Für Text und Rezepte nimmt Kochheft den obersten Anbieter der Liste, Fotos und Screenshots liest der oberste, der Bilder kann; die Reihenfolge änderst du mit den Pfeilen. Aufnahmen wandelt das Zusatzmodul Whisper um; es läuft lokal und braucht keinen Schlüssel.",
       "order-hint": "Die KI fragt die Anbieter von oben nach unten. Fällt einer aus, nimmt sie den nächsten.",
       "profile-lokal": "Profil \"lokal\": alles bleibt im Haus. Nur lokale KI-Anbieter nutzen (z. B. Ollama), keine Cloud-Schlüssel.",
       "move-up": "Nach oben",
@@ -510,7 +510,7 @@
       "in-book": "ins Buch",
       "with-photo": "mit Foto",
       "own-photo": "Foto ist von uns",
-      "own-photo-hint": "Nur für Fotos, die ihr selbst gemacht habt",
+      "own-photo-hint": "Nur für Fotos, die ihr selbst gemacht habt. Gilt auch für die Fotos in den Schritten.",
       "servings": "Portionen",
       "empty": "Dieses Kochbuch findet keine Rezepte. Passe den Filter im Kochbuch an.",
       "forbidden": "Nur der eigene Haushalt kann dieses Kochbuch ändern",
@@ -1016,23 +1016,23 @@
         },
         "recipes": {
           "title": "Rezepte finden",
-          "text": "Unter Rezepte suchst du ein Rezept. Mit − und + stellst du die Portionen ein, die Mengen rechnen sich mit um."
+          "text": "Unter Rezepte suchst du ein Rezept. Mit − und + stellst du die Portionen ein, die Mengen rechnen sich mit um. Mit dem Herz merkst du dir Favoriten."
         },
         "cook": {
           "title": "Kochen",
-          "text": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift. Tippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Die Schrift stellst du in den Einstellungen größer."
+          "text": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift. Tippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. An jeden Schritt kannst du ein Bild hängen. Die Schrift stellst du in den Einstellungen größer."
         },
         "shopping": {
           "title": "Einkaufsliste",
           "text": "„Auf die Einkaufsliste“ am Rezept legt die Zutaten auf die Liste. Dort gibt es Kacheln je Laden; Antippen heißt gekauft."
         },
+        "week": {
+          "title": "Woche planen",
+          "text": "Unter Woche (links im Menü: Essensplan) legst du fest, was es an welchem Tag gibt. „Woche vorschlagen“ füllt freie Tage mit Gerichten. Mit „Wünsch ich mir“ am Rezept wünschst du dir ein Gericht."
+        },
         "cookbooks": {
           "title": "Kochbücher",
           "text": "Unter Mehr → Kochbücher sammelt ihr Rezepte. Ein Kochbuch gestaltest du als Familienkochbuch und lädst es als PDF zum Drucken herunter."
-        },
-        "phone": {
-          "title": "Kochheft einrichten",
-          "text": "Symbol auf dem Home-Bildschirm oder im Dock, Einkaufsliste als eigenes Symbol, Kurzbefehle: in 2 Minuten erledigt."
         },
         "guide": {
           "title": "Kurzanleitung",
@@ -1302,6 +1302,9 @@
       "title": "Neu in Kochheft {version}",
       "done": "Alles klar",
       "menu": "Neuigkeiten",
+      "summary-title": "Das ist neu in Kochheft",
+      "summary": "Das Wichtigste auf einen Blick. Tippe auf eine Zeile, dann liest du mehr. Alle Neuigkeiten stehen unter Mehr → Hilfe → Neuigkeiten.",
+      "version": "Version {version} vom {date}",
       "v1-13": {
         "readby": {
           "title": "Wer hat gelesen?",
@@ -1403,6 +1406,10 @@
         }
       },
       "v1-21": {
+        "steppictures": {
+          "title": "Bilder in den Schritten",
+          "text": "Häng ein eigenes Foto oder eine Zeichnung an einen Schritt, zum Beispiel Unterheben oder Wasserbad. Das geht beim Kochen und beim Bearbeiten mit „Bild hinzufügen“."
+        },
         "symbols": {
           "title": "Thermomix-Symbole",
           "text": "Einstellungen wie Linkslauf oder Teigstufe stehen jetzt mit Symbol und Wort im Schritt, auch beim Kochen und auf Papier. Das gilt auch für Rezepte, die du schon hast."
@@ -1657,7 +1664,7 @@
         },
         "cook": {
           "title": "Kochen",
-          "text": "„Kochen starten“ unten am Rezept zeigt einen Schritt nach dem anderen in großer Schrift. Weiter geht es mit „Weiter“ oder durch Wischen.\nTippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Er klingelt, solange die App offen ist.\nAm Ende tippst du „Fertig – gekocht“. So weiß die Familie, was es zuletzt gab.\nIst die Schrift zu klein, stellst du sie unter Mehr → Einstellungen → Schrift im Kochmodus größer."
+          "text": "„Kochen starten“ unten am Rezept zeigt einen Schritt nach dem anderen in großer Schrift. Weiter geht es mit „Weiter“ oder durch Wischen.\nTippst du eine Zeit wie „10 Min.“ an, läuft ein Timer. Er klingelt, solange die App offen ist.\nMit „Bild hinzufügen“ hängst du ein eigenes Foto oder eine Zeichnung an den Schritt, zum Beispiel vom Unterheben.\nAm Ende tippst du „Fertig – gekocht“. So weiß die Familie, was es zuletzt gab.\nIst die Schrift zu klein, stellst du sie unter Mehr → Einstellungen → Schrift im Kochmodus größer."
         },
         "shopping": {
           "title": "Einkaufen",
@@ -1675,6 +1682,10 @@
           "title": "Teilen",
           "text": "Am Rezept schickt ⋯ → „Als Text teilen“ das Rezept als Nachricht, mit den gewählten Portionen.\nEin ganzes Kochbuch gibst du im Kochbuch mit „Als Textdateien exportieren“ weiter."
         },
+        "settings": {
+          "title": "@:{'kh.app.name'} einstellen",
+          "text": "Unter Mehr → Einstellungen wählst du Sprache, Farbe und helle oder dunkle Ansicht und welche Mitteilungen du bekommst.\n„Einfache Ansicht“ macht die Schrift größer und zeigt weniger Knöpfe.\nAm Handy suchst du dir unter „Leiste unten“ aus, was unten steht.\n@:{'kh.app.name'} als Symbol auf dem Home-Bildschirm oder im Dock: Das geht unter Mehr → Hilfe → @:{'kh.app.name'} einrichten."
+        },
         "help": {
           "title": "Wenn etwas nicht klappt",
           "text": "Unter Mehr → Hilfe → Fehler melden schreibst du kurz, was passiert ist, gern mit Bildschirmfoto. Die Admins bekommen Bescheid.\nBei einer roten Fehlermeldung oben führt der Knopf „Melden“ direkt dorthin.\nDie Einführung siehst du unter Mehr → Hilfe → Einführung ansehen jederzeit wieder."
@@ -1687,6 +1698,124 @@
       "large": "Groß",
       "xlarge": "Sehr groß",
       "hint": "Gilt für dieses Gerät, zum Beispiel größer fürs iPad auf der Arbeitsfläche."
+    },
+    "step-pictures": {
+      "title": "Bilder zu diesem Schritt",
+      "add": "Bild hinzufügen",
+      "change": "Bilder ändern",
+      "here": "An diesem Schritt",
+      "own": "Eigenes Foto",
+      "choose": "Eigenes Foto aufnehmen oder auswählen",
+      "fitting": "Passt zu diesem Schritt",
+      "all": "Alle Zeichnungen",
+      "remove": "Entfernen",
+      "remove-photo": "Foto entfernen? Ein hier hinzugefügtes Foto wird dabei gelöscht.",
+      "waiting": "Ein Foto ist noch unterwegs. Gleich geht es weiter.",
+      "unreadable": "Dieses Foto lässt sich hier nicht öffnen. Bitte nimm ein JPG oder PNG.",
+      "failed": "Das Bild konnte nicht gespeichert werden. Bist du online?",
+      "changed": "Das Rezept wurde inzwischen geändert. Lade die Seite neu und versuche es noch einmal.",
+      "place": "Bilder in den Schritten",
+      "below": "Unter dem Text",
+      "above": "Über dem Text",
+      "place-hint": "Gilt für dieses Gerät: im Rezept, beim Kochen und beim Drucken.",
+      "drawings": {
+        "fold-in": {
+          "name": "Unterheben",
+          "tip": "Mit dem Teigschaber von unten nach oben holen, nicht rühren."
+        },
+        "water-bath": {
+          "name": "Wasserbad",
+          "tip": "Die Schüssel hängt im Dampf und berührt das Wasser nicht."
+        },
+        "toothpick-test": {
+          "name": "Stäbchenprobe",
+          "tip": "In die Mitte stechen: Bleibt kein Teig am Stäbchen, ist der Kuchen fertig."
+        },
+        "dice-onion": {
+          "name": "Zwiebel würfeln",
+          "tip": "Längs und quer einschneiden, das Wurzelende hält alles zusammen."
+        },
+        "separate-eggs": {
+          "name": "Eier trennen",
+          "tip": "Das Eigelb von einer Schalenhälfte in die andere geben, das Eiweiß läuft ab."
+        },
+        "stiff-peaks": {
+          "name": "Steif schlagen",
+          "tip": "Fertig, wenn die Spitzen stehen bleiben."
+        },
+        "knead": {
+          "name": "Teig kneten",
+          "tip": "Mit den Handballen wegdrücken, falten und drehen, bis der Teig glatt ist."
+        },
+        "let-rise": {
+          "name": "Teig gehen lassen",
+          "tip": "Zugedeckt an einem warmen Ort, bis er etwa doppelt so groß ist."
+        },
+        "roll-out": {
+          "name": "Teig ausrollen",
+          "tip": "Von der Mitte nach außen, mit wenig Mehl."
+        },
+        "roll-up": {
+          "name": "Aufrollen",
+          "tip": "Gleichmäßig und ohne Druck, die Naht kommt nach unten."
+        },
+        "braid": {
+          "name": "Zopf flechten",
+          "tip": "Die äußeren Stränge abwechselnd über den mittleren legen."
+        },
+        "grease-tin": {
+          "name": "Form einfetten",
+          "tip": "Boden, Rand und Ecken dünn mit weicher Butter bestreichen."
+        },
+        "fill-cups": {
+          "name": "Förmchen füllen",
+          "tip": "Nur zu zwei Dritteln, der Teig geht noch auf."
+        },
+        "piping-bag": {
+          "name": "Spritzbeutel",
+          "tip": "Senkrecht halten und gleichmäßig von oben drücken."
+        },
+        "sift": {
+          "name": "Sieben",
+          "tip": "Das Sieb leicht rütteln, so bleiben keine Klümpchen."
+        },
+        "drain": {
+          "name": "Abgießen",
+          "tip": "Vom Körper weg gießen, der Dampf ist heiß."
+        },
+        "sear": {
+          "name": "Anbraten",
+          "tip": "Die Pfanne erst heiß werden lassen und nicht zu voll machen."
+        },
+        "simmer": {
+          "name": "Köcheln lassen",
+          "tip": "Nur kleine Bläschen, nicht sprudelnd kochen."
+        },
+        "blend": {
+          "name": "Pürieren",
+          "tip": "Den Stab ganz eintauchen, bevor er läuft, sonst spritzt es."
+        },
+        "bread-coat": {
+          "name": "Panieren",
+          "tip": "Erst Mehl, dann Ei, dann Brösel, ohne sie fest anzudrücken."
+        },
+        "layer": {
+          "name": "Schichten",
+          "tip": "Abwechselnd einschichten und jede Schicht glatt streichen."
+        },
+        "brush": {
+          "name": "Bestreichen",
+          "tip": "Dünn und überall, auch an den Seiten."
+        },
+        "middle-rack": {
+          "name": "Mittlere Schiene",
+          "tip": "Das Blech oder die Form kommt in die Mitte des Ofens."
+        },
+        "chill": {
+          "name": "Kalt stellen",
+          "tip": "Zugedeckt in den Kühlschrank."
+        }
+      }
     },
     "labels": {
       "previous-week": "Vorige Woche",

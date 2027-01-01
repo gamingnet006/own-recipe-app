@@ -1,6 +1,7 @@
 // KH: a recipe as plain text (D61), for messages, notes, files and the cookbook export. Kochheft reads this format
 // back without AI (D62): the labels here are the ones mealie/kh/drafts/text_format.py looks for; keep both in sync.
 import { scaleTitle } from "./amounts";
+import { withoutPictures } from "./step-pictures";
 import { recipeTimes, scaleBase } from "../composables/use-kh-recipe";
 import type { RecipeIngredient, RecipeOut, RecipeStep } from "~/lib/api/types/recipe";
 
@@ -57,10 +58,10 @@ export function recipeText(recipe: RecipeOut, scale: number, locale: string, rea
   });
   let number = 0;
   const steps = (recipe.recipeInstructions ?? []).flatMap((step, place) => {
-    const text = oneLine(read.step(place, step, scale));
+    const text = oneLine(withoutPictures(read.step(place, step, scale)));
     return text ? [...(step.title ? [oneLine(step.title)] : []), `${++number}. ${text}`] : [];
   });
-  const notes = (recipe.notes ?? []).map(note => [note.title, note.text].filter(Boolean).join("\n").trim()).filter(Boolean);
+  const notes = (recipe.notes ?? []).map(note => [note.title, withoutPictures(note.text)].filter(Boolean).join("\n").trim()).filter(Boolean);
   return [
     [recipe.name, infoLine(recipe, scale, locale)].filter(Boolean).join("\n"),
     [`${labels.ingredients}:`, ...ingredients].join("\n"),

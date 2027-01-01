@@ -30,7 +30,7 @@
           v-if="!isEditMode"
           v-model:scale="scale"
           :recipe="recipe"
-          @edit="setMode(PageMode.EDIT)"
+          @edit="khEdit"
         />
         <RecipePageHeader
           v-else
@@ -172,8 +172,10 @@
       :scale="scale"
       :cook="khCook"
       :ingredient-storage-key="ingredientStorageKey"
+      :can-edit="canEditRecipe"
       @close="toggleCookMode()"
       @all-steps="khCook.allSteps.value = true"
+      @saved="khSaved"
     />
     <!-- KH: Mealie's list shows only as "All steps" inside cook mode (D42) -->
     <v-sheet
@@ -308,6 +310,7 @@ import { useKhAmounts } from "~~/kh/app/composables/use-kh-amounts"; // KH: expl
 import { useKhCook } from "~~/kh/app/composables/use-kh-cook"; // KH: same
 import { useKhDraftRevert } from "~~/kh/app/composables/use-kh-draft-revert"; // KH: same
 import { khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses (D104)
+import { useKhStepPictures } from "~~/kh/app/composables/use-kh-step-pictures"; // KH: D120
 import { useKhEditorFocus, withoutEmptySteps } from "~~/kh/app/composables/use-kh-editor-focus"; // KH: explicit, vitest has no Nuxt auto-imports
 import KhDraftEditBar from "~~/kh/app/components/KhDraftEditBar.vue"; // KH: back to the review or save, under a draft's editor
 import { useNavigationWarning } from "~/composables/use-navigation-warning";
@@ -530,7 +533,10 @@ const instructionForm = ref<VForm | null>(null);
 // KH: opened from a draft without steps ("Add steps"): start at the steps, with an empty one to type in
 useKhEditorFocus(() => instructionForm.value?.$el, () => recipe.value.recipeInstructions.length, addStep);
 
+const khPictures = useKhStepPictures(); // KH: D120
+
 async function saveRecipe() {
+  await khPictures.arrived(); // KH: a photo still on its way to a step is part of the recipe
   if (isEditForm.value) {
     const { valid } = (await instructionForm.value?.validate()) ?? { valid: false };
     if (!valid) return;
@@ -551,6 +557,18 @@ async function saveRecipe() {
       router.replace(`/g/${groupSlug.value}/r/` + data.slug);
     }
   }
+}
+
+/** KH: takes over the recipe cook mode saved with a new picture (D120), so leaving it finds no unsaved change. */
+function khSaved(saved: RecipeOut) {
+  recipe.value = saved;
+  originalRecipe.value = deepCopy(saved);
+}
+
+/** KH: opens the editor after the photos cook mode is still sending: it would save the steps without them (D120). */
+async function khEdit() {
+  await khPictures.arrived();
+  setMode(PageMode.EDIT);
 }
 
 async function saveParsedIngredients(ingredients: NoUndefinedField<RecipeIngredient[]>) {

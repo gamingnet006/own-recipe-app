@@ -11,20 +11,18 @@ const open = { mustChangePassword: false, needsEmail: false, pendingEmail: null,
 describe("tourSteps", () => {
   test("has the eight steps in order (D109)", () => {
     expect(tourSteps(DEFAULT_ADDONS).map(step => step.key)).toEqual(
-      ["welcome", "intake", "recipes", "cook", "shopping", "cookbooks", "phone", "guide"],
+      ["welcome", "intake", "recipes", "cook", "shopping", "week", "cookbooks", "guide"],
     );
   });
 
-  test("leaves out the shopping list and the family cookbook while their add-ons are off", () => {
-    const keys = tourSteps({ ...DEFAULT_ADDONS, shopping: false, books: false }).map(step => step.key);
-    expect(keys).toEqual(["welcome", "intake", "recipes", "cook", "phone", "guide"]);
+  test("leaves out the shopping list, the week and the family cookbook while their add-ons are off", () => {
+    const keys = tourSteps({ ...DEFAULT_ADDONS, shopping: false, planner: false, books: false }).map(step => step.key);
+    expect(keys).toEqual(["welcome", "intake", "recipes", "cook", "guide"]);
   });
 });
 
-test("the phone step leads to the setup page, the last one to the short guide", () => {
-  expect(TOUR_STEPS.filter(step => step.action).map(step => [step.key, step.action])).toEqual(
-    [["phone", "setup"], ["guide", "guide"]],
-  );
+test("only the last step has a button, to the short guide: setting up the device is asked right after the tour", () => {
+  expect(TOUR_STEPS.filter(step => step.action).map(step => [step.key, step.action])).toEqual([["guide", "guide"]]);
 });
 
 describe("shouldShowTour", () => {

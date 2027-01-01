@@ -21,6 +21,7 @@ from mealie.kh.notifications.events import flush_bundles
 from mealie.kh.notifications.hints import PlannedRecipe, evening_message
 from mealie.kh.notifications.models import KhNotificationSettings, KhPushSubscription
 from mealie.kh.onboarding.news import NEWS_VERSION
+from mealie.kh.pictures import without_pictures
 from mealie.kh.system import address
 
 logger = get_logger()
@@ -43,9 +44,8 @@ def _planned(session: Session, household_id, day) -> list[PlannedRecipe]:
         foods = [
             (i.food.name or "", i.food.label.name if i.food.label else None) for i in recipe.recipe_ingredient if i.food
         ]
-        out.append(
-            PlannedRecipe(name=recipe.name or "", foods=foods, steps=[s.text or "" for s in recipe.recipe_instructions])
-        )
+        steps = [without_pictures(step.text or "") for step in recipe.recipe_instructions]
+        out.append(PlannedRecipe(name=recipe.name or "", foods=foods, steps=steps))
     return out
 
 
