@@ -15,6 +15,7 @@ import RecipePage from "~/components/Domain/Recipe/RecipePage/RecipePage.vue";
 import { usePublicExploreApi } from "~/composables/api/api-client";
 import { useRecipe } from "~/composables/recipes";
 import type { RecipeOut } from "~/lib/api/types/recipe";
+import { useKhFreshRecipe } from "~~/kh/app/composables/use-kh-fresh-recipe"; // KH: explicit, vitest has no Nuxt auto-imports
 
 const auth = useMealieAuth();
 const { isOwnGroup } = useLoggedInState();
@@ -27,9 +28,19 @@ const slug = route.params.slug as string;
 
 const recipe = ref<RecipeOut | null>(null);
 function loadRecipe() {
-  const { recipe: data } = useRecipe(slug);
+  const { recipe: data, fetchRecipe } = useRecipe(slug, false);
   watch(data, (value) => {
     recipe.value = value;
+  });
+  // KH: the editor opens only with the recipe as the server has it now (D94); without an answer the recipe shows instead
+  const khFresh = useKhFreshRecipe();
+  onMounted(async () => {
+    if (route.query.edit === "true") {
+      data.value = await khFresh(slug);
+      if (data.value) return;
+      await router.replace({ query: { ...route.query, edit: undefined } });
+    }
+    fetchRecipe();
   });
 }
 

@@ -309,6 +309,7 @@ import { useKhOn } from "~~/kh/app/composables/use-kh-addons"; // KH: add-on swi
 import { useKhAmounts } from "~~/kh/app/composables/use-kh-amounts"; // KH: explicit, vitest has no Nuxt auto-imports
 import { useKhCook } from "~~/kh/app/composables/use-kh-cook"; // KH: same
 import { useKhDraftRevert } from "~~/kh/app/composables/use-kh-draft-revert"; // KH: same
+import { useKhFreshRecipe } from "~~/kh/app/composables/use-kh-fresh-recipe"; // KH: same
 import { khStepRefIds } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses (D104)
 import { useKhStepPictures } from "~~/kh/app/composables/use-kh-step-pictures"; // KH: D120
 import { useKhEditorFocus, withoutEmptySteps } from "~~/kh/app/composables/use-kh-editor-focus"; // KH: explicit, vitest has no Nuxt auto-imports
@@ -559,15 +560,22 @@ async function saveRecipe() {
   }
 }
 
-/** KH: takes over the recipe cook mode saved with a new picture (D120), so leaving it finds no unsaved change. */
+/** KH: takes over the recipe as the server has it, for one from cook mode with a new picture (D120) and for the editor, so
+ * leaving finds no unsaved change. */
 function khSaved(saved: RecipeOut) {
   recipe.value = saved;
   originalRecipe.value = deepCopy(saved);
 }
 
-/** KH: opens the editor after the photos cook mode is still sending: it would save the steps without them (D120). */
+const khFresh = useKhFreshRecipe(); // KH: D94
+
+/** KH: opens the editor with the recipe as the server has it now, after the photos cook mode is still sending: it would
+ * save the steps without them (D120). */
 async function khEdit() {
   await khPictures.arrived();
+  const now = await khFresh(recipe.value.slug);
+  if (!now || isEditMode.value) return; // tapped twice: the first tap opened it, and something may be typed by now
+  khSaved(now);
   setMode(PageMode.EDIT);
 }
 

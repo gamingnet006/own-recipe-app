@@ -58,6 +58,10 @@ const noAnswerPlugin = {
   },
 };
 
+/** SLUG for reading a recipe past the copy on the device: an address with a query is in none of the rules below. For
+ * whoever saves the recipe afterwards. */
+export const slugNow = (slug: string): string => `${slug}?now`;
+
 /** The caching rules for Mealie's service worker. Workbox tests a RegExp against the whole address and writes the
  * rules into the service worker file as text, so they are unanchored RegExp values and functions that use no variable of
  * this file. Only GET (Workbox's default) and status 200 are stored. */

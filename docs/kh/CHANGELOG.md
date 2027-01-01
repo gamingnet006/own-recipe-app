@@ -4,7 +4,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 `ghcr.io/gamingnet006/own-recipe-app:<version>-arm64` (Raspberry Pi, Apple Silicon) and
 `<version>-amd64` (Intel/AMD), published with `kh/ops/release.sh`. That script refuses a version without its own `## [version]` section here.
 
-## [Unreleased]
+## [v1.21] - 2027-01-01
 
 **Kurz gesagt:**
 - **Neu, Bilder in den Schritten:** An jeden Schritt kannst du ein eigenes Foto oder eine Zeichnung hängen, beim Kochen und beim Bearbeiten. Dafür gibt es 24 Zeichnungen, zum Beispiel Unterheben, Wasserbad und Stäbchenprobe, jede mit einem kurzen Tipp; was zum Schritt passt, steht oben. Ob die Bilder über oder unter dem Text stehen, stellst du unter **Mehr → Einstellungen** ein.
@@ -14,6 +14,7 @@ Notable changes per release. Every release is a git tag with the app image in GH
 - **Geändert, Neuigkeiten:** Neue Personen sehen keine alten Neuigkeiten mehr, sondern nur, was nach ihrer ersten Anmeldung dazukommt. Wer mehr als 30 Tage Neues verpasst hat, bekommt statt vieler Karten eine einzige Seite mit dem Wichtigsten. Unter **Mehr → Hilfe → Neuigkeiten** steht jetzt alles als Liste, ohne Durchklicken.
 - **Geändert, Einführung:** Sie erklärt jetzt auch den Wochenplan, die Kurzanleitung auch die Einstellungen. Wer einen zweiten Haushalt bekommt, sieht sie dort nicht noch einmal.
 - **Repariert, Fotos im Schritt:** Ein eigenes Foto oder ein Link in einem Schritt geht nicht mehr kaputt, wenn der Dateiname eine Zutat nennt, zum Beispiel „butter.jpg“.
+- **Repariert, Bearbeiten bei schwachem Empfang:** Zum Bearbeiten öffnet sich jetzt immer die neueste Fassung vom Server. Bisher konnte es eine ältere vom Gerät sein, und das Speichern nahm neuere Änderungen anderer zurück. Ohne Verbindung bleibt das Rezept in der Ansicht, mit dem Hinweis „Geht nur mit Verbindung“.
 - **Sicherheit:** Drei Werkzeuge, die nur beim Entwickeln und Bauen gebraucht werden (glob, ws, js-yaml), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
 
 - Pictures in the steps (D120): a button below each step in cook mode, for whoever may edit the recipe, and below its text
@@ -46,6 +47,9 @@ Notable changes per release. Every release is a git tag with the app image in GH
   The amount was written into the address, so the photo did not show.
 - Repaired: a picture dropped on a step in the editor lands at that step, also when steps were added or moved while it
   was still loading. It went to whatever step stood in that place by then.
+- Repaired: the editor opens with the recipe as the server has it now. When the server took more than 4 seconds, it opened
+  with the copy on the device, and saving undid what somebody else had changed since. Without an answer the recipe shows,
+  with a message that says why.
 - Numbered steps are also recognized as "1.) Mehl" and "1.Mehl" when Cookbook reads a text without AI.
 - Build tools, not part of the image: glob 15.0.15, ws 8.23.4 and js-yaml 4.3.3 (nine advisories). The built pages and
   the list of files the app keeps for the time offline are the same as in v1.20.

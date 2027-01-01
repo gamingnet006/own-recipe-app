@@ -6,7 +6,7 @@ import { clearPageState } from "~/composables/recipe-page/shared-state";
 import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { Recipe, RecipeIngredient } from "~/lib/api/types/recipe";
 
-const mocks = vi.hoisted(() => ({ updateOne: vi.fn(), arrived: vi.fn() })); // KH: arrived (D120)
+const mocks = vi.hoisted(() => ({ updateOne: vi.fn(), arrived: vi.fn(), fresh: vi.fn() })); // KH: arrived (D120), fresh (D94)
 
 vi.mock("../RecipeIngredients.vue", () => ({ default: { render: () => null } }));
 vi.mock("./RecipePageParts/RecipePageEditorToolbar.vue", () => ({ default: { render: () => null } }));
@@ -43,6 +43,7 @@ vi.mock("~/composables/recipes", () => ({
 }));
 vi.mock("~~/kh/app/composables/use-kh-draft-revert", () => ({ useKhDraftRevert: () => ({ saved: vi.fn() }) })); // KH: it asks the API
 vi.mock("~~/kh/app/composables/use-kh-step-pictures", () => ({ useKhStepPictures: () => ({ arrived: mocks.arrived }) })); // KH: same
+vi.mock("~~/kh/app/composables/use-kh-fresh-recipe", () => ({ useKhFreshRecipe: () => mocks.fresh })); // KH: same
 vi.mock("~~/kh/app/composables/use-kh-amounts", () => ({ useKhAmounts: vi.fn() })); // KH: it loads the amounts over the real API client
 vi.mock("~/composables/use-households", () => ({
   useHouseholdSelf: () => ({ household: ref(null) }),
@@ -160,11 +161,39 @@ describe("RecipePage parsing navigation", () => {
     const { page } = await mountPage({});
     let arrive = () => {};
     mocks.arrived.mockReturnValueOnce(new Promise<void>(done => (arrive = done)));
+    mocks.fresh.mockResolvedValueOnce({ ...page.recipe });
     const opening = page.khEdit();
     await flushPromises();
     expect(page.isEditMode).toBe(false);
     arrive();
     await opening;
     expect(page.isEditMode).toBe(true);
+  });
+
+  // KH: on a slow network the page shows the copy on the device (D94)
+  test("opens the editor with the recipe as the server has it now", async () => {
+    const { page } = await mountPage({});
+    mocks.fresh.mockResolvedValueOnce({ ...page.recipe, name: "Changed by somebody else" });
+    await page.khEdit();
+    expect([page.isEditMode, page.recipe.name]).toEqual([true, "Changed by somebody else"]);
+  });
+
+  test("stays at the recipe when the server does not answer", async () => {
+    const { page } = await mountPage({});
+    mocks.fresh.mockResolvedValueOnce(null);
+    await page.khEdit();
+    expect(page.isEditMode).toBe(false);
+  });
+
+  test("a second tap on the way to the editor takes back nothing typed since", async () => {
+    const { page } = await mountPage({});
+    let answer = (_: object) => {};
+    mocks.fresh.mockResolvedValueOnce({ ...page.recipe }).mockReturnValueOnce(new Promise(done => (answer = done)));
+    const [first, second] = [page.khEdit(), page.khEdit()];
+    await first;
+    page.recipe.name = "Typed";
+    answer({ ...page.recipe, name: "Original" });
+    await second;
+    expect(page.recipe.name).toBe("Typed");
   });
 });

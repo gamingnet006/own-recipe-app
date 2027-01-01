@@ -1,6 +1,7 @@
 // KH: saving the pictures of a step (D120): an own photo goes up small, for the editor and for cook mode, and from cook
 // mode a change is saved at once, in the recipe as the server has it now.
 import { computed, ref } from "vue";
+import { slugNow } from "../lib/offline";
 import { keptAssets, photoTag, splitPictures, STEP_PHOTO, withPicture, withoutPicture } from "../lib/step-pictures";
 import { useStaticRoutes, useUserApi } from "~/composables/api";
 import { alert } from "~/composables/use-toast";
@@ -68,9 +69,8 @@ export function useKhStepPictures() {
   /** Saves step PLACE of RECIPE with the text CHANGE makes of its text on the server, unless its words are others by
    * now. Returns the recipe as saved. */
   async function saveNow(recipe: RecipeOut, place: number, change: (text: string) => string): Promise<RecipeOut | null> {
-    // The query leads past the copy on the device, which answers on a slow network (lib/offline.ts): old steps would come
-    // back with it, and a new photo that is not among its files would be deleted.
-    const { data: now } = await api.recipes.getOne(`${recipe.slug}?now`);
+    // With the copy on the device old steps would come back, and a new photo that is not among its files would be deleted.
+    const { data: now } = await api.recipes.getOne(slugNow(recipe.slug ?? ""));
     if (!now) return fail("failed");
     const wordsOf = ({ recipeInstructions }: RecipeOut) => splitPictures(recipeInstructions?.[place]?.text ?? "").words;
     const step = now.recipeInstructions?.[place];
