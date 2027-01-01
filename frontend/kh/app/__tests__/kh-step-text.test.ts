@@ -36,6 +36,10 @@ describe("amount parentheses", () => {
       "Butter <span class=\"kh-amount\">(200 g)</span> in die Pfanne, dann die butter bräunen",
     );
   });
+  test("never in the address of a picture or a link", () => {
+    const step = "Alles schmelzen.<img src=\"/assets/butter.jpg\"/> ![Butter](/a.jpg) [so](https://example.com/butter) https://example.com/butter";
+    expect(html(step, [butter])).toBe(step);
+  });
   test("unchanged without an amount", () => {
     expect(html("die Butter schmelzen", [{ ...butter, amount: null }])).toBe("die Butter schmelzen");
   });

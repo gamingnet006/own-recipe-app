@@ -1401,6 +1401,20 @@
           "title": "Photos from notes",
           "text": "If a photo does not come along when you share a note, Cookbook tells you so in the review. You add it right there."
         }
+      },
+      "v1-21": {
+        "symbols": {
+          "title": "Thermomix symbols",
+          "text": "Settings such as reverse or dough mode now stand in the step with a symbol and the word, in cook mode and on paper too. This also goes for recipes you already have."
+        },
+        "rezeptwelt": {
+          "title": "Recipes from Rezeptwelt",
+          "text": "Just paste the link in the intake. All steps come along, one by one."
+        },
+        "bookphoto": {
+          "title": "Photos of a Thermomix cookbook",
+          "text": "Cookbook turns the small signs into words. Get close, take each recipe on its own, and compare the settings in the review."
+        }
       }
     },
     "notifications": {

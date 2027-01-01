@@ -1,13 +1,14 @@
 // KH: the book as one HTML document for the server's PDF (D100): the pages as the preview shows them, with the print
 // CSS and the @page rule, so the PDF is the preview at the real size on every device, iPad and Safari too.
 import printCss from "../assets/kh-print.css?raw";
+import thermomixCss from "../assets/kh-thermomix.css?raw";
 import type { KhBookSettings } from "./api/books";
 import { pageRule } from "./book-pages";
 
 /** The whole document of the book whose pages ROOT shows (the preview's root element), in the language LANG; for a
  * PRINT_SHOP with bleed and crop marks. */
 export function bookDocument(root: Element, settings: KhBookSettings, lang: string, printShop = false): string {
-  const style = `${printCss}\n${pageRule(settings, printShop)}`;
+  const style = `${printCss}\n${thermomixCss}\n${pageRule(settings, printShop)}`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${style}</style></head><body>${root.outerHTML}</body></html>`;
 }
 

@@ -1401,6 +1401,20 @@
           "title": "Fotos aus Notizen",
           "text": "Kommt beim Teilen einer Notiz das Foto nicht mit, sagt Kochheft dir das beim Prüfen. Dort fügst du es gleich hinzu."
         }
+      },
+      "v1-21": {
+        "symbols": {
+          "title": "Thermomix-Symbole",
+          "text": "Einstellungen wie Linkslauf oder Teigstufe stehen jetzt mit Symbol und Wort im Schritt, auch beim Kochen und auf Papier. Das gilt auch für Rezepte, die du schon hast."
+        },
+        "rezeptwelt": {
+          "title": "Rezepte von Rezeptwelt",
+          "text": "Füg im Eingang einfach den Link ein. Alle Schritte kommen mit, jeder für sich."
+        },
+        "bookphoto": {
+          "title": "Thermomix-Kochbuch abfotografieren",
+          "text": "Kochheft macht aus den kleinen Zeichen Wörter. Geh nah heran, nimm jedes Rezept einzeln auf und vergleiche beim Prüfen die Einstellungen."
+        }
       }
     },
     "notifications": {

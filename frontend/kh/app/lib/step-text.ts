@@ -3,6 +3,7 @@
 import { parseTimes, type KhTime } from "./times";
 import { ovenBrackets, type Oven } from "./oven";
 import { splitUnitWord } from "./shopping-items";
+import { applyMarks, thermomixMarks, type KhMark } from "./thermomix";
 import { khAmounts, khShareNote, khStepRefIds, khStepShare, khStepText, type KhStepRefs } from "./amounts-store";
 import { useIngredientTextParser } from "~/composables/recipes/use-recipe-ingredients";
 import type { RecipeOut, RecipeIngredient, RecipeStep } from "~/lib/api/types/recipe";
@@ -106,8 +107,19 @@ function amountSpot(ingredient: KhStepIngredient, place: number, text: string, s
   return share && amount ? { end: share.end, amount } : null;
 }
 
+const ADDRESS = /<\/?[a-z][^>]*>|(?:!\[[^\]]*)?\]\([^)]*\)|https?:\/\/\S+/giu;
+/** TEXT with its tags, addresses and names of pictures blanked out, as long as before. The views search in it, since a
+ * mark in the address of a picture ("butter.jpg") or a link breaks it. */
+const readable = (text: string) => text.replace(ADDRESS, part => "_".repeat(part.length));
+
+/** The marks for the Thermomix settings in TEXT (already scaled), a step of the recipe with STEPS. */
+function settingMarks(text: string, steps: StepReferences[]): KhMark[] {
+  return thermomixMarks(text, parseTimes(text), [text, ...steps.map(step => step.text ?? "")]);
+}
+
 /** TEXT (already scaled) of step PLACE for display: HTML-wrapped times (TIMES[i] belongs to the i-th
- * "kh-time" span), the bracket for the reader's OVEN behind each oven temperature (none for null), and amounts behind the names of ingredients that only this step uses and that have no
+ * "kh-time" span), the settings of a Thermomix with their symbols, the bracket for the reader's OVEN behind each oven
+ * temperature (none for null), and amounts behind the names of ingredients that only this step uses and that have no
  * step amount (LINKEDIDS) in it already. An ingredient of several steps gets an amount where the text
  * names its share ("die Hälfte des Mehls"). Markdown stays as written. */
 export function stepDisplay(
@@ -118,20 +130,25 @@ export function stepDisplay(
   linkedIds: Set<string>,
   oven: Oven | null = null,
 ): { html: string; times: KhTime[] } {
-  const times = parseTimes(text);
-  const inserts: [number, string][] = times.flatMap(t => [[t.start, "<span class=\"kh-time\">"], [t.end, "</span>"]] as [number, string][]);
+  const words = readable(text);
+  const times = parseTimes(words);
+  const settings = settingMarks(words, steps);
+  const inSetting = (at: number) => settings.some(({ start, end }) => start < at && at <= end);
+  const marks: KhMark[] = [...settings];
+  const insert = (at: number, html: string) => marks.push({ start: at, end: at, html });
+  for (const { start, end } of times.filter(time => !inSetting(time.end))) {
+    insert(start, "<span class=\"kh-time\">");
+    insert(end, "</span>");
+  }
   for (const ingredient of ingredients) {
     if (!ingredient.amount || !ingredient.names.length || linkedIds.has(ingredient.referenceId)) continue;
-    const spot = amountSpot(ingredient, place, text, steps);
-    if (spot) inserts.push([spot.end, ` <span class="kh-amount">(${spot.amount})</span>`]);
+    const spot = amountSpot(ingredient, place, words, steps);
+    if (spot && !inSetting(spot.end)) insert(spot.end, ` <span class="kh-amount">(${spot.amount})</span>`);
   }
-  if (oven) {
-    for (const { at, text: bracket } of ovenBrackets(text, oven)) inserts.push([at, ` <span class="kh-amount">${bracket.trimStart()}</span>`]);
+  for (const { at, text: bracket } of oven ? ovenBrackets(words, oven) : []) {
+    if (!inSetting(at)) insert(at, ` <span class="kh-amount">${bracket.trimStart()}</span>`);
   }
-  // From the end, so earlier offsets stay valid; the sort is stable, so equal offsets keep their order.
-  let html = text;
-  for (const [offset, insert] of inserts.sort((a, b) => b[0] - a[0])) html = html.slice(0, offset) + insert + html.slice(offset);
-  return { html, times };
+  return { html: applyMarks(text, marks), times };
 }
 
 /** The index of the time (among the ".kh-time" elements of CONTAINER) that TARGET lies in; -1 if it lies in none. */
@@ -206,7 +223,14 @@ export function khStepNeeds(place: number, step: RecipeStep, recipe: RecipeOut, 
 /** The times of step PLACE in the order its text shows them, matching khStepDisplay's times. Needs no Vuetify locale,
  * so a click handler can call it (the display's amount text can only be built while a component renders). */
 export function khStepTimes(place: number, step: RecipeStep, recipe: RecipeOut, scale: number): KhTime[] {
-  return parseTimes(khStepText(place, step.text, recipe.recipeIngredient ?? [], scale));
+  return parseTimes(readable(khStepText(place, step.text, recipe.recipeIngredient ?? [], scale)));
+}
+
+/** Step STEP at place PLACE of RECIPE at SCALE as Mealie's own print view shows it: scaled amounts and the symbols of
+ * Thermomix settings, without our amounts in parentheses and timers. */
+export function khStepPrint(place: number, step: RecipeStep, recipe: RecipeOut, scale: number): string {
+  const text = khStepText(place, step.text, recipe.recipeIngredient ?? [], scale);
+  return applyMarks(text, settingMarks(readable(text), recipe.recipeInstructions ?? []));
 }
 
 /** The one entry point for every view: step STEP at place PLACE of RECIPE at SCALE, with the amounts of

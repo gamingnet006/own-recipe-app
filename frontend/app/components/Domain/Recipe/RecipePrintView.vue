@@ -132,9 +132,9 @@
                   + 1,
               }) }}
             </h5>
-            <!-- KH: linked amounts in the text follow the factor (D39) -->
+            <!-- KH: linked amounts in the text follow the factor (D39), Thermomix settings show their symbols (D119) -->
             <SafeMarkdown
-              :source="khStepText(instructionSection.stepOffset + stepIndex, step.text, recipe.recipeIngredient, scale)"
+              :source="khStepPrint(instructionSection.stepOffset + stepIndex, step, recipe, scale)"
               class="recipe-step-body"
             />
             <!-- Step Ingredients -->
@@ -226,7 +226,8 @@ import { ImagePosition, useUserPrintPreferences } from "~/composables/use-users/
 import { ingredientSubstitutionSummary, useFoodPlurality, useIngredientTextParser, useNutritionLabels } from "~/composables/recipes";
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useScaledAmount } from "~/composables/recipes/use-scaled-amount";
-import { khStepLines, khStepText } from "~~/kh/app/lib/amounts-store"; // KH: scaled amounts, the lines a step uses and its shares (D39)
+import { khStepLines } from "~~/kh/app/lib/amounts-store"; // KH: the lines a step uses and its shares (D39)
+import { khStepPrint } from "~~/kh/app/lib/step-text"; // KH: scaled amounts (D39) and Thermomix symbols (D119) in the steps
 
 type IngredientSection = {
   sectionName: string;

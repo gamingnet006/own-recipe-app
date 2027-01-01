@@ -1,7 +1,7 @@
 """KH: the book as a PDF from the server (D100), so every device gets the chosen page size, iPad and Safari too. The
 browser sends the book's pages as the preview renders them; WeasyPrint lays them out with the same print CSS. Only
-recipe photos and the book's own pictures (straight from the data folder) and Kochheft's book fonts are read; nothing
-else is fetched."""
+recipe photos and the book's own pictures (straight from the data folder), Kochheft's book fonts and the symbols inside
+the print CSS are read; nothing else is fetched."""
 
 import re
 import threading
@@ -46,8 +46,8 @@ def local_image(url: str, cookbook_visible: Callable[[UUID], bool]) -> Path | No
 
 
 class _LocalImages(URLFetcher):
-    """WeasyPrint's fetcher limited to local_image and local_font; anything else fails, and WeasyPrint leaves it out
-    with a warning."""
+    """WeasyPrint's fetcher limited to local_image, local_font and drawings written into the CSS (the symbols of D119);
+    anything else fails, and WeasyPrint leaves it out with a warning."""
 
     def __init__(self, cookbook_visible: Callable[[UUID], bool]):
         super().__init__()
@@ -55,6 +55,8 @@ class _LocalImages(URLFetcher):
 
     def fetch(self, url, headers=None):
         """The image's or font's bytes; a refused or missing one raises, as WeasyPrint expects."""
+        if url.startswith("data:image/svg+xml,"):
+            return super().fetch(url, headers)
         font = local_font(url)
         file = font or local_image(url, self._cookbook_visible)
         if file is None or not file.is_file():

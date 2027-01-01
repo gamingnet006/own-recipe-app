@@ -167,10 +167,10 @@ Oben steht das Foto mit **Zurück**, dem Herz für die Favoriten und dem Menü *
 
 Neue Rezepte kommen über den **Eingang**; auch Mealies Import-Seiten führen dorthin. Selbst eintippen geht über **Rezept selbst eintippen** im Eingang oder über **Erstellen** im Seitenmenü.
 
-- **Link:** Adresse einfügen, von Hand oder mit **Einfügen** aus der Zwischenablage (auch aus einer geteilten Nachricht wie „Schau mal: …“); abgeschickt wird erst mit **Absenden**. Hat die Seite Rezeptdaten, liest Kochheft sie ohne KI, sonst liest die KI die Seite.
+- **Link:** Adresse einfügen, von Hand oder mit **Einfügen** aus der Zwischenablage (auch aus einer geteilten Nachricht wie „Schau mal: …“); abgeschickt wird erst mit **Absenden**. Hat die Seite Rezeptdaten, liest Kochheft sie ohne KI, sonst liest die KI die Seite. Auch Links von Rezeptwelt gehen (siehe „Thermomix“).
 - **Text:** Rezepttext einfügen, zum Beispiel aus einer Nachricht; **Einfügen** hängt den Text aus der Zwischenablage an. Ist der Text gut gegliedert (Überschriften wie „Zutaten“ und „Zubereitung“, Zutaten mit Mengen, nummerierte oder kurze Schritte), liest Kochheft ihn ohne KI, auch die Beschreibung eines Videos oder Pins über den Video-Helfer; sonst liest ihn die KI wie bisher (D106). Ist eine KI eingerichtet, steht dann auf der Prüfseite „Ohne KI gelesen“, und **Mit KI neu lesen** lässt die KI denselben Text noch einmal lesen.
 - **Mehrere Gerichte in einer Quelle (D110):** Zeigt ein Video, ein Post oder ein Text mehrere Gerichte, jedes mit eigenem Namen, eigenen Zutaten und eigener Zubereitung, wird jedes ein eigener Entwurf, mit demselben Link und demselben Titelbild; die Prüfseite sagt, wie viele es waren. Gut gegliederte Blöcke (Name, „Zutaten:“, „Zubereitung:“) teilt Kochheft ohne KI, sonst fragt es die KI, wenn sie den Text ohnehin liest. Teig und Füllung bleiben ein Rezept. Höchstens `KH_DRAFT_MAX_DISHES` Entwürfe (Standard 6), der Rest bleibt im letzten. Webseiten und Fotos bleiben je ein Rezept.
-- **Foto oder Screenshot:** Kamera oder Mediathek, oder **Aus Zwischenablage** für ein kopiertes Bild. Ein Rezept auf mehreren Seiten bekommt alle Fotos zusammen, bis zu fünf. Mit den Pfeilen am Foto änderst du die Reihenfolge, auch später in der Prüfansicht; das erste Foto wird das Rezeptfoto.
+- **Foto oder Screenshot:** Kamera oder Mediathek, oder **Aus Zwischenablage** für ein kopiertes Bild. Ein Rezept auf mehreren Seiten bekommt alle Fotos zusammen, bis zu fünf. Mit den Pfeilen am Foto änderst du die Reihenfolge, auch später in der Prüfansicht; das erste Foto wird das Rezeptfoto. Fotos aus einem Thermomix-Kochbuch gehen auch (siehe „Thermomix“).
 - **Datei:** eine Textdatei (`.txt`, `.md`) oder ein ZIP-Ordner, auf dem iPhone aus der Dateien-App. Jede Textdatei wird ein Entwurf; im ZIP wird jedes Foto (jpg, png, webp, heic) ohne Textdatei gleichen Namens ein Foto-Entwurf, und ein Foto mit dem Namen einer Textdatei wird deren Titelbild. Ordner und versteckte Dateien (`__MACOSX`, `._*`) sind egal. Grenzen: höchstens 100 Entwürfe pro ZIP und 50 MB entpackt (`KH_IMPORT_MAX_DRAFTS`, `KH_IMPORT_MAX_UNZIPPED_MB`); was nicht passt, nennt die Antwort mit Grund („3 Entwürfe angelegt, 1 übersprungen“). PDF geht nicht. Texte im Kochheft-Format (siehe unten) liest Kochheft ohne KI.
 
 Die Einfügen-Knöpfe gibt es nur, wo der Browser die Zwischenablage lesen lässt (über die https-Adresse); auf dem iPhone tippst du danach noch auf die kleine Blase „Einfügen“. Kopierte Dateien (PDF, ZIP) gibt kein Browser an Webseiten weiter, für sie bleibt **Datei wählen**.
@@ -234,6 +234,18 @@ Die Rezepte nennen meist Ober-/Unterhitze. Unter **Mehr** → **Einstellungen** 
 - Umluft ist 20 °C kühler als Ober-/Unterhitze; umgekehrt 20 °C wärmer.
 - Unter 100 °C wird nichts umgerechnet.
 - Die Rezepte selbst bleiben unverändert; die Klammer ist nur Anzeige.
+
+#### Thermomix
+
+Steht in einem Schritt eine Einstellung für den Thermomix, zeigt Kochheft sie mit Symbol und Wort: Zeit, Temperatur, Stufe, Linkslauf, Sanftrührstufe, Teigstufe, Mixtopf und Varoma (D119). Das gilt im Rezept, im Kochmodus, beim Drucken und im Kochbuch, auch bei Rezepten, die du schon hast.
+
+- **Selbst eintippen:** Schreib die Einstellung so, wie sie im Kochbuch steht, zum Beispiel „5 Min./100 °C/Linkslauf/Stufe 1“. Die Symbole kommen von allein.
+- Die Rezepte selbst bleiben unverändert; die Symbole sind nur Anzeige. Rezepte ohne Thermomix sehen aus wie bisher.
+- Temperaturen in so einer Einstellung bekommen keine Klammer für Umluft, die im Backofen schon.
+- Die Symbole sind ähnlich wie auf dem Gerät, aber nicht die Originale: Die gehören Vorwerk.
+- **Rezeptwelt:** Füg den Link von rezeptwelt.de im **Eingang** ein. Alle Schritte kommen mit, jeder für sich, ohne KI.
+- **Foto aus einem Kochbuch:** Die KI schreibt die gedruckten Zeichen als Wörter auf. Geh nah heran und fotografiere jedes Rezept einzeln: Von zwei Rezepten auf einem Foto kommt nur das erste mit, und sehr kleine Zeichen verwechselt die KI manchmal. Vergleiche die Einstellungen beim Prüfen mit dem Original.
+- **Cookidoo:** Die Schritte zeigt Cookidoo nur nach der Anmeldung, über den Link kommen sie deshalb nicht mit. Nimm einen Screenshot oder füg den Text ein.
 
 ### Nährwerte
 
@@ -802,10 +814,10 @@ At the top is the photo with **Back**, the heart for favorites and the **⋯** m
 
 New recipes come in through the **Intake**; Mealie's import pages lead there too. To type a recipe in yourself, use **Type a recipe in yourself** in the intake or **Create** in the side menu.
 
-- **Link:** paste the address, by hand or with **Paste** from the clipboard (also out of a shared message such as "Look: …"); nothing is sent before **Submit**. If the page has recipe data, Cookbook reads it without AI, otherwise the AI reads the page.
+- **Link:** paste the address, by hand or with **Paste** from the clipboard (also out of a shared message such as "Look: …"); nothing is sent before **Submit**. If the page has recipe data, Cookbook reads it without AI, otherwise the AI reads the page. Links from Rezeptwelt work too (see "Thermomix").
 - **Text:** paste the recipe text, for example from a message; **Paste** adds the clipboard's text. If it is well structured (headings such as "Ingredients" and "Method", ingredients with amounts, numbered or short steps), Cookbook reads it without AI, including a video or pin description from the video helper; otherwise the AI reads it as before (D106). If an AI is set up, the review then says "Read without AI", and **Read again with AI** lets the AI read the same text once more.
 - **Several dishes in one source (D110):** if a video, a post or a text shows several dishes, each with its own name, ingredients and preparation, each becomes a draft of its own, with the same link and cover; the review says how many there were. Well structured blocks (name, "Ingredients:", "Method:") are split without AI, otherwise Cookbook asks the AI when it reads the text anyway. A dough and its filling stay one recipe. At most `KH_DRAFT_MAX_DISHES` drafts (default 6), the rest stays in the last one. Web pages and photos stay one recipe each.
-- **Photo or screenshot:** camera or photo library, or **From clipboard** for a copied picture. A recipe on several pages gets all its photos together, up to five. The arrows on a photo change the order, later in the review too; the first photo becomes the recipe photo.
+- **Photo or screenshot:** camera or photo library, or **From clipboard** for a copied picture. A recipe on several pages gets all its photos together, up to five. The arrows on a photo change the order, later in the review too; the first photo becomes the recipe photo. Photos of a Thermomix cookbook work too (see "Thermomix").
 - **File:** a text file (`.txt`, `.md`) or a ZIP folder, on the iPhone from the Files app. Each text file becomes a draft; in a ZIP each photo (jpg, png, webp, heic) without a text file of the same name becomes a photo draft, and a photo with a text file's name becomes its cover. Folders and hidden files (`__MACOSX`, `._*`) do not matter. Limits: at most 100 drafts per ZIP and 50 MB unpacked (`KH_IMPORT_MAX_DRAFTS`, `KH_IMPORT_MAX_UNZIPPED_MB`); what does not fit is named with its reason ("3 drafts created, 1 skipped"). No PDF. Texts in Cookbook's own format (see below) are read without AI.
 
 The paste buttons only show where the browser lets a page read the clipboard (over the https address); on the iPhone you then tap the small "Paste" bubble. No browser hands copied files (PDF, ZIP) to a web page, so those keep **Choose a file**.
@@ -869,6 +881,18 @@ Recipes usually give conventional (top and bottom) heat. Under **More** → **Ou
 - A fan oven runs 20 °C cooler than conventional; the other way round, 20 °C warmer.
 - Nothing below 100 °C is converted.
 - The recipes themselves stay unchanged; the bracket is display only.
+
+#### Thermomix
+
+Where a step holds a setting for the Thermomix, Cookbook shows it with a symbol and the word: time, temperature, speed, reverse, gentle stir setting, dough mode, mixing bowl and Varoma (D119). This goes for the recipe, cook mode, printing and the cookbook, and for recipes you already have.
+
+- **Typing one in:** write the setting as it stands in the cookbook, for example "5 min/100°C/reverse/speed 1". The symbols come on their own.
+- The recipes themselves stay unchanged; the symbols are display only. Recipes without a Thermomix look as before.
+- Temperatures in such a setting get no bracket for a fan oven, those in the oven do.
+- The symbols are close to those on the machine, but not the originals: those belong to Vorwerk.
+- **Rezeptwelt:** paste the link from rezeptwelt.de in the **Intake**. All steps come along, one by one, without AI.
+- **Photo of a cookbook:** the AI writes the printed signs as words. Get close and take each recipe on its own: of two recipes on one photo only the first comes along, and the AI sometimes mixes up very small signs. Compare the settings with the original in the review.
+- **Cookidoo:** Cookidoo shows the steps only after signing in, so they do not come along with the link. Take a screenshot or paste the text.
 
 ### Nutrition
 

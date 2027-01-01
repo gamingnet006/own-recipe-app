@@ -2,13 +2,14 @@
 read from the data folder, and nothing else fetched, not even a picture of a cookbook the user may not see."""
 
 import io
+from contextlib import closing
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
-from mealie.kh.books.pdf import local_image
+from mealie.kh.books.pdf import _LocalImages, local_image
 from mealie.kh.books.schemas import PDF_HTML_MAX
 from mealie.kh.books.service import image_path, local_font
 from mealie.kh.drafts.files import prepare_original
@@ -53,6 +54,17 @@ def test_only_kochhefts_fonts():
     assert local_font("/api/kh/print/fonts/lora-500.woff2") is None
     assert local_font("/api/kh/print/fonts/../pdf.py") is None
     assert local_font("/api/kh/print/fonts/OFL-lora.txt") is None
+
+
+def test_the_symbols_of_the_steps_are_drawn_and_no_other_data_is_read():
+    """The symbols of the Thermomix settings (D119) come as drawings inside the print CSS."""
+    images = _LocalImages(lambda _: True)
+    symbol = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'/%3E"
+    with closing(images.fetch(symbol)) as drawing:
+        assert drawing.read().startswith(b"<svg")
+    for other in ("data:image/png;base64,iVBORw0KGgo=", "data:text/html,<p>x</p>"):
+        with pytest.raises(PermissionError):
+            images.fetch(other)
 
 
 def test_the_font_files_are_served(api_client: TestClient, unique_user: TestUser):

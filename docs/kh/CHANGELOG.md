@@ -7,8 +7,23 @@ Notable changes per release. Every release is a git tag with the app image in GH
 ## [Unreleased]
 
 **Kurz gesagt:**
+- **Neu, Thermomix:** Einstellungen in den Schritten stehen jetzt mit Symbol und Wort da: Zeit, Temperatur, Stufe, Linkslauf, Sanftrührstufe, Teigstufe, Mixtopf und Varoma. Das gilt im Rezept, im Kochmodus und auf Papier, auch bei Rezepten, die schon da sind. Die Klammer für Umluft steht nicht mehr bei Temperaturen in so einer Einstellung, beim Backofen bleibt sie.
+- **Neu, Rezepte von Rezeptwelt:** Ein Link von rezeptwelt.de bringt jetzt alle Schritte mit, jeden für sich und ohne KI. Bisher fehlten oft einige oder alle.
+- **Neu, Fotos aus einem Thermomix-Kochbuch:** Die KI schreibt die kleinen Zeichen als Wörter auf. Stehen Backtemperatur und Backzeit neben den Schritten, kommen sie in den Backschritt; das hilft auch bei anderen Kochbüchern.
+- **Repariert, Fotos im Schritt:** Ein eigenes Foto oder ein Link in einem Schritt geht nicht mehr kaputt, wenn der Dateiname eine Zutat nennt, zum Beispiel „butter.jpg“.
 - **Sicherheit:** Drei Werkzeuge, die nur beim Entwickeln und Bauen gebraucht werden (glob, ws, js-yaml), sind jetzt auf einem Stand ohne bekannte Lücken. Am fertigen Kochheft ändert sich dadurch nichts.
 
+- Thermomix settings (D119): the time, temperature, speed, reverse, gentle stir, dough mode, mixing bowl and Varoma in a
+  step are found in its text and shown as a symbol with the word, in the recipe, in cook mode, on shared pages, in print
+  and in the cookbook with its PDF. Only the display changes, not what is stored, and only in recipes that name a part or
+  a setting of the machine. A time in a setting still starts a timer when tapped.
+- Recipe links from rezeptwelt.de: the steps come from the page's structured data, divided into its lines, because the
+  reader for the page found only steps in a certain markup. The hidden names of the symbols become plain words.
+- Photos of recipes: the AI is told which word each sign of a Thermomix recipe stands for, to copy numbers as printed, and
+  to write a baking temperature or time from beside the steps into the step that bakes.
+- Repaired: a photo or a link in a step stays whole when its address holds the name of an ingredient ("butter.jpg").
+  The amount was written into the address, so the photo did not show.
+- Numbered steps are also recognized as "1.) Mehl" and "1.Mehl" when Cookbook reads a text without AI.
 - Build tools, not part of the image: glob 15.0.15, ws 8.23.4 and js-yaml 4.3.3 (nine advisories). The built pages and
   the list of files the app keeps for the time offline are the same as in v1.20.
 

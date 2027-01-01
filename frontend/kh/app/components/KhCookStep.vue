@@ -262,7 +262,8 @@ onBeforeUnmount(() => {
   font-size: calc(1rem * var(--kh-cook-scale, 1)) !important;
 }
 
-.kh-cook-text :deep(.kh-time) {
+.kh-cook-text :deep(.kh-time),
+.kh-cook-text :deep([class*="kh-tm-"]) {
   padding: 4px 8px;
 }
 
