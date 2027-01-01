@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 from mealie.core import exceptions
 from mealie.core.dependencies.dependencies import get_temporary_path
 from mealie.core.root_logger import get_logger
+from mealie.kh.drafts.thermomix import split_steps  # KH: the steps of a Rezeptwelt page (D119)
 from mealie.lang.providers import Translator
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.openai.recipe import OpenAIRecipe
@@ -242,6 +243,10 @@ class RecipeScraperPackage(ABCScraperStrategy):
             except TypeError:
                 self.logger.error("Error parsing structured instructions, falling back to the scraped text")
                 return []
+
+            if scraped_data.host() == "rezeptwelt.de":
+                # KH: its scraper reads only the <p>, which few pages have; the data has every line, in one step (D119)
+                return split_steps(structured)
 
             if not prefer_structured_instructions(structured, flat):
                 return []

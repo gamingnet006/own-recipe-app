@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from mealie.core.exceptions import RateLimitError
 from mealie.kh.drafts import recognize
-from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption
+from mealie.kh.drafts.caption import caption_language, parse_caption, read_clean_caption, step_texts
 from mealie.kh.features.settings import get_kh_settings
 from mealie.kh.i18n.messages import say
 from mealie.services.openai.openai import OpenAINotEnabledException
@@ -56,6 +56,11 @@ Für die Soße:
 Zubereitung:
 Teig kneten.
 Soße kochen."""
+
+
+def test_step_numbers_count_without_a_space_and_with_a_bracket():
+    assert step_texts(["1.Kochen.", "2.) Backen.", "Ruhen lassen."]) == ["Kochen.", "Backen. Ruhen lassen."]
+    assert step_texts(["1.5 l Wasser kochen.", "10:30 Uhr essen."]) == ["1.5 l Wasser kochen.", "10:30 Uhr essen."]
 
 
 def test_a_german_caption_is_read_with_title_ingredients_steps_and_info():

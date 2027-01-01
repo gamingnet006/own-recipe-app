@@ -1,5 +1,6 @@
 import os
 
+from mealie.kh.drafts.thermomix import SIGNS  # KH: the signs in a Thermomix recipe (D119)
 from mealie.schema.openai.compiled_source import OpenAICompiledSource
 from mealie.services.openai import OpenAILocalImage
 
@@ -24,7 +25,7 @@ class ImageCompiler(SourceCompiler):
 
         return await self.ctx.ai.get_response(
             self.ctx.ai.get_prompt(COMPILE_SOURCE_PROMPT),
-            message,
+            message + SIGNS,  # KH: as words (D119)
             response_schema=OpenAICompiledSource,
             attachments=attachments,
         )

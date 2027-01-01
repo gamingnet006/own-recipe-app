@@ -41,6 +41,7 @@ from mealie.kh.drafts.schemas import (
     DraftWarning,
 )
 from mealie.kh.drafts.text_format import parse_kochheft_text
+from mealie.kh.drafts.thermomix import plain_symbols
 from mealie.kh.drafts.translate import in_recipe_language
 from mealie.kh.drafts.video import is_helper_link, is_video_link, recipe_link
 from mealie.kh.drafts.video_helper import (
@@ -204,6 +205,8 @@ async def read_page_recipe(url: str, ai: AIRecipeService) -> tuple[RecipeDraft, 
     recipe, _ = await RecipeScraper(ai.repos, ai.translator, scrapers=[RecipeScraperPackage]).scrape(url, fetched.text)
     if not recipe:
         return None
+    for step in recipe.recipe_instructions or []:
+        step.text = plain_symbols(step.text)
     translated = await in_recipe_language(recipe, fetched.text, ai)
     return await finalize_scraped_recipe(translated or recipe, ai.translator), translated is not None
 

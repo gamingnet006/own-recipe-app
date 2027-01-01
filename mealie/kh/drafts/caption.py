@@ -41,7 +41,9 @@ HEADING = re.compile(
     rf"^(?:(?P<ing>{ING_WORDS})(?:\s+(?:für|for)\s+(?P<qual>.+?))?|(?P<steps>{STEP_WORDS}))\s*:?$", re.IGNORECASE
 )
 INLINE_HEADING = re.compile(rf"\s*\b({ING_WORDS}|{STEP_WORDS})\s*:\s*", re.IGNORECASE)  # "... Eier Zubereitung: 1. ..."
-STEP_NUMBER = re.compile(r"^(?:(?:schritt|step)\s+)?\d{1,2}\s*(?:[.):]\s+|[–-]\s+(?!\d))", re.IGNORECASE)
+STEP_NUMBER = re.compile(  # also "1.) Mehl" and, without a space, "1.Mehl"
+    r"^(?:(?:schritt|step)\s+)?\d{1,2}\s*(?:[.):]+(?:\s+|(?=[^\W\d]))|[–-]\s+(?!\d))", re.IGNORECASE
+)
 INLINE_STEP = re.compile(r"\s+(?=\d{1,2}[.)]\s+[^\W\d])")  # "1. Mischen 2. Backen" on one line
 
 # "1 Portion" and "1 Person" are singular: "portionen?" alone missed them
@@ -145,7 +147,7 @@ def _ingredients(lines: list[str]) -> list[RecipeIngredient]:
     return result
 
 
-def _steps(lines: list[str]) -> list[RecipeStep]:
+def step_texts(lines: list[str]) -> list[str]:
     """Numbered lines are the steps and the lines after one continue it; without numbers every line is a step."""
     numbered = any(STEP_NUMBER.match(line) for line in lines)
     texts: list[str] = []
@@ -156,7 +158,7 @@ def _steps(lines: list[str]) -> list[RecipeStep]:
             texts.append(body)
         else:
             texts[-1] += f" {body}"
-    return [RecipeStep(title="", text=text) for text in texts if text]
+    return [text for text in texts if text]
 
 
 def _title(head: list[str]) -> str | None:
@@ -189,7 +191,7 @@ def _read(text: str) -> tuple[RecipeDraft | None, bool]:
     info = _info(lines)
     head, ingredient_part, step_part, headed = _split([line for line in lines if not _is_info(line)])
     ingredients = _ingredients(ingredient_part if headed else _headless_ingredients(head))
-    steps = _steps(step_part)
+    steps = [RecipeStep(title="", text=text) for text in step_texts(step_part)]
     title = _title(head)
     if not title or len(ingredients) < MIN_INGREDIENTS or len(steps) < MIN_STEPS:
         return None, False
